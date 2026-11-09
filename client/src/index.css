@@ -254,3 +254,66 @@
 .animate-slideDown {
   animation: slideDown 0.3s ease-out forwards;
 }
+
+/* Swag-bux Contest/Leaderboard styling: compact angular tabs, panels, podium and rank cards. */
+.angular-contest-tabs,
+.angular-contest-panel,
+.angular-contest-stats,
+.angular-contest-timer-cell,
+.angular-podium,
+.angular-podium > div,
+.angular-contest article,
+.angular-contest-list-avatar,
+.angular-contest-avatar {
+  border-radius: 0 !important;
+  clip-path: polygon(
+    var(--section-cut, 10px) 0,
+    100% 0,
+    100% calc(100% - var(--section-cut, 10px)),
+    calc(100% - var(--section-cut, 10px)) 100%,
+    0 100%,
+    0 var(--section-cut, 10px)
+  );
+}
+.angular-contest-tabs { --section-cut: 8px; }
+.angular-contest-panel { --section-cut: 12px; }
+.angular-contest-stats,
+.angular-contest-timer-cell,
+.angular-podium > div,
+.angular-contest-list-avatar { --section-cut: 7px; }
+.angular-podium { --section-cut: 10px; }
+.angular-contest-avatar { --section-cut: 6px; }
+.angular-contest-list-avatar img,
+.angular-contest-avatar img {
+  border-radius: 0 !important;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+.angular-contest-tabs {
+  border-radius: 0 !important;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.angular-contest-tabs .angular-contest-tab {
+  --section-cut: 7px;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    var(--section-cut) 0,
+    100% 0,
+    100% calc(100% - var(--section-cut)),
+    calc(100% - var(--section-cut)) 100%,
+    0 100%,
+    0 var(--section-cut)
+  );
+}
+.angular-contest article,
+.angular-contest .angular-podium > div {
+  --section-cut: 12px;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    var(--section-cut) 0,
+    100% 0,
+    100% calc(100% - var(--section-cut)),
+    calc(100% - var(--section-cut)) 100%,
+    0 100%,
+    0 var(--section-cut)
+  );
+}
