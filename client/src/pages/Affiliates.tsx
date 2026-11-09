@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Copy, Send, Users, CheckCircle2, Clock3 } from 'lucide-react';
 import Layout from '@/components/Layout';
-import Ambassador from '@/pages/Ambassador';
 import { formatLargeSWAG } from '@/lib/utils';
 import { showNotification } from '@/components/AppNotification';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -14,7 +13,6 @@ const formatWorthUsd = (value: number) => `$${value.toFixed(value > 0 && value <
 
 type FriendStatus = 'active' | 'pending';
 type FriendTab = 'all' | FriendStatus;
-type FriendsTab = 'affiliates' | 'ambassador';
 interface ReferralFriend {
   id: string;
   username: string | null;
@@ -72,11 +70,6 @@ function FriendCard({ friend }: { friend: ReferralFriend }) {
 export default function Affiliates() {
   const { t } = useLanguage();
   const [isSharing, setIsSharing] = useState(false);
-  const [activeTab, setActiveTab] = useState<FriendsTab>(() => (
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'ambassador'
-      ? 'ambassador'
-      : 'affiliates'
-  ));
   const [friendTab, setFriendTab] = useState<FriendTab>('all');
   const preparedShareRef = useRef<Promise<any> | null>(null);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
@@ -135,35 +128,34 @@ export default function Affiliates() {
 
   return (
     <Layout>
-      <main className="max-w-md mx-auto min-h-full px-3 pt-3 bg-black pb-[88px] text-white">
-        <div className="px-1 mb-3">
-          <h1 className="m-0 text-xl font-black text-white">Friends</h1>
-          <p className="m-0 mt-1 text-xs text-white/45">Invite your network to grow your GEM earnings.</p>
-        </div>
-
-        <div style={{ margin: '0 0 12px', padding: 4, borderRadius: 14, background: 'rgba(255,255,255,0.06)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }} role="tablist" aria-label="Friends sections">
-          <button type="button" role="tab" aria-selected={activeTab === 'affiliates'} onClick={() => setActiveTab('affiliates')} style={{ border: 0, borderRadius: 11, padding: '10px 8px', background: activeTab === 'affiliates' ? INVITE_BUTTON_BACKGROUND : 'transparent', color: activeTab === 'affiliates' ? '#fff' : 'rgba(255,255,255,0.5)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>Affiliates</button>
-          <button type="button" role="tab" aria-selected={activeTab === 'ambassador'} onClick={() => setActiveTab('ambassador')} style={{ border: 0, borderRadius: 11, padding: '10px 8px', background: activeTab === 'ambassador' ? INVITE_BUTTON_BACKGROUND : 'transparent', color: activeTab === 'ambassador' ? '#fff' : 'rgba(255,255,255,0.5)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>Ambassador</button>
-        </div>
-
-        {activeTab === 'ambassador' ? (
-          <Ambassador embedded />
-        ) : (
-          <>
+      <main className="friends-page max-w-md mx-auto min-h-full px-3 pt-3 bg-black pb-[88px] text-white">
             <section className="rounded-[16px] p-3 mb-3 overflow-hidden" style={{ background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
               <div className="text-white text-[15px] font-black mb-3">Per friend you invite</div>
-              <div className="rounded-xl p-3 overflow-hidden" style={{ background: 'rgba(255,255,255,0.045)' }}><div className="flex items-center justify-between gap-3 min-w-0"><div className="flex items-center gap-2 min-w-0"><img src="/assets/gems-icon.svg" alt="GEM" className="w-7 h-7 object-contain shrink-0" /><div className="flex items-baseline gap-2 min-w-0"><span className="text-white text-xl font-black tabular-nums truncate">{settingsLoaded ? formatReward(totalReward) : '…'}</span><span className="text-white text-xs font-extrabold uppercase tracking-wider shrink-0">GEM</span></div></div><div className="text-right shrink-0"><div className="text-white/45 text-[10px] font-bold uppercase tracking-wider">Worth</div><div className="text-white text-sm font-black whitespace-nowrap">{settingsLoaded ? formatWorthUsd(worthUsd) : '…'}</div></div></div><div className="grid grid-cols-3 gap-1 mt-3">{[['On join', settingsLoaded ? `+${formatReward(joinReward)} GEM` : '…'], ['When active', settingsLoaded ? `+${formatReward(activeReward)} GEM` : '…'], ['Forever', settingsLoaded ? `${commissionPercent}% Commission` : '…']].map(([label, value]) => <div key={label} className="rounded-xl px-1.5 py-2 min-w-0" style={{ background: 'rgba(0,0,0,0.28)' }}><div className="text-white/45 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">{label}</div><div className="text-white text-xs font-black mt-1 whitespace-nowrap tabular-nums">{value}</div></div>)}</div></div>
+              <div className="angular-nested-card rounded-xl p-3 overflow-hidden" style={{ background: 'rgba(255,255,255,0.045)' }}>
+                <div className="flex items-center justify-between gap-3 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <img src="/assets/gems-icon.svg" alt="GEM" className="w-6 h-6 object-contain shrink-0" />
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-2 min-w-0"><span className="text-white text-xl font-black tabular-nums truncate">{settingsLoaded ? formatReward(totalReward) : '…'}</span><span className="text-white text-xs font-extrabold uppercase tracking-wider shrink-0">GEM</span></div>
+                      <div className="text-white/45 text-[9px] font-bold mt-1">{settingsLoaded ? `Worth ${formatWorthUsd(worthUsd)}` : '…'}</div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0"><div className="text-white/45 text-[10px] font-bold uppercase tracking-wider">AdsGram requirement</div><div className="text-white text-sm font-black whitespace-nowrap">{settingsLoaded ? `${referralAdsRequired} ads` : '…'}</div></div>
+                </div>
+                <div className="grid grid-cols-2 gap-1 mt-3">
+                  <div className="angular-nested-card rounded-xl px-1.5 py-2 min-w-0" style={{ background: 'rgba(0,0,0,0.28)' }}><div className="text-white/45 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">On join</div><div className="text-white text-xs font-black mt-1 whitespace-nowrap tabular-nums">{settingsLoaded ? `+${formatReward(joinReward)} GEM` : '…'}</div></div>
+                  <div className="angular-nested-card rounded-xl px-1.5 py-2 min-w-0" style={{ background: 'rgba(0,0,0,0.28)' }}><div className="text-white/45 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">When active</div><div className="text-white text-xs font-black mt-1 whitespace-nowrap tabular-nums">{settingsLoaded ? `+${formatReward(activeReward)} GEM` : '…'}</div><div className="text-white/40 text-[9px] font-bold mt-1 whitespace-nowrap">{settingsLoaded ? `${commissionPercent}% forever` : ''}</div></div>
+                </div>
+              </div>
             </section>
-            <section className="rounded-[14px] p-2 mb-3" style={{ background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}><div className="grid grid-cols-3 gap-2">{[['Friends', totalFriends], ['Active', activeFriends], ['Earned GEM', formatLargeSWAG(totalEarned, false)]].map(([label, value]) => <div key={String(label)} className="text-center rounded-lg py-2" style={{ background: 'rgba(255,255,255,0.045)' }}><div className="text-white text-sm font-black tabular-nums truncate">{value}</div><div className="text-white/40 text-[9px] font-bold uppercase tracking-wider mt-1 truncate">{label}</div></div>)}</div></section>
+            <section className="rounded-[14px] p-2 mb-3" style={{ background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}><div className="grid grid-cols-3 gap-2">{[['Friends', totalFriends], ['Active', activeFriends], ['Earned GEM', formatLargeSWAG(totalEarned, false)]].map(([label, value]) => <div key={String(label)} className="angular-nested-card text-center rounded-lg py-2" style={{ background: 'rgba(255,255,255,0.045)' }}><div className="text-white text-sm font-black tabular-nums truncate">{value}</div><div className="text-white/40 text-[9px] font-bold uppercase tracking-wider mt-1 truncate">{label}</div></div>)}</div></section>
             <div className="flex items-center gap-2 mb-4"><button onClick={inviteFriends} disabled={isSharing || !referralLink} className="flex-1 h-11 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-50" style={{ background: INVITE_BUTTON_BACKGROUND, boxShadow: '0 8px 22px rgba(37,99,235,0.22)' }}><Send className="w-4 h-4 text-white" /><span className="text-white font-bold text-xs">{isSharing ? 'Opening…' : 'Invite Friends'}</span></button><button onClick={copyLink} disabled={!referralLink} className="w-11 h-11 rounded-xl flex items-center justify-center active:scale-95 transition-transform disabled:opacity-50 flex-shrink-0" style={{ background: INVITE_BUTTON_BACKGROUND, boxShadow: '0 8px 22px rgba(37,99,235,0.22)' }} title="Copy referral link" aria-label="Copy referral link"><Copy className="w-4 h-4 text-white" /></button></div>
 
-            <div className="px-1 mb-3"><h2 className="m-0 text-base font-black text-white">Your Friends</h2><p className="m-0 mt-1 text-[10px] text-white/40">Total Ads includes every provider. AdsGram counts toward activation of new friends ({referralAdsRequired} required); previously active friends stay active.</p></div>
+            <div className="px-1 mb-3"><h2 className="m-0 text-base font-black text-white">Your Friends</h2></div>
             <div style={{ margin: '0 0 10px', padding: 4, borderRadius: 14, background: 'rgba(255,255,255,0.06)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }} role="tablist" aria-label="Friend status filters">
               {([['all', 'All'], ['active', 'Active'], ['pending', 'Pending']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={friendTab === id} onClick={() => setFriendTab(id)} style={{ border: 0, borderRadius: 11, padding: '10px 8px', background: friendTab === id ? INVITE_BUTTON_BACKGROUND : 'transparent', color: friendTab === id ? '#fff' : 'rgba(255,255,255,0.5)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>{label}</button>)}
             </div>
             {referralsLoading ? <div className="py-8 text-center text-xs text-white/40">Loading friends…</div> : visibleFriends.length === 0 ? <div className="py-8 text-center"><Users className="mx-auto mb-2 text-white/20" size={25} /><p className="m-0 text-xs text-white/40">No {friendTab === 'all' ? '' : friendTab} friends yet.</p></div> : <div className="flex flex-col gap-2">{visibleFriends.map((friend) => <FriendCard key={friend.id} friend={friend} />)}</div>}
-          </>
-        )}
       </main>
     </Layout>
   );
