@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2 } from "lucide-react";
-import { getTONPrice } from "@/lib/tonPriceService";
+import { GEMS_PER_TON } from "@/lib/tonPriceService";
 import { showNotification } from "@/components/AppNotification";
 
 interface SwapSheetProps {
@@ -22,28 +22,16 @@ export default function SwapSheet({
   minimumGold = 100,
 }: SwapSheetProps) {
   const [receiveCurrency, setReceiveCurrency] = useState<"USDT" | "TON">("USDT");
-  const [tonPrice, setTonPrice] = useState<number | null>(null);
-  const [loadingPrice, setLoadingPrice] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   // Editable input — starts with full balance, user can type any amount
   const [inputValue, setInputValue] = useState("");
 
   const GEMS_PER_USD = 100_000;
 
-  // Seed input and fetch price when sheet opens
+  // Seed input when the sheet opens.
   useEffect(() => {
     if (!open) return;
     setInputValue(String(balanceGold));
-    setLoadingPrice(true);
-    getTONPrice()
-      .then((p) => setTonPrice(p))
-      .catch(() => setTonPrice(5.5))
-      .finally(() => setLoadingPrice(false));
-
-    const iv = setInterval(() => {
-      getTONPrice().then((p) => setTonPrice(p)).catch(() => {});
-    }, 60_000);
-    return () => clearInterval(iv);
   }, [open, balanceGold]);
 
   const parsedAmount = Math.max(0, parseFloat(inputValue.replace(/,/g, "")) || 0);
@@ -51,14 +39,12 @@ export default function SwapSheet({
 
   // GEM to USDT is fixed: 100,000 GEM = 1 USD
   const receiveUSDT = clampedAmount / GEMS_PER_USD;
-  // USDT to TON depends on market price
-  const receiveTON = tonPrice ? receiveUSDT / tonPrice : 0;
+  // GEM to TON is fixed: 10,000,000 GEM = 1 TON
+  const receiveTON = clampedAmount / GEMS_PER_TON;
   const receiveDisplay =
     receiveCurrency === "TON"
       ? receiveTON.toFixed(6)
-      : receiveUSDT !== null
-      ? receiveUSDT.toFixed(4)
-      : "…";
+      : receiveUSDT.toFixed(4);
 
   const handleContinue = () => {
     if (clampedAmount <= 0) {
@@ -187,8 +173,8 @@ export default function SwapSheet({
               <span style={{ fontSize: 10, fontWeight: 600, color: textMuted, letterSpacing: "0.1em", textTransform: "uppercase" }}>You Receive</span>
               <div style={{ marginTop: 6, background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: "12px 14px" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: 24, fontWeight: 700, color: loadingPrice ? "rgba(255,255,255,0.3)" : accent, fontVariantNumeric: "tabular-nums" }}>
-                    {loadingPrice ? "…" : receiveDisplay}
+                  <span style={{ fontSize: 24, fontWeight: 700, color: accent, fontVariantNumeric: "tabular-nums" }}>
+                    {receiveDisplay}
                   </span>
                   {/* Currency toggle */}
                   <div style={{ display: "flex", gap: 6 }}>
@@ -212,14 +198,16 @@ export default function SwapSheet({
               </div>
             </div>
 
-            {/* Live rate strip */}
-            {tonPrice && !loadingPrice && (
-              <div style={{ display: "flex", justifyContent: "center", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 11, color: textMuted }}>1 TON = <span style={{ color: accent }}>${tonPrice.toFixed(2)}</span></span>
-                <span style={{ fontSize: 11, color: "rgba(255,255,255,0.2)" }}>·</span>
-                <span style={{ fontSize: 11, color: textMuted }}>100,000 <img src="/assets/gems-icon.svg" style={{ width: 10, height: 10, display: 'inline-block' }} /> = $1.00</span>
-              </div>
-            )}
+            {/* Fixed conversion rate for the selected receive currency */}
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
+              <span style={{ fontSize: 11, color: textMuted }}>
+                {receiveCurrency === "TON" ? (
+                  <>10,000,000 <img src="/assets/gems-icon.svg" style={{ width: 10, height: 10, display: 'inline-block' }} /> = 1 TON</>
+                ) : (
+                  <>100,000 <img src="/assets/gems-icon.svg" style={{ width: 10, height: 10, display: 'inline-block' }} /> = $1.00</>
+                )}
+              </span>
+            </div>
 
             {/* Continue */}
             <button

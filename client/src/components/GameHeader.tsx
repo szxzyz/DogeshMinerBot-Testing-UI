@@ -1,142 +1,131 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { useLocation } from "wouter";
 import { TonIcon } from "@/components/TonIcon";
 import DepositPopup from "@/components/DepositPopup";
-import { useLocation } from "wouter";
 
 interface GameHeaderProps { onAddTask?: () => void; }
-const Header = forwardRef<HTMLDivElement, GameHeaderProps>(({ onAddTask }, ref) => {
-  const [overlayTop, setOverlayTop] = useState(0);
-  const innerRef = useRef<HTMLDivElement>(null);
-  const [depositOpen, setDepositOpen] = useState(false);
-  const [location, setLocation] = useLocation();
-  useImperativeHandle(ref, () => innerRef.current!);
 
+const Header = forwardRef<HTMLDivElement, GameHeaderProps>(({ onAddTask }, ref) => {
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [overlayTop, setOverlayTop] = useState(0);
+  const [depositOpen, setDepositOpen] = useState(false);
+  const [, setLocation] = useLocation();
+  useImperativeHandle(ref, () => innerRef.current!);
   const { data: user } = useQuery<any>({
     queryKey: ["/api/auth/user"],
     retry: false,
     staleTime: 0,
   });
-  const rawGoldBalance = parseFloat(user?.balance || "0");
-  const goldBalance = rawGoldBalance < 1 ? Math.round(rawGoldBalance * 10_000_000) : Math.round(rawGoldBalance);
-  const tonBalance = user?.tonBalance === undefined || user?.tonBalance === null ? null : parseFloat(String(user.tonBalance));
+  const telegramUser = typeof window !== "undefined"
+    ? (window as any).Telegram?.WebApp?.initDataUnsafe?.user
+    : null;
+  const displayName = user?.firstName || telegramUser?.first_name || user?.telegramUsername || "User";
+  const profileImageUrl = user?.profileImageUrl || telegramUser?.photo_url || null;
+  const telegramId = user?.telegramId || telegramUser?.id?.toString() || null;
+  const tonBalance = user?.tonBalance === undefined || user?.tonBalance === null
+    ? null
+    : parseFloat(String(user.tonBalance));
+  const initials = displayName.slice(0, 2).toUpperCase();
 
   useEffect(() => {
     const tg = (window as any).Telegram?.WebApp;
     if (!tg) return;
     const measure = () => {
-      const safeTop = tg.safeAreaInset?.top ?? 0;
+      const safeTop = Number(tg.safeAreaInset?.top ?? 0);
       setOverlayTop(safeTop);
       document.documentElement.style.setProperty("--tg-overlay-top", `${safeTop}px`);
     };
     measure();
     tg.onEvent?.("safeAreaChanged", measure);
     tg.onEvent?.("viewportChanged", measure);
-    const interval = setInterval(measure, 150);
-    const stop = setTimeout(() => clearInterval(interval), 3000);
-    return () => { clearInterval(interval); clearTimeout(stop); };
+    return () => {
+      tg.offEvent?.("safeAreaChanged", measure);
+      tg.offEvent?.("viewportChanged", measure);
+    };
   }, []);
 
   useEffect(() => {
     const element = innerRef.current;
     if (!element) return;
     const update = () => document.documentElement.style.setProperty(
-      "--header-height", `${Math.ceil(element.getBoundingClientRect().height)}px`
+      "--header-height",
+      `${Math.ceil(element.getBoundingClientRect().height)}px`,
     );
     update();
     const observer = new ResizeObserver(update);
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--header-height");
+    };
   }, [overlayTop]);
 
   return (
-      <div ref={innerRef} className="fixed top-0 left-0 right-0 z-40" style={{ background: "#0f0f0f", paddingTop: `${overlayTop + 6}px` }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", padding: "8px 12px 10px", gap: 8 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "7px 10px", flex: "0 1 auto", minWidth: 82, maxWidth: "calc(100% - 88px)", height: 38, boxSizing: "border-box", background: "rgba(255,255,255,0.04)", borderRadius: 10 }}>
-            <div style={{ width: 20, height: 20, borderRadius: "50%", overflow: "hidden", flexShrink: 0 }}>
-              <img src="/assets/gems-icon.svg" alt="GEM" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
-            </div>
-            <span style={{ color: "#fff", fontSize: 16, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{goldBalance.toLocaleString()}</span>
+    <div
+      ref={innerRef}
+      className="fixed top-0 left-0 right-0 z-[1200]"
+      style={{
+        background: "#000000",
+        paddingTop: `${overlayTop + 6}px`,
+        borderBottomLeftRadius: 28,
+        borderBottomRightRadius: 28,
+        boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px 10px", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 9, flex: 1, minWidth: 0 }}>
+          <button
+            type="button"
+            onClick={() => setLocation("/")}
+            onDoubleClick={() => { if (user?.isAdmin) setLocation("/admin"); }}
+            aria-label="Open profile"
+            className="active:scale-90 transition-transform"
+            style={{ width: 36, height: 36, borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, background: "rgba(255,255,255,0.08)", border: "1.5px solid rgba(255,255,255,0.12)", cursor: "pointer", padding: 0 }}
+          >
+            {profileImageUrl ? (
+              <img src={profileImageUrl} alt={displayName} style={{ width: "100%", height: "100%", objectFit: "cover" }} onError={(event) => { event.currentTarget.style.display = "none"; }} />
+            ) : (
+              <span style={{ color: "#fff", fontSize: 13, fontWeight: 900 }}>{initials}</span>
+            )}
+          </button>
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", minWidth: 0 }}>
+            <span style={{ color: "#fff", fontSize: 14, fontWeight: 700, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{displayName}</span>
+            {telegramId && <span style={{ color: "rgba(255,255,255,0.35)", fontSize: 10, fontWeight: 500, marginTop: 1, fontFamily: "monospace", letterSpacing: "0.02em" }}>ID: {telegramId}</span>}
           </div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 5, flexShrink: 0 }}>
           <button
             type="button"
             onClick={() => setDepositOpen(true)}
             aria-label="Top up TON balance"
-            className="active:scale-95 transition-transform"
-            style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 8px", minWidth: 82, height: 38, boxSizing: "border-box", background: "rgba(255,255,255,0.04)", border: "none", borderRadius: 10, cursor: "pointer", flexShrink: 0 }}
+            className="angular-header-control active:scale-95 transition-transform"
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, padding: "7px 6px", minWidth: 92, maxWidth: 112, height: 36, boxSizing: "border-box", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: "none", borderRadius: 10, cursor: "pointer", flexShrink: 0, boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}
           >
             <TonIcon size={18} />
-            <span style={{ color: "#fff", fontSize: 14, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{tonBalance === null || !Number.isFinite(tonBalance) ? "—" : tonBalance.toLocaleString(undefined, { maximumFractionDigits: 4 })}</span>
-            <span style={{ width: 15, height: 15, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "50%", background: "rgba(255,255,255,0.16)", color: "#fff" }}><Plus size={10} strokeWidth={3} /></span>
+            <span style={{ color: "#fff", fontSize: 13, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {tonBalance === null || !Number.isFinite(tonBalance) ? "—" : tonBalance.toLocaleString(undefined, { maximumFractionDigits: 4 })}
+            </span>
+            <span style={{ width: 16, height: 16, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "50%", background: "rgba(255,255,255,0.16)", color: "#fff", flexShrink: 0 }}>
+              <Plus size={11} strokeWidth={3} />
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onAddTask ? onAddTask() : setLocation("/mission?open=create")}
+            aria-label="Add Task"
+            className="angular-header-control active:scale-95 transition-transform"
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, padding: "7px 8px", minWidth: 78, height: 36, boxSizing: "border-box", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: "none", borderRadius: 10, cursor: "pointer", flexShrink: 0, color: "#fff", fontSize: 11, fontWeight: 900, boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}
+          >
+            <Plus size={14} strokeWidth={3} />Add Task
           </button>
         </div>
-          {<button type="button" onClick={() => onAddTask ? onAddTask() : setLocation("/mission?open=create")} aria-label="Add Task" className="active:scale-95 transition-transform" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, padding: "7px 10px", minWidth: 86, height: 38, boxSizing: "border-box", background: "rgba(255,255,255,0.04)", border: "none", borderRadius: 10, cursor: "pointer", flexShrink: 0, color: "#fff", fontSize: 12, fontWeight: 900 }}><Plus size={15} strokeWidth={3} />Add Task</button>}
       </div>
-      {(location === "/mission" || location === "/ads") && <ResetCountdownBanner />}
       <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
     </div>
   );
 });
-
-function ResetCountdownBanner() {
-  const [resetCountdown, setResetCountdown] = useState("");
-  const [nextResetLabel, setNextResetLabel] = useState("");
-
-  useEffect(() => {
-    function tick() {
-      const now = new Date();
-      const year = now.getUTCFullYear();
-      const month = now.getUTCMonth();
-      const day = now.getUTCDate();
-      const resetMorning = new Date(Date.UTC(year, month, day, 6, 30, 0, 0));
-      const resetEvening = new Date(Date.UTC(year, month, day, 18, 30, 0, 0));
-
-      let nextReset: Date;
-      let label: string;
-      if (now < resetMorning) {
-        nextReset = resetMorning;
-        label = "6:30 AM UTC";
-      } else if (now < resetEvening) {
-        nextReset = resetEvening;
-        label = "6:30 PM UTC";
-      } else {
-        nextReset = new Date(Date.UTC(year, month, day + 1, 6, 30, 0, 0));
-        label = "6:30 AM UTC";
-      }
-
-      const totalSeconds = Math.max(0, Math.floor((nextReset.getTime() - now.getTime()) / 1000));
-      const hours = Math.floor(totalSeconds / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
-      setNextResetLabel(label);
-      setResetCountdown(`${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`);
-    }
-
-    tick();
-    const interval = window.setInterval(tick, 1000);
-    return () => window.clearInterval(interval);
-  }, []);
-
-  return (
-    <div
-      aria-label={`Ad limit resets at ${nextResetLabel}, in ${resetCountdown}`}
-      style={{
-        background: "linear-gradient(90deg, #0d0d1a 0%, #1a0d3d 35%, #3d1580 65%, #6b21a8 100%)",
-        display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-        padding: "5px 16px",
-      }}
-    >
-      <Clock size={11} color="rgba(216,180,254,0.75)" strokeWidth={2.5} aria-hidden="true" />
-      <span style={{ fontSize: 10, fontWeight: 700, color: "rgba(216,180,254,0.6)", letterSpacing: "0.1em", textTransform: "uppercase" }}>Reset</span>
-      <div style={{ width: 1, height: 10, background: "rgba(216,180,254,0.2)", borderRadius: 1 }} />
-      <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(216,180,254,0.85)", letterSpacing: "0.04em", fontFamily: "Roboto Mono, monospace" }}>{nextResetLabel || "––:–– UTC"}</span>
-      <div style={{ width: 1, height: 10, background: "rgba(216,180,254,0.2)", borderRadius: 1 }} />
-      <span style={{ fontSize: 12, fontWeight: 800, color: "#e9d5ff", fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{resetCountdown || "––h ––m ––s"}</span>
-    </div>
-  );
-}
 
 Header.displayName = "Header";
 export default Header;

@@ -16,6 +16,7 @@
 
 // Gems to USDT is fixed: 100,000 Gems = 1 USDT
 export const GEMS_PER_USD = 100_000;
+export const GEMS_PER_TON = 10_000_000;
 
 interface PriceResult {
   price: number;
@@ -134,20 +135,12 @@ export async function getLiveTonPriceUSD(): Promise<PriceResult> {
   throw new Error('Live TON price unavailable from CoinGecko, TonAPI, and Binance');
 }
 
-/**
- * Converts a Gems amount to TON based on live price.
- * Formula: TON = (Gems / GEMS_PER_USD) / tonPriceUSD
- */
+/** Converts Gems to TON at the fixed rate of 10,000,000 Gems per TON. */
 export async function convertGemsToTon(gemsAmount: number): Promise<number> {
-  const { price } = await getLiveTonPriceUSD();
-  const usdValue = gemsAmount / GEMS_PER_USD;
-  return usdValue / price;
+  return gemsAmount / GEMS_PER_TON;
 }
 
-/**
- * Returns the number of Gems equivalent to 1 TON based on live price.
- */
+/** Returns the fixed number of Gems equivalent to 1 TON. */
 export async function gemsPerTon(): Promise<number> {
-  const { price } = await getLiveTonPriceUSD();
-  return GEMS_PER_USD * price;
+  return GEMS_PER_TON;
 }

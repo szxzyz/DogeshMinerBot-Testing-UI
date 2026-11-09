@@ -7771,7 +7771,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // hitting exchanges directly so rate limits are shared across all users.
   app.get('/api/ton-price', async (_req, res) => {
     try {
-      const { getLiveTonPriceUSD, GEMS_PER_USD } = await import('./tonPriceService');
+      const { getLiveTonPriceUSD, GEMS_PER_USD, GEMS_PER_TON } = await import('./tonPriceService');
       const result = await getLiveTonPriceUSD();
       res.json({
         price: result.price,
@@ -7781,7 +7781,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fetchedAt: result.fetchedAt,
         // Helpful display info
         powPerUsd: GEMS_PER_USD,
-        powPerTon: GEMS_PER_USD * result.price,
+        powPerTon: GEMS_PER_TON,
       });
     } catch (err) {
       console.error('[GET /api/ton-price] Failed:', err);
@@ -7855,14 +7855,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           updateData.usdBalance = (currentUsdBalance + convertedAmount).toFixed(10);
           console.log(`✅ Gems to USD: ${convertAmount} Gems → $${convertedAmount.toFixed(4)} USD`);
         } else if (convertTo === 'TON') {
-          // Use live market price: Gems → USD → TON
-          const { getLiveTonPriceUSD, convertGemsToTon } = await import('./tonPriceService');
-          const priceResult = await getLiveTonPriceUSD();
-          const tonUsdPrice = priceResult.price;
+          // Fixed conversion: 10,000,000 Gems = 1 TON
+          const { convertGemsToTon, GEMS_PER_TON } = await import('./tonPriceService');
           convertedAmount = await convertGemsToTon(convertAmount);
           const currentTonBalance = parseFloat(user.tonBalance || '0');
           updateData.tonBalance = (currentTonBalance + convertedAmount).toFixed(10);
-          console.log(`✅ Gems to TON: ${convertAmount} Gems → ${convertedAmount.toFixed(6)} TON (1 TON = ${tonUsdPrice.toFixed(4)}, source: ${priceResult.source})`);
+          console.log(`✅ Gems to TON: ${convertAmount} Gems → ${convertedAmount.toFixed(6)} TON (${GEMS_PER_TON.toLocaleString()} Gems = 1 TON)`);
         }
 
         await tx.update(users).set(updateData).where(eq(users.id, userId));
@@ -7956,13 +7954,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Use live market price — Gems → USD → TON
-      const { getLiveTonPriceUSD, convertGemsToTon, GEMS_PER_USD } = await import('./tonPriceService');
-      const priceResult = await getLiveTonPriceUSD();
-      const tonUsdPrice = priceResult.price;
+      // Fixed conversion: 10,000,000 Gems = 1 TON
+      const { convertGemsToTon, GEMS_PER_TON } = await import('./tonPriceService');
       const tonAmount = await convertGemsToTon(convertAmount);
 
-      console.log(`📊 [/api/convert-to-ton] Live rate: 1 TON = ${tonUsdPrice.toFixed(4)} | ${Math.round(GEMS_PER_USD * tonUsdPrice).toLocaleString()} Gems = 1 TON | source: ${priceResult.source}`);
+      console.log(`📊 [/api/convert-to-ton] Fixed rate: ${GEMS_PER_TON.toLocaleString()} Gems = 1 TON`);
 
       // Use transaction to ensure atomicity
       const result = await db.transaction(async (tx) => {

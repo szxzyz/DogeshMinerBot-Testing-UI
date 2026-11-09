@@ -39,9 +39,9 @@ export async function getTONPrice(): Promise<number> {
 
 export function calculateConversions(tonPriceUSD: number) {
   // GEM to USDT is fixed: 100,000 GEM = 1 USD
-  // USDT to TON depends on market price (tonPriceUSD)
+  // GEM to TON is fixed independently of the live TON/USD market price.
   const GEMS_PER_DOLLAR = 100_000;
-  const gemsPerTon = GEMS_PER_DOLLAR * tonPriceUSD;
+  const gemsPerTon = GEMS_PER_TON;
   
   return {
     tonPriceUSD,
@@ -53,11 +53,11 @@ export function calculateConversions(tonPriceUSD: number) {
   };
 }
 
-// GEM -> TON conversion based on market price
-// Calculation: (GEM / 100,000) / tonPriceUSD
-export function gemsToTon(gems: number, tonPriceUSD: number): number {
-  const usdValue = (Number(gems) || 0) / 100_000;
-  return usdValue / tonPriceUSD;
+export const GEMS_PER_TON = 10_000_000;
+
+// GEM -> TON conversion at the fixed 10,000,000 GEM = 1 TON rate.
+export function gemsToTon(gems: number, _tonPriceUSD: number): number {
+  return (Number(gems) || 0) / GEMS_PER_TON;
 }
 
 // TON -> USD conversion using live market price
