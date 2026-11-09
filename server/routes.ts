@@ -12353,8 +12353,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/missions/daily-checkin/claim - Claim daily check-in reward
-  // 7-day check-in streak rewards (Gems) — matches the 7-day carousel UI
-  const CHECKIN_REWARDS = [78, 82, 90, 97, 117, 136, 194];
+  // Daily Bonus Gems. Once Day 7 is reached, keep granting the Day 7 reward
+  // until a calendar day is missed and the streak restarts at Day 1.
+  const CHECKIN_REWARDS = [50, 60, 75, 100, 125, 150, 200];
   // Daily Check-In is once per IST calendar day. Older releases stored the
   // 12-hour AM/PM reset key, so normalize both formats when reading history.
   const getCheckinDayKey = (date = new Date()): string => {
@@ -12363,6 +12364,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }).formatToParts(date);
     const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
     return `${values.year}-${values.month}-${values.day}`;
+  };
+  const getPreviousCheckinDayKey = (dayKey: string): string => {
+    const previousDay = new Date(`${dayKey}T00:00:00.000Z`);
+    previousDay.setUTCDate(previousDay.getUTCDate() - 1);
+    return previousDay.toISOString().slice(0, 10);
   };
   const normalizeCheckinDayKey = (value: string | Date | null | undefined): string | null => {
     if (!value) return null;
@@ -12385,14 +12391,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const today = getCheckinDayKey();
       const lastClaimDate = getLastCheckinClaim(user);
       
-      // Streak continues only if last claim was in the current or immediately previous period
-      let streak = user.dailyCheckinStreak || 0;
-      if (lastClaimDate !== today) {
-        // Simplified streak logic for 12h periods: if not current, reset (or could check previous period)
-        // For now, we'll just check if it was claimed in this period
-      }
-      const dayIndex = streak % CHECKIN_REWARDS.length;
       const alreadyClaimedToday = lastClaimDate === today;
+      let streak = Number(user.dailyCheckinStreak) || 0;
+      if (lastClaimDate !== today && lastClaimDate !== getPreviousCheckinDayKey(today)) streak = 0;
+      const dayIndex = alreadyClaimedToday
+        ? Math.min(Math.max(streak - 1, 0), CHECKIN_REWARDS.length - 1)
+        : Math.min(streak, CHECKIN_REWARDS.length - 1);
 
       res.json({
         streak,
@@ -12427,16 +12431,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Already checked in for this period' });
       }
 
-      let streak = user.dailyCheckinStreak || 0;
-      // Preserve the streak only when the previous claim was yesterday.
-      if (lastClaimDate && lastClaimDate !== today) {
-        const todayDate = new Date(`${today}T00:00:00.000Z`);
-        const previousDay = new Date(todayDate);
-        previousDay.setUTCDate(previousDay.getUTCDate() - 1);
-        const previousDayKey = previousDay.toISOString().slice(0, 10);
-        if (lastClaimDate !== previousDayKey) streak = 0;
-      }
-      const dayIndex = streak % CHECKIN_REWARDS.length;
+      let streak = Number(user.dailyCheckinStreak) || 0;
+      // Continue only if the previous successful check-in was yesterday.
+      if (lastClaimDate !== today && lastClaimDate !== getPreviousCheckinDayKey(today)) streak = 0;
+      const dayIndex = Math.min(streak, CHECKIN_REWARDS.length - 1);
       let reward = CHECKIN_REWARDS[dayIndex];
 
       // Reward is now always 100% as requested by user

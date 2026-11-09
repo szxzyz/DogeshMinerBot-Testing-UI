@@ -16,7 +16,7 @@ interface LanguageContextType {
 const baseTranslations: Record<string, string> = {
   nav_mission: 'Mission',
   nav_ads: 'Ads',
-  nav_rank: 'Rank',
+  nav_rank: 'Contest',
   nav_friends: 'Friends',
   nav_account: 'Account',
   promo_code: 'Promo Code',
@@ -592,7 +592,7 @@ const translations: Record<string, Record<string, string>> = {
     without_verification: 'Без проверки',
     nav_mission: 'Задания',
     nav_ads: 'Реклама',
-    nav_rank: 'Рейтинг',
+    nav_rank: 'Конкурс',
     nav_friends: 'Друзья',
     nav_account: 'Аккаунт',
     promo_code: 'Промокод',
