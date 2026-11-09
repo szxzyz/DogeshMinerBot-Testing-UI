@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
-import { Trophy, ChevronRight } from 'lucide-react';
+import { Trophy, UsersRound, ChevronRight } from 'lucide-react';
 import Layout from '@/components/Layout';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import MissionDailyRewards from '@/components/MissionDailyRewards';
@@ -31,20 +31,33 @@ export default function Mission() {
           <p style={{ margin: '2px 0 8px', color: 'rgba(255,255,255,0.35)', fontSize: 12, paddingLeft: 4 }}>
             Take part in giveaways and get rewards.
           </p>
-          <button
-            type="button"
-            onClick={() => setLocation('/leaderboard')}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '10px 4px',
-              border: 0, borderBottom: '1px solid rgba(255,255,255,0.08)', borderRadius: 0,
-              background: 'transparent', color: '#fff', textAlign: 'left', cursor: 'pointer',
-            }}
-          >
-            <Trophy size={20} color="#fbbf24" strokeWidth={2.2} aria-hidden="true" />
-            <span style={{ flex: 1, fontSize: 13, fontWeight: 800 }}>Weekly Contest</span>
-            <span style={{ color: '#60a5fa', fontSize: 11, fontWeight: 900, letterSpacing: '0.04em' }}>Open</span>
-            <ChevronRight size={15} color="rgba(255,255,255,0.5)" aria-hidden="true" />
-          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+            {([
+              { title: 'Weekly Contest', Icon: Trophy, href: '/leaderboard', accent: '#fbbf24' },
+              { title: 'Referral Contest', Icon: UsersRound, href: '/leaderboard?contest=ref', accent: '#60a5fa' },
+            ] as const).map(({ title, Icon, href, accent }) => (
+              <button
+                key={title}
+                type="button"
+                aria-label={`Open ${title}`}
+                onClick={() => setLocation(href)}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 68, padding: 12,
+                  border: '1px solid rgba(255,255,255,0.045)', borderRadius: 16,
+                  background: 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)',
+                  boxShadow: '0 8px 22px rgba(0,0,0,0.25)', color: '#fff', textAlign: 'left', cursor: 'pointer',
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, flexShrink: 0, borderRadius: 12, background: `${accent}18`, color: accent }}>
+                  <Icon size={20} strokeWidth={2.2} aria-hidden="true" />
+                </span>
+                <span style={{ flex: 1, fontSize: 13, fontWeight: 800 }}>{title}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#60a5fa', fontSize: 11, fontWeight: 900, letterSpacing: '0.04em' }}>
+                  Open <ChevronRight size={15} aria-hidden="true" />
+                </span>
+              </button>
+            ))}
+          </div>
         </section>
         <section style={{ marginBottom: 14 }} aria-label="Promo code">
           <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '0.12em', textTransform: 'uppercase', paddingLeft: 4 }}>
