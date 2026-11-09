@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { showNotification } from "@/components/AppNotification";
 import PopupShell from "@/components/PopupShell";
 import { useAdSession } from "@/hooks/useAdSession";
@@ -7,7 +7,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
 import { showAdgramAd } from "@/lib/showAd";
 
-// Seven-day rewards; after Day 7, the user keeps receiving the Day 7 reward.
+// 7-day streak rewards (GEM) — mirrors server CHECKIN_REWARDS
 export const CHECKIN_REWARDS = [50, 60, 75, 100, 125, 150, 200];
 
 interface DailyCheckinSheetProps {
@@ -22,7 +22,29 @@ interface DailyCheckinSheetProps {
   adsgramBlockId?: string;
 }
 
-function GemCoin({ size = 20 }: { size?: number }) {
+// Same calendar icon used by the Home "Daily Check-In" card — same colour.
+function CalendarIcon({ color = "#2563eb", size = 22 }: { color?: string; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+      <polyline points="9 16 11 18 15 14" />
+    </svg>
+  );
+}
+
+function GemCoin({ size = 20, circle = false }: { size?: number; circle?: boolean }) {
   // Same circular style as the GEM balance icon in the app header
   return (
     <img
@@ -153,66 +175,148 @@ export default function DailyCheckinSheet({
   };
 
   const isPending = claimMutation.isPending || adLoading;
+  const daysRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const current = daysRef.current?.children?.[Math.min(dayIndex, CHECKIN_REWARDS.length - 1)] as HTMLElement | undefined;
+    current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }, [open, dayIndex]);
+
   if (!open) return null;
 
   return (
     <PopupShell onClose={onClose} maxWidth={390}>
       <div style={{ position: "relative", width: "100%" }}>
-        {/* Daily Bonus header */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+        {/* Header row */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
+          <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <polyline points="9 16 11 18 15 14"/>
+          </svg>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 18, fontWeight: 900, color: "#fff", lineHeight: 1.1 }}>Daily Bonus</div>
-            <div style={{ fontSize: 10, fontWeight: 600, color: "rgba(255,255,255,0.48)", marginTop: 5, lineHeight: 1.35 }}>
-              Reach Day 7 for 200 GEM every day. Miss a day and your streak starts over.
+            <div
+              style={{
+                fontSize: 16,
+                fontWeight: 900,
+                color: "#fff",
+                lineHeight: 1.1,
+                letterSpacing: "0.02em",
+              }}
+            >
+              {alreadyClaimedToday
+                ? <span>CHECK-IN <span style={{ color: "#2563eb" }}>DONE</span></span>
+                : <span>DAILY <span style={{ color: "#2563eb" }}>CHECK-IN</span></span>}
+            </div>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                color: "#60a5fa",
+                marginTop: 3,
+                lineHeight: 1.2,
+              }}
+            >
+              {!alreadyClaimedToday &&
+                (streak > 0
+                  ? `Keep it up — streak ${streak} day${streak > 1 ? "s" : ""}`
+                  : "Start your streak today")}
+              {alreadyClaimedToday && "Come back tomorrow for more rewards"}
             </div>
           </div>
+          {/* Streak pill */}
           {streak > 0 && (
             <div
               style={{
                 flexShrink: 0,
-                background: "rgba(59,130,246,0.16)", borderRadius: 20, padding: "5px 9px",
+                background: "rgba(59,130,246,0.16)",
+                borderRadius: 20,
+                padding: "4px 10px",
                 display: "flex",
                 alignItems: "center",
-                gap: 5, color: "#60a5fa", fontSize: 11, fontWeight: 900,
+                gap: 5,
               }}
             >
-              {streak} DAY{streak === 1 ? "" : "S"}
+              <CalendarIcon color="#60a5fa" size={13} />
+              <span
+                style={{ fontSize: 13, fontWeight: 800, color: "#60a5fa", lineHeight: 1 }}
+              >
+                {streak}
+              </span>
             </div>
           )}
         </div>
 
-        {/* Fixed 4 + 3 reward grid; no horizontal scrolling. */}
+        {/* Horizontal scrolling day cards */}
         <div
+          ref={daysRef}
           style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-            gap: 8,
-            marginBottom: 14,
+            display: "flex",
+            gap: 10,
+            overflowX: "auto",
+            paddingBottom: 16,
+            scrollSnapType: "x mandatory",
+            WebkitOverflowScrolling: "touch",
           }}
+          className="scrollbar-hide"
         >
           {CHECKIN_REWARDS.map((reward, idx) => {
-            const isCurrentDay = idx === dayIndex;
-            const isComplete = idx < dayIndex || (isCurrentDay && alreadyClaimedToday);
+            const isCurrentDay = idx === dayIndex && !alreadyClaimedToday;
+            const isPast = idx < dayIndex || alreadyClaimedToday;
+            const isFuture = idx > dayIndex && !alreadyClaimedToday;
             return (
               <div
                 key={idx}
                 style={{
-                  minWidth: 0,
-                  minHeight: 76,
-                  borderRadius: 13,
-                  border: isCurrentDay ? "1.5px solid #3b82f6" : "1px solid rgba(255,255,255,0.07)",
-                  background: isCurrentDay ? "rgba(37,99,235,0.16)" : "rgba(255,255,255,0.035)",
-                  padding: "9px 3px 8px",
+                  flex: "0 0 auto",
+                  width: 80,
+                  borderRadius: 16,
+                  border: isCurrentDay
+                    ? "2px solid #2563eb"
+                    : "1px solid rgba(255,255,255,0.08)",
+                  background: isCurrentDay ? "rgba(37,99,235,0.1)" : "rgba(255,255,255,0.04)",
+                  padding: "12px 4px 11px",
                   textAlign: "center",
-                  boxShadow: isCurrentDay ? "0 0 16px rgba(37,99,235,0.2)" : "none",
+                  scrollSnapAlign: "start",
+                  opacity: isFuture ? 0.5 : 1,
+                  boxShadow: isCurrentDay ? "0 0 20px rgba(37,99,235,0.3)" : "none",
                 }}
               >
-                <div style={{ color: isCurrentDay ? "#93c5fd" : "rgba(255,255,255,0.46)", fontSize: 9, fontWeight: 900, letterSpacing: "0.04em" }}>
-                  DAY {idx + 1}
+                <div
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 800,
+                    color: isCurrentDay ? "#60a5fa" : "rgba(255,255,255,0.5)",
+                  }}
+                >
+                  D{idx + 1}
                 </div>
-                <div style={{ display: "flex", justifyContent: "center", margin: "6px auto 3px" }}><GemCoin size={17} /></div>
-                <div style={{ fontSize: 14, fontWeight: 900, color: isComplete ? "#60a5fa" : "#fff", lineHeight: 1 }}>{reward}</div>
-                <div style={{ marginTop: 3, color: "rgba(255,255,255,0.38)", fontSize: 8, fontWeight: 800 }}>GEM</div>
+                <div style={{ margin: "8px auto 6px" }}>
+                  <GemCoin size={36} circle />
+                </div>
+                <div
+                  style={{
+                    fontSize: 16,
+                    fontWeight: 900,
+                    color: isPast ? "#60a5fa" : "#fff",
+                    lineHeight: 1.1,
+                    marginTop: 3,
+                  }}
+                >
+                  {reward.toLocaleString()}
+                </div>
+                <div
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 700,
+                    color: isPast ? "rgba(96,165,250,0.7)" : "rgba(255,255,255,0.35)",
+                    marginTop: 1,
+                  }}
+                >
+                  GEM
+                </div>
               </div>
             );
           })}
