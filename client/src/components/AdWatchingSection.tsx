@@ -11,6 +11,8 @@ import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerific
 interface AdWatchingSectionProps {
   user: any;
   hideTitle?: boolean;
+  sectionTitle?: string;
+  subtitle?: string;
 }
 
 // Provider cards are controlled by Admin settings and only render when the
@@ -23,7 +25,7 @@ const AD_CARDS = [
   { id: 4, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", image: "/usl-logo.jpg" },
 ];
 
-function AdWatchingSection({ user, hideTitle }: AdWatchingSectionProps) {
+function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle }: AdWatchingSectionProps) {
   const queryClient = useQueryClient();
   const { startSession, endSession, cancelSession, waitForForeground, getSessionStart } = useAdSession();
   const { t } = useLanguage();
@@ -302,8 +304,9 @@ function AdWatchingSection({ user, hideTitle }: AdWatchingSectionProps) {
         {!hideTitle && (
           <div className="mb-3 text-left">
             <h2 className="text-[15px] font-extrabold text-white tracking-widest uppercase mb-0.5">
-              Watch Ads
+              {sectionTitle}
             </h2>
+            {subtitle && <p className="m-0 mt-1 text-xs text-white/40">{subtitle}</p>}
           </div>
         )}
 

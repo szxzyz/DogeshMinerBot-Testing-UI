@@ -152,7 +152,7 @@ export default function PromoCodeInput() {
             setChannelRequired(null);
           }}
           onKeyDown={e => e.key === "Enter" && !isDisabled && handleSubmit()}
-          placeholder="Enter code"
+          placeholder="Enter the code"
           disabled={isLoading}
           autoComplete="off"
           autoCorrect="off"
