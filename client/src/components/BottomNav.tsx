@@ -28,8 +28,11 @@ const AccountIcon = ({ active, c }: { active: boolean; c: string }) => (
   </svg>
 );
 
-const LeaderboardIcon = ({ active }: { active: boolean; c: string }) => (
-  <img src="/assets/gems-icon.svg" alt="" aria-hidden="true" style={{ width: 29, height: 29, objectFit: "contain", opacity: active ? 1 : 0.48, filter: active ? "none" : "grayscale(0.35)" }} />
+const ContestIcon = ({ active, c }: { active: boolean; c: string }) => (
+  <svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M7 3.5h10v4a5 5 0 0 1-10 0v-4Z" fill={active ? c : "none"} opacity={active ? 0.16 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M7 5H4v2a4 4 0 0 0 4 4M17 5h3v2a4 4 0 0 1-4 4M12 12.5V18m-3 3h6m-3-3v3" stroke={c} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
 );
 const TABS = [
   { id: "mission", key: "nav_mission", path: "/mission" },
@@ -103,7 +106,7 @@ export default function BottomNav() {
               {tab.id === "mission" ? <TasksIcon active={active} c={color} />
                 : tab.id === "friends" ? <FriendsIcon active={active} c={color} />
                 : tab.id === "account" ? <AccountIcon active={active} c={color} />
-                : <LeaderboardIcon active={active} c={color} />}
+                : <ContestIcon active={active} c={color} />}
             </div>
             <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 700 : 500, letterSpacing: 0, color, lineHeight: 1, whiteSpace: "nowrap" }}>
               {tab.label}
