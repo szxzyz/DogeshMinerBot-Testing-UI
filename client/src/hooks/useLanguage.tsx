@@ -14,7 +14,7 @@ interface LanguageContextType {
 }
 
 const baseTranslations: Record<string, string> = {
-  nav_mission: 'Mission',
+  nav_mission: 'Earnings',
   nav_ads: 'Ads',
   nav_rank: 'Contest',
   nav_friends: 'Friends',
@@ -590,7 +590,7 @@ const translations: Record<string, Record<string, string>> = {
     website_bot_label: 'Сайт / Бот',
     with_verification: 'С проверкой',
     without_verification: 'Без проверки',
-    nav_mission: 'Задания',
+    nav_mission: 'Заработок',
     nav_ads: 'Реклама',
     nav_rank: 'Конкурс',
     nav_friends: 'Друзья',

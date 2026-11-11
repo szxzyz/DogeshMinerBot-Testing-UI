@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Layout from '@/components/Layout';
+import BalanceSection from '@/components/BalanceSection';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import MissionDailyRewards from '@/components/MissionDailyRewards';
 import { StarterTasksSection } from '@/components/DailyMissionTasks';
@@ -17,6 +18,7 @@ export default function Mission() {
     <Layout onAddTask={() => setCreateTaskOpen(true)}>
       <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white space-y-4">
         <DailyCheckinCard />
+        <BalanceSection />
         <AdWatchingSection
           user={user}
           sectionTitle="Golden ad"
