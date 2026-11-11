@@ -330,3 +330,17 @@
     0 var(--section-cut)
   );
 }
+
+/* Match Swag-bux's angular corners on the fixed header controls. */
+.angular-header-control {
+  --section-cut: 10px;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    var(--section-cut) 0,
+    100% 0,
+    100% calc(100% - var(--section-cut)),
+    calc(100% - var(--section-cut)) 100%,
+    0 100%,
+    0 var(--section-cut)
+  );
+}
