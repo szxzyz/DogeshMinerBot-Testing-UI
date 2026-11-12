@@ -4,8 +4,7 @@ import { ArrowUp } from 'lucide-react';
 import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import { GEMS_PER_TON } from '@/lib/tonPriceService';
 
-const angularShape = 'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)';
-const walletCardBackground = 'linear-gradient(145deg, #272932 0%, #202129 100%)';
+const adSectionCardBackground = 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)';
 
 function numericValue(...values: unknown[]): number {
   for (const value of values) {
@@ -36,19 +35,21 @@ export default function BalanceSection() {
 
   return (
     <>
-      <section aria-label="Gems balance" style={{ marginBottom: 14 }}>
-        <div
-          style={{
-            position: 'relative', overflow: 'hidden', padding: 16, color: '#f7f7f9',
-            background: walletCardBackground, border: '1px solid rgba(163, 170, 190, 0.2)',
-            clipPath: angularShape, boxShadow: '0 12px 28px rgba(0,0,0,0.22)',
-          }}
-        >
-          <h2 style={{ margin: 0, color: 'rgba(238,240,245,0.76)', fontSize: 14, fontWeight: 700, letterSpacing: '0.04em' }}>
+      <section aria-label="Gems balance" style={{ marginBottom: 0 }}>
+        <div style={{ marginBottom: 12, textAlign: 'left' }}>
+          <h2 style={{ margin: 0, color: '#fff', fontSize: 15, fontWeight: 900, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
             Gems balance
           </h2>
+        </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 10 }}>
+        <div
+          style={{
+            width: '100%', boxSizing: 'border-box', overflow: 'hidden', padding: 12,
+            color: '#f7f7f9', background: adSectionCardBackground, borderRadius: 16,
+            boxShadow: '0 8px 22px rgba(0,0,0,0.25)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 42 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
               <img src="/assets/gem-icon.png" alt="GEM" style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }} />
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, minWidth: 0 }}>
