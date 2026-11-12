@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUp } from 'lucide-react';
 import GameWithdrawPopup from '@/components/GameWithdrawPopup';
+import { GEMS_PER_TON } from '@/lib/tonPriceService';
 
 const angularShape = 'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)';
 const walletCardBackground = 'linear-gradient(145deg, #272932 0%, #202129 100%)';
@@ -27,14 +28,15 @@ export default function BalanceSection() {
   });
 
   // The database stores balance as an integer GEM amount. Legacy field aliases
-  // are accepted so an older cached auth response cannot leave the value blank.
+  // are accepted so an older cached Telegram auth response cannot leave it blank.
   const rawGemBalance = numericValue(user?.balance, user?.balanceGold, user?.balance_gold, user?.gemBalance);
   const gemBalance = Math.max(0, Math.floor(rawGemBalance));
+  const tonEquivalent = gemBalance / GEMS_PER_TON;
   const hasUserData = Boolean(user);
 
   return (
     <>
-      <section aria-label="Gems balance" style={{ marginBottom: 14 }}>
+      <section aria-label="Coin balance" style={{ marginBottom: 14 }}>
         <div
           style={{
             position: 'relative', overflow: 'hidden', padding: 16, color: '#f7f7f9',
@@ -42,24 +44,10 @@ export default function BalanceSection() {
             clipPath: angularShape, boxShadow: '0 12px 28px rgba(0,0,0,0.22)',
           }}
         >
-          <h2 style={{ margin: 0, color: 'rgba(238,240,245,0.76)', fontSize: 14, fontWeight: 700, letterSpacing: '0.04em' }}>
-            Gems balance
-          </h2>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
-              <img src="/assets/gem-icon.png" alt="GEM" style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }} />
-              <div style={{ minWidth: 0 }}>
-                <p style={{ margin: 0, color: 'rgba(228,231,238,0.55)', fontSize: 11, fontWeight: 700 }}>Amount</p>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, minWidth: 0 }}>
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#f6f7fb', fontSize: 25, fontWeight: 900, lineHeight: 1.12, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums' }}>
-                    {gemBalance.toLocaleString()}
-                  </span>
-                  <span style={{ color: 'rgba(228,231,238,0.55)', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>GEM</span>
-                </div>
-              </div>
-            </div>
-
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <h2 style={{ margin: 0, color: 'rgba(238,240,245,0.72)', fontSize: 14, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'lowercase' }}>
+              coin balance
+            </h2>
             <button
               type="button"
               onClick={() => setWithdrawOpen(true)}
@@ -71,6 +59,17 @@ export default function BalanceSection() {
               Withdraw
             </button>
           </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 8, minWidth: 0 }}>
+            <img src="/assets/gem-icon.png" alt="GEM" style={{ width: 44, height: 44, objectFit: 'contain', flexShrink: 0 }} />
+            <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#f6f7fb', fontSize: 'clamp(40px, 12vw, 48px)', fontWeight: 900, lineHeight: 1.08, letterSpacing: '-0.055em', fontVariantNumeric: 'tabular-nums' }}>
+              {gemBalance.toLocaleString()}
+            </span>
+          </div>
+
+          <p style={{ margin: '4px 0 0', color: 'rgba(236,239,246,0.72)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+            ≈ {tonEquivalent.toFixed(4)} TON
+          </p>
           {!hasUserData && <span aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Loading balance</span>}
         </div>
       </section>
