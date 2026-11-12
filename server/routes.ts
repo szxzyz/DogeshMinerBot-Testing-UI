@@ -1567,7 +1567,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // BUG currency settings
       const minimumConvertPadToTon = parseInt(getSetting('minimum_convert_pad_to_ton', '10000'));
-      const padToTonRate = parseInt(getSetting('pad_to_ton_rate', '10000000')); // 10M Gems = 1 TON
+      const padToTonRate = 1_000_000; // Fixed app-wide rate: 1M Gems = 1 TON
       const activePromoCode = getSetting('active_promo_code', ''); // Current active promo code
 
       // Per-provider ad limits and rewards
@@ -1586,7 +1586,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Legacy compatibility - keep old values for backwards compatibility
       const taskCostPerClick = channelTaskCostUSD; // Use channel cost as default
-      const taskRewardPerClick = channelTaskRewardGems / 10000000; // Legacy TON format for compatibility
+      const taskRewardPerClick = channelTaskRewardGems / 1_000_000; // Legacy TON format for compatibility
       const minimumWithdrawal = minimumWithdrawalTON; // Legacy field
 
       // Settings must be fresh immediately after an admin update. React Query
@@ -7643,7 +7643,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get wallet change fee from admin settings (stored in Gems)
       const walletChangeFee = await storage.getAppSetting('walletChangeFee', 5000);
       const feeInPow = parseInt(walletChangeFee);
-      const feeInTon = feeInPow / 10000000;
+      const feeInTon = feeInPow / 1_000_000;
 
       console.log(`💰 Wallet change fee: ${feeInPow} Gems (${feeInTon} TON)`);
 
@@ -7686,7 +7686,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         const currentBalance = parseFloat(user.balance || '0');
-        const currentBalancePow = Math.floor(currentBalance * 10000000);
+        const currentBalancePow = Math.floor(currentBalance * 1_000_000);
 
         if (currentBalancePow < feeInPow) {
           throw new Error(`Insufficient balance. You need ${feeInPow} Gems to change wallet. Current balance: ${currentBalancePow} Gems`);
@@ -7855,7 +7855,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           updateData.usdBalance = (currentUsdBalance + convertedAmount).toFixed(10);
           console.log(`✅ Gems to USD: ${convertAmount} Gems → $${convertedAmount.toFixed(4)} USD`);
         } else if (convertTo === 'TON') {
-          // Fixed conversion: 10,000,000 Gems = 1 TON
+          // Fixed conversion: 1,000,000 Gems = 1 TON
           const { convertGemsToTon, GEMS_PER_TON } = await import('./tonPriceService');
           convertedAmount = await convertGemsToTon(convertAmount);
           const currentTonBalance = parseFloat(user.tonBalance || '0');
@@ -7954,7 +7954,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Fixed conversion: 10,000,000 Gems = 1 TON
+      // Fixed conversion: 1,000,000 Gems = 1 TON
       const { convertGemsToTon, GEMS_PER_TON } = await import('./tonPriceService');
       const tonAmount = await convertGemsToTon(convertAmount);
 
@@ -8230,7 +8230,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const feeInPow = parseInt(walletChangeFee);
 
         const currentBalance = parseFloat(currentUser.balance || '0');
-        const currentBalancePow = currentBalance < 1 ? Math.floor(currentBalance * 10000000) : Math.floor(currentBalance);
+        const currentBalancePow = currentBalance < 1 ? Math.floor(currentBalance * 1_000_000) : Math.floor(currentBalance);
 
         if (currentBalancePow < feeInPow) {
           return res.status(400).json({
@@ -8359,7 +8359,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const feeInPow = parseInt(walletChangeFee);
 
         const currentBalance = parseFloat(currentUser.balance || '0');
-        const currentBalancePow = currentBalance < 1 ? Math.floor(currentBalance * 10000000) : Math.floor(currentBalance);
+        const currentBalancePow = currentBalance < 1 ? Math.floor(currentBalance * 1_000_000) : Math.floor(currentBalance);
 
         if (currentBalancePow < feeInPow) {
           return res.status(400).json({
@@ -10237,7 +10237,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           // Validate against the user's GEM balance (user.balance)
           const rawAxnBalance = parseFloat(user.balance || '0');
-          const currentAxnBalance = rawAxnBalance < 1 ? Math.round(rawAxnBalance * 10_000_000) : Math.round(rawAxnBalance);
+          const currentAxnBalance = rawAxnBalance < 1 ? Math.round(rawAxnBalance * 1_000_000) : Math.round(rawAxnBalance);
           if (currentAxnBalance < axnAmountInput) {
             throw new Error(`Insufficient GEM balance. You have ${currentAxnBalance.toLocaleString()} GEM.`);
           }
@@ -12355,7 +12355,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/missions/daily-checkin/claim - Claim daily check-in reward
   // Daily Bonus Gems. Once Day 7 is reached, keep granting the Day 7 reward
   // until a calendar day is missed and the streak restarts at Day 1.
-  const CHECKIN_REWARDS = [50, 60, 75, 100, 125, 150, 200];
+  const CHECKIN_REWARDS = [20, 30, 40, 50, 60, 70, 80];
   // Daily Check-In is once per IST calendar day. Older releases stored the
   // 12-hour AM/PM reset key, so normalize both formats when reading history.
   const getCheckinDayKey = (date = new Date()): string => {

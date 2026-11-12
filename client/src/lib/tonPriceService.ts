@@ -53,9 +53,9 @@ export function calculateConversions(tonPriceUSD: number) {
   };
 }
 
-export const GEMS_PER_TON = 10_000_000;
+export const GEMS_PER_TON = 1_000_000;
 
-// GEM -> TON conversion at the fixed 10,000,000 GEM = 1 TON rate.
+// GEM -> TON conversion at the fixed 1,000,000 GEM = 1 TON rate.
 export function gemsToTon(gems: number, _tonPriceUSD: number): number {
   return (Number(gems) || 0) / GEMS_PER_TON;
 }

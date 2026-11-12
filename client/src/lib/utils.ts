@@ -91,7 +91,7 @@ export function formatTaskReward(value: string | number, includeSymbol: boolean 
 
 /**
  * Convert GEM to USD
- * 10,000,000 GEM = 1 TON (approx based on live price)
+ * 1,000,000 GEM = 1 TON (fixed rate)
  */
 export function formatSWAGtoUSD(powAmount: number | string): string {
   const usd = powToUSD(powAmount);

@@ -62,7 +62,7 @@ const Header = forwardRef<HTMLDivElement, HeaderProps>(
   const hasConfirmedGoldBalance = user?.balance !== undefined && user?.balance !== null;
   const rawGoldBalance = hasConfirmedGoldBalance ? parseFloat(String(user.balance)) : null;
   const goldBalance = rawGoldBalance === null ? null : rawGoldBalance < 1
-    ? Math.round(rawGoldBalance * 10_000_000)
+    ? Math.round(rawGoldBalance * 1_000_000)
     : Math.round(rawGoldBalance);
 
     const tonBalance = user?.tonBalance === undefined || user?.tonBalance === null

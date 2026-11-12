@@ -8,15 +8,15 @@
  * Exports used by routes.ts:
  *   getLiveTonPriceUSD() → { price, source }
  *   convertGemsToTon(gemsAmount) → tonAmount
- *   gemsPerTon() → number of Gems per 1 TON (Fixed 10M)
+ *   gemsPerTon() → number of Gems per 1 TON (Fixed 1M)
  * 
  * Fixed constants:
- *   10,000,000 Gems = 1 TON (GEMS_PER_TON)
+ *   1,000,000 Gems = 1 TON (GEMS_PER_TON)
  */
 
 // Gems to USDT is fixed: 100,000 Gems = 1 USDT
 export const GEMS_PER_USD = 100_000;
-export const GEMS_PER_TON = 10_000_000;
+export const GEMS_PER_TON = 1_000_000;
 
 interface PriceResult {
   price: number;
@@ -135,7 +135,7 @@ export async function getLiveTonPriceUSD(): Promise<PriceResult> {
   throw new Error('Live TON price unavailable from CoinGecko, TonAPI, and Binance');
 }
 
-/** Converts Gems to TON at the fixed rate of 10,000,000 Gems per TON. */
+/** Converts Gems to TON at the fixed rate of 1,000,000 Gems per TON. */
 export async function convertGemsToTon(gemsAmount: number): Promise<number> {
   return gemsAmount / GEMS_PER_TON;
 }

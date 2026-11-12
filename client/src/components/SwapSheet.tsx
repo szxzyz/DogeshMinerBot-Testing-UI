@@ -39,7 +39,7 @@ export default function SwapSheet({
 
   // GEM to USDT is fixed: 100,000 GEM = 1 USD
   const receiveUSDT = clampedAmount / GEMS_PER_USD;
-  // GEM to TON is fixed: 10,000,000 GEM = 1 TON
+  // GEM to TON is fixed: 1,000,000 GEM = 1 TON
   const receiveTON = clampedAmount / GEMS_PER_TON;
   const receiveDisplay =
     receiveCurrency === "TON"
@@ -202,7 +202,7 @@ export default function SwapSheet({
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
               <span style={{ fontSize: 11, color: textMuted }}>
                 {receiveCurrency === "TON" ? (
-                  <>10,000,000 <img src="/assets/gems-icon.svg" style={{ width: 10, height: 10, display: 'inline-block' }} /> = 1 TON</>
+                  <>1,000,000 <img src="/assets/gems-icon.svg" style={{ width: 10, height: 10, display: 'inline-block' }} /> = 1 TON</>
                 ) : (
                   <>100,000 <img src="/assets/gems-icon.svg" style={{ width: 10, height: 10, display: 'inline-block' }} /> = $1.00</>
                 )}

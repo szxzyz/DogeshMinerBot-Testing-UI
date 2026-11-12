@@ -8,7 +8,7 @@ import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerific
 import { showAdgramAd } from "@/lib/showAd";
 
 // 7-day streak rewards (GEM) — mirrors server CHECKIN_REWARDS
-export const CHECKIN_REWARDS = [50, 60, 75, 100, 125, 150, 200];
+export const CHECKIN_REWARDS = [20, 30, 40, 50, 60, 70, 80];
 
 interface DailyCheckinSheetProps {
   open: boolean;

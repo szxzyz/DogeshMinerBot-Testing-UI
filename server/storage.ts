@@ -1873,7 +1873,7 @@ export class DatabaseStorage implements IStorage {
             if (!lockedUser) throw new Error('User not found inside transaction');
 
             const rawBal = parseFloat(lockedUser.balance || '0');
-            const currentGemsBalance = rawBal < 1 ? Math.round(rawBal * 10_000_000) : Math.round(rawBal);
+            const currentGemsBalance = rawBal < 1 ? Math.round(rawBal * 1_000_000) : Math.round(rawBal);
 
             if (currentGemsBalance < axnAmountRaw!) {
               throw new Error(
@@ -4057,7 +4057,7 @@ export class DatabaseStorage implements IStorage {
             .map(task => ({
         ...task,
         isAdminTask: true,
-        rewardSWAG: Math.round(parseFloat(task.costPerClick || '0.0001750') * 10000000),
+        rewardSWAG: Math.round(parseFloat(task.costPerClick || '0.0001750') * 1_000_000),
       }));
   }
 
