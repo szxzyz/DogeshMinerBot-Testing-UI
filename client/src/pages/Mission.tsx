@@ -19,11 +19,13 @@ export default function Mission() {
       <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white space-y-4">
         <DailyCheckinCard />
         <BalanceSection />
-        <AdWatchingSection
-          user={user}
-          sectionTitle="Golden ad"
-          subtitle="Watch ads to earn gold and boost your income."
-        />
+        <div id="earn-options" style={{ scrollMarginTop: 16 }}>
+          <AdWatchingSection
+            user={user}
+            sectionTitle="Golden ad"
+            subtitle="Watch ads to earn gold and boost your income."
+          />
+        </div>
         <section style={{ marginBottom: 14 }} aria-label="Promo code">
           <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '0.12em', textTransform: 'uppercase', paddingLeft: 4 }}>
             Promo Code
