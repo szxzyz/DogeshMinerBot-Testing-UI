@@ -7258,7 +7258,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const parsedFeePercent = Number.parseFloat(setting('withdrawal_fee_ton', 'withdrawalFeeTON', '9'));
       const feePercent = Number.isFinite(parsedFeePercent) ? Math.max(0, Math.min(100, parsedFeePercent)) : 9;
 
-      const { getLiveTonPriceUSD } = await import('./tonPriceService');
+      const { getLiveTonPriceUSD, GEMS_PER_TON } = await import('./tonPriceService');
       const { price: withdrawalTonPrice, source: withdrawalPriceSource } = await getLiveTonPriceUSD();
       if (withdrawalPriceSource.includes('(stale)') || !Number.isFinite(withdrawalTonPrice) || withdrawalTonPrice <= 0) {
         throw new Error('Live TON price is temporarily unavailable. Please try again in a few seconds.');
@@ -7335,7 +7335,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
 
-        const usdValue = gold / 100_000;
+        // Withdrawals follow the app's fixed GEM → TON rate. Use the live TON
+        // quote only to populate the existing USD accounting fields.
+        const usdValue = (gold / GEMS_PER_TON) * withdrawalTonPrice;
         const fee = usdValue * (feePercent / 100);
         const netAmount = usdValue - fee;
         const tonAmount = netAmount / withdrawalTonPrice;

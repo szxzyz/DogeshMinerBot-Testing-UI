@@ -54,8 +54,8 @@ export default function DailyCheckinCard() {
             color: claimed ? "rgba(255,255,255,0.3)" : "#fff",
             border: "none", width: 92, height: 38, borderRadius: 12, padding: 0, fontSize: 12, fontWeight: 800,
             flexShrink: 0, letterSpacing: "0.03em", whiteSpace: "nowrap", boxShadow: claimed ? "none" : "0 2px 12px rgba(37,99,235,0.4)",
-            display: "flex", alignItems: "center", justifyContent: "center", textTransform: "lowercase",
-          }}>{claimed ? "claimed" : "claim"}</span>
+            display: "flex", alignItems: "center", justifyContent: "center",
+          }}>{claimed ? "Claimed" : "Claim"}</span>
         </button>
       </section>
       <DailyCheckinSheet

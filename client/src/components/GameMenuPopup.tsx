@@ -251,6 +251,19 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                 </div>
               </button>
 
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => { onClose(); setLocation("/admin"); }}
+                  className="w-full flex items-center gap-3 bg-white/5 rounded-2xl p-4 hover:bg-white/10 transition-all active:scale-[0.99]"
+                >
+                  <div className="flex items-center gap-3">
+                    <Coins className="w-5 h-5 text-emerald-400" />
+                    <span className="text-white font-bold text-sm">Profit</span>
+                  </div>
+                </button>
+              )}
+
               <button onClick={() => setView("stats")} className="w-full flex items-center gap-3 bg-white/5 rounded-2xl p-4 hover:bg-white/10 transition-all active:scale-[0.99]">
                 <div className="flex items-center gap-3"><RiBarChartFill className="w-5 h-5 text-blue-400" /><span className="text-white font-bold text-sm">Project Statistics</span></div>
               </button>

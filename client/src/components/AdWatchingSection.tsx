@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, memo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { FiZap } from "react-icons/fi";
+import { AdsIcon } from "@/components/BottomNav";
 import { showNotification } from "@/components/AppNotification";
 import { useAdSession } from "@/hooks/useAdSession";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -19,10 +19,10 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 1, adType: "adsgram", title: "AdsGram", accentColor: "#2563eb", image: "/adsgram-logo.jpg" },
-  { id: 2, adType: "monetag", title: "MonetaG", accentColor: "#3b82f6", image: "/monetag-logo.jpg" },
-  { id: 3, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6", image: "/gigapub-logo.jpg" },
-  { id: 4, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", image: "/usl-logo.jpg" },
+  { id: 1, adType: "adsgram", title: "AdsGram", accentColor: "#2563eb" },
+  { id: 2, adType: "monetag", title: "MonetaG", accentColor: "#3b82f6" },
+  { id: 3, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6" },
+  { id: 4, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6" },
 ];
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle }: AdWatchingSectionProps) {
@@ -334,11 +334,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     overflow: "hidden", background: `${card.accentColor}18`,
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
-                    {card.image
-                      ? <img src={card.image} alt={card.title} loading="lazy" decoding="async"
-                          style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                      : <FiZap size={20} color={card.accentColor} />
-                    }
+                    <AdsIcon active={false} c={card.accentColor} />
                   </div>
 
                   <div style={{ flex: 1, minWidth: 0 }}>

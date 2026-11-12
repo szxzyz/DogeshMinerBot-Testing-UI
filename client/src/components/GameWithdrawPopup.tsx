@@ -5,6 +5,7 @@ import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { showNotification } from '@/components/AppNotification';
+import { GEMS_PER_TON } from '@/lib/tonPriceService';
 
 type Props = { open: boolean; onClose: () => void; userBalance: number };
 
@@ -64,10 +65,11 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
   });
 
   const value = Number(amount || 0);
-  const netUsd = (value / 100000) * (1 - feePercent / 100);
-  // The server obtains the authoritative TON market quote during submission.
-  // A failed UI-only quote request must not leave this button permanently disabled.
-  const canSubmit = !secondaryAccountBlocked && eligibility?.canWithdraw === true && Boolean(address) && Number.isInteger(value) && value >= minimum && value <= userBalance && !withdrawal.isPending;
+  const netTon = (value / GEMS_PER_TON) * (1 - feePercent / 100);
+  // Eligibility is ultimately enforced by the server. Don't silently disable
+  // the submit action for incomplete ad/task/invite progress: let the user tap
+  // and receive the exact server-side reason instead.
+  const canSubmit = !secondaryAccountBlocked && Boolean(address) && Number.isInteger(value) && value >= minimum && value <= userBalance && !withdrawal.isPending;
   const handleMax = () => setAmount(String(Math.floor(userBalance)));
   const openWallet = async () => {
     try {
@@ -138,7 +140,7 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
                 <div className="h-px bg-white/5" />
                 <div className="flex justify-between items-center"><span className="text-white/50 text-xs font-semibold">Min. Withdrawal</span><span className="text-white text-xs font-bold">{minimum.toLocaleString()} GEM</span></div>
                 <div className="h-px bg-white/5" />
-                <div className="flex justify-between items-center"><span className="text-white/50 text-xs font-semibold">You Receive</span><span className="text-white text-sm font-black tabular-nums">{value > 0 ? `$${netUsd.toFixed(3)} USD` : '—'}</span></div>
+                <div className="flex justify-between items-center"><span className="text-white/50 text-xs font-semibold">You Receive</span><span className="text-white text-sm font-black tabular-nums">{value > 0 ? `${netTon.toFixed(6)} TON` : '—'}</span></div>
               </div>
               <div className="bg-white/5 rounded-xl px-4 py-3 space-y-2 text-[11px]">
                 <p className="text-white/70 font-black uppercase tracking-wider">Withdrawal requirements</p>
@@ -154,6 +156,11 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
                 )}
                 {!eligibilityLoading && !eligibility && <p className="text-red-300">Could not check withdrawal requirements. Reopen this window to retry.</p>}
               </div>
+              {!eligibilityLoading && eligibility?.canWithdraw === false && (
+                <p role="status" className="text-amber-200/80 text-[11px] leading-relaxed">
+                  Some withdrawal requirements are still incomplete. You can submit to see the exact next step; server checks remain in place.
+                </p>
+              )}
               <button onClick={() => withdrawal.mutate()} disabled={!canSubmit} className="w-full h-11 bg-[#007AFF] hover:bg-[#0066D6] text-white rounded-xl font-black text-sm uppercase tracking-widest transition-all active:scale-[0.98] disabled:opacity-50 border-0 flex items-center justify-center gap-2">
                 {withdrawal.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Withdraw GEM'}
               </button>
