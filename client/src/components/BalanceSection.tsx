@@ -36,19 +36,17 @@ export default function BalanceSection() {
   return (
     <>
       <section aria-label="Gems balance" style={{ marginBottom: 0 }}>
-        <div style={{ marginBottom: 12, textAlign: 'left' }}>
-          <h2 style={{ margin: 0, color: '#fff', fontSize: 15, fontWeight: 900, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-            Gems balance
-          </h2>
-        </div>
-
         <div
           style={{
-            width: '100%', boxSizing: 'border-box', overflow: 'hidden', padding: 12,
+            position: 'relative', width: '100%', boxSizing: 'border-box', overflow: 'hidden', padding: 12,
             color: '#f7f7f9', background: adSectionCardBackground, borderRadius: 16,
             boxShadow: '0 8px 22px rgba(0,0,0,0.25)',
           }}
         >
+          <h2 style={{ margin: '0 0 10px', color: '#fff', fontSize: 13, fontWeight: 700, letterSpacing: '0.04em' }}>
+            Gems balance
+          </h2>
+
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 42 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
               <img src="/assets/gem-icon.png" alt="GEM" style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }} />
