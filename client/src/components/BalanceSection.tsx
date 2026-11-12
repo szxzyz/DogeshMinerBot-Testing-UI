@@ -4,7 +4,7 @@ import { ArrowUp } from 'lucide-react';
 import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import { GEMS_PER_TON } from '@/lib/tonPriceService';
 
-const adSectionCardBackground = 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)';
+const adSectionCardBackground = '#17181d';
 
 function numericValue(...values: unknown[]): number {
   for (const value of values) {
@@ -38,9 +38,8 @@ export default function BalanceSection() {
       <section aria-label="Gems balance" style={{ marginBottom: 0 }}>
         <div
           style={{
-            position: 'relative', width: '100%', boxSizing: 'border-box', overflow: 'hidden', padding: 12,
-            color: '#f7f7f9', background: adSectionCardBackground, borderRadius: 16,
-            boxShadow: '0 8px 22px rgba(0,0,0,0.25)',
+            position: 'relative', width: '100%', boxSizing: 'border-box', overflow: 'hidden', padding: 10,
+            color: '#f7f7f9', background: adSectionCardBackground, borderRadius: 12,
           }}
         >
           <h2 style={{ margin: '0 0 10px', color: '#fff', fontSize: 13, fontWeight: 700, letterSpacing: '0.04em' }}>
