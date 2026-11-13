@@ -22,7 +22,7 @@ export default function GiveawaysSection() {
         onClick={openTasks}
         aria-label="TON Giveaway. Up to 10 TON every week for 10 winners. Get tickets for tasks."
         style={{
-          position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', width: '100%', minHeight: 172,
+          position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', width: '100%', height: 172, minHeight: 172,
           boxSizing: 'border-box', marginBottom: 12, padding: '20px 18px', border: '1px solid rgba(255,255,255,0.035)',
           borderRadius: 24, background: SURFACE, boxShadow: '0 9px 24px rgba(0,0,0,0.23)', color: '#fff', textAlign: 'left', cursor: 'pointer',
         }}
@@ -60,19 +60,19 @@ export default function GiveawaysSection() {
         onClick={() => setLocation('/leaderboard?contest=ref')}
         aria-label="Open Referral Contest"
         style={{
-          position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 16, width: '100%', minHeight: 138,
-          boxSizing: 'border-box', padding: '17px 18px', border: '1px solid rgba(255,255,255,0.035)', borderRadius: 24,
+          position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', width: '100%', height: 172, minHeight: 172,
+          boxSizing: 'border-box', padding: '14px 18px', border: '1px solid rgba(255,255,255,0.035)', borderRadius: 24,
           background: SURFACE, boxShadow: '0 9px 24px rgba(0,0,0,0.23)', color: '#fff', textAlign: 'left', cursor: 'pointer',
         }}
       >
-        <span aria-hidden="true" style={{ width: 84, height: 84, flex: '0 0 84px', borderRadius: 24, display: 'grid', placeItems: 'center', background: 'radial-gradient(circle at 50% 35%, rgba(249,190,62,0.23), rgba(249,190,62,0.04) 70%)', color: '#f2b93e', filter: 'drop-shadow(0 5px 14px rgba(238,165,35,0.22))' }}>
-          <Trophy size={66} strokeWidth={1.8} fill="rgba(250,187,55,0.16)" />
+        <span aria-hidden="true" style={{ width: 62, height: 62, flex: '0 0 62px', marginBottom: 3, borderRadius: 20, display: 'grid', placeItems: 'center', background: 'radial-gradient(circle at 50% 35%, rgba(249,190,62,0.23), rgba(249,190,62,0.04) 70%)', color: '#f2b93e', filter: 'drop-shadow(0 5px 14px rgba(238,165,35,0.22))' }}>
+          <Trophy size={56} strokeWidth={1.8} fill="rgba(250,187,55,0.16)" />
         </span>
-        <span style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minWidth: 0, flex: 1 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 7, color: '#f4c860', fontSize: 11, fontWeight: 800 }}><Users size={13} aria-hidden="true" />REFERRAL CONTEST</span>
-          <span style={{ color: '#fff', fontSize: 20, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.035em' }}>Invite friends and share <span style={{ color: '#f3ca59' }}>up to 10 TON</span> every week.</span>
+        <span style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minWidth: 0, width: '100%' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 5, color: '#f4c860', fontSize: 11, fontWeight: 800 }}><Users size={13} aria-hidden="true" />REFERRAL CONTEST</span>
+          <span style={{ color: '#fff', fontSize: 13, lineHeight: 1.3, fontWeight: 600 }}>Invite friends and share <b style={{ color: '#f3ca59', fontWeight: 800 }}>up to 10 TON</b> every week.</span>
         </span>
-        <span style={{ display: 'grid', placeItems: 'center', width: 30, height: 30, flex: '0 0 30px', borderRadius: '50%', background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.62)' }}><ArrowUpRight size={16} aria-hidden="true" /></span>
+        <span style={{ position: 'absolute', right: 14, top: 14, display: 'grid', placeItems: 'center', width: 30, height: 30, borderRadius: '50%', background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.62)' }}><ArrowUpRight size={16} aria-hidden="true" /></span>
       </button>
     </section>
   );
