@@ -6,7 +6,8 @@ const DIM = "rgba(255,255,255,0.38)";
 
 const HomeIcon = ({ active, c }: { active: boolean; c: string }) => (
   <svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="m3.5 10.5 8.5-7 8.5 7V20a1 1 0 0 1-1 1h-5.3v-6.2H9.8V21H4.5a1 1 0 0 1-1-1v-9.5Z" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="m3.5 10.8 8.5-7 8.5 7v9.4a1 1 0 0 1-1 1h-5.1v-5.6h-4.8v5.6H4.5a1 1 0 0 1-1-1v-9.4Z" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="m12 7.2.7 1.5 1.7.3-1.2 1.1.3 1.6-1.5-.8-1.5.8.3-1.6-1.2-1.1 1.7-.3L12 7.2Z" fill={c} stroke={c} strokeWidth="0.7" strokeLinejoin="round" />
   </svg>
 );
 
