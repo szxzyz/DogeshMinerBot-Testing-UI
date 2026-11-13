@@ -11,6 +11,7 @@ import { useAdmin } from '@/hooks/useAdmin';
 import { useSupportLink } from '@/hooks/useSupportLink';
 import { useLocation } from 'wouter';
 import { useLanguage } from '@/hooks/useLanguage';
+import BalanceSection from '@/components/BalanceSection';
 
 type AccountMenuView = 'transactions' | 'stats' | 'faq' | 'legal' | 'language';
 const ACCOUNT_CARD_BACKGROUND = 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)';
@@ -95,6 +96,9 @@ export default function Account() {
             </div>
           </div>
         </section>
+        <div className="mb-3">
+          <BalanceSection />
+        </div>
 
         <section className="space-y-2 mb-3" aria-label="Account actions">
           {menuActions.map(({ label, icon, action }) => (

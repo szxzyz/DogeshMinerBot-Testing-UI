@@ -46,7 +46,7 @@ export default function DailyCheckinCard() {
           <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
             <span style={{ color: "#fff", fontSize: 15, fontWeight: 800 }}>Daily Check-In</span>
             <span style={{ color: "rgba(255,255,255,0.45)", fontSize: 11, fontWeight: 600, lineHeight: 1.25 }}>
-              Day {dayNumber} of 7 - {claimed ? "Claimed today" : "The reward is waiting"}
+              Day {dayNumber} of 7 - {claimed ? "Claimed today" : "the reward is waiting"}
             </span>
           </span>
           <span style={{
