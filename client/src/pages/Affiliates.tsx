@@ -125,53 +125,55 @@ export default function Affiliates() {
   return (
     <Layout>
       <main className="friends-page max-w-md mx-auto min-h-full px-4 pt-2 bg-black pb-24 text-white">
-        <header style={{ margin: '0 4px 18px' }}>
+        <header style={{ margin: '0 4px 14px' }}>
           <h1 style={{ margin: 0, color: '#fff', fontSize: 27, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>FRIENDS</h1>
           <p style={{ margin: '7px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 15, lineHeight: 1.25 }}>Invited: {totalFriends.toLocaleString()}</p>
         </header>
 
-        <section aria-label="Your referral reward" style={{ padding: '21px 18px 17px', marginBottom: 15, borderRadius: 27, overflow: 'hidden', background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.04)', boxShadow: '0 9px 24px rgba(0,0,0,0.23)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <div style={{ color: 'rgba(255,255,255,0.42)', fontSize: 15, lineHeight: 1, fontWeight: 850, letterSpacing: '0.08em' }}>YOUR REWARD</div>
-            <img src="/assets/gem-icon.png" alt="" style={{ width: 70, height: 62, objectFit: 'contain', filter: 'drop-shadow(0 5px 7px rgba(0,0,0,0.25))' }} />
+        <section aria-label="Your referral reward" style={{ minHeight: 172, boxSizing: 'border-box', padding: '13px 14px 11px', marginBottom: 12, borderRadius: 27, overflow: 'hidden', background: 'radial-gradient(circle at 94% 10%, rgba(238,104,39,0.15), rgba(238,104,39,0.025) 16%, transparent 27%), var(--giveaway-card-surface)', border: '1px solid rgba(255,255,255,0.035)', boxShadow: '0 10px 26px rgba(0,0,0,0.24)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 6 }}>
+            <div>
+              <div style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, lineHeight: 1, fontWeight: 800, letterSpacing: '0.06em' }}>YOUR REWARD</div>
+              <div style={{ marginTop: 4, color: '#fff', fontSize: 31, lineHeight: 0.98, fontWeight: 950, letterSpacing: '-0.035em' }}>{commissionPercent}%</div>
+            </div>
+            <img src="/assets/gem-icon.png" alt="" style={{ width: 46, height: 40, objectFit: 'contain', filter: 'drop-shadow(0 5px 7px rgba(0,0,0,0.25))' }} />
           </div>
-          <div style={{ marginTop: -2, color: '#fff', fontSize: 52, lineHeight: 0.98, fontWeight: 950, letterSpacing: '-0.04em' }}>{commissionPercent}%</div>
-          <p style={{ margin: '17px 0 16px', color: 'rgba(255,255,255,0.78)', fontSize: 15, lineHeight: 1.48 }}>
-            You earn {commissionPercent}% of the eligible rewards your active friends earn. Your friends keep their rewards too.
+          <p style={{ margin: '0 0 7px', color: 'rgba(230,232,241,0.58)', fontSize: 11, lineHeight: 1.32, fontWeight: 500 }}>
+            You earn {commissionPercent}% from eligible rewards your active friends earn—they keep their rewards too.
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 7 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
             {([['7 days', sumChart(weekEarnings)], ['30 days', sumChart(monthEarnings)], ['All time', totalEarned]] as const).map(([label, value]) => (
-              <div key={label} style={{ minWidth: 0, minHeight: 72, boxSizing: 'border-box', padding: '12px 11px', borderRadius: 18, background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.045)' }}>
-                <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>{label}</div>
-                <div style={{ marginTop: 9, color: '#fff', fontSize: 20, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{formatLargeSWAG(value, false)}</div>
+              <div key={label} style={{ minWidth: 0, minHeight: 46, boxSizing: 'border-box', padding: '7px 8px', borderRadius: 13, background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.045)' }}>
+                <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap' }}>{label}</div>
+                <div style={{ marginTop: 5, color: '#fff', fontSize: 14, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{formatLargeSWAG(value, false)}</div>
               </div>
             ))}
           </div>
-          <div style={{ height: 1, margin: '14px 0 12px', background: 'rgba(255,255,255,0.08)' }} />
+          <div style={{ height: 1, margin: '7px 0 6px', background: 'rgba(255,255,255,0.08)' }} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <div>
-              <div style={{ color: 'rgba(255,255,255,0.48)', fontSize: 13, fontWeight: 650 }}>Ready to collect</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, color: '#f4cb48', fontSize: 22, lineHeight: 1, fontWeight: 950 }}><img src="/assets/gem-icon.png" alt="" style={{ width: 26, height: 24, objectFit: 'contain' }} />{formatReward(readyToCollect)}</div>
+              <div style={{ color: 'rgba(230,232,241,0.58)', fontSize: 11, fontWeight: 650 }}>Ready to collect</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 3, color: '#f4cb48', fontSize: 17, lineHeight: 1, fontWeight: 950 }}><img src="/assets/gem-icon.png" alt="" style={{ width: 19, height: 18, objectFit: 'contain' }} />{formatReward(readyToCollect)}</div>
             </div>
-            <button type="button" disabled={readyToCollect <= 0} aria-label="Claim referral rewards" style={{ minWidth: 115, height: 52, border: 0, borderRadius: 28, background: 'rgba(126,130,147,0.54)', color: 'rgba(255,255,255,0.58)', fontSize: 17, fontWeight: 850, cursor: 'not-allowed' }}>Claim</button>
+            <button type="button" disabled={readyToCollect <= 0} aria-label="Claim referral rewards" style={{ minWidth: 86, height: 36, border: 0, borderRadius: 20, background: 'rgba(126,130,147,0.54)', color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 850, cursor: 'not-allowed' }}>Claim</button>
           </div>
         </section>
 
-        <div style={{ display: 'flex', alignItems: 'stretch', gap: 9, marginBottom: 24 }}>
-          <button type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} className="active:scale-[0.99] transition-transform disabled:opacity-50" style={{ flex: 1, height: 60, border: 0, borderRadius: 22, background: '#f0eff6', color: '#171820', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer' }}>
+        <div style={{ display: 'flex', alignItems: 'stretch', gap: 8, marginBottom: 18 }}>
+          <button type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} className="active:scale-[0.99] transition-transform disabled:opacity-50" style={{ flex: 1, height: 52, border: 0, borderRadius: 20, background: '#f0eff6', color: '#171820', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
             <UserRoundPlus size={20} strokeWidth={2.3} /><span style={{ fontSize: 18, fontWeight: 950, letterSpacing: '-0.025em' }}>{isSharing ? 'OPENING…' : 'INVITE A FRIEND'}</span>
           </button>
-          <button type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" className="active:scale-95 transition-transform disabled:opacity-50" style={{ width: 62, height: 60, flexShrink: 0, border: '2px solid rgba(255,255,255,0.55)', borderRadius: 21, background: '#111216', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}><Copy size={22} /></button>
+          <button type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" className="active:scale-95 transition-transform disabled:opacity-50" style={{ width: 54, height: 52, flexShrink: 0, border: '2px solid rgba(255,255,255,0.55)', borderRadius: 19, background: '#111216', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}><Copy size={20} /></button>
         </div>
 
-        <section aria-label="Bonuses for each friend" style={{ marginBottom: 25 }}>
-          <h2 style={{ margin: '0 4px 13px', color: '#fff', fontSize: 23, lineHeight: 1.1, fontWeight: 950, letterSpacing: '-0.035em' }}>BONUSES FOR EACH FRIEND</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8 }}>
+        <section aria-label="Bonuses for each friend" style={{ marginBottom: 18 }}>
+          <h2 style={{ margin: '0 4px 10px', color: '#fff', fontSize: 24, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em' }}>BONUSES FOR EACH FRIEND</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 7 }}>
             {([['🎡', '+1', 'spin'], ['🎟️', '+1', 'ticket'], ['🗝️', '+0.1', 'key'], ['🛡️', '+0.01', 'raid pass']] as const).map(([icon, amount, label]) => (
-              <div key={label} style={{ minWidth: 0, minHeight: 105, boxSizing: 'border-box', padding: '12px 5px 10px', borderRadius: 20, background: FRIENDS_CARD_BACKGROUND, textAlign: 'center' }}>
-                <div style={{ height: 38, fontSize: 28, lineHeight: 1.2 }}>{icon}</div>
-                <div style={{ marginTop: 4, color: '#fff', fontSize: 17, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}>{amount}</div>
-                <div style={{ marginTop: 4, color: 'rgba(255,255,255,0.45)', fontSize: 11, lineHeight: 1.1, whiteSpace: 'nowrap' }}>{label}</div>
+              <div key={label} style={{ minWidth: 0, minHeight: 88, boxSizing: 'border-box', padding: '8px 4px 7px', borderRadius: 18, background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.035)', textAlign: 'center' }}>
+                <div style={{ height: 31, fontSize: 24, lineHeight: 1.2 }}>{icon}</div>
+                <div style={{ marginTop: 3, color: '#fff', fontSize: 15, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}>{amount}</div>
+                <div style={{ marginTop: 4, color: 'rgba(255,255,255,0.45)', fontSize: 10, lineHeight: 1.1, whiteSpace: 'nowrap' }}>{label}</div>
               </div>
             ))}
           </div>
