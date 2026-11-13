@@ -124,13 +124,13 @@ export default function Affiliates() {
 
   return (
     <Layout>
-      <main className="friends-page max-w-md mx-auto min-h-full px-4 pt-5 bg-black pb-[108px] text-white">
+      <main className="friends-page max-w-md mx-auto min-h-full px-4 pt-2 bg-black pb-24 text-white">
         <header style={{ margin: '0 4px 18px' }}>
-          <h1 style={{ margin: 0, color: '#fff', fontSize: 44, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.025em', fontFamily: '"Roboto Condensed", "Arial Narrow", sans-serif' }}>FRIENDS</h1>
+          <h1 style={{ margin: 0, color: '#fff', fontSize: 27, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>FRIENDS</h1>
           <p style={{ margin: '7px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 15, lineHeight: 1.25 }}>Invited: {totalFriends.toLocaleString()}</p>
         </header>
 
-        <section aria-label="Your referral reward" style={{ padding: '21px 18px 17px', marginBottom: 15, borderRadius: 27, overflow: 'hidden', background: 'linear-gradient(145deg, #302b48 0%, #282631 55%, #24252d 100%)', border: '1px solid rgba(157,129,255,0.52)', boxShadow: '0 12px 28px rgba(0,0,0,0.26)' }}>
+        <section aria-label="Your referral reward" style={{ padding: '21px 18px 17px', marginBottom: 15, borderRadius: 27, overflow: 'hidden', background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.04)', boxShadow: '0 9px 24px rgba(0,0,0,0.23)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <div style={{ color: 'rgba(255,255,255,0.42)', fontSize: 15, lineHeight: 1, fontWeight: 850, letterSpacing: '0.08em' }}>YOUR REWARD</div>
             <img src="/assets/gem-icon.png" alt="" style={{ width: 70, height: 62, objectFit: 'contain', filter: 'drop-shadow(0 5px 7px rgba(0,0,0,0.25))' }} />
@@ -141,7 +141,7 @@ export default function Affiliates() {
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 7 }}>
             {([['7 days', sumChart(weekEarnings)], ['30 days', sumChart(monthEarnings)], ['All time', totalEarned]] as const).map(([label, value]) => (
-              <div key={label} style={{ minWidth: 0, minHeight: 72, boxSizing: 'border-box', padding: '12px 11px', borderRadius: 18, background: 'rgba(13,14,19,0.58)' }}>
+              <div key={label} style={{ minWidth: 0, minHeight: 72, boxSizing: 'border-box', padding: '12px 11px', borderRadius: 18, background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.045)' }}>
                 <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>{label}</div>
                 <div style={{ marginTop: 9, color: '#fff', fontSize: 20, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{formatLargeSWAG(value, false)}</div>
               </div>
@@ -159,13 +159,13 @@ export default function Affiliates() {
 
         <div style={{ display: 'flex', alignItems: 'stretch', gap: 9, marginBottom: 24 }}>
           <button type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} className="active:scale-[0.99] transition-transform disabled:opacity-50" style={{ flex: 1, height: 60, border: 0, borderRadius: 22, background: '#f0eff6', color: '#171820', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer' }}>
-            <UserRoundPlus size={20} strokeWidth={2.3} /><span style={{ fontSize: 18, fontWeight: 950, letterSpacing: '0.02em', fontFamily: '"Roboto Condensed", "Arial Narrow", sans-serif' }}>{isSharing ? 'OPENING…' : 'INVITE A FRIEND'}</span>
+            <UserRoundPlus size={20} strokeWidth={2.3} /><span style={{ fontSize: 18, fontWeight: 950, letterSpacing: '-0.025em' }}>{isSharing ? 'OPENING…' : 'INVITE A FRIEND'}</span>
           </button>
           <button type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" className="active:scale-95 transition-transform disabled:opacity-50" style={{ width: 62, height: 60, flexShrink: 0, border: '2px solid rgba(255,255,255,0.55)', borderRadius: 21, background: '#111216', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}><Copy size={22} /></button>
         </div>
 
         <section aria-label="Bonuses for each friend" style={{ marginBottom: 25 }}>
-          <h2 style={{ margin: '0 4px 13px', color: '#fff', fontSize: 25, lineHeight: 1.08, fontWeight: 950, letterSpacing: '-0.015em', fontFamily: '"Roboto Condensed", "Arial Narrow", sans-serif' }}>BONUSES FOR EACH FRIEND</h2>
+          <h2 style={{ margin: '0 4px 13px', color: '#fff', fontSize: 23, lineHeight: 1.1, fontWeight: 950, letterSpacing: '-0.035em' }}>BONUSES FOR EACH FRIEND</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8 }}>
             {([['🎡', '+1', 'spin'], ['🎟️', '+1', 'ticket'], ['🗝️', '+0.1', 'key'], ['🛡️', '+0.01', 'raid pass']] as const).map(([icon, amount, label]) => (
               <div key={label} style={{ minWidth: 0, minHeight: 105, boxSizing: 'border-box', padding: '12px 5px 10px', borderRadius: 20, background: FRIENDS_CARD_BACKGROUND, textAlign: 'center' }}>
@@ -179,7 +179,7 @@ export default function Affiliates() {
 
         <section aria-label="Your friends">
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, margin: '0 4px 10px' }}>
-            <h2 style={{ margin: 0, color: '#fff', fontSize: 25, lineHeight: 1.1, fontWeight: 950, fontFamily: '"Roboto Condensed", "Arial Narrow", sans-serif' }}>MY FRIENDS</h2>
+            <h2 style={{ margin: 0, color: '#fff', fontSize: 23, lineHeight: 1.1, fontWeight: 950, letterSpacing: '-0.035em' }}>MY FRIENDS</h2>
             <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: 800 }}>{activeFriends.toLocaleString()} active</span>
           </div>
           <div style={{ margin: '0 0 10px', padding: 4, borderRadius: 14, background: 'rgba(255,255,255,0.06)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }} role="tablist" aria-label="Friend status filters">
