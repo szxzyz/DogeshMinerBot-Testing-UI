@@ -7,6 +7,7 @@ import { useAdSession } from "@/hooks/useAdSession";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useAdFlow } from "@/hooks/useAdFlow";
 import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
+import { Play, Tv } from "lucide-react";
 
 interface AdWatchingSectionProps {
   user: any;
@@ -53,6 +54,11 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
+  const { data: missionStatus } = useQuery<any>({ queryKey: ["/api/missions/status"], retry: false });
+  const adGoalProgress = Math.min(30, Math.max(0, Number(missionStatus?.ads30?.progress ?? user?.adsWatchedToday ?? 0)));
+  const adGoalReward = Number(missionStatus?.ads30?.reward ?? 6000);
+  const adGoalClaimed = !!missionStatus?.ads30?.claimed;
+  const adGoalReached = adGoalProgress >= 30;
 
   const watchAdMutation = useMutation({
     mutationFn: async (payload: {
@@ -86,12 +92,28 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
 
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
     },
     onError: (error: any) => {
       sessionRewardedRef.current = false;
       const message = error?.message || "Failed to claim reward";
       showNotification(message, "error");
     },
+  });
+
+  const adsGoalClaimMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/missions/ads-goal/claim", { goalType: "ads_30" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Failed to claim ad goal reward");
+      return data;
+    },
+    onSuccess: (data: any) => {
+      showNotification(data.message || `You earned ${adGoalReward.toLocaleString()} Gems!`, "success");
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
+    },
+    onError: (error: any) => showNotification(error?.message || "Failed to claim ad goal reward", "error"),
   });
 
   const showAdsgramAd = (): Promise<{ success: boolean; unavailable: boolean }> =>
@@ -270,6 +292,19 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
     runAdFlowForCard(cardId);
   };
 
+  const handleAdGoalAction = () => {
+    if (adGoalReached && !adGoalClaimed) {
+      adsGoalClaimMutation.mutate();
+      return;
+    }
+    const card = visibleCards[activeIndex] || visibleCards[0];
+    if (!card) {
+      showNotification("Ads are temporarily unavailable. Please try again shortly.", "info");
+      return;
+    }
+    runAdFlowForCard(card.id);
+  };
+
 
   const getCardWatched = (adType: string): number => {
     if (adType === "adsgram") return user?.adsWatchedToday || 0;
@@ -309,6 +344,31 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             {subtitle && <p className="m-0 mt-1 text-xs text-white/40">{subtitle}</p>}
           </div>
         )}
+
+        <div style={{ width: "100%", boxSizing: "border-box", padding: 16, marginBottom: 12, background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 24, boxShadow: "0 8px 22px rgba(0,0,0,0.2)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div style={{ width: 58, height: 58, borderRadius: 20, flexShrink: 0, background: "linear-gradient(145deg, #f6c84f, #d99816)", display: "grid", placeItems: "center", position: "relative", boxShadow: "0 7px 18px rgba(230,170,35,0.25)" }}>
+              <Tv size={31} color="#fff" strokeWidth={2.2} aria-hidden="true" />
+              <Play size={11} color="#fff" fill="#fff" strokeWidth={1.5} aria-hidden="true" style={{ position: "absolute", top: 22, left: 24 }} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ color: "#fff", fontSize: 18, fontWeight: 850, lineHeight: 1.2 }}>View 30 ads</div>
+              <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 13, lineHeight: 1.4, marginTop: 4 }}>Progress is saved until the end of the day</div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 8 }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#f4ce48", fontSize: 19, fontWeight: 950, lineHeight: 1 }}>
+                  <img src="/assets/gems-icon.svg" alt="" aria-hidden="true" style={{ width: 24, height: 24, objectFit: "contain" }} />+{adGoalReward.toLocaleString()}
+                </span>
+                <span style={{ color: "rgba(255,255,255,0.48)", fontSize: 15, fontWeight: 700, whiteSpace: "nowrap" }}>{adGoalProgress}/30</span>
+              </div>
+              <div role="progressbar" aria-label="Daily ads watched" aria-valuemin={0} aria-valuemax={30} aria-valuenow={adGoalProgress} style={{ height: 7, marginTop: 12, overflow: "hidden", borderRadius: 99, background: "rgba(255,255,255,0.16)" }}>
+                <div style={{ width: `${(adGoalProgress / 30) * 100}%`, height: "100%", borderRadius: 99, background: "#f4ce48", transition: "width 0.35s ease" }} />
+              </div>
+            </div>
+            <button type="button" onClick={handleAdGoalAction} disabled={isShowingAds || adsGoalClaimMutation.isPending || adGoalClaimed || (!adGoalReached && visibleCards.length === 0)} style={{ background: adGoalClaimed ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: adGoalClaimed ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 82, height: 44, padding: "0 13px", borderRadius: 24, fontSize: 15, fontWeight: 850, cursor: isShowingAds || adsGoalClaimMutation.isPending || adGoalClaimed ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>
+              {adsGoalClaimMutation.isPending ? "..." : adGoalClaimed ? "Done" : adGoalReached ? "Claim" : isShowingAds ? "..." : "Watch"}
+            </button>
+          </div>
+        </div>
 
         <div className="select-none" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {visibleCards.map((card, index) => {

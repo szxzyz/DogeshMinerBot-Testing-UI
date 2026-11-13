@@ -12270,9 +12270,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           reward: parseInt(getS('referral_bio_reward', '500')),
         },
         ads30: {
-          completed: ads30Mission?.completed || false,
+          completed: (user.adsWatchedToday || 0) >= 30 || !!ads30Mission?.completed,
           claimed: !!ads30Mission?.claimedAt,
-          reward: 100,
+          progress: Math.min(user.adsWatchedToday || 0, 30),
+          required: 30,
+          reward: parseInt(getS('ads_30_reward', '6000')),
         },
         ads50: {
           completed: ads50Mission?.completed || false,
@@ -12778,7 +12780,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const adsWatched = user.adsWatchedToday || 0;
       const requiredAds = goalType === 'ads_10' ? 10 : goalType === 'ads_30' ? 30 : 50;
       const settingsForAdsGoal = await db.select().from(adminSettings);
-      const reward = parseInt(settingsForAdsGoal.find((x: any) => x.settingKey === `${goalType}_reward`)?.settingValue || '100');
+      const reward = parseInt(settingsForAdsGoal.find((x: any) => x.settingKey === `${goalType}_reward`)?.settingValue || (goalType === 'ads_30' ? '6000' : '100'));
 
       if (adsWatched < requiredAds) {
         return res.status(400).json({ error: `You need to watch ${requiredAds} ads first. Currently: ${adsWatched}` });
