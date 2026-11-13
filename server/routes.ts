@@ -12200,6 +12200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const shareStoryMission = missions.find(m => m.missionType === 'share_story');
       const dailyCheckinMission = missions.find(m => m.missionType === 'daily_checkin');
+      const officialChannelCheckinMission = missions.find(m => m.missionType === 'official_channel_checkin');
       const checkForUpdatesMission = missions.find(m => m.missionType === 'check_for_updates');
       const shareReferralMission = missions.find(m => m.missionType === 'share_referral');
       const checkAnnouncementMission = missions.find(m => m.missionType === 'check_announcement');
@@ -12231,14 +12232,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           completed: dailyCheckinMission?.completed || false,
           claimed: !!dailyCheckinMission?.claimedAt,
         },
+        officialChannelCheckin: {
+          completed: officialChannelCheckinMission?.completed || false,
+          claimed: !!officialChannelCheckinMission?.claimedAt,
+          reward: 200,
+        },
         checkForUpdates: {
           completed: checkForUpdatesMission?.completed || false,
           claimed: !!checkForUpdatesMission?.claimedAt,
+          reward: 200,
         },
         shareReferral: {
           completed: shareReferralMission?.completed || false,
           claimed: !!shareReferralMission?.claimedAt,
-          reward: 10,
+          reward: 200,
         },
         checkAnnouncement: {
           completed: checkAnnouncementMission?.completed || false,
@@ -12524,6 +12531,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST /api/missions/official-channel-checkin/claim - independent daily task.
+  // This is separate from the ad-based 7-day Daily Bonus check-in above.
+  app.post('/api/missions/official-channel-checkin/claim', requireAuth, taskRateLimit, async (req: any, res) => {
+    try {
+      const userId = req.user?.user?.id;
+      if (!userId) return res.status(401).json({ error: 'User not authenticated' });
+
+      const [user] = await db.select({ telegramId: users.telegram_id }).from(users).where(eq(users.id, userId)).limit(1);
+      const telegramId = Number(user?.telegramId);
+      const channelUrl = config.telegram.channelUrl || '';
+      let channelId = config.telegram.channelId?.trim() || '';
+      if (!channelId && channelUrl) {
+        const match = channelUrl.match(/^https?:\/\/t\.me\/([^/?#]+)/i);
+        if (match && !match[1].startsWith('+') && !match[1].startsWith('joinchat')) {
+          channelId = `@${match[1].replace(/^@/, '')}`;
+        }
+      }
+      const botToken = config.bot.token || process.env.TELEGRAM_BOT_TOKEN;
+      if (!Number.isFinite(telegramId) || !channelId || !botToken) {
+        return res.status(503).json({ error: 'Official channel verification is unavailable. Please try again later.' });
+      }
+
+      // Always verify membership with Telegram; never trust client-provided claims.
+      const isMember = await verifyChannelMembership(telegramId, channelId, botToken);
+      if (!isMember) {
+        return res.status(403).json({
+          error: 'Join our official channel before claiming this reward.',
+          requiresChannelJoin: true,
+          channelUrl,
+        });
+      }
+
+      const today = getResetPeriodKey();
+      const reward = 200;
+      const claimed = await db.transaction(async (tx) => {
+        const [mission] = await tx.insert(dailyMissions).values({
+          userId,
+          missionType: 'official_channel_checkin',
+          completed: true,
+          claimedAt: new Date(),
+          resetDate: today,
+        }).onConflictDoNothing().returning({ id: dailyMissions.id });
+        if (!mission) return false;
+
+        await tx.update(users).set({
+          balance: sql`COALESCE(${users.balance}, 0) + ${reward.toString()}`,
+          updatedAt: new Date(),
+        }).where(eq(users.id, userId));
+        await tx.insert(userBalances).values({ userId, balance: reward.toString() })
+          .onConflictDoUpdate({
+            target: userBalances.userId,
+            set: { balance: sql`COALESCE(${userBalances.balance}, 0) + ${reward.toString()}`, updatedAt: new Date() },
+          });
+        await tx.insert(transactions).values({
+          userId,
+          amount: reward.toString(),
+          type: 'addition',
+          source: 'mission_official_channel_checkin',
+          description: 'Official Channel Check-in Mission Reward',
+        });
+        return true;
+      });
+
+      if (!claimed) return res.status(400).json({ error: 'Already checked in today.' });
+      return res.json({ success: true, reward, message: `You earned ${reward} Gems!` });
+    } catch (error) {
+      console.error('Error claiming official-channel check-in reward:', error);
+      return res.status(500).json({ error: 'Failed to claim check-in reward' });
+    }
+  });
+
   // POST /api/missions/check-for-updates/claim - Claim check for updates reward
   app.post('/api/missions/check-for-updates/claim', requireAuth, async (req: any, res) => {
     try {
@@ -12533,7 +12611,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const today = getResetPeriodKey();
-      const reward = 100; // 100 GEM
+      const reward = 200; // 200 GEM
 
       // Check if already claimed
       const existingMission = await db.query.dailyMissions.findFirst({
@@ -12601,7 +12679,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userId) return res.status(401).json({ error: 'User not authenticated' });
 
       const today = getResetPeriodKey();
-      const reward = 100; // 100 GEM for sharing
+      const reward = 200; // 200 GEM for sharing
 
       // Check if already claimed
       const existingMission = await db.query.dailyMissions.findFirst({

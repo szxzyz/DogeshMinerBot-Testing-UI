@@ -35,10 +35,7 @@ export default function Mission() {
           />
         </div>
         <section id="daily-task" style={{ scrollMarginTop: 18 }}>
-          <h2 style={{ margin: '0 0 3px 4px', color: '#fff', fontSize: 15, fontWeight: 800 }}>Daily Task</h2>
-          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.35)', fontSize: 12 }}>
-            Complete daily task and get rewards
-          </p>
+          <h2 style={{ margin: '0 0 4px 4px', color: '#fff', fontSize: 24, fontWeight: 950, letterSpacing: '-0.02em' }}>DAILY TASKS</h2>
           <MissionDailyRewards />
         </section>
         <StarterTasksSection />

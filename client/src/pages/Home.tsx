@@ -559,96 +559,11 @@ export default function Home() {
           <PromoCodeInput />
         </section>
 
-        {/* Daily Task: Check-In, Mystery Gift, and daily missions */}
-        <style>{`@keyframes spin-hdc { to { transform: rotate(360deg); } }`}</style>
-
-        <div style={{ marginBottom: 10 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#fff', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 0, paddingLeft: 4 }}>
-            {t('daily_task')}
-          </div>
-          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)', marginTop: 0, marginBottom: 8, paddingLeft: 4 }}>
-            {t('daily_task_hint')}
-          </div>
-
-          <div style={{ background: '#1E1E26', borderRadius: 14, overflow: 'hidden' }}>
-            {/* Daily Check-In */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 16px' }}>
-              <img
-                src="/assets/check-in.png"
-                alt={t('daily_checkin')}
-                style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }}
-              />
-              <div style={{ flex: 1 }}>
-                <div style={{ color: '#fff', fontSize: 15, fontWeight: 800 }}>{t('daily_checkin')}</div>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 7 }}>
-                  <img src="/assets/gems-icon.svg" alt="GEM" style={{ width: 20, height: 20, objectFit: 'contain' }} />
-                  <span style={{ color: '#fff', fontSize: 16, fontWeight: 900 }}>
-                    {Number(checkinStatus?.reward ?? CHECKIN_REWARDS[checkinStatus?.dayIndex ?? 0] ?? CHECKIN_REWARDS[0]).toLocaleString()}
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={() => setCheckinSheetOpen(true)}
-                disabled={checkinStatus?.alreadyClaimedToday}
-                style={{
-                  background: checkinStatus?.alreadyClaimedToday ? 'rgba(255,255,255,0.06)' : 'linear-gradient(135deg, #1d4ed8, #2563eb)',
-                  color: checkinStatus?.alreadyClaimedToday ? 'rgba(255,255,255,0.3)' : '#fff',
-                  border: 'none',
-                  width: 92, height: 38, boxSizing: 'border-box' as const, borderRadius: 12, padding: 0, fontSize: 12, fontWeight: 800,
-                  cursor: checkinStatus?.alreadyClaimedToday ? 'not-allowed' : 'pointer',
-                  flexShrink: 0, letterSpacing: '0.03em', whiteSpace: 'nowrap',
-                  boxShadow: checkinStatus?.alreadyClaimedToday ? 'none' : '0 2px 12px rgba(37,99,235,0.4)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
-                }}
-                className="active:scale-95 transition-transform"
-              >
-                {checkinStatus?.alreadyClaimedToday ? t('done') : t('claim')}
-              </button>
-            </div>
-
-            <div style={{ height: 1, background: 'rgba(255,255,255,0.05)', margin: '0 16px' }} />
-
-            {/* Mystery Gift */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 16px' }}>
-              <img
-                src="/assets/mystery-box.png"
-                alt={t('mystery_gift')}
-                style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }}
-              />
-              <div style={{ flex: 1 }}>
-                <div style={{ color: '#fff', fontSize: 15, fontWeight: 800 }}>{t('mystery_gift')}</div>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 7 }}>
-                  <img src="/assets/gems-icon.svg" alt="GEM" style={{ width: 20, height: 20, objectFit: 'contain' }} />
-                  <span style={{ color: '#fff', fontSize: 16, fontWeight: 900 }}>
-                    10–100
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={handleMysteryOpen}
-                disabled={mysteryOpened || mysteryAdLoading}
-                style={{
-                  background: mysteryOpened ? 'rgba(255,255,255,0.06)' : 'linear-gradient(135deg, #1d4ed8, #2563eb)',
-                  color: mysteryOpened ? 'rgba(255,255,255,0.3)' : '#fff',
-                  border: 'none',
-                  width: 92, height: 38, boxSizing: 'border-box' as const, borderRadius: 12, padding: 0, fontSize: 12, fontWeight: 800,
-                  cursor: (mysteryOpened || mysteryAdLoading) ? 'not-allowed' : 'pointer', flexShrink: 0,
-                  boxShadow: mysteryOpened ? 'none' : '0 2px 12px rgba(37,99,235,0.4)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, letterSpacing: '0.03em',
-                }}
-                className="active:scale-95 transition-transform"
-              >
-                {mysteryAdLoading ? (
-                  <span style={{ width: 12, height: 12, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', display: 'inline-block', animation: 'spin-hdc 0.7s linear infinite' }} />
-                ) : mysteryOpened ? t('done') : t('open')}
-              </button>
-            </div>
-
-            {/* Check for Updates and Share With Friends stay inside Daily Task */}
-            <DailyMissionTasks />
-          </div>
-
-        </div>
+        {/* Daily Bonus remains a separate check-in sheet; Daily Tasks contain only the three task cards. */}
+        <section aria-label="Daily Tasks" style={{ marginBottom: 10 }}>
+          <h2 style={{ fontSize: 24, fontWeight: 950, color: '#fff', letterSpacing: '-0.02em', margin: '0 0 4px', paddingLeft: 4 }}>DAILY TASKS</h2>
+          <DailyMissionTasks />
+        </section>
 
           <DailyCheckinSheet
             open={checkinSheetOpen}
