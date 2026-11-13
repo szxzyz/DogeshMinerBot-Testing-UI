@@ -570,7 +570,7 @@ export default function Home() {
             {t('daily_task_hint')}
           </div>
 
-          <div style={{ background: '#252525', borderRadius: 14, overflow: 'hidden' }}>
+          <div style={{ background: '#1E1E26', borderRadius: 14, overflow: 'hidden' }}>
             {/* Daily Check-In */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 16px' }}>
               <img

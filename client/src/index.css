@@ -7,18 +7,18 @@
 :root {
   --background: #000000;
   --foreground: #FFFFFF;
-  --card: #171717;
-  --giveaway-card-surface: linear-gradient(145deg, #1c1d27 0%, #171821 100%);
+  --card: #1E1E26;
+  --giveaway-card-surface: #1E1E26;
   --card-foreground: #FFFFFF;
-  --popover: #171717;
+  --popover: #1E1E26;
   --popover-foreground: #FFFFFF;
   --primary: #6b21a8;
   --primary-foreground: #FFFFFF;
   --secondary: #2B2B2B;
   --secondary-foreground: #CCCCCC;
-  --muted: #171717;
+  --muted: #1E1E26;
   --muted-foreground: #AAAAAA;
-  --accent: #171717;
+  --accent: #1E1E26;
   --accent-foreground: #FFFFFF;
   --destructive: #ef4444;
   --destructive-foreground: #FFFFFF;
@@ -158,20 +158,20 @@
 
 /* Minimal Dark Theme Card Styling */
 .minimal-card {
-  background: #171717;
+  background: #1E1E26;
   border-radius: 20px;
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.5);
   border: none !important;
 }
 
 .minimal-card-inner {
-  background: #2B2B2B;
+  background: #1E1E26;
   border-radius: 16px;
 }
 
 /* Task Box Styling (like reference image) */
 .task-box {
-  background: #171717;
+  background: #1E1E26;
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 12px;
