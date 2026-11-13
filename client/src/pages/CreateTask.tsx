@@ -6,7 +6,7 @@ export default function CreateTaskPage() {
   const [, setLocation] = useLocation();
   
   const handleClose = useCallback(() => {
-    setLocation("/");
+    setLocation("/mission");
   }, [setLocation]);
 
   // CreatePanel expects 'open', 'onClose', and 'onFlowChange'.

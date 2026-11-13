@@ -4,6 +4,12 @@ import { useLanguage } from "@/hooks/useLanguage";
 const ACTIVE = "#ffffff";
 const DIM = "rgba(255,255,255,0.38)";
 
+const HomeIcon = ({ active, c }: { active: boolean; c: string }) => (
+  <svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="m3.5 10.5 8.5-7 8.5 7V20a1 1 0 0 1-1 1h-5.3v-6.2H9.8V21H4.5a1 1 0 0 1-1-1v-9.5Z" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
+  </svg>
+);
+
 const TasksIcon = ({ active, c }: { active: boolean; c: string }) => (
   <svg width="29" height="29" viewBox="0 0 24 24" fill="none">
     <rect x="3" y="4" width="18" height="16" rx="3" fill={active ? c : "none"} opacity={active ? 0.15 : 1} stroke={c} strokeWidth="1.8" />
@@ -37,15 +43,9 @@ export const AdsIcon = ({ active, c }: { active: boolean; c: string }) => (
   </svg>
 );
 
-const ContestIcon = ({ active, c }: { active: boolean; c: string }) => (
-  <svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M7 3.5h10v4a5 5 0 0 1-10 0v-4Z" fill={active ? c : "none"} opacity={active ? 0.16 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
-    <path d="M7 5H4v2a4 4 0 0 0 4 4M17 5h3v2a4 4 0 0 1-4 4M12 12.5V18m-3 3h6m-3-3v3" stroke={c} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
 const TABS = [
+  { id: "home", key: "nav_home", path: "/" },
   { id: "mission", key: "nav_mission", path: "/mission" },
-  { id: "leaderboard", key: "nav_rank", path: "/leaderboard" },
   { id: "friends", key: "nav_friends", path: "/affiliates" },
   { id: "account", key: "nav_account", path: "/account" },
 ] as const;
@@ -53,7 +53,7 @@ const TABS = [
 export default function BottomNav() {
   const [location, setLocation] = useLocation();
   const { t } = useLanguage();
-  const labels = TABS.map((tab) => ({ ...tab, label: t(tab.key) }));
+  const labels = TABS.map((tab) => ({ ...tab, label: tab.id === "home" ? "Home" : tab.id === "mission" ? "Mission" : t(tab.key) }));
 
   return (
     <nav
@@ -72,8 +72,8 @@ export default function BottomNav() {
       aria-label="Main navigation"
     >
       {labels.map((tab) => {
-        const active = location === tab.path || (tab.id === "mission" && location === "/")
-          || (tab.id === "mission" && ["/game", "/machine"].includes(location));
+        const active = location === tab.path
+          || (tab.id === "mission" && ["/ads", "/game", "/machine"].includes(location));
         const color = active ? ACTIVE : DIM;
 
         return (
@@ -112,10 +112,11 @@ export default function BottomNav() {
               />
             )}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 34 }}>
-              {tab.id === "mission" ? <TasksIcon active={active} c={color} />
+              {tab.id === "home" ? <HomeIcon active={active} c={color} />
+                : tab.id === "mission" ? <TasksIcon active={active} c={color} />
                 : tab.id === "friends" ? <FriendsIcon active={active} c={color} />
                 : tab.id === "account" ? <AccountIcon active={active} c={color} />
-                : <ContestIcon active={active} c={color} />}
+                : null}
             </div>
             <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 700 : 500, letterSpacing: 0, color, lineHeight: 1, whiteSpace: "nowrap" }}>
               {tab.label}

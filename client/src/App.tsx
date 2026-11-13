@@ -16,6 +16,7 @@ import BottomNav from "@/components/BottomNav";
 
 import { LanguageProvider } from "@/hooks/useLanguage";
 import { Loader2 } from "lucide-react";
+import Home from "@/pages/Home";
 
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Mission from "@/pages/Mission";
@@ -52,7 +53,7 @@ function Router() {
   return (
     <Suspense fallback={null}>
       <Switch>
-        <Route path="/" component={Mission} />
+        <Route path="/" component={Home} />
         <Route path="/mission" component={Mission} />
         <Route path="/ads" component={Mission} />
         <Route path="/game" component={Mission} />
