@@ -24,15 +24,10 @@ export default function Mission() {
         <DailyCheckinCard />
         <GiveawaysSection />
         <section style={{ marginBottom: 14 }} aria-label="Promo code">
-          <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '0.12em', textTransform: 'uppercase', paddingLeft: 4 }}>
-            Promo Code
-          </div>
-          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)', marginTop: 2, marginBottom: 8, paddingLeft: 4 }}>
-            Enter promo code and get rewards.
-          </div>
-          <div style={{ padding: 12, borderRadius: 16, background: 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
-            <PromoCodeInput />
-          </div>
+          <h2 style={{ margin: '0 0 12px 4px', color: '#fff', fontSize: 27, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>
+            PROMO CODE
+          </h2>
+          <PromoCodeInput />
         </section>
         <div id="earn-options" style={{ scrollMarginTop: 16 }}>
           <AdWatchingSection
