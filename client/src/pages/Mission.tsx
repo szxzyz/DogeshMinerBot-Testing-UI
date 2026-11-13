@@ -9,7 +9,6 @@ import DailyCheckinCard from '@/components/DailyCheckinCard';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import CreatePanel from '@/components/CreatePanel';
 import GiveawaysSection from '@/components/GiveawaysSection';
-import EarnGoldSection from '@/components/EarnGoldSection';
 import AutumnEventCard from '@/components/AutumnEventCard';
 
 export default function Mission() {
@@ -19,7 +18,6 @@ export default function Mission() {
   return (
     <Layout onAddTask={() => setCreateTaskOpen(true)}>
       <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white space-y-4">
-        <EarnGoldSection />
         <AutumnEventCard />
         <DailyCheckinCard />
         <GiveawaysSection />

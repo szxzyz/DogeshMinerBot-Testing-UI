@@ -4,7 +4,7 @@ import { ArrowUp } from 'lucide-react';
 import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import { GEMS_PER_TON } from '@/lib/tonPriceService';
 
-const balanceCardBackground = 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)';
+const balanceCardBackground = 'var(--giveaway-card-surface)';
 
 function numericValue(...values: unknown[]): number {
   for (const value of values) {

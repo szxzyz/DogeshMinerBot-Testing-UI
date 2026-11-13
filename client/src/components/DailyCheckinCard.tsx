@@ -33,7 +33,7 @@ export default function DailyCheckinCard() {
           style={{
             display: "flex", alignItems: "center", gap: 14, width: "100%", minHeight: 118,
             boxSizing: "border-box", padding: "16px 15px", border: 0, borderRadius: 24,
-            background: "linear-gradient(145deg, #24242e 0%, #1c1c25 100%)",
+            background: "var(--giveaway-card-surface)",
             boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", textAlign: "left", cursor: claimed ? "not-allowed" : "pointer",
           }}
         >

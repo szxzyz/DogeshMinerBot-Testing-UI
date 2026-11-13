@@ -13,7 +13,7 @@ function TaskIcon({ type }: { type: string }) {
 }
 
 function TaskCard({ type, color, title, subtitle, buttonLabel, goldReward = 0, isCompleted, isClaimed, isBusy = false, onAction, onClaim }: any) {
-  return <div style={{ width: "100%", boxSizing: "border-box", padding: "16px", background: "transparent", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+  return <div style={{ width: "100%", boxSizing: "border-box", padding: "16px", background: "var(--giveaway-card-surface)", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
       <TaskIcon type={type} />
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -68,7 +68,7 @@ export function StarterTasksSection() {
   const starterClaim = useMutation({ mutationFn: async (id: string) => { const r = await fetch(`/api/starter-tasks/${id}/claim`, { method: "POST", credentials: "include" }); const d = await r.json(); if (!r.ok) throw new Error(d.error || "Failed to claim"); return d; }, onSuccess: d => { showNotification(d.message || "Starter reward claimed!", "success"); queryClient.invalidateQueries({ queryKey: ["/api/starter-tasks"] }); queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] }); }, onError: (e: Error) => showNotification(e.message, "error") });
   const tasks = data?.tasks || [];
   if (!tasks.length) return null;
-  return <section style={{ width: "100%", borderRadius: 16, overflow: "hidden", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
+  return <section style={{ width: "100%", borderRadius: 16, overflow: "hidden", background: "var(--giveaway-card-surface)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
     <div style={{ padding: "16px 16px 4px", color: "#fff", fontSize: 15, fontWeight: 800 }}>Starter Tasks</div>
     <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
       {tasks.map((task: any) => <TaskCard key={task.id} type="starter" title={task.title} buttonLabel="CLAIM" isCompleted={!task.claimed} isClaimed={task.claimed} onAction={() => { if (task.link) window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(task.link) : window.open(task.link, "_blank"); }} onClaim={() => starterClaim.mutate(task.id)} />)}

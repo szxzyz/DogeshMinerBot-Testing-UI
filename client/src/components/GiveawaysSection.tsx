@@ -2,7 +2,7 @@ import { ArrowUpRight, Sparkles, Trophy, Users } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { TonIcon } from '@/components/TonIcon';
 
-const SURFACE = 'linear-gradient(145deg, #1c1d27 0%, #171821 100%)';
+const SURFACE = 'var(--giveaway-card-surface)';
 
 export default function GiveawaysSection() {
   const [, setLocation] = useLocation();

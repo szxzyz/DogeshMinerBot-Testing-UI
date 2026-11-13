@@ -1,7 +1,7 @@
 import { Leaf, Sparkles } from 'lucide-react';
 import { showNotification } from '@/components/AppNotification';
 
-const SURFACE = 'linear-gradient(145deg, #23232d 0%, #1b1b25 65%, #30212b 100%)';
+const SURFACE = 'var(--giveaway-card-surface)';
 
 export default function AutumnEventCard() {
   return (

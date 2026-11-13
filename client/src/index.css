@@ -8,6 +8,7 @@
   --background: #000000;
   --foreground: #FFFFFF;
   --card: #171717;
+  --giveaway-card-surface: linear-gradient(145deg, #1c1d27 0%, #171821 100%);
   --card-foreground: #FFFFFF;
   --popover: #171717;
   --popover-foreground: #FFFFFF;

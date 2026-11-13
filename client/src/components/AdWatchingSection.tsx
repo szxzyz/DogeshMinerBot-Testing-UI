@@ -320,7 +320,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
 
             return (
               <div key={card.id}
-                style={{ width: "100%", borderRadius: 16, overflow: "hidden", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", cursor: "pointer", boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}
+                style={{ width: "100%", borderRadius: 16, overflow: "hidden", background: "var(--giveaway-card-surface)", cursor: "pointer", boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -400,7 +400,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             );
           })}
           {visibleCards.length === 0 && (
-            <div style={{ borderRadius: 16, background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
+            <div style={{ borderRadius: 16, background: "var(--giveaway-card-surface)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
               Ads are temporarily unavailable. Please try again shortly.
             </div>
           )}

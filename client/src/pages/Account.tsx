@@ -14,7 +14,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import BalanceSection from '@/components/BalanceSection';
 
 type AccountMenuView = 'transactions' | 'stats' | 'faq' | 'legal' | 'language';
-const ACCOUNT_CARD_BACKGROUND = 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)';
+const ACCOUNT_CARD_BACKGROUND = 'var(--giveaway-card-surface)';
 
 export default function Account() {
   const { isAdmin } = useAdmin();

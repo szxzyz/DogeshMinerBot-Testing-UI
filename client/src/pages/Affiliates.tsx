@@ -6,7 +6,7 @@ import { formatLargeSWAG } from '@/lib/utils';
 import { showNotification } from '@/components/AppNotification';
 import { useLanguage } from '@/hooks/useLanguage';
 
-const FRIENDS_CARD_BACKGROUND = 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)';
+const FRIENDS_CARD_BACKGROUND = 'var(--giveaway-card-surface)';
 const INVITE_BUTTON_BACKGROUND = 'linear-gradient(135deg, #2563eb, #3b82f6)';
 const formatReward = (value: number) => Math.trunc(value).toLocaleString();
 const formatWorthUsd = (value: number) => `$${value.toFixed(value > 0 && value < 1 ? 4 : 2)}`;
@@ -34,7 +34,7 @@ function FriendCard({ friend }: { friend: ReferralFriend }) {
   const isActive = friend.status === 'active';
   const name = friend.displayName || friend.username || 'Unknown';
   return (
-    <article style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: '#171717', border: '1px solid rgba(255,255,255,0.04)', marginBottom: 0 }}>
+    <article style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: 'var(--giveaway-card-surface)', border: '1px solid rgba(255,255,255,0.04)', marginBottom: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px' }}>
         <div style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, overflow: 'hidden', background: '#2b2b2b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {friend.avatarUrl ? <img src={friend.avatarUrl} alt={name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span style={{ fontSize: 14, fontWeight: 900, color: 'rgba(255,255,255,0.7)' }}>{name.slice(0, 2).toUpperCase()}</span>}

@@ -142,7 +142,7 @@ export default function PromoCodeInput() {
   const isLoading  = busy || redeemPromoMutation.isPending;
 
   return (
-    <div style={{ position: "relative", overflow: "hidden", padding: 18, borderRadius: 25, background: "linear-gradient(145deg, #23232d 0%, #1d1d27 100%)", boxShadow: "0 10px 24px rgba(0,0,0,0.24)" }}>
+    <div style={{ position: "relative", overflow: "hidden", padding: 18, borderRadius: 25, background: "var(--giveaway-card-surface)", boxShadow: "0 10px 24px rgba(0,0,0,0.24)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 13, marginBottom: 16 }}>
         <span style={{ width: 68, height: 68, flex: "0 0 68px", display: "grid", placeItems: "center", borderRadius: 20, background: "linear-gradient(145deg, #ffe06a, #f2c436)", color: "#241d10", boxShadow: "0 7px 18px rgba(245,198,54,0.18)", transform: "rotate(-5deg)" }}>
           <Ticket size={37} strokeWidth={2.6} />
