@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import DailyCheckinSheet from "@/components/DailyCheckinSheet";
+import DailyCheckinSheet, { CHECKIN_REWARDS } from "@/components/DailyCheckinSheet";
 
 export default function DailyCheckinCard() {
   const [open, setOpen] = useState(false);
@@ -18,42 +18,40 @@ export default function DailyCheckinCard() {
 
   const dayIndex = Math.min(6, Math.max(0, Number(status?.dayIndex) || 0));
   const dayNumber = dayIndex + 1;
+  const todayReward = CHECKIN_REWARDS[dayIndex] ?? CHECKIN_REWARDS[0];
   const claimed = Boolean(status?.alreadyClaimedToday);
   const streak = Math.max(0, Number(status?.streak) || 0);
 
   return (
     <>
-      <section aria-label="Daily Check-in" style={{ marginBottom: 14 }}>
+      <section aria-label="Daily Bonus" style={{ marginBottom: 14 }}>
         <button
           type="button"
           onClick={() => setOpen(true)}
           disabled={claimed}
-          aria-label={claimed ? "Daily check-in completed" : "Open daily check-in"}
+          aria-label={claimed ? "Daily Bonus completed" : "Open Daily Bonus"}
           style={{
-            display: "flex", alignItems: "center", gap: 14, width: "100%", minHeight: 70,
-            boxSizing: "border-box", padding: 16, border: 0, borderRadius: 16,
-            background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)",
+            display: "flex", alignItems: "center", gap: 14, width: "100%", minHeight: 118,
+            boxSizing: "border-box", padding: "16px 15px", border: 0, borderRadius: 24,
+            background: "linear-gradient(145deg, #24242e 0%, #1c1c25 100%)",
             boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", textAlign: "left", cursor: claimed ? "not-allowed" : "pointer",
           }}
         >
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-            <polyline points="9 16 11 18 15 14" />
-          </svg>
-          <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-            <span style={{ color: "#fff", fontSize: 15, fontWeight: 800 }}>Daily Check-In</span>
-            <span style={{ color: "rgba(255,255,255,0.45)", fontSize: 11, fontWeight: 600, lineHeight: 1.25 }}>
-              Day {dayNumber} of 7 - {claimed ? "Claimed today" : "the reward is waiting"}
+          <img src="/assets/daily-checkin.png" alt="" aria-hidden="true" style={{ width: 78, height: 78, objectFit: "contain", flexShrink: 0, filter: "drop-shadow(0 5px 8px rgba(0,0,0,0.2))" }} />
+          <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 5 }}>
+            <span style={{ color: "#fff", fontSize: 22, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.035em" }}>DAILY BONUS</span>
+            <span style={{ color: "rgba(255,255,255,0.48)", fontSize: 12, fontWeight: 600, lineHeight: 1.2, whiteSpace: "nowrap" }}>
+              Day {dayNumber} of 7 · {claimed ? "Claimed today" : "the reward is waiting"}
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#f4ce48", fontSize: 22, lineHeight: 1, fontWeight: 950, fontVariantNumeric: "tabular-nums" }}>
+              <img src="/assets/gems-icon.svg" alt="" aria-hidden="true" style={{ width: 28, height: 28, objectFit: "contain" }} />{todayReward.toLocaleString()}
             </span>
           </span>
           <span style={{
-            background: claimed ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #2563eb, #3b82f6)",
-            color: claimed ? "rgba(255,255,255,0.3)" : "#fff",
-            border: "none", width: 92, height: 38, borderRadius: 12, padding: 0, fontSize: 12, fontWeight: 800,
-            flexShrink: 0, letterSpacing: "0.03em", whiteSpace: "nowrap", boxShadow: claimed ? "none" : "0 2px 12px rgba(37,99,235,0.4)",
+            background: claimed ? "rgba(255,255,255,0.08)" : "#f4d044",
+            color: claimed ? "rgba(255,255,255,0.35)" : "#17171a",
+            border: "none", width: 88, height: 52, borderRadius: 17, padding: 0, fontSize: 15, fontWeight: 950,
+            flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed ? "none" : "0 5px 15px rgba(244,208,68,0.16)",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>{claimed ? "Claimed" : "Claim"}</span>
         </button>

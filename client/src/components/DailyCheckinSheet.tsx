@@ -207,8 +207,8 @@ export default function DailyCheckinSheet({
               }}
             >
               {alreadyClaimedToday
-                ? <span>CHECK-IN <span style={{ color: "#2563eb" }}>DONE</span></span>
-                : <span>DAILY <span style={{ color: "#2563eb" }}>CHECK-IN</span></span>}
+                ? <span>DAILY <span style={{ color: "#2563eb" }}>BONUS DONE</span></span>
+                : <span>DAILY <span style={{ color: "#2563eb" }}>BONUS</span></span>}
             </div>
             <div
               style={{
