@@ -56,7 +56,8 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
   });
   const { data: missionStatus } = useQuery<any>({ queryKey: ["/api/missions/status"], retry: false });
   const adGoalProgress = Math.min(30, Math.max(0, Number(missionStatus?.ads30?.progress ?? user?.adsWatchedToday ?? 0)));
-  const adGoalReward = Number(missionStatus?.ads30?.reward ?? 6000);
+  const adGoalReward = Math.max(0, Number(missionStatus?.ads30?.reward ?? 0) || 0);
+  const adGoalRewardConfigured = missionStatus?.ads30?.rewardConfigured === true;
   const adGoalClaimed = !!missionStatus?.ads30?.claimed;
   const adGoalReached = adGoalProgress >= 30;
 
@@ -294,6 +295,10 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
 
   const handleAdGoalAction = () => {
     if (adGoalReached && !adGoalClaimed) {
+      if (!adGoalRewardConfigured) {
+        showNotification("The 30-ad reward has not been configured by Admin yet.", "info");
+        return;
+      }
       adsGoalClaimMutation.mutate();
       return;
     }
@@ -345,32 +350,34 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
           </div>
         )}
 
-        <div style={{ width: "100%", boxSizing: "border-box", padding: 16, marginBottom: 12, background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 24, boxShadow: "0 8px 22px rgba(0,0,0,0.2)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ width: 58, height: 58, borderRadius: 20, flexShrink: 0, background: "linear-gradient(145deg, #f6c84f, #d99816)", display: "grid", placeItems: "center", position: "relative", boxShadow: "0 7px 18px rgba(230,170,35,0.25)" }}>
-              <Tv size={31} color="#fff" strokeWidth={2.2} aria-hidden="true" />
-              <Play size={11} color="#fff" fill="#fff" strokeWidth={1.5} aria-hidden="true" style={{ position: "absolute", top: 22, left: 24 }} />
+        <div style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", marginBottom: 10, background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 44, height: 44, borderRadius: 15, flexShrink: 0, background: "linear-gradient(145deg, #f6c84f, #d99816)", display: "grid", placeItems: "center", position: "relative", boxShadow: "0 5px 12px rgba(230,170,35,0.22)" }}>
+              <Tv size={23} color="#fff" strokeWidth={2.2} aria-hidden="true" />
+              <Play size={8} color="#fff" fill="#fff" strokeWidth={1.5} aria-hidden="true" style={{ position: "absolute", top: 17, left: 19 }} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ color: "#fff", fontSize: 18, fontWeight: 850, lineHeight: 1.2 }}>View 30 ads</div>
-              <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 13, lineHeight: 1.4, marginTop: 4 }}>Progress is saved until the end of the day</div>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 8 }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#f4ce48", fontSize: 19, fontWeight: 950, lineHeight: 1 }}>
-                  <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 24, height: 24, objectFit: "contain" }} />+{adGoalReward.toLocaleString()}
-                </span>
-                <span style={{ color: "rgba(255,255,255,0.48)", fontSize: 15, fontWeight: 700, whiteSpace: "nowrap" }}>{adGoalProgress}/30</span>
+              <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>View 30 ads</div>
+              <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>Progress is saved until the end of the day</div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 5 }}>
+                {adGoalRewardConfigured ? (
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1 }}>
+                    <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{adGoalReward.toLocaleString()}
+                  </span>
+                ) : <span style={{ color: "rgba(255,255,255,0.42)", fontSize: 10, fontWeight: 600 }}>Reward not set in Admin</span>}
+                <span style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>{adGoalProgress}/30</span>
               </div>
-              <div role="progressbar" aria-label="Daily ads watched" aria-valuemin={0} aria-valuemax={30} aria-valuenow={adGoalProgress} style={{ height: 7, marginTop: 12, overflow: "hidden", borderRadius: 99, background: "rgba(255,255,255,0.16)" }}>
+              <div role="progressbar" aria-label="Daily ads watched" aria-valuemin={0} aria-valuemax={30} aria-valuenow={adGoalProgress} style={{ height: 5, marginTop: 7, overflow: "hidden", borderRadius: 99, background: "rgba(255,255,255,0.16)" }}>
                 <div style={{ width: `${(adGoalProgress / 30) * 100}%`, height: "100%", borderRadius: 99, background: "#f4ce48", transition: "width 0.35s ease" }} />
               </div>
             </div>
-            <button type="button" onClick={handleAdGoalAction} disabled={isShowingAds || adsGoalClaimMutation.isPending || adGoalClaimed || (!adGoalReached && visibleCards.length === 0)} style={{ background: adGoalClaimed ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: adGoalClaimed ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 82, height: 44, padding: "0 13px", borderRadius: 24, fontSize: 15, fontWeight: 850, cursor: isShowingAds || adsGoalClaimMutation.isPending || adGoalClaimed ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>
-              {adsGoalClaimMutation.isPending ? "..." : adGoalClaimed ? "Done" : adGoalReached ? "Claim" : isShowingAds ? "..." : "Watch"}
+            <button type="button" onClick={handleAdGoalAction} disabled={isShowingAds || adsGoalClaimMutation.isPending || adGoalClaimed || (adGoalReached && !adGoalRewardConfigured) || (!adGoalReached && visibleCards.length === 0)} style={{ background: adGoalClaimed || (adGoalReached && !adGoalRewardConfigured) ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: adGoalClaimed || (adGoalReached && !adGoalRewardConfigured) ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 74, height: 36, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isShowingAds || adsGoalClaimMutation.isPending || adGoalClaimed || (adGoalReached && !adGoalRewardConfigured) ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>
+              {adsGoalClaimMutation.isPending ? "..." : adGoalClaimed ? "DONE" : adGoalReached ? adGoalRewardConfigured ? "CLAIM" : "NOT SET" : isShowingAds ? "..." : "WATCH"}
             </button>
           </div>
         </div>
 
-        <div className="select-none" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="select-none" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {visibleCards.map((card, index) => {
             const watched      = getCardWatched(card.adType);
             const limit        = getCardLimit(card.adType);
@@ -380,7 +387,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
 
             return (
               <div key={card.id}
-                style={{ width: "100%", borderRadius: 16, overflow: "hidden", background: "var(--giveaway-card-surface)", cursor: "pointer", boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}
+                style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", cursor: "pointer", boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -388,9 +395,9 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   handleStartEarning(card.id);
                 }}
               >
-                <div className="flex items-center gap-3 px-3 py-2.5">
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{
-                    width: 40, height: 40, borderRadius: 10, flexShrink: 0,
+                    width: 44, height: 44, borderRadius: 15, flexShrink: 0,
                     overflow: "hidden", background: `${card.accentColor}18`,
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
@@ -398,39 +405,15 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   </div>
 
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: 10, color: "rgba(255,255,255,0.35)", lineHeight: 1.3, marginBottom: 2 }}>
-                      Sponsored by
-                    </p>
-                    <p className="text-white font-bold" style={{ fontSize: 13, lineHeight: 1.2 }}>
+                    <p className="text-white font-bold" style={{ fontSize: 15, lineHeight: 1.2 }}>
                       {card.title}
                     </p>
-                  </div>
-
-                  <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <p style={{ fontSize: 9, color: "rgba(255,255,255,0.3)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 2 }}>
-                      Ad Limit
+                    <p style={{ fontSize: 11, color: "rgba(255,255,255,0.48)", lineHeight: 1.3, marginTop: 3 }}>
+                      Daily limit · {watched}/{limit}
                     </p>
-                    <span style={{
-                      fontSize: 13, fontWeight: 800,
-                      color: limitReached ? "rgba(239,68,68,0.85)" : "rgba(255,255,255,0.75)",
-                    }}>
-                      {watched}
-                      <span style={{ fontSize: 10, color: "rgba(255,255,255,0.28)", fontWeight: 500 }}>/{limit}</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1, marginTop: 5 }}>
+                      <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{reward.toLocaleString()}
                     </span>
-                  </div>
-                </div>
-
-                <div style={{ padding: "0 12px 12px", display: "flex", alignItems: "center", gap: 10 }}>
-                  <div style={{ flex: 1 }}>
-                    <p style={{ fontSize: 9, color: "rgba(255,255,255,0.3)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>
-                      Reward
-                    </p>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                        <img src="/assets/gem-icon.png" alt="Gold" style={{ width: 20, height: 20, objectFit: "contain" }} />
-                        <span style={{ fontSize: 16, fontWeight: 900, color: "#ffffff" }}>{reward}</span>
-                      </span>
-                    </div>
                   </div>
 
                   <button
@@ -443,11 +426,11 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     }}
                     disabled={isLoading || limitReached || !isProviderConfigured(card.adType)}
                     style={{
-                      height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
-                      fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
+                      height: 36, boxSizing: "border-box", padding: "0 8px", borderRadius: 20, minWidth: isProviderConfigured(card.adType) ? 74 : 92,
+                      fontSize: 11, fontWeight: 850, border: "none", cursor: "pointer",
                       letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #2563eb, #3b82f6)",
-                      color:      limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.3)"  : "#fff",
+                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "#f4f3f8",
+                      color:      limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.48)" : "#18181d",
                       transition: "opacity 0.2s",
                     }}
                   >
@@ -460,7 +443,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             );
           })}
           {visibleCards.length === 0 && (
-            <div style={{ borderRadius: 16, background: "var(--giveaway-card-surface)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
+            <div style={{ boxSizing: "border-box", borderRadius: 18, background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", padding: "11px 12px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 12, fontWeight: 600 }}>
               Ads are temporarily unavailable. Please try again shortly.
             </div>
           )}

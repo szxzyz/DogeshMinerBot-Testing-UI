@@ -2552,6 +2552,7 @@ function SettingsSection() {
     firstActiveReferralReward: '2500',
     referralBioReward: '500',
     ads10Reward: '100',
+    ads30Reward: '0',
     // Per-provider ad card settings
     adsgramAdLimit: '40',
     adsgramRewardPerAd: '50',
@@ -2609,6 +2610,7 @@ function SettingsSection() {
         firstActiveReferralReward: settingsData.firstActiveReferralReward?.toString() || '2500',
         referralBioReward: settingsData.referralBioReward?.toString() || '500',
         ads10Reward: settingsData.ads10Reward?.toString() || '100',
+        ads30Reward: settingsData.ads30Reward?.toString() ?? '0',
         // Per-provider ad card settings
         adsgramAdLimit: settingsData.adsgramAdLimit?.toString() || '40',
         adsgramRewardPerAd: settingsData.adsgramRewardPerAd?.toString() || '50',
@@ -2702,6 +2704,7 @@ function SettingsSection() {
       const value = Number.parseInt(raw, 10);
       return Number.isFinite(value) ? Math.max(0, value) : fallback;
     };
+    const ads30Reward = Number.parseInt((settings as any).ads30Reward, 10);
 
     if (isNaN(adLimit) || adLimit <= 0) {
       showNotification("Daily ad limit must be a positive number", "error");
@@ -2715,6 +2718,10 @@ function SettingsSection() {
 
     if (!Number.isFinite(l1CommissionPercent) || l1CommissionPercent < 0 || l1CommissionPercent > 100) {
       showNotification("Referral commission must be between 0 and 100%", "error");
+      return;
+    }
+    if (!Number.isInteger(ads30Reward) || ads30Reward < 0) {
+      showNotification("30-ad reward must be a whole number of 0 or more", "error");
       return;
     }
     if (!Number.isInteger(referralJoinRewardGold) || referralJoinRewardGold < 0 || !Number.isInteger(referralActiveRewardGold) || referralActiveRewardGold < 0) {
@@ -2766,6 +2773,7 @@ function SettingsSection() {
         firstActiveReferralReward: parseInt((settings as any).firstActiveReferralReward) || 2500,
         referralBioReward: parseInt((settings as any).referralBioReward) || 500,
         ads10Reward: parseInt((settings as any).ads10Reward) || 100,
+        ads_30_reward: ads30Reward,
         // Per-provider ad card settings
         adsgramAdLimit: parseInt((settings as any).adsgramAdLimit) || 40,
         adsgramRewardPerAd: parseInt((settings as any).adsgramRewardPerAd) || 50,
@@ -3489,6 +3497,11 @@ function SettingsSection() {
               <Label className="text-xs font-semibold text-blue-400 block mb-2">📺 Watch 10 Video Ads (daily)</Label>
               <Input type="number" value={(settings as any).ads10Reward || '100'} onChange={(e) => setSettings({ ...settings, ads10Reward: e.target.value } as any)} placeholder="100" min="0" className="h-8" />
               <p className="text-xs text-muted-foreground mt-1">Reward after the user watches 10 verified ads.</p>
+            </div>
+            <div className="p-3 border rounded-lg border-amber-500/20 bg-amber-500/5">
+              <Label className="text-xs font-semibold text-amber-400 block mb-2">📺 Watch 30 Video Ads (daily)</Label>
+              <Input type="number" value={(settings as any).ads30Reward ?? '0'} onChange={(e) => setSettings({ ...settings, ads30Reward: e.target.value } as any)} placeholder="0" min="0" className="h-8" />
+              <p className="text-xs text-muted-foreground mt-1">Admin-configured Gold reward after 30 verified ad watches.</p>
             </div>
 
             {/* First Active Referral Mission */}

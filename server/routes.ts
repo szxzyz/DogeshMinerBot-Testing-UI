@@ -5408,6 +5408,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         firstActiveReferralReward: parseInt(getSetting('first_active_referral_reward', '2500')),
         referralBioReward: parseInt(getSetting('referral_bio_reward', '500')),
         ads10Reward: parseInt(getSetting('ads_10_reward', '100')),
+        ads30Reward: Math.max(0, parseInt(getSetting('ads_30_reward', getSetting('ads30_reward', '0')), 10) || 0),
         // Per-provider ad card settings (with enabled/disabled status)
         adsgramAdLimit: parseInt(getSetting('adsgram_ad_limit', '40')),
         adsgramRewardPerAd: parseInt(getSetting('adsgram_reward_per_ad', '50')),
@@ -12221,6 +12222,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Fetch mission reward settings
       const settingsRows = await db.select().from(adminSettings);
       const getS = (key: string, def: string) => settingsRows.find((s: any) => s.settingKey === key)?.settingValue || def;
+      const ads30RewardSetting = settingsRows.find((s: any) => s.settingKey === 'ads_30_reward')
+        || settingsRows.find((s: any) => s.settingKey === 'ads30_reward');
+      const ads30RewardValue = Number.parseInt(ads30RewardSetting?.settingValue ?? '', 10);
+      const ads30RewardConfigured = !!ads30RewardSetting && Number.isInteger(ads30RewardValue) && ads30RewardValue >= 0;
 
       res.json({
         success: true,
@@ -12274,7 +12279,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           claimed: !!ads30Mission?.claimedAt,
           progress: Math.min(user.adsWatchedToday || 0, 30),
           required: 30,
-          reward: parseInt(getS('ads_30_reward', '6000')),
+          reward: ads30RewardConfigured ? ads30RewardValue : 0,
+          rewardConfigured: ads30RewardConfigured,
         },
         ads50: {
           completed: ads50Mission?.completed || false,
@@ -12780,7 +12786,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const adsWatched = user.adsWatchedToday || 0;
       const requiredAds = goalType === 'ads_10' ? 10 : goalType === 'ads_30' ? 30 : 50;
       const settingsForAdsGoal = await db.select().from(adminSettings);
-      const reward = parseInt(settingsForAdsGoal.find((x: any) => x.settingKey === `${goalType}_reward`)?.settingValue || (goalType === 'ads_30' ? '6000' : '100'));
+      const rewardSetting = settingsForAdsGoal.find((x: any) => x.settingKey === `${goalType}_reward`)
+        || (goalType === 'ads_30' ? settingsForAdsGoal.find((x: any) => x.settingKey === 'ads30_reward') : undefined);
+      if (goalType === 'ads_30' && !rewardSetting) {
+        return res.status(400).json({ error: 'The 30-ad reward has not been configured by Admin yet.' });
+      }
+      const reward = Number.parseInt(rewardSetting?.settingValue ?? '100', 10);
+      if (!Number.isInteger(reward) || reward < 0) {
+        return res.status(400).json({ error: 'The configured ad goal reward is invalid.' });
+      }
 
       if (adsWatched < requiredAds) {
         return res.status(400).json({ error: `You need to watch ${requiredAds} ads first. Currently: ${adsWatched}` });
