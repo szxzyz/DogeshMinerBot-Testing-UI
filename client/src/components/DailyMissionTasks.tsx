@@ -23,17 +23,17 @@ function DailyTaskCard({ type, color, title, subtitle, buttonLabel, isClaimed, i
 }
 
 function StarterTaskCard({ title, subtitle, buttonLabel, goldReward = 0, isCompleted, isClaimed, isBusy = false, onAction, onClaim }: any) {
-  return <div style={{ width: "100%", boxSizing: "border-box", padding: "16px", background: "var(--giveaway-card-surface)", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-      <div style={{ width: 26, height: 26, display: "grid", placeItems: "center", flexShrink: 0, color: "#fff" }}><Gift size={22} aria-hidden="true" /></div>
+  return <article style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "1px solid rgba(65,205,157,0.38)", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #3b82f6, #2563eb)", color: "#fff", boxShadow: "0 5px 12px rgba(37,99,235,0.24)" }}><Gift size={23} aria-hidden="true" /></div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ color: "#fff", fontSize: 14, fontWeight: 800, lineHeight: 1.25 }}>{title}</div>
-        {subtitle && <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, marginTop: 3 }}>{subtitle}</div>}
-        {goldReward > 0 && <div style={{ color: "#f4ce48", fontSize: 12, fontWeight: 800, marginTop: 4 }}>+{goldReward} Gold</div>}
+        <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
+        {subtitle && <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>{subtitle}</div>}
+        {goldReward > 0 && <div style={{ display: "flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1, marginTop: 5 }}><img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{goldReward.toLocaleString()}</div>}
       </div>
-      <button type="button" onClick={e => { e.stopPropagation(); isCompleted ? onClaim() : onAction(); }} disabled={isClaimed || isBusy} style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #2563eb, #3b82f6)", color: isClaimed || isBusy ? "rgba(255,255,255,0.3)" : "#fff", border: "none", width: 92, height: 38, padding: 0, borderRadius: 12, fontSize: 12, fontWeight: 800, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, letterSpacing: "0.03em", whiteSpace: "nowrap", boxShadow: isClaimed || isBusy ? "none" : "0 2px 12px rgba(37,99,235,0.4)" }}>{isClaimed ? "DONE" : isBusy ? "..." : isCompleted ? "CLAIM" : buttonLabel}</button>
+      <button type="button" onClick={e => { e.stopPropagation(); isCompleted ? onClaim() : onAction(); }} disabled={isClaimed || isBusy} style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 74, height: 36, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : isCompleted ? "CLAIM" : buttonLabel}</button>
     </div>
-  </div>;
+  </article>;
 }
 
 export default function DailyMissionTasks() {
@@ -104,16 +104,14 @@ export default function DailyMissionTasks() {
   </div>;
 }
 
-export function StarterTasksSection() {
+export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean }) {
   const queryClient = useQueryClient();
   const { data } = useQuery<any>({ queryKey: ["/api/starter-tasks"], retry: false });
   const starterClaim = useMutation({ mutationFn: async (id: string) => { const response = await fetch(`/api/starter-tasks/${id}/claim`, { method: "POST", credentials: "include" }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Failed to claim"); return data; }, onSuccess: data => { showNotification(data.message || "Starter reward claimed!", "success"); queryClient.invalidateQueries({ queryKey: ["/api/starter-tasks"] }); queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] }); }, onError: (error: Error) => showNotification(error.message, "error") });
   const tasks = data?.tasks || [];
   if (!tasks.length) return null;
-  return <section style={{ width: "100%", borderRadius: 16, overflow: "hidden", background: "var(--giveaway-card-surface)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
-    <div style={{ padding: "16px 16px 4px", color: "#fff", fontSize: 15, fontWeight: 800 }}>Starter Tasks</div>
-    <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-      {tasks.map((task: any) => <StarterTaskCard key={task.id} title={task.title} subtitle={task.subtitle} buttonLabel="CLAIM" goldReward={Number(task.rewardAmount) || 0} isCompleted={!task.claimed} isClaimed={task.claimed} onAction={() => { if (task.link) window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(task.link) : window.open(task.link, "_blank"); }} onClaim={() => starterClaim.mutate(task.id)} />)}
-    </div>
+  return <section style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
+    {!hideTitle && <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, letterSpacing: "0.02em" }}>SPECIAL TASKS</div>}
+    {tasks.map((task: any) => <StarterTaskCard key={task.id} title={task.title} subtitle={task.subtitle} buttonLabel="CLAIM" goldReward={Number(task.rewardAmount) || 0} isCompleted={!task.claimed} isClaimed={task.claimed} onAction={() => { if (task.link) window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(task.link) : window.open(task.link, "_blank"); }} onClaim={() => starterClaim.mutate(task.id)} />)}
   </section>;
 }

@@ -6,7 +6,7 @@ import AdvertiserTaskSheet from "@/components/AdvertiserTaskSheet";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
 
-export type AdvertiserTaskKind = "social" | "game";
+export type AdvertiserTaskKind = "partner" | "social" | "game";
 
 interface UnifiedTask {
   id: string;
@@ -32,6 +32,7 @@ interface AdvertiserTaskFeedProps {
   title: string;
   subtitle?: string;
   allowCreate?: boolean;
+  hideTitle?: boolean;
 }
 
 function openTaskLink(link: string | null) {
@@ -91,7 +92,7 @@ function TaskCard({
   return (
     <div
       onClick={() => onGo(task)}
-      style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", cursor: "pointer" }}
+      style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "1px solid rgba(65,205,157,0.38)", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", cursor: "pointer" }}
       className="active:scale-[0.98] transition-transform"
     >
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -122,14 +123,14 @@ function TaskCard({
             color: limitReached || directPending ? "rgba(255,255,255,0.48)" : "#18181d",
           }}
         >
-          {limitReached ? "LIMIT" : directPending ? "WAIT 5s" : directReady ? "CLAIM" : "GET Gold"}
+          {limitReached ? "LIMIT" : directPending ? "WAIT 5s" : directReady ? "CLAIM" : "Start"}
         </button>
       </div>
     </div>
   );
 }
 
-export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate = false }: AdvertiserTaskFeedProps) {
+export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate = false, hideTitle = false }: AdvertiserTaskFeedProps) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const [activeTask, setActiveTask] = React.useState<UnifiedTask | null>(null);
@@ -137,7 +138,7 @@ export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate 
   const [directClaimReady, setDirectClaimReady] = React.useState(false);
   const [claimedTaskIds, setClaimedTaskIds] = React.useState<Set<string>>(new Set());
   const directTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const taskType = kind === "social" ? "channel" : "bot";
+  const taskType = kind === "social" ? "channel" : kind === "game" ? "bot" : "partner";
 
   const { data, isLoading } = useQuery<{ success: boolean; tasks: UnifiedTask[] }>({
     queryKey: ["/api/tasks/home/unified"],
@@ -207,10 +208,10 @@ export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate 
 
   return (
     <section style={{ marginBottom: 10 }}>
-      <div style={{ marginBottom: 8, paddingLeft: 4 }}>
+      {!hideTitle && <div style={{ marginBottom: 8, paddingLeft: 4 }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: "#fff", letterSpacing: "0.02em" }}>{title}</div>
         {subtitle && <div style={{ fontSize: 12, color: "rgba(255,255,255,0.35)", marginTop: 0 }}>{subtitle}</div>}
-      </div>
+      </div>}
 
       {allowCreate && (
         <button
@@ -226,8 +227,8 @@ export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate 
       {isLoading ? (
         <div style={{ display: "flex", justifyContent: "center", padding: "30px 0" }}><Loader2 className="animate-spin text-white/20" /></div>
       ) : tasks.length === 0 ? (
-          <div style={{ boxSizing: "border-box", textAlign: "center", padding: "11px 12px", background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", borderRadius: 18 }}>
-          <p style={{ color: "rgba(255,255,255,0.52)", fontSize: 12, fontWeight: 600 }}>{kind === "social" ? "No social tasks are available right now." : "No game tasks are available right now."}</p>
+          <div style={{ boxSizing: "border-box", textAlign: "center", padding: "11px 12px", background: "#1E1E26", border: "1px solid rgba(65,205,157,0.38)", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", borderRadius: 18 }}>
+          <p style={{ color: "rgba(255,255,255,0.52)", fontSize: 12, fontWeight: 600 }}>{kind === "social" ? "No social tasks are available right now." : kind === "game" ? "No game tasks are available right now." : "No partner tasks are available right now."}</p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

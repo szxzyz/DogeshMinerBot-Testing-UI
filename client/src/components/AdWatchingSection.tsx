@@ -1,13 +1,11 @@
 import { useState, useRef, useEffect, memo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { AdsIcon } from "@/components/BottomNav";
 import { showNotification } from "@/components/AppNotification";
 import { useAdSession } from "@/hooks/useAdSession";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useAdFlow } from "@/hooks/useAdFlow";
 import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
-import { Play, Tv } from "lucide-react";
 
 interface AdWatchingSectionProps {
   user: any;
@@ -20,10 +18,10 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 1, adType: "adsgram", title: "AdsGram", accentColor: "#2563eb" },
-  { id: 2, adType: "monetag", title: "MonetaG", accentColor: "#3b82f6" },
-  { id: 3, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6" },
-  { id: 4, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6" },
+  { id: 1, adType: "adsgram", title: "AdsGram", accentColor: "#2563eb", logo: "/adsgram-logo.jpg" },
+  { id: 2, adType: "monetag", title: "MonetaG", accentColor: "#3b82f6", logo: "/monetag-logo.jpg" },
+  { id: 3, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6", logo: "/gigapub-logo.jpg" },
+  { id: 4, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", logo: "/usl-logo.jpg" },
 ];
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle }: AdWatchingSectionProps) {
@@ -350,11 +348,10 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
           </div>
         )}
 
-        <div style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", marginBottom: 10, background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
+        <div style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", marginBottom: 10, background: "#1E1E26", border: "1px solid rgba(65,205,157,0.38)", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 15, flexShrink: 0, background: "linear-gradient(145deg, #f6c84f, #d99816)", display: "grid", placeItems: "center", position: "relative", boxShadow: "0 5px 12px rgba(230,170,35,0.22)" }}>
-              <Tv size={23} color="#fff" strokeWidth={2.2} aria-hidden="true" />
-              <Play size={8} color="#fff" fill="#fff" strokeWidth={1.5} aria-hidden="true" style={{ position: "absolute", top: 17, left: 19 }} />
+            <div style={{ width: 44, height: 44, borderRadius: 15, flexShrink: 0, overflow: "hidden", background: "#1E1E26", boxShadow: "0 5px 12px rgba(230,170,35,0.18)" }}>
+              <img src="/assets/view-ads.png" alt="" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>View 30 ads</div>
@@ -381,13 +378,13 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
           {visibleCards.map((card, index) => {
             const watched      = getCardWatched(card.adType);
             const limit        = getCardLimit(card.adType);
-	            const reward       = getCardReward(card.adType);
-	            const limitReached = isCardLimitReached(card.adType);
+            const reward       = getCardReward(card.adType);
+            const limitReached = isCardLimitReached(card.adType);
             const isLoading    = loadingAdType === card.adType;
 
             return (
               <div key={card.id}
-                style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", cursor: "pointer", boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}
+                style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "1px solid rgba(65,205,157,0.38)", cursor: "pointer", boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -401,7 +398,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     overflow: "hidden", background: `${card.accentColor}18`,
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
-                    <AdsIcon active={false} c={card.accentColor} />
+                    <img src={card.logo} alt="" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   </div>
 
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -436,7 +433,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   >
                     {isLoading ? (
                       <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.35)", borderTopColor: "#fff", animation: "spin 0.8s linear infinite" }} aria-label="Loading" />
-                    ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "GET Gold"}
+                    ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "Watch"}
                   </button>
                 </div>
               </div>
