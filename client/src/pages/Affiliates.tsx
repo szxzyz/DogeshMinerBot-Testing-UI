@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Copy, Users, CheckCircle2, Clock3, UserRoundPlus, Percent } from 'lucide-react';
+import { Copy, Users, CheckCircle2, Clock3, UserRoundPlus, Percent, Sparkles } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { showNotification } from '@/components/AppNotification';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -111,17 +111,22 @@ export default function Affiliates() {
           <p style={{ margin: '7px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 15, lineHeight: 1.25 }}>Invited: {totalFriends.toLocaleString()}</p>
         </header>
 
-        <section aria-label="Your referral reward" style={{ minHeight: 172, boxSizing: 'border-box', padding: '13px 14px 11px', marginBottom: 12, borderRadius: 27, overflow: 'hidden', background: 'radial-gradient(circle at 94% 10%, rgba(238,104,39,0.15), rgba(238,104,39,0.025) 16%, transparent 27%), var(--giveaway-card-surface)', border: '1px solid rgba(255,255,255,0.035)', boxShadow: '0 10px 26px rgba(0,0,0,0.24)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 6 }}>
-            <div>
-              <div style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, lineHeight: 1, fontWeight: 800, letterSpacing: '0.06em' }}>YOUR COMMISSION</div>
-              <div style={{ marginTop: 4, color: '#fff', fontSize: 31, lineHeight: 0.98, fontWeight: 950, letterSpacing: '-0.035em' }}>{commissionPercent}%</div>
-            </div>
-            <Percent size={34} strokeWidth={2.2} color="#56d5a1" aria-hidden="true" />
+        <section aria-label="Your commission" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%', minHeight: 172, boxSizing: 'border-box', overflow: 'hidden', marginBottom: 14, padding: '18px 18px 18px 20px', border: '1px solid rgba(255,255,255,0.035)', borderRadius: 27, background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 10px 26px rgba(0,0,0,0.24)', color: '#fff', textAlign: 'left' }}>
+          <span aria-hidden="true" style={{ position: 'absolute', right: -24, bottom: -65, width: 210, height: 210, borderRadius: '50%', background: 'radial-gradient(circle, rgba(238,104,39,0.2), rgba(238,104,39,0.035) 60%, transparent 72%)' }} />
+          <div style={{ position: 'relative', zIndex: 1, flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+            <div style={{ marginBottom: 8, color: '#fff', fontSize: 24, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em' }}>YOUR COMMISSION</div>
+            <p style={{ margin: 0, color: 'rgba(230,232,241,0.58)', fontSize: 13, lineHeight: 1.45, fontWeight: 500 }}>
+              Earn {commissionPercent}% from eligible earnings by active friends.
+            </p>
           </div>
-          <p style={{ margin: '0 0 7px', color: 'rgba(230,232,241,0.58)', fontSize: 11, lineHeight: 1.32, fontWeight: 500 }}>
-            Earn {commissionPercent}% on eligible earnings from direct active friends. Commission is credited automatically.
-          </p>
+          <div aria-hidden="true" style={{ position: 'relative', zIndex: 1, flex: '0 0 auto', width: 'min(128px, 38%)', minWidth: 92, height: 128 }}>
+            <div style={{ position: 'absolute', right: '4%', top: 8, width: '88%', aspectRatio: '1 / 1', display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'linear-gradient(145deg, #f6d65f 0%, #f39b3f 64%, #e9692d 100%)', border: '4px solid rgba(255,255,255,0.14)', boxSizing: 'border-box', boxShadow: '0 8px 18px rgba(0,0,0,0.32), inset 0 0 0 3px rgba(255,255,255,0.12)' }}>
+              <Percent size={64} strokeWidth={3} color="#302318" />
+            </div>
+            <div style={{ position: 'absolute', left: 2, bottom: 14, minWidth: 62, padding: '6px 10px', boxSizing: 'border-box', borderRadius: 14, border: '1px solid rgba(255,255,255,0.12)', background: '#1E1E26', color: '#fff', fontSize: 17, lineHeight: 1, fontWeight: 950, textAlign: 'center', boxShadow: '0 6px 14px rgba(0,0,0,0.3)' }}>{commissionPercent}%</div>
+            <Sparkles size={21} style={{ position: 'absolute', right: 0, top: 3, color: '#fff5d6', filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.25))' }} />
+            <span style={{ position: 'absolute', left: 8, top: 7, width: 7, height: 7, borderRadius: '50%', background: '#ee8c54' }} />
+          </div>
         </section>
 
         <div style={{ display: 'flex', alignItems: 'stretch', gap: 8, marginBottom: 18 }}>
