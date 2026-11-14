@@ -5,19 +5,19 @@ import { CalendarDays, Gift, Send, Share2 } from "lucide-react";
 
 function DailyTaskCard({ type, color, title, subtitle, buttonLabel, isClaimed, isBusy = false, onAction }: any) {
   const Icon = type === "checkin" ? CalendarDays : type === "updates" ? Send : Share2;
-  return <article style={{ width: "100%", boxSizing: "border-box", padding: "16px", background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 22, boxShadow: "0 8px 20px rgba(0,0,0,0.18)" }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
-      <div style={{ width: 58, height: 58, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 19, background: color, color: "#fff", boxShadow: `0 7px 18px ${color}44` }}>
-        <Icon size={29} strokeWidth={2.2} aria-hidden="true" />
+  return <article style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: color, color: "#fff", boxShadow: `0 5px 12px ${color}38` }}>
+        <Icon size={23} strokeWidth={2.2} aria-hidden="true" />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ color: "#fff", fontSize: 16, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
-        <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 12, lineHeight: 1.4, marginTop: 4 }}>{subtitle}</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 7, color: "#f4ce48", fontSize: 17, lineHeight: 1, fontWeight: 950 }}>
-          <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 22, height: 22, objectFit: "contain" }} />+200
+        <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
+        <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>{subtitle}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, color: "#f4ce48", fontSize: 15, lineHeight: 1, fontWeight: 950 }}>
+          <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+200
         </div>
       </div>
-      <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy} style={{ background: isClaimed ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 82, height: 42, padding: "0 12px", borderRadius: 24, fontSize: 14, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : buttonLabel}</button>
+      <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy} style={{ background: isClaimed ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 74, height: 36, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : buttonLabel}</button>
     </div>
   </article>;
 }
