@@ -6,8 +6,8 @@ interface GoldIconProps {
 export function GoldIcon({ size = 20, className = "" }: GoldIconProps) {
   return (
     <img
-      src="/assets/gems-icon.svg"
-      alt="GEM"
+      src="/assets/gem-icon.png"
+      alt="Gold"
       className={`flex-shrink-0 inline-block ${className}`}
       style={{
         width: size,

@@ -1470,7 +1470,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      console.log(`🔄 Balance refresh for user ${userId}: Gems=${user.balance}, TON=${user.tonBalance}`);
+      console.log(`🔄 Balance refresh for user ${userId}: Gold=${user.balance}, TON=${user.tonBalance}`);
 
       res.json({
         success: true,
@@ -1510,13 +1510,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Parse all settings with NEW defaults
       const dailyAdLimit = parseInt(getSetting('daily_ad_limit', '510'));
       const hourlyAdLimit = parseInt(getSetting('hourly_ad_limit', '63'));
-      const rewardPerAd = parseInt(getSetting('reward_per_ad', '3000')); // Default 3000 Gems per ad
+      const rewardPerAd = parseInt(getSetting('reward_per_ad', '3000')); // Default 3000 Gold per ad
       const seasonBroadcastActive = getSetting('season_broadcast_active', 'false') === 'true';
       const affiliateCommission = parseFloat(getSetting('affiliate_commission', '10'));
-      const walletChangeFeeGems = parseInt(getSetting('wallet_change_fee', '100')); // Default 100 Gems
+      const walletChangeFeeGems = parseInt(getSetting('wallet_change_fee', '100')); // Default 100 Gold
       const minimumWithdrawalUSD = parseFloat(getSetting('minimum_withdrawal_usd', '1.00')); // Minimum USD withdrawal
       const minimumWithdrawalTON = parseFloat(getSetting('minimum_withdrawal_ton', '0.5')); // Minimum TON withdrawal
-      const withdrawalFeeTON = parseFloat(getSetting('withdrawal_fee_ton', '9')); // TON GEM withdrawal fee %
+      const withdrawalFeeTON = parseFloat(getSetting('withdrawal_fee_ton', '9')); // TON Gold withdrawal fee %
       const withdrawalFeeUSD = parseFloat(getSetting('withdrawal_fee_usd', '3')); // USD withdrawal fee %
 
       // Separate channel and bot task costs (in USD for admin, TON for users)
@@ -1527,15 +1527,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const channelTaskCostTON = parseFloat(getSetting('channel_task_cost_ton', '0.0003')); // Default 0.0003 TON per click
       const botTaskCostTON = parseFloat(getSetting('bot_task_cost_ton', '0.0003')); // Default 0.0003 TON per click
 
-      // Separate channel and bot task rewards (in Gems) — tiered by verification
-      const channelTaskRewardGems = parseInt(getSetting('task_reward_no_verify', '100')); // Default 2000 Gems (no verify)
-      const botTaskRewardGems = parseInt(getSetting('task_reward_no_verify', '100')); // Default 2000 Gems (no verify)
-      const taskRewardWithVerify = parseInt(getSetting('task_reward_with_verify', '500')); // Default 500 GEM (with verify)
+      // Separate channel and bot task rewards (in Gold) — tiered by verification
+      const channelTaskRewardGems = parseInt(getSetting('task_reward_no_verify', '100')); // Default 2000 Gold (no verify)
+      const botTaskRewardGems = parseInt(getSetting('task_reward_no_verify', '100')); // Default 2000 Gold (no verify)
+      const taskRewardWithVerify = parseInt(getSetting('task_reward_with_verify', '500')); // Default 500 Gold (with verify)
 
-      // Currency conversion: 100,000 GEM = 1 USDT
+      // Currency conversion: 100,000 Gold = 1 USDT
       const configuredPadPerUsd = parseInt(getSetting('pad_per_usd', '100000'));
-      const padPerUsd = [1000000, 10000000].includes(configuredPadPerUsd) ? 100000 : configuredPadPerUsd; // 100K GEM = 1 USDT; normalize legacy rates
-      const minimumConvertGems = parseInt(getSetting('minimum_convert_pad', '100')); // Default 100 Gems
+      const padPerUsd = [1000000, 10000000].includes(configuredPadPerUsd) ? 100000 : configuredPadPerUsd; // 100K Gold = 1 USDT; normalize legacy rates
+      const minimumConvertGems = parseInt(getSetting('minimum_convert_pad', '100')); // Default 100 Gold
       const minimumConvertUSD = minimumConvertGems / padPerUsd; // Convert to USD
 
       // Minimum clicks for task creation
@@ -1550,12 +1550,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const l1CommissionPercent = Math.min(100, Math.max(0, parseFloat(getSetting('l1_commission_percent', '5')) || 0));
 
       // Daily task rewards (for TaskSection.tsx)
-      const streakReward = parseInt(getSetting('streak_reward', '100')); // Daily streak claim reward in Gems
-      const shareTaskReward = parseInt(getSetting('share_task_reward', '100')); // Share with friends reward in Gems
-      const communityTaskReward = parseInt(getSetting('community_task_reward', '1000')); // Join community reward in Gems
+      const streakReward = parseInt(getSetting('streak_reward', '100')); // Daily streak claim reward in Gold
+      const shareTaskReward = parseInt(getSetting('share_task_reward', '100')); // Share with friends reward in Gold
+      const communityTaskReward = parseInt(getSetting('community_task_reward', '1000')); // Join community reward in Gold
 
       // Partner task reward (highest tier, always verified)
-      const partnerTaskReward = parseInt(getSetting('partner_task_reward', '200')); // Partner task reward in Gems
+      const partnerTaskReward = parseInt(getSetting('partner_task_reward', '200')); // Partner task reward in Gold
 
       // Withdrawal requirement settings
       const withdrawalAdRequirementEnabled = getSetting('withdrawal_ad_requirement_enabled', 'true') === 'true';
@@ -1567,7 +1567,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // BUG currency settings
       const minimumConvertPadToTon = parseInt(getSetting('minimum_convert_pad_to_ton', '10000'));
-      const padToTonRate = 1_000_000; // Fixed app-wide rate: 1M Gems = 1 TON
+      const padToTonRate = 1_000_000; // Fixed app-wide rate: 1M Gold = 1 TON
       const activePromoCode = getSetting('active_promo_code', ''); // Current active promo code
 
       // Per-provider ad limits and rewards
@@ -2349,7 +2349,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Gems reward amount — use the configured base reward, or 25% for any
+      // Gold reward amount — use the configured base reward, or 25% for any
       // AdsGram ad where the app was not genuinely minimized for two seconds.
       adRewardGems = rewardPerAdGems;
 
@@ -2432,7 +2432,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Check and activate referral bonuses
         try {
           const activatedReferrerIds = await storage.checkAndActivateReferralBonus(userId);
-          // Push the updated GEM/pending-bonus balance to a referrer whose friend just activated.
+          // Push the updated Gold/pending-bonus balance to a referrer whose friend just activated.
           for (const referrerId of activatedReferrerIds) {
             try {
               const referrerData = await storage.getUser(referrerId);
@@ -2514,7 +2514,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
               if (credited) {
                 await storage.creditPendingReferralBonus(l1Referrer.id);
-                console.log(`💰 Direct referral commission: ${l1CommissionGems} GEM (${commissionPercent}%) → ${l1Referrer.id}`);
+                console.log(`💰 Direct referral commission: ${l1CommissionGems} Gold (${commissionPercent}%) → ${l1Referrer.id}`);
                 try {
                   const l1Updated = await storage.getUser(l1Referrer.id);
                   sendRealtimeUpdate(l1Referrer.id, {
@@ -2727,7 +2727,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // STEP 2: Give the reward (safe — slot is already locked above)
       if (milestone.usdReward) {
-        // Credit USD directly to usd_balance — do NOT convert to Gems
+        // Credit USD directly to usd_balance — do NOT convert to Gold
         await db
           .update(users)
           .set({
@@ -2860,7 +2860,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Streak claim endpoint (Claim Bonus - every 5 minutes, 1 Gems)
+  // Streak claim endpoint (Claim Bonus - every 5 minutes, 1 Gold)
   app.post('/api/streak/claim', authenticateTelegram, async (req: any, res) => {
     try {
       const userId = req.user.user.id;
@@ -3067,7 +3067,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // POST /api/mystery-box — one open per reset period, with a random 10–100 GEM reward.
+  // POST /api/mystery-box — one open per reset period, with a random 10–100 Gold reward.
   // Requires a server-verified ad session (context 'mystery_box').
   app.post('/api/mystery-box', authenticateTelegram, async (req: any, res) => {
     try {
@@ -3372,7 +3372,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         successfulInvitesCount = await storage.getValidReferralCount(userId);
       }
 
-      // Gems earned: sum L1 commissions only from earnings table
+      // Gold earned: sum L1 commissions only from earnings table
       // (L2 commissions excluded from display)
       const powCommissionsResult = await db.execute(sql`
         SELECT COALESCE(SUM(CAST(amount AS DECIMAL)), 0) AS total
@@ -4160,8 +4160,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ success: false, message: 'Authentication required' });
       }
 
-      // GEM balances are stored as whole numbers. Match the configured amount
-      // shown to users; do not write a fractional TON value into a GEM balance.
+      // Gold balances are stored as whole numbers. Match the configured amount
+      // shown to users; do not write a fractional TON value into a Gold balance.
       const configuredReward = parseInt(String(await storage.getAppSetting('share_task_reward', '100')), 10);
       const rewardGems = Number.isSafeInteger(configuredReward) && configuredReward > 0 ? configuredReward : 100;
       const rewardAmount = String(rewardGems);
@@ -4293,7 +4293,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const shareImageUrl = `${appUrl}/images/paid-adz-invite-banner.png?v=paidadz`;
 
       // Caption for the share message
-      const caption = 'Join Paid Adz and earn GEM by watching ads, completing tasks, and inviting friends!';
+      const caption = 'Join Paid Adz and earn Gold by watching ads, completing tasks, and inviting friends!';
 
       // Send the photo message with inline button
       const result = await sendSharePhotoToChat(
@@ -4378,7 +4378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Reward: 0.0001 TON = 1,000 Gems
+      // Reward: 0.0001 TON = 1,000 Gold
       const rewardAmount = '0.0001';
 
       await db.transaction(async (tx) => {
@@ -4604,7 +4604,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Reward: 0.0001 TON = 1,000 Gems
+      // Reward: 0.0001 TON = 1,000 Gold
       const rewardAmount = '0.0001';
 
       await db.transaction(async (tx) => {
@@ -5345,14 +5345,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Return all settings in format expected by frontend with NEW defaults
       res.json({
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
-        rewardPerAd: parseInt(getSetting('reward_per_ad', '2')), // Default 2 Gems
+        rewardPerAd: parseInt(getSetting('reward_per_ad', '2')), // Default 2 Gold
         affiliateCommission: parseFloat(getSetting('affiliate_commission', '10')),
         l1CommissionPercent: Math.min(100, Math.max(0, parseFloat(getSetting('l1_commission_percent', '5')) || 0)),
-        walletChangeFee: parseInt(getSetting('wallet_change_fee', '100')), // Return as Gems, default 100
+        walletChangeFee: parseInt(getSetting('wallet_change_fee', '100')), // Return as Gold, default 100
         minimumWithdrawalUSD: parseFloat(getSetting('minimum_withdrawal_usd', '1.00')), // NEW: Min USD withdrawal
         minimumCashoutGold: parseInt(getSetting('minimum_cashout_gold', '1000')),
         minimumWithdrawalTON: parseFloat(getSetting('minimum_withdrawal_ton', '0.5')), // NEW: Min TON withdrawal
-        withdrawalFeeTON: parseFloat(getSetting('withdrawal_fee_ton', '9')), // TON GEM withdrawal fee %
+        withdrawalFeeTON: parseFloat(getSetting('withdrawal_fee_ton', '9')), // TON Gold withdrawal fee %
         withdrawalFeeUSD: parseFloat(getSetting('withdrawal_fee_usd', '3')), // NEW: USD withdrawal fee %
         channelTaskCost: parseFloat(getSetting('channel_task_cost_usd', '0.003')), // NEW: Channel cost in USD (admin only)
         botTaskCost: parseFloat(getSetting('bot_task_cost_usd', '0.003')), // NEW: Bot cost in USD (admin only)
@@ -5360,10 +5360,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         botTaskCostTON: parseFloat(getSetting('bot_task_cost_ton', '0.0003')), // TON cost for regular users
         channelTaskReward: parseInt(getSetting('channel_task_reward', '100')), // Channel reward (legacy)
         botTaskReward: parseInt(getSetting('bot_task_reward', '100')), // Bot reward (legacy)
-        partnerTaskReward: parseInt(getSetting('partner_task_reward', '200')), // Partner task reward in Gems
+        partnerTaskReward: parseInt(getSetting('partner_task_reward', '200')), // Partner task reward in Gold
         taskRewardNoVerify: parseInt(getSetting('task_reward_no_verify', '100')), // Task without verification
         taskRewardWithVerify: parseInt(getSetting('task_reward_with_verify', '500')), // Task with verification
-        minimumConvertGems: parseInt(getSetting('minimum_convert_pad', '100')), // NEW: Min convert in Gems (100 Gems = $0.01)
+        minimumConvertGems: parseInt(getSetting('minimum_convert_pad', '100')), // NEW: Min convert in Gold (100 Gold = $0.01)
         minimumConvertUSD: parseInt(getSetting('minimum_convert_pad', '100')) / 10000, // Convert to USD
         minimumClicks: parseInt(getSetting('minimum_clicks', '500')), // NEW: Min clicks for task creation
         seasonBroadcastActive: getSetting('season_broadcast_active', 'false') === 'true',
@@ -5524,7 +5524,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Atomically increment today's claim counter for this user/platform and
       // enforce the admin-configured daily limit. This prevents the endpoint
-      // from being called an unlimited number of times to mint Gems.
+      // from being called an unlimited number of times to mint Gold.
       const resetDate = new Date().toISOString().slice(0, 10); // UTC YYYY-MM-DD
       const [counter] = await db
         .insert(missionAdClaims)
@@ -5612,7 +5612,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const settingsData = req.body;
       console.log('📝 Updating admin settings:', settingsData);
 
-      // Proper camelCase → snake_case that handles acronyms (Gems, USD, BUG, etc.)
+      // Proper camelCase → snake_case that handles acronyms (Gold, USD, BUG, etc.)
       const toSnakeCase2 = (key: string): string =>
         key
           .replace(/([a-z\d])([A-Z])/g, '$1_$2')
@@ -6577,7 +6577,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return { already: false };
       });
       if (result.already) return res.status(400).json({ error: 'Starter task already claimed' });
-      res.json({ success: true, reward: task.rewardAmount, message: `You earned ${task.rewardAmount} Gems!` });
+      res.json({ success: true, reward: task.rewardAmount, message: `You earned ${task.rewardAmount} Gold!` });
     } catch (error) { console.error('Starter task claim error:', error); res.status(500).json({ error: 'Failed to claim starter task' }); }
   });
 
@@ -7234,7 +7234,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const requestedGold = req.body?.goldAmount === undefined || req.body?.goldAmount === '' ? NaN : Number(req.body.goldAmount);
       const gold = Math.trunc(requestedGold);
       if (!Number.isFinite(requestedGold) || !Number.isInteger(requestedGold) || gold <= 0) {
-        return res.status(400).json({ success: false, message: 'Enter a whole GEM amount to withdraw' });
+        return res.status(400).json({ success: false, message: 'Enter a whole Gold amount to withdraw' });
       }
 
       const settingsRows = await db.select().from(adminSettings);
@@ -7266,7 +7266,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const outcome = await db.transaction(async (tx) => {
         // Lock the user's row so concurrent submissions cannot pass the daily
-        // limit or spend the same GEM balance twice.
+        // limit or spend the same Gold balance twice.
         const [user] = await tx.select().from(users).where(eq(users.id, userId)).for('update');
         if (!user) throw new Error('User not found');
         if (user.banned) throw new Error('Account is banned and cannot withdraw');
@@ -7294,9 +7294,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         const currentBalance = Math.floor(Number(user.balance || 0));
         if (gold < minimumCashoutGold) {
-          throw new Error(`Minimum withdrawal is ${minimumCashoutGold.toLocaleString()} GEM`);
+          throw new Error(`Minimum withdrawal is ${minimumCashoutGold.toLocaleString()} Gold`);
         }
-        if (gold > currentBalance) throw new Error('Insufficient GEM balance');
+        if (gold > currentBalance) throw new Error('Insufficient Gold balance');
 
         // Ads reset after each submitted (non-rejected) withdrawal request.
         const [lastWithdrawal] = await tx.select({ createdAt: withdrawals.createdAt }).from(withdrawals)
@@ -7335,7 +7335,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
 
-        // Withdrawals follow the app's fixed GEM → TON rate. Use the live TON
+        // Withdrawals follow the app's fixed Gold → TON rate. Use the live TON
         // quote only to populate the existing USD accounting fields.
         const usdValue = (gold / GEMS_PER_TON) * withdrawalTonPrice;
         const fee = usdValue * (feePercent / 100);
@@ -7416,9 +7416,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         currency: 'TON',
       });
     } catch (error) {
-      console.error('GEM withdrawal request failed:', error);
+      console.error('Gold withdrawal request failed:', error);
       const message = error instanceof Error ? error.message : 'Could not create withdrawal request. Please try again.';
-      const isExpectedValidation = /^(User not found|Account is banned|Save your TON address first|Daily withdrawal limit reached|A payout is already|Minimum withdrawal is|Insufficient GEM balance|Watch \d+ more ads?|Complete \d+ more tasks?|Invite \d+ more friends?|Balance changed;|Enter a whole GEM amount)/.test(message);
+      const isExpectedValidation = /^(User not found|Account is banned|Save your TON address first|Daily withdrawal limit reached|A payout is already|Minimum withdrawal is|Insufficient Gold balance|Watch \d+ more ads?|Complete \d+ more tasks?|Invite \d+ more friends?|Balance changed;|Enter a whole Gold amount)/.test(message);
       const isPriceUnavailable = message.startsWith('Live TON price is temporarily unavailable');
       res.status(isExpectedValidation ? 400 : isPriceUnavailable ? 503 : 500).json({
         success: false,
@@ -7609,7 +7609,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Change wallet endpoint - requires dynamic Gems fee from admin settings
+  // Change wallet endpoint - requires dynamic Gold fee from admin settings
   app.post('/api/wallet/change', authenticateTelegram, requireVerifiedSession, walletMutationRateLimit, async (req: any, res) => {
     try {
       const userId = req.session?.user?.user?.id || req.user?.user?.id;
@@ -7642,12 +7642,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Get wallet change fee from admin settings (stored in Gems)
+      // Get wallet change fee from admin settings (stored in Gold)
       const walletChangeFee = await storage.getAppSetting('walletChangeFee', 5000);
       const feeInPow = parseInt(walletChangeFee);
       const feeInTon = feeInPow / 1_000_000;
 
-      console.log(`💰 Wallet change fee: ${feeInPow} Gems (${feeInTon} TON)`);
+      console.log(`💰 Wallet change fee: ${feeInPow} Gold (${feeInTon} TON)`);
 
       // Use database transaction to ensure atomicity
       const result = await db.transaction(async (tx) => {
@@ -7691,7 +7691,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const currentBalancePow = Math.floor(currentBalance * 1_000_000);
 
         if (currentBalancePow < feeInPow) {
-          throw new Error(`Insufficient balance. You need ${feeInPow} Gems to change wallet. Current balance: ${currentBalancePow} Gems`);
+          throw new Error(`Insufficient balance. You need ${feeInPow} Gold to change wallet. Current balance: ${currentBalancePow} Gold`);
         }
 
         // Deduct fee from balance
@@ -7714,7 +7714,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: feeInTon.toFixed(8),
           type: 'deduction',
           source: 'wallet_change_fee',
-          description: `Fee for changing Cwallet ID (${feeInPow} Gems)`,
+          description: `Fee for changing Cwallet ID (${feeInPow} Gold)`,
           metadata: { oldWallet: user.cwalletId, newWallet: newWalletId.trim(), feePad: feeInPow }
         });
 
@@ -7735,7 +7735,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if ((client as any).userId === userId && client.readyState === WebSocket.OPEN) {
             client.send(JSON.stringify({
               type: 'wallet_changed',
-              message: `Wallet updated successfully! ${result.feePad} Gems fee deducted.`,
+              message: `Wallet updated successfully! ${result.feePad} Gold fee deducted.`,
               data: {
                 newWalletId: result.newWallet,
                 newBalance: result.newBalance,
@@ -7794,7 +7794,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Gems conversion endpoint (supports USD, TON, BUG)
+  // Gold conversion endpoint (supports USD, TON, BUG)
   app.post('/api/convert-to-usd', authenticateTelegram, requireVerifiedSession, walletMutationRateLimit, async (req: any, res) => {
     try {
       const userId = req.session?.user?.user?.id || req.user?.user?.id;
@@ -7807,13 +7807,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { axnAmount, powAmount: powAmountBody, convertTo = 'USD' } = req.body;
       const powAmount = axnAmount ?? powAmountBody;
 
-      console.log('💵 Gems conversion request:', { userId, axnAmount, powAmount, convertTo });
+      console.log('💵 Gold conversion request:', { userId, axnAmount, powAmount, convertTo });
 
       const convertAmount = parseFloat(powAmount);
       if (!powAmount || isNaN(convertAmount) || convertAmount <= 0) {
         return res.status(400).json({
           success: false,
-          message: 'Please enter a valid Gems amount'
+          message: 'Please enter a valid Gold amount'
         });
       }
 
@@ -7837,7 +7837,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const currentPowBalance = parseFloat(user.balance || '0');
 
         if (currentPowBalance < convertAmount) {
-          throw new Error('Insufficient Gems balance');
+          throw new Error('Insufficient Gold balance');
         }
 
         const newPowBalance = currentPowBalance - convertAmount;
@@ -7850,24 +7850,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         let convertedCurrency = convertTo;
 
         if (convertTo === 'USD') {
-          // User requirement: 100,000 Gems = 1 USD
+          // User requirement: 100,000 Gold = 1 USD
           const Gems_TO_USD_RATE = 100_000;
           convertedAmount = convertAmount / Gems_TO_USD_RATE;
           const currentUsdBalance = parseFloat(user.usdBalance || '0');
           updateData.usdBalance = (currentUsdBalance + convertedAmount).toFixed(10);
-          console.log(`✅ Gems to USD: ${convertAmount} Gems → $${convertedAmount.toFixed(4)} USD`);
+          console.log(`✅ Gold to USD: ${convertAmount} Gold → $${convertedAmount.toFixed(4)} USD`);
         } else if (convertTo === 'TON') {
-          // Fixed conversion: 1,000,000 Gems = 1 TON
+          // Fixed conversion: 1,000,000 Gold = 1 TON
           const { convertGemsToTon, GEMS_PER_TON } = await import('./tonPriceService');
           convertedAmount = await convertGemsToTon(convertAmount);
           const currentTonBalance = parseFloat(user.tonBalance || '0');
           updateData.tonBalance = (currentTonBalance + convertedAmount).toFixed(10);
-          console.log(`✅ Gems to TON: ${convertAmount} Gems → ${convertedAmount.toFixed(6)} TON (${GEMS_PER_TON.toLocaleString()} Gems = 1 TON)`);
+          console.log(`✅ Gold to TON: ${convertAmount} Gold → ${convertedAmount.toFixed(6)} TON (${GEMS_PER_TON.toLocaleString()} Gold = 1 TON)`);
         }
 
         await tx.update(users).set(updateData).where(eq(users.id, userId));
 
-        // Keep user_balances in sync — deduct the same Gems amount so the integrity guard
+        // Keep user_balances in sync — deduct the same Gold amount so the integrity guard
         // doesn't mistake a legitimate conversion for drift and restore the old balance.
         await tx
           .update(userBalances)
@@ -7883,7 +7883,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: String(-convertAmount),
           type: 'debit',
           source: 'convert',
-          description: `Converted ${convertAmount.toLocaleString()} Gems to ${convertedCurrency}`,
+          description: `Converted ${convertAmount.toLocaleString()} Gold to ${convertedCurrency}`,
         });
 
         return {
@@ -7913,16 +7913,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
     } catch (error) {
-      console.error('❌ Error converting Gems:', error);
+      console.error('❌ Error converting Gold:', error);
       const errorMessage = error instanceof Error ? error.message : 'Failed to convert';
-      res.status(errorMessage === 'Insufficient Gems balance' ? 400 : 500).json({
+      res.status(errorMessage === 'Insufficient Gold balance' ? 400 : 500).json({
         success: false,
         message: errorMessage
       });
     }
   });
 
-  // Gems to TON conversion endpoint
+  // Gold to TON conversion endpoint
   app.post('/api/convert-to-ton', authenticateTelegram, requireVerifiedSession, walletMutationRateLimit, async (req: any, res) => {
     try {
       const userId = req.session?.user?.user?.id || req.user?.user?.id;
@@ -7935,13 +7935,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { axnAmount: axnAmountTon, powAmount: powAmountTon } = req.body;
       const powAmount = axnAmountTon ?? powAmountTon;
 
-      console.log('💎 Gems to TON conversion request:', { userId, axnAmount: axnAmountTon, powAmount });
+      console.log('💎 Gold to TON conversion request:', { userId, axnAmount: axnAmountTon, powAmount });
 
       const convertAmount = parseFloat(powAmount);
       if (!powAmount || isNaN(convertAmount) || convertAmount <= 0) {
         return res.status(400).json({
           success: false,
-          message: 'Please enter a valid Gems amount'
+          message: 'Please enter a valid Gold amount'
         });
       }
 
@@ -7952,15 +7952,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (convertAmount < minimumConvertGems) {
         return res.status(400).json({
           success: false,
-          message: `Minimum Gems required for TON conversion`
+          message: `Minimum Gold required for TON conversion`
         });
       }
 
-      // Fixed conversion: 1,000,000 Gems = 1 TON
+      // Fixed conversion: 1,000,000 Gold = 1 TON
       const { convertGemsToTon, GEMS_PER_TON } = await import('./tonPriceService');
       const tonAmount = await convertGemsToTon(convertAmount);
 
-      console.log(`📊 [/api/convert-to-ton] Fixed rate: ${GEMS_PER_TON.toLocaleString()} Gems = 1 TON`);
+      console.log(`📊 [/api/convert-to-ton] Fixed rate: ${GEMS_PER_TON.toLocaleString()} Gold = 1 TON`);
 
       // Use transaction to ensure atomicity
       const result = await db.transaction(async (tx) => {
@@ -7981,7 +7981,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const currentTonBalance = parseFloat(user.tonBalance || '0');
 
         if (currentPowBalance < convertAmount) {
-          throw new Error('Insufficient Gems balance');
+          throw new Error('Insufficient Gold balance');
         }
 
         const newPowBalance = currentPowBalance - convertAmount;
@@ -7996,7 +7996,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           })
           .where(eq(users.id, userId));
 
-        // Keep user_balances in sync — deduct the same Gems so the integrity guard
+        // Keep user_balances in sync — deduct the same Gold so the integrity guard
         // doesn't mistake this legitimate reduction for drift and restore the old balance.
         await tx
           .update(userBalances)
@@ -8012,10 +8012,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: String(-convertAmount),
           type: 'debit',
           source: 'convert',
-          description: `Converted ${convertAmount.toLocaleString()} Gems to TON`,
+          description: `Converted ${convertAmount.toLocaleString()} Gold to TON`,
         });
 
-        console.log(`✅ Gems to TON conversion successful: ${convertAmount} Gems → ${tonAmount.toFixed(6)} TON`);
+        console.log(`✅ Gold to TON conversion successful: ${convertAmount} Gold → ${tonAmount.toFixed(6)} TON`);
 
         return {
           axnAmount: convertAmount,
@@ -8040,10 +8040,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
     } catch (error) {
-      console.error('❌ Error converting Gems to TON:', error);
+      console.error('❌ Error converting Gold to TON:', error);
       const errorMessage = error instanceof Error ? error.message : 'Failed to convert';
 
-      res.status(errorMessage === 'Insufficient Gems balance' ? 400 : 500).json({
+      res.status(errorMessage === 'Insufficient Gold balance' ? 400 : 500).json({
         success: false,
         message: errorMessage
       });
@@ -8237,11 +8237,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (currentBalancePow < feeInPow) {
           return res.status(400).json({
             success: false,
-            message: `Insufficient balance. You need ${feeInPow} Gems to change wallet. Current balance: ${currentBalancePow} Gems`
+            message: `Insufficient balance. You need ${feeInPow} Gold to change wallet. Current balance: ${currentBalancePow} Gold`
           });
         }
 
-        // Deduct fee from balance (stored as Gems integer)
+        // Deduct fee from balance (stored as Gold integer)
         const newBalancePad = currentBalancePow - feeInPow;
 
         // Update wallet and deduct fee
@@ -8274,7 +8274,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           createdAt: new Date()
         });
 
-        console.log(`✅ USDT wallet changed for user ${userId} - Fee: ${feeInPow} Gems deducted`);
+        console.log(`✅ USDT wallet changed for user ${userId} - Fee: ${feeInPow} Gold deducted`);
 
         // Send real-time update
         sendRealtimeUpdate(userId, {
@@ -8366,11 +8366,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (currentBalancePow < feeInPow) {
           return res.status(400).json({
             success: false,
-            message: `Insufficient balance. You need ${feeInPow} Gems to change username. Current balance: ${currentBalancePow} Gems`
+            message: `Insufficient balance. You need ${feeInPow} Gold to change username. Current balance: ${currentBalancePow} Gold`
           });
         }
 
-        // Deduct fee from balance (stored as Gems integer)
+        // Deduct fee from balance (stored as Gold integer)
         const newBalancePad = currentBalancePow - feeInPow;
 
         // Update username and deduct fee
@@ -8403,7 +8403,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           createdAt: new Date()
         });
 
-        console.log(`✅ Telegram Stars username changed for user ${userId} - Fee: ${feeInPow} Gems deducted`);
+        console.log(`✅ Telegram Stars username changed for user ${userId} - Fee: ${feeInPow} Gold deducted`);
 
         // Send real-time update
         sendRealtimeUpdate(userId, {
@@ -8900,10 +8900,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         WHERE id = ${taskId}
       `);
 
-      console.log(`✅ Task reward claimed: ${taskId} by ${userId} - Reward: ${rewardGems} Gems`);
+      console.log(`✅ Task reward claimed: ${taskId} by ${userId} - Reward: ${rewardGems} Gold`);
       res.json({
         success: true,
-        message: `Reward claimed! +${rewardGems} Gems`,
+        message: `Reward claimed! +${rewardGems} Gold`,
         reward: rewardGems,
       });
     } catch (error) {
@@ -9919,12 +9919,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // ───────────────────────────────────────────────────────────────────────
 
       const { method, starPackage, withdrawalPackage, tonWalletAddress } = req.body;
-      // axnAmount: new Gems-direct withdrawal (100,000 Gems = $1 USD)
+      // axnAmount: new Gold-direct withdrawal (100,000 Gold = $1 USD)
       const axnAmountInput: number | null = req.body.axnAmount != null ? parseFloat(req.body.axnAmount) : null;
       // Legacy USD custom amount — kept for backward compat but axnAmount takes precedence
       const customAmount: number | null = (axnAmountInput === null && req.body.amount != null) ? parseFloat(req.body.amount) : null;
 
-      const Gems_PER_USD = 100_000; // 100,000 Gems = $1 USD
+      const Gems_PER_USD = 100_000; // 100,000 Gold = $1 USD
 
       console.log('📝 Withdrawal request received:', { userId, method, starPackage, withdrawalPackage, axnAmountInput });
 
@@ -10208,12 +10208,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const withdrawalPackagesConfig = JSON.parse(withdrawalPackagesSetting?.settingValue || '[{"usd":0.2,"bug":2000},{"usd":0.4,"bug":4000},{"usd":0.8,"bug":8000}]');
 
         let packageUsdAmount: number | null = null;
-        // Gems metadata is populated before the shared payout calculation below.
-        // Keep this object alive so the Gems branch never touches a TDZ variable.
+        // Gold metadata is populated before the shared payout calculation below.
+        // Keep this object alive so the Gold branch never touches a TDZ variable.
         let withdrawalDetails: any = {};
 
         if (axnAmountInput !== null && !isNaN(axnAmountInput) && axnAmountInput > 0) {
-          // ── Gems-direct withdrawal (new flow) ──────────────────────────────────
+          // ── Gold-direct withdrawal (new flow) ──────────────────────────────────
           const [minAmtSetting] = await tx
             .select({ settingValue: adminSettings.settingValue })
             .from(adminSettings)
@@ -10231,27 +10231,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const maxAmtGems = Math.round(maxAmtUSD * Gems_PER_USD);
 
           if (axnAmountInput < minAmtGems) {
-            throw new Error(`Minimum withdrawal is ${minAmtGems.toLocaleString()} Gems ($${minAmtUSD.toFixed(2)})`);
+            throw new Error(`Minimum withdrawal is ${minAmtGems.toLocaleString()} Gold ($${minAmtUSD.toFixed(2)})`);
           }
           if (axnAmountInput > maxAmtGems) {
-            throw new Error(`Maximum withdrawal is ${maxAmtGems.toLocaleString()} Gems ($${maxAmtUSD.toFixed(2)})`);
+            throw new Error(`Maximum withdrawal is ${maxAmtGems.toLocaleString()} Gold ($${maxAmtUSD.toFixed(2)})`);
           }
 
-          // Validate against the user's GEM balance (user.balance)
+          // Validate against the user's Gold balance (user.balance)
           const rawAxnBalance = parseFloat(user.balance || '0');
           const currentAxnBalance = rawAxnBalance < 1 ? Math.round(rawAxnBalance * 1_000_000) : Math.round(rawAxnBalance);
           if (currentAxnBalance < axnAmountInput) {
-            throw new Error(`Insufficient GEM balance. You have ${currentAxnBalance.toLocaleString()} GEM.`);
+            throw new Error(`Insufficient Gold balance. You have ${currentAxnBalance.toLocaleString()} Gold.`);
           }
 
-          // Convert to USD for the withdrawal record (100,000 GEM = $1)
+          // Convert to USD for the withdrawal record (100,000 Gold = $1)
           const usdEquivalent = axnAmountInput / Gems_PER_USD;
           packageUsdAmount = usdEquivalent;
 
-          // Store GEM withdrawal metadata for history display and approval deduction.
+          // Store Gold withdrawal metadata for history display and approval deduction.
           withdrawalDetails.axnAmount = axnAmountInput;
           withdrawalDetails.axnPerUsd = Gems_PER_USD;
-          console.log(`GEM withdrawal: ${axnAmountInput.toLocaleString()} GEM → $${usdEquivalent.toFixed(4)} USD`);
+          console.log(`Gold withdrawal: ${axnAmountInput.toLocaleString()} Gold → $${usdEquivalent.toFixed(4)} USD`);
         } else if (customAmount !== null && !isNaN(customAmount) && customAmount > 0) {
           // Legacy USD custom amount — validate against admin min/max settings
           const [minAmtSetting] = await tx
@@ -10395,7 +10395,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Determine the USD amount to withdraw based on package selection
           let baseAmount: number;
           if (isAxnWithdrawal) {
-            // Gems is the source balance; packageUsdAmount is its USD equivalent.
+            // Gold is the source balance; packageUsdAmount is its USD equivalent.
             // Do not require or read legacy usdBalance for this path.
             baseAmount = packageUsdAmount!;
           } else if (packageUsdAmount !== null) {
@@ -11183,7 +11183,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             eq(dailyTasks.resetDate, currentDate)
           ));
 
-        // Add earning record through the canonical pipeline. It updates GEM
+        // Add earning record through the canonical pipeline. It updates Gold
 
         await storage.addEarning({
           userId,
@@ -11299,7 +11299,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const cleanCode = code.trim().toUpperCase();
 
       // STEP 0: Resolve ambassador ownership before redemption. This makes the
-      // current admin-configured GEM reward authoritative even for old codes.
+      // current admin-configured Gold reward authoritative even for old codes.
       const ambassadorForCode = await resolveAmbassadorForPromoCode(cleanCode);
       const channelStatus = await checkAmbassadorPromoChannel(userId, ambassadorForCode);
       if (channelStatus.unavailable) {
@@ -11375,7 +11375,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         return res.json({
           success: true,
-          message: `${rewardPow.toLocaleString()} Gems added to your balance!`,
+          message: `${rewardPow.toLocaleString()} Gold added to your balance!`,
           reward: rewardAmount,
           rewardType: 'Gems',
         });
@@ -11401,7 +11401,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
       } else {
-        // Default fallback: Gems
+        // Default fallback: Gold
         const rewardPow = parseInt(rewardAmount);
         await storage.addEarning({
           userId,
@@ -11416,7 +11416,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         return res.json({
           success: true,
-          message: `${rewardPow.toLocaleString()} Gems added to your balance!`,
+          message: `${rewardPow.toLocaleString()} Gold added to your balance!`,
           reward: rewardAmount,
           rewardType: 'Gems',
         });
@@ -11456,9 +11456,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       if (!ambassador || ambassador.status !== 'active') return;
 
-      // Get the ambassador's GEM commission from admin settings. Fall back to
+      // Get the ambassador's Gold commission from admin settings. Fall back to
       // the legacy USD setting for installations that have not saved the new
-      // GEM setting yet (100,000 GEM = $1).
+      // Gold setting yet (100,000 Gold = $1).
       const commissionGemsSetting = await storage.getAppSetting('ambassador_commission_gems', '');
       const legacyCommissionUsd = await storage.getAppSetting('ambassador_commission_usd', '0.0005');
       const commissionGems = commissionGemsSetting
@@ -11491,7 +11491,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updatedAt: new Date(),
       }).where(eq(ambassadors.id, ambassador.id));
 
-      // Credit GEM to the ambassador's normal balance.
+      // Credit Gold to the ambassador's normal balance.
       if (commissionGems > 0) {
         await storage.addEarning({
           userId: ambassador.userId,
@@ -11508,7 +11508,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const { sendTelegramMessage } = await import('./telegram');
           await sendTelegramMessage(
             `🎉 Your promo code <b>${code}</b> was just claimed!\n` +
-            `💰 You earned <b>${commissionGems.toLocaleString()} GEM</b>\n` +
+            `💰 You earned <b>${commissionGems.toLocaleString()} Gold</b>\n` +
             `📊 Total claims: <b>${(ambassador.totalClaims || 0) + 1}</b>`,
             { parse_mode: 'HTML', chat_id: ambUser.telegram_id }
           );
@@ -11546,13 +11546,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('🎲 Auto-generated promo code:', finalCode);
       }
 
-      // Validate reward type - Gems, TON supported (USD/BUG/STAR are removed)
+      // Validate reward type - Gold, TON supported (USD/BUG/STAR are removed)
       let finalRewardType = rewardType || 'GEMS';
       // Normalize aliases
       if (finalRewardType === 'PDZ') finalRewardType = 'TON';
       if (finalRewardType === 'Gems' || finalRewardType === 'SWAG') finalRewardType = 'GEMS';
       if (finalRewardType !== 'GEMS' && finalRewardType !== 'TON') {
-        return res.status(400).json({ message: 'Reward type must be Gems or TON' });
+        return res.status(400).json({ message: 'Reward type must be Gold or TON' });
       }
 
       const promoCode = await storage.createPromoCode({
@@ -12302,7 +12302,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const today = getResetPeriodKey();
-      const reward = 100; // 100 GEM
+      const reward = 100; // 100 Gold
 
       // Check if already claimed
       const existingMission = await db.query.dailyMissions.findFirst({
@@ -12355,7 +12355,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         success: true,
         reward,
-        message: `You earned ${reward} Gems!`,
+        message: `You earned ${reward} Gold!`,
       });
     } catch (error) {
       console.error('❌ Error claiming share story reward:', error);
@@ -12364,7 +12364,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/missions/daily-checkin/claim - Claim daily check-in reward
-  // Daily Bonus Gems. Once Day 7 is reached, keep granting the Day 7 reward
+  // Daily Bonus Gold. Once Day 7 is reached, keep granting the Day 7 reward
   // until a calendar day is missed and the streak restarts at Day 1.
   const CHECKIN_REWARDS = [20, 30, 40, 50, 60, 70, 80];
   // Daily Check-In is once per IST calendar day. Older releases stored the
@@ -12525,7 +12525,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         newBalance: claim.balance || '0',
         dayIndex,
         isFullReward,
-        message: `You earned ${reward} Gems!`,
+        message: `You earned ${reward} Gold!`,
       });
     } catch (error) {
       console.error('❌ Error claiming daily check-in reward:', error);
@@ -12597,7 +12597,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (!claimed) return res.status(400).json({ error: 'Already checked in today.' });
-      return res.json({ success: true, reward, message: `You earned ${reward} Gems!` });
+      return res.json({ success: true, reward, message: `You earned ${reward} Gold!` });
     } catch (error) {
       console.error('Error claiming official-channel check-in reward:', error);
       return res.status(500).json({ error: 'Failed to claim check-in reward' });
@@ -12613,7 +12613,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const today = getResetPeriodKey();
-      const reward = 200; // 200 GEM
+      const reward = 200; // 200 Gold
 
       // Check if already claimed
       const existingMission = await db.query.dailyMissions.findFirst({
@@ -12666,7 +12666,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         success: true,
         reward,
-        message: `You earned ${reward} Gems!`,
+        message: `You earned ${reward} Gold!`,
       });
     } catch (error) {
       console.error('❌ Error claiming check for updates reward:', error);
@@ -12681,7 +12681,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userId) return res.status(401).json({ error: 'User not authenticated' });
 
       const today = getResetPeriodKey();
-      const reward = 200; // 200 GEM for sharing
+      const reward = 200; // 200 Gold for sharing
 
       // Check if already claimed
       const existingMission = await db.query.dailyMissions.findFirst({
@@ -12731,7 +12731,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: 'Share Referral Mission Reward',
       });
 
-      res.json({ success: true, reward, message: `You earned ${reward} Gems!` });
+      res.json({ success: true, reward, message: `You earned ${reward} Gold!` });
     } catch (error) {
       console.error('❌ Error claiming share referral reward:', error);
       res.status(500).json({ error: 'Failed to claim reward' });
@@ -12758,7 +12758,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return { already: false };
       });
       if (result.already) return res.status(400).json({ error: 'Already claimed today' });
-      return res.json({ success: true, reward, message: `You earned ${reward} Gems!` });
+      return res.json({ success: true, reward, message: `You earned ${reward} Gold!` });
     } catch (error) { console.error('Referral bio claim error:', error); return res.status(500).json({ error: 'Failed to claim reward' }); }
   });
 
@@ -12834,7 +12834,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: `Ads Goal (${requiredAds} ads) Mission Reward`,
       });
 
-      res.json({ success: true, reward, message: `You earned ${reward} Gems!` });
+      res.json({ success: true, reward, message: `You earned ${reward} Gold!` });
     } catch (error) {
       console.error('❌ Error claiming ads goal reward:', error);
       res.status(500).json({ error: 'Failed to claim reward' });
@@ -13301,7 +13301,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       updateData[fieldKey] = newVal.toString();
       await db.update(users).set(updateData).where(eq(users.id, id));
 
-      // Keep user_balances in sync for Gems adjustments using UPSERT.
+      // Keep user_balances in sync for Gold adjustments using UPSERT.
       // A plain UPDATE silently hits 0 rows when the user has no user_balances record,
       // leaving user_balances stale and causing addEarning to work from a wrong base.
       if (c === 'pow') {
@@ -13532,7 +13532,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allReferrals = await db.query.referrals.findMany({ where: eq(referrals.referrerId, id) });
       const activeReferralsCount = await storage.getValidReferralCount(id);
 
-      // Completed tasks (advertiser task clicks) + Gems earned from them
+      // Completed tasks (advertiser task clicks) + Gold earned from them
       const taskStats = await db
         .select({
           count: sql<number>`count(*)`,
@@ -13550,7 +13550,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`
         ));
 
-      // Gems earned from watched ads
+      // Gold earned from watched ads
       const adsEarnedStats = await db
         .select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` })
         .from(earnings)
@@ -13565,7 +13565,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .from(referralCommissions)
         .where(eq(referralCommissions.referrerId, id));
 
-      // Promo codes claimed + Gems earned from promo codes (Gems/Gems reward type only)
+      // Promo codes claimed + Gold earned from promo codes (Gold/Gold reward type only)
       const promoClaimStats = await db
         .select({ count: sql<number>`count(*)` })
         .from(promoCodeUsage)
@@ -13738,7 +13738,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Complete GEM earning ledger for the selected user (admin-only).
+  // Complete Gold earning ledger for the selected user (admin-only).
   app.get('/api/admin/user-earnings/:id', authenticateAdmin, async (req: any, res) => {
     try {
       const { id } = req.params;
@@ -13909,7 +13909,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const endDate = getSetting('monthly_contest_end_date', '');
       const startDate = getSetting('monthly_contest_start_date', '');
       // Both weekly contests use the same fixed rank rewards.
-      const prizes = CONTEST_PRIZE_AMOUNTS.map((amount) => `${amount.toLocaleString()} GEM`);
+      const prizes = CONTEST_PRIZE_AMOUNTS.map((amount) => `${amount.toLocaleString()} Gold`);
 
       if (!contestEnabled) {
         return res.json({ leaderboard: [], userRank: null, userStars: 0, contestActive: false, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes });
@@ -13972,7 +13972,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const endDate = getSetting('weekly_referral_end_date', '');
       const startDate = getSetting('weekly_referral_start_date', '');
       // Both weekly contests use the same fixed rank rewards.
-      const prizes = CONTEST_PRIZE_AMOUNTS.map((amount) => `${amount.toLocaleString()} GEM`);
+      const prizes = CONTEST_PRIZE_AMOUNTS.map((amount) => `${amount.toLocaleString()} Gold`);
 
       if (!contestEnabled) {
         return res.json({ leaderboard: [], userRank: null, contestActive: false, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes });
@@ -14906,7 +14906,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             `You're now a <b>${botUsername}</b> Ambassador!\n\n` +
             `Your promo code prefix: <b>${promoCodeName}</b>\n\n` +
             `Your first promo post will go out shortly. After that, a new post will be published automatically every <b>12 hours</b> (2 posts per day).\n\n` +
-            `Every time someone claims your code, they receive <b>${promoReward.toLocaleString()} Gems</b> and you earn <b>${commissionGems.toLocaleString()} GEM</b>!\n\n` +
+            `Every time someone claims your code, they receive <b>${promoReward.toLocaleString()} Gold</b> and you earn <b>${commissionGems.toLocaleString()} Gold</b>!\n\n` +
             `Open the app to view your Ambassador Dashboard.`,
             { inline_keyboard: [[{ text: 'Open Ambassador Dashboard', web_app: { url: miniAppUrl } }]] },
             'HTML'
@@ -15228,9 +15228,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updates: Record<string, string> = {};
       if (ambassadorProgramEnabled  !== undefined) updates['ambassador_program_enabled']    = ambassadorProgramEnabled  ? 'true' : 'false';
       if (ambassadorCommissionGems !== undefined) {
-        const gems = Math.max(0, Math.floor(Number(ambassadorCommissionGems) || 0));
-        updates['ambassador_commission_gems'] = String(gems);
-        updates['ambassador_commission_usd'] = (gems / 100000).toFixed(8);
+        const Gold = Math.max(0, Math.floor(Number(ambassadorCommissionGems) || 0));
+        updates['ambassador_commission_gems'] = String(Gold);
+        updates['ambassador_commission_usd'] = (Gold / 100000).toFixed(8);
       } else if (ambassadorCommissionUsd !== undefined) {
         const usd = Math.max(0, Number(ambassadorCommissionUsd) || 0);
         updates['ambassador_commission_usd'] = usd.toFixed(8);
@@ -15409,11 +15409,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await sendTelegramMessage(
             `🎯 <b>Your Daily Promo Code is Ready!</b>\n\n` +
             `📛 Code: <code>${codeUpper}</code>\n` +
-            `🎁 Reward: <b>${rewardPow} Gems</b>\n` +
+            `🎁 Reward: <b>${rewardPow} Gold</b>\n` +
             `👥 Max Claims: <b>${maxClaims}</b>\n` +
             `⏰ Valid for ${expiryHours} hours\n\n` +
             `Share this code with your followers!\n` +
-            `You earn <b>${parseInt(commissionGems).toLocaleString()} GEM</b> for every successful claim.\n\n` +
+            `You earn <b>${parseInt(commissionGems).toLocaleString()} Gold</b> for every successful claim.\n\n` +
             `Post it in your channel now! 🚀`,
             { parse_mode: 'HTML', chat_id: user.telegram_id }
           ).catch(() => {});

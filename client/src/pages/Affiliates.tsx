@@ -146,7 +146,7 @@ export default function Affiliates() {
             ] as const).map(({ key, amount, label, isCommission }) => (
               <div key={key} style={{ minWidth: 0, minHeight: 88, boxSizing: 'border-box', padding: '8px 5px 7px', borderRadius: 18, background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.035)', textAlign: 'center' }}>
                 <div style={{ height: 28, display: 'grid', placeItems: 'center' }}>
-                  {isCommission ? <Percent size={22} strokeWidth={2.5} color="#56d5a1" /> : <img src="/assets/gems-icon.svg" alt="GEM" style={{ width: 23, height: 23, objectFit: 'contain' }} />}
+                  {isCommission ? <Percent size={22} strokeWidth={2.5} color="#56d5a1" /> : <img src="/assets/gem-icon.png" alt="Gold" style={{ width: 23, height: 23, objectFit: 'contain' }} />}
                 </div>
                 <div style={{ marginTop: 3, color: '#fff', fontSize: 15, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}>{amount}</div>
                 <div style={{ marginTop: 4, color: 'rgba(255,255,255,0.45)', fontSize: 9, lineHeight: 1.1, fontWeight: 700, whiteSpace: 'nowrap' }}>{label}</div>

@@ -85,7 +85,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
 
       showNotification(
         <div className="text-white">
-          <span className="font-semibold text-white">Ad Watch Successful — Earned {rewardGems} GEM</span>
+          <span className="font-semibold text-white">Ad Watch Successful — Earned {rewardGems} Gold</span>
         </div> as any,
         "success"
       );
@@ -109,7 +109,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
       return data;
     },
     onSuccess: (data: any) => {
-      showNotification(data.message || `You earned ${adGoalReward.toLocaleString()} Gems!`, "success");
+      showNotification(data.message || `You earned ${adGoalReward.toLocaleString()} Gold!`, "success");
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
     },
@@ -356,7 +356,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
               <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 13, lineHeight: 1.4, marginTop: 4 }}>Progress is saved until the end of the day</div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 8 }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#f4ce48", fontSize: 19, fontWeight: 950, lineHeight: 1 }}>
-                  <img src="/assets/gems-icon.svg" alt="" aria-hidden="true" style={{ width: 24, height: 24, objectFit: "contain" }} />+{adGoalReward.toLocaleString()}
+                  <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 24, height: 24, objectFit: "contain" }} />+{adGoalReward.toLocaleString()}
                 </span>
                 <span style={{ color: "rgba(255,255,255,0.48)", fontSize: 15, fontWeight: 700, whiteSpace: "nowrap" }}>{adGoalProgress}/30</span>
               </div>
@@ -427,7 +427,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     </p>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                        <img src="/assets/gems-icon.svg" alt="GEM" style={{ width: 20, height: 20, objectFit: "contain" }} />
+                        <img src="/assets/gem-icon.png" alt="Gold" style={{ width: 20, height: 20, objectFit: "contain" }} />
                         <span style={{ fontSize: 16, fontWeight: 900, color: "#ffffff" }}>{reward}</span>
                       </span>
                     </div>
@@ -453,7 +453,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   >
                     {isLoading ? (
                       <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.35)", borderTopColor: "#fff", animation: "spin 0.8s linear infinite" }} aria-label="Loading" />
-                    ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "GET GEM"}
+                    ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "GET Gold"}
                   </button>
                 </div>
               </div>

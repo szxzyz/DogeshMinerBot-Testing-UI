@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { HelpCircle, Info, Lock, Check, Gem, DollarSign, Star } from "lucide-react";
+import { HelpCircle, Info, Lock, Check, DollarSign, Star } from "lucide-react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
 import { apiRequest } from "@/lib/queryClient";
@@ -304,7 +304,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                   {selectedWalletType === 'TON' && <Check className="w-3 h-3 text-black" />}
                 </div>
                 <div className="flex-1 flex items-center gap-2">
-                  <Gem className="w-5 h-5 text-[#6b21a8]" />
+                  <img src="/ton-icon.png" alt="" aria-hidden="true" className="w-5 h-5 object-contain" />
                   <span className="text-white">TON Wallet</span>
                 </div>
               </button>
@@ -389,7 +389,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                   <div className="flex items-start gap-2 p-3 bg-[#6b21a8]/10 rounded-lg border border-[#6b21a8]/30">
                     <Info className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
                     <div className="text-xs text-[#c0c0c0]">
-                      Fee: <span className="text-[#6b21a8] font-semibold">{walletChangeFee} GEM</span> will be deducted
+                      Fee: <span className="text-[#6b21a8] font-semibold">{walletChangeFee} Gold</span> will be deducted
                     </div>
                   </div>
                 </>
@@ -472,7 +472,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                   <div className="flex items-start gap-2 p-3 bg-[#6b21a8]/10 rounded-lg border border-[#6b21a8]/30">
                     <Info className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
                     <div className="text-xs text-[#c0c0c0]">
-                      Fee: <span className="text-[#6b21a8] font-semibold">{walletChangeFee} GEM</span> will be deducted
+                      Fee: <span className="text-[#6b21a8] font-semibold">{walletChangeFee} Gold</span> will be deducted
                     </div>
                   </div>
                 </>
@@ -555,7 +555,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                   <div className="flex items-start gap-2 p-3 bg-[#6b21a8]/10 rounded-lg border border-[#6b21a8]/30">
                     <Info className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
                     <div className="text-xs text-[#c0c0c0]">
-                      Fee: <span className="text-[#6b21a8] font-semibold">{walletChangeFee} GEM</span> will be deducted
+                      Fee: <span className="text-[#6b21a8] font-semibold">{walletChangeFee} Gold</span> will be deducted
                     </div>
                   </div>
                 </>
@@ -618,7 +618,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                 disabled={changeTonWalletMutation.isPending}
                 className="flex-1 bg-[#6b21a8] hover:bg-[#6ddeff] text-black font-semibold"
               >
-                {changeTonWalletMutation.isPending ? "Processing..." : `Pay ${walletChangeFee} GEM & Confirm`}
+                {changeTonWalletMutation.isPending ? "Processing..." : `Pay ${walletChangeFee} Gold & Confirm`}
               </Button>
             </>
           ) : selectedWalletType === 'TON' && !isTonWalletSet ? (

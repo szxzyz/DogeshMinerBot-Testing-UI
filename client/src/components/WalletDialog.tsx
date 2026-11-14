@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { showNotification } from '@/components/AppNotification';
 import { apiRequest } from '@/lib/queryClient';
-import { Gem, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 
 interface WalletDetails {
   tonWalletAddress: string;
@@ -99,7 +99,7 @@ export default function WalletDialog({ open, onOpenChange }: WalletDialogProps) 
                 onClick={() => setPaymentType('ton')}
                 className={`rounded-[20px] ${paymentType === 'ton' ? 'bg-[#6b21a8] hover:bg-[#3d1580]' : 'border-gray-700 text-gray-400 hover:text-white'}`}
               >
-                <Gem className="w-4 h-4 mr-2" />
+                <img src="/ton-icon.png" alt="" aria-hidden="true" className="w-4 h-4 mr-2 object-contain" />
                 TON Coin
               </Button>
               <Button

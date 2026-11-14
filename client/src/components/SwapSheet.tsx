@@ -37,9 +37,9 @@ export default function SwapSheet({
   const parsedAmount = Math.max(0, parseFloat(inputValue.replace(/,/g, "")) || 0);
   const clampedAmount = Math.min(parsedAmount, balanceGold);
 
-  // GEM to USDT is fixed: 100,000 GEM = 1 USD
+  // Gold to USDT is fixed: 100,000 Gold = 1 USD
   const receiveUSDT = clampedAmount / GEMS_PER_USD;
-  // GEM to TON is fixed: 1,000,000 GEM = 1 TON
+  // Gold to TON is fixed: 1,000,000 Gold = 1 TON
   const receiveTON = clampedAmount / GEMS_PER_TON;
   const receiveDisplay =
     receiveCurrency === "TON"
@@ -48,11 +48,11 @@ export default function SwapSheet({
 
   const handleContinue = () => {
     if (clampedAmount <= 0) {
-      showNotification("Enter a GEM amount to swap.", "error");
+      showNotification("Enter a Gold amount to swap.", "error");
       return;
     }
     if (clampedAmount < minimumGold) {
-      showNotification(`Minimum ${minimumGold.toLocaleString()} GEM required.`, "error");
+      showNotification(`Minimum ${minimumGold.toLocaleString()} Gold required.`, "error");
       return;
     }
     if (clampedAmount > balanceGold) {
@@ -116,12 +116,12 @@ export default function SwapSheet({
 
             {/* Header */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-              <span style={{ fontSize: 18, fontWeight: 800, color: textPrimary }}>Swap GEM</span>
+              <span style={{ fontSize: 18, fontWeight: 800, color: textPrimary }}>Swap Gold</span>
             </div>
 
             {/* FROM */}
             <div style={{ marginBottom: 8 }}>
-              <span style={{ fontSize: 10, fontWeight: 600, color: textMuted, letterSpacing: "0.1em", textTransform: "uppercase" }}>You Swap <img src="/assets/gems-icon.svg" style={{ width: 14, height: 14, display: 'inline-block', verticalAlign: 'middle' }} /></span>
+              <span style={{ fontSize: 10, fontWeight: 600, color: textMuted, letterSpacing: "0.1em", textTransform: "uppercase" }}>You Swap <img src="/assets/gem-icon.png" style={{ width: 14, height: 14, display: 'inline-block', verticalAlign: 'middle' }} /></span>
               <div style={{ marginTop: 6, background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: "12px 14px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   {/* Editable number input */}
@@ -151,15 +151,15 @@ export default function SwapSheet({
                   >
                     MAX
                   </button>
-                  {/* GEM chip */}
+                  {/* Gold chip */}
                   <div style={{ display: "flex", alignItems: "center", gap: 5, background: "rgba(255,255,255,0.07)", borderRadius: 20, padding: "5px 10px 5px 8px" }}>
-                    <img src="/assets/gems-icon.svg" style={{ width: 16, height: 16 }} />
-                    <span style={{ fontSize: 13, fontWeight: 700, color: textPrimary }}>GEM</span>
+                    <img src="/assets/gem-icon.png" style={{ width: 16, height: 16 }} />
+                    <span style={{ fontSize: 13, fontWeight: 700, color: textPrimary }}>Gold</span>
                   </div>
                 </div>
                 <div style={{ marginTop: 6, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span style={{ fontSize: 11, color: textMuted }}>
-                    Balance: {balanceGold.toLocaleString()} <img src="/assets/gems-icon.svg" style={{ width: 10, height: 10, display: 'inline-block' }} />
+                    Balance: {balanceGold.toLocaleString()} <img src="/assets/gem-icon.png" style={{ width: 10, height: 10, display: 'inline-block' }} />
                   </span>
                   {parsedAmount > balanceGold && (
                     <span style={{ fontSize: 11, color: "#ff6b6b" }}>Exceeds balance</span>
@@ -189,7 +189,7 @@ export default function SwapSheet({
                           transition: "background 0.15s",
                         }}
                       >
-                        <span style={{ fontSize: 13 }}>{c === "USDT" ? "💵" : "💎"}</span>
+                        {c === "USDT" ? <span style={{ fontSize: 13 }}>💵</span> : <img src="/ton-icon.png" alt="TON" style={{ width: 16, height: 16, objectFit: "contain" }} />}
                         <span style={{ fontSize: 12, fontWeight: 700, color: receiveCurrency === c ? "#000" : textPrimary }}>{c}</span>
                       </button>
                     ))}
@@ -202,9 +202,9 @@ export default function SwapSheet({
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
               <span style={{ fontSize: 11, color: textMuted }}>
                 {receiveCurrency === "TON" ? (
-                  <>1,000,000 <img src="/assets/gems-icon.svg" style={{ width: 10, height: 10, display: 'inline-block' }} /> = 1 TON</>
+                  <>1,000,000 <img src="/assets/gem-icon.png" style={{ width: 10, height: 10, display: 'inline-block' }} /> = 1 TON</>
                 ) : (
-                  <>100,000 <img src="/assets/gems-icon.svg" style={{ width: 10, height: 10, display: 'inline-block' }} /> = $1.00</>
+                  <>100,000 <img src="/assets/gem-icon.png" style={{ width: 10, height: 10, display: 'inline-block' }} /> = $1.00</>
                 )}
               </span>
             </div>
@@ -251,7 +251,7 @@ export default function SwapSheet({
                   </div>
                   <h2 style={{ fontSize: 17, fontWeight: 800, color: textPrimary, textAlign: "center", marginBottom: 6 }}>Confirm Swap</h2>
                   <p style={{ fontSize: 13, color: textMuted, textAlign: "center", marginBottom: 3, lineHeight: 1.5 }}>
-                    Swap your GEM to {receiveCurrency}?
+                    Swap your Gold to {receiveCurrency}?
                   </p>
 
                   {/* TON-specific warning */}
@@ -274,7 +274,7 @@ export default function SwapSheet({
                   <div style={{ background: "rgba(255,255,255,0.04)", border: `1px solid ${border}`, borderRadius: 12, padding: "12px 14px", marginBottom: 16 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
                       <span style={{ fontSize: 12, color: textMuted }}>You swap</span>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: textPrimary }}>{clampedAmount.toLocaleString()} <img src="/assets/gems-icon.svg" style={{ width: 12, height: 12, display: 'inline-block' }} /></span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: textPrimary }}>{clampedAmount.toLocaleString()} <img src="/assets/gem-icon.png" style={{ width: 12, height: 12, display: 'inline-block' }} /></span>
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
                       <span style={{ fontSize: 12, color: textMuted }}>You receive</span>
@@ -295,7 +295,7 @@ export default function SwapSheet({
                           cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                         }}
                       >
-                        <span style={{ fontSize: 16 }}>{c === "USDT" ? "💵" : "💎"}</span>
+                        {c === "USDT" ? <span style={{ fontSize: 16 }}>💵</span> : <img src="/ton-icon.png" alt="TON" style={{ width: 18, height: 18, objectFit: "contain" }} />}
                         <span style={{ fontSize: 13, fontWeight: 700, color: receiveCurrency === c ? accent : "rgba(255,255,255,0.6)" }}>{c}</span>
                       </button>
                     ))}

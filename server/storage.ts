@@ -678,7 +678,7 @@ export class DatabaseStorage implements IStorage {
       userId,
       amount: rewardEarned,
       source: 'bonus_claim',
-      description: `Bonus claim - earned 1 Gems`,
+      description: `Bonus claim - earned 1 Gold`,
     });
 
     return { newStreak: updated.currentStreak ?? 0, rewardEarned, isBonusDay: false };
@@ -1484,9 +1484,11 @@ export class DatabaseStorage implements IStorage {
         })
         .where(eq(promoCodes.id, promoCode.id));
 
+      const rawRewardCurrency = promoCode.rewardCurrency || 'GEMS';
+      const rewardCurrencyLabel = /^(?:gem|gems|gold)$/i.test(String(rawRewardCurrency)) ? 'Gold' : rawRewardCurrency;
       return {
         success: true,
-        message: `Promo code redeemed! You earned ${promoCode.rewardAmount} ${promoCode.rewardCurrency || 'Gems'}`,
+        message: `Promo code redeemed! You earned ${promoCode.rewardAmount} ${rewardCurrencyLabel}`,
         reward: promoCode.rewardAmount,
         rewardType: promoCode.rewardType || 'GEMS',
         rewardCurrency: promoCode.rewardCurrency || 'GEMS',
@@ -2013,7 +2015,7 @@ export class DatabaseStorage implements IStorage {
         });
         if (!updatedWithdrawal) return { success: false, message: 'Withdrawal is no longer pending' };
         console.log(`💰 Rejected manual TON withdrawal ${withdrawalId}: restored ${withdrawal.goldAmount} GEM`);
-        return { success: true, message: 'Withdrawal rejected and GEM refunded', withdrawal: updatedWithdrawal };
+        return { success: true, message: 'Withdrawal rejected and Gold refunded', withdrawal: updatedWithdrawal };
       }
       
       const withdrawalAmount = parseFloat(withdrawal.amount);

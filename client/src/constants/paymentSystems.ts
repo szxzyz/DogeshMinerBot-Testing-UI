@@ -16,7 +16,7 @@ export interface StarPackage {
 export const STAR_PACKAGES: StarPackage[] = [];
 
 export const DEFAULT_PAYMENT_SYSTEMS: PaymentSystem[] = [
-  { id: 'TON', name: 'TON', icon: 'Gem', minWithdrawal: 0.5, fee: 5, feeType: 'percentage' }
+  { id: 'TON', name: 'TON', icon: 'TON', minWithdrawal: 0.5, fee: 5, feeType: 'percentage' }
 ];
 
 export function getPaymentSystems(appSettings?: any): PaymentSystem[] {
@@ -28,7 +28,7 @@ export function getPaymentSystems(appSettings?: any): PaymentSystem[] {
     { 
       id: 'TON', 
       name: 'TON', 
-      icon: 'Gem', 
+      icon: 'TON',
       minWithdrawal: appSettings.minimumWithdrawalTON ?? 0.5, 
       fee: appSettings.withdrawalFeeTON ?? 5, 
       feeType: 'percentage' 
@@ -38,4 +38,4 @@ export function getPaymentSystems(appSettings?: any): PaymentSystem[] {
 
 export const PAYMENT_SYSTEMS = DEFAULT_PAYMENT_SYSTEMS;
 
-export const GEMS_TO_USD_RATE = 100000; // 100,000 GEM = $1 USDT
+export const GEMS_TO_USD_RATE = 100000; // 100,000 Gold = $1 USDT

@@ -6,10 +6,10 @@
  * The client also keeps a 30-second local cache to avoid redundant requests.
  *
  * Fixed constants (must match server/tonPriceService.ts):
- *   1,000,000 GEM = 1 TON (fixed ratio)
+ *   1,000,000 Gold = 1 TON (fixed ratio)
  */
 
-export const GEMS_PER_TON = 1_000_000; // 1M GEM = 1 TON — fixed ratio
+export const GEMS_PER_TON = 1_000_000; // 1M Gold = 1 TON — fixed ratio
 
 interface CachedPrice {
   price: number;

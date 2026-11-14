@@ -14,7 +14,7 @@ function DailyTaskCard({ type, color, title, subtitle, buttonLabel, isClaimed, i
         <div style={{ color: "#fff", fontSize: 16, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
         <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 12, lineHeight: 1.4, marginTop: 4 }}>{subtitle}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 7, color: "#f4ce48", fontSize: 17, lineHeight: 1, fontWeight: 950 }}>
-          <img src="/assets/gems-icon.svg" alt="" aria-hidden="true" style={{ width: 22, height: 22, objectFit: "contain" }} />+200
+          <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 22, height: 22, objectFit: "contain" }} />+200
         </div>
       </div>
       <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy} style={{ background: isClaimed ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 82, height: 42, padding: "0 12px", borderRadius: 24, fontSize: 14, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : buttonLabel}</button>
@@ -29,7 +29,7 @@ function StarterTaskCard({ title, subtitle, buttonLabel, goldReward = 0, isCompl
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: "#fff", fontSize: 14, fontWeight: 800, lineHeight: 1.25 }}>{title}</div>
         {subtitle && <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, marginTop: 3 }}>{subtitle}</div>}
-        {goldReward > 0 && <div style={{ color: "#f4ce48", fontSize: 12, fontWeight: 800, marginTop: 4 }}>+{goldReward} GEM</div>}
+        {goldReward > 0 && <div style={{ color: "#f4ce48", fontSize: 12, fontWeight: 800, marginTop: 4 }}>+{goldReward} Gold</div>}
       </div>
       <button type="button" onClick={e => { e.stopPropagation(); isCompleted ? onClaim() : onAction(); }} disabled={isClaimed || isBusy} style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #2563eb, #3b82f6)", color: isClaimed || isBusy ? "rgba(255,255,255,0.3)" : "#fff", border: "none", width: 92, height: 38, padding: 0, borderRadius: 12, fontSize: 12, fontWeight: 800, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, letterSpacing: "0.03em", whiteSpace: "nowrap", boxShadow: isClaimed || isBusy ? "none" : "0 2px 12px rgba(37,99,235,0.4)" }}>{isClaimed ? "DONE" : isBusy ? "..." : isCompleted ? "CLAIM" : buttonLabel}</button>
     </div>
