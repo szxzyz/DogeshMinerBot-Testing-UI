@@ -9,7 +9,6 @@ interface NotificationData {
   type?: NotificationType;
   amount?: number;
   duration?: number;
-  isReward?: boolean;
 }
 
 let notificationQueue: NotificationData[] = [];
@@ -19,7 +18,6 @@ let recentNotifications: Map<string, number> = new Map();
 // without capturing stale closures from the initial useEffect run.
 let _setMessage: ((m: string | React.ReactNode) => void) | null = null;
 let _setType: ((t: NotificationType) => void) | null = null;
-let _setIsReward: ((v: boolean) => void) | null = null;
 let _setIsVisible: ((v: boolean) => void) | null = null;
 
 const DUPLICATE_PREVENTION_WINDOW = 2000; // 2 seconds
@@ -38,7 +36,6 @@ function showNextNotification() {
 
   _setMessage?.(notification.message);
   _setType?.(notification.type || "success");
-  _setIsReward?.(notification.isReward === true);
   _setIsVisible?.(true);
 
   const displayDuration = Math.max(notification.duration ?? MIN_NOTIFICATION_DURATION, MIN_NOTIFICATION_DURATION);
@@ -56,14 +53,12 @@ export default function AppNotification() {
   const [isVisible, setIsVisible] = useState(false);
   const [message, setMessage] = useState<string | React.ReactNode>("");
   const [type, setType] = useState<NotificationType>("success");
-  const [isRewardMessage, setIsRewardMessage] = useState(false);
 
   useEffect(() => {
     // Expose setters to module scope so showNextNotification (now module-level)
-    // can call them without stale closure issues.
+    // can call them without stale closures from the initial useEffect run.
     _setMessage = setMessage;
     _setType = setType;
-    _setIsReward = setIsRewardMessage;
     _setIsVisible = setIsVisible;
 
     const handleNotification = (event: CustomEvent<NotificationData>) => {
@@ -107,7 +102,7 @@ export default function AppNotification() {
         }
       }
       
-      notificationQueue.push({ message: finalMessage, type: notifType, duration, isReward });
+      notificationQueue.push({ message: finalMessage, type: notifType, duration });
       showNextNotification();
     };
 
@@ -127,7 +122,6 @@ export default function AppNotification() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       _setMessage = null;
       _setType = null;
-      _setIsReward = null;
       _setIsVisible = null;
     };
   }, []);
@@ -147,18 +141,28 @@ export default function AppNotification() {
     }
   };
 
+  const getIconStyle = () => ({
+    backgroundColor: type === "success" ? "rgba(244, 206, 72, 0.20)" : type === "error" || type === "destructive" ? "rgba(248, 113, 113, 0.20)" : "rgba(96, 165, 250, 0.20)",
+    color: type === "success" ? "#f4ce48" : type === "error" || type === "destructive" ? "#f87171" : "#60a5fa",
+    border: "1px solid rgba(255,255,255,0.08)",
+    fontSize: 16,
+    fontWeight: 900,
+  } as const);
+
   const notificationElement = (
     <div 
-      className="fixed left-1/2 z-[99999] px-4 py-2.5 rounded-xl shadow-2xl text-white font-medium text-sm flex items-center gap-2 w-fit max-w-[92vw]"
+      className="fixed left-1/2 z-[99999] px-4 py-3 rounded-xl text-white font-semibold text-sm flex items-center gap-3 w-[min(92vw,420px)] max-w-[92vw]"
       style={{
         backgroundColor: '#1E1E26',
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 92px)',
         transform: 'translateX(-50%)',
         pointerEvents: 'auto',
+        border: '1px solid rgba(255,255,255,0.20)',
+        boxShadow: '0 12px 32px rgba(0,0,0,0.62), 0 0 0 1px rgba(255,255,255,0.04)',
       }}
     >
-      {!isRewardMessage && <div className="flex items-center justify-center w-6 h-6 rounded-full bg-white/20 flex-shrink-0">{getIcon()}</div>}
-      <div className={isRewardMessage ? "min-w-0" : "min-w-0 break-words whitespace-normal leading-5 max-h-20 overflow-y-auto"}>{message}</div>
+      <div className="flex items-center justify-center w-7 h-7 rounded-full flex-shrink-0" style={getIconStyle()}>{getIcon()}</div>
+      <div className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap leading-5">{message}</div>
     </div>
   );
 
