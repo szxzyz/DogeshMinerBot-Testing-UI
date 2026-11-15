@@ -151,7 +151,7 @@ export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate 
   });
 
   const clickTaskMutation = useMutation({
-    mutationFn: async (taskId: string) => {
+    mutationFn: async ({ taskId }: { taskId: string; reward: number }) => {
       const clickResponse = await apiRequest("POST", `/api/advertiser-tasks/${taskId}/click`);
       const clickData = await clickResponse.json();
       if (!clickResponse.ok || !clickData.success) {
@@ -165,17 +165,18 @@ export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate 
       }
       return claimData;
     },
-    onSuccess: () => {
+    onSuccess: (data: any, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/advertiser-tasks/completions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/tasks/home/unified"] });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      showNotification("Task reward claimed", "success");
+      const reward = Number(data?.rewardGold ?? data?.rewardGems ?? data?.reward ?? data?.amount ?? variables.reward ?? 0);
+      showNotification("Task claimed", "success", reward > 0 ? reward : undefined);
       setActiveTask(null);
     },
-    onError: (error: any, taskId: string) => {
+    onError: (error: any, variables) => {
       setClaimedTaskIds((previous) => {
         const next = new Set(previous);
-        next.delete(taskId);
+        next.delete(variables.taskId);
         return next;
       });
       showNotification(error?.message || "Task unavailable", "error");
@@ -200,10 +201,12 @@ export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate 
 
   const handleDirectClaim = (taskId: string) => {
     if (!directClaimReady || directTaskId !== taskId || clickTaskMutation.isPending) return;
+    const task = tasks.find((item) => item.id === taskId);
+    const reward = Number(task?.rewardGold ?? task?.rewardGems ?? 0);
     setClaimedTaskIds((previous) => new Set(previous).add(taskId));
     setDirectTaskId(null);
     setDirectClaimReady(false);
-    clickTaskMutation.mutate(taskId);
+    clickTaskMutation.mutate({ taskId, reward });
   };
 
   return (
@@ -250,7 +253,7 @@ export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate 
         task={activeTask as any}
         reward={activeTask?.rewardGold ?? activeTask?.rewardGems ?? 0}
         onClose={() => setActiveTask(null)}
-        onClaim={(id) => clickTaskMutation.mutate(id)}
+        onClaim={(id) => clickTaskMutation.mutate({ taskId: id, reward: Number(activeTask?.rewardGold ?? activeTask?.rewardGems ?? 0) })}
         claiming={clickTaskMutation.isPending}
       />
     </section>

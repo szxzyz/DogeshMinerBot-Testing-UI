@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
-import { CalendarDays, Gift, Send, Share2 } from "lucide-react";
+import { Gift, Send, Share2 } from "lucide-react";
 
 function DailyTaskCard({ type, color, title, subtitle, buttonLabel, isClaimed, isBusy = false, onAction }: any) {
-  const Icon = type === "checkin" ? CalendarDays : type === "updates" ? Send : Share2;
+  const Icon = type === "updates" ? Send : Share2;
   return <article style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <div style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: color, color: "#fff", boxShadow: `0 5px 12px ${color}38` }}>
@@ -51,7 +51,8 @@ export default function DailyMissionTasks() {
       return data;
     },
     onSuccess: data => {
-      showNotification(data.message || "Reward claimed!", "success");
+      const reward = Number(data?.rewardGold ?? data?.rewardGems ?? data?.reward ?? data?.amount ?? 0);
+      showNotification(data?.message || "Task claimed", "success", reward > 0 ? reward : undefined);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
     },
@@ -98,7 +99,6 @@ export default function DailyMissionTasks() {
   };
 
   return <div aria-label="Daily tasks" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "8px 0 4px" }}>
-    <DailyTaskCard type="checkin" color="#19b981" title="Just check in" subtitle="Join our official channel to claim today's reward" buttonLabel="Check in" isClaimed={!!missionStatus?.officialChannelCheckin?.claimed} isBusy={claimMutation.isPending} onAction={() => claimMutation.mutate({ type: "official_channel_checkin" })} />
     <DailyTaskCard type="updates" color="#2388ed" title="Check for updates" subtitle="Open our channel: news and fresh promo codes are posted there" buttonLabel="Start" isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={claimMutation.isPending} onAction={openUpdates} />
     <DailyTaskCard type="share" color="#8050e8" title="Share with friends" subtitle="Send your invitation to a friend or a chat" buttonLabel="Start" isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={sharing || claimMutation.isPending} onAction={shareFriends} />
   </div>;
@@ -107,7 +107,7 @@ export default function DailyMissionTasks() {
 export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean }) {
   const queryClient = useQueryClient();
   const { data } = useQuery<any>({ queryKey: ["/api/starter-tasks"], retry: false });
-  const starterClaim = useMutation({ mutationFn: async (id: string) => { const response = await fetch(`/api/starter-tasks/${id}/claim`, { method: "POST", credentials: "include" }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Failed to claim"); return data; }, onSuccess: data => { showNotification(data.message || "Starter reward claimed!", "success"); queryClient.invalidateQueries({ queryKey: ["/api/starter-tasks"] }); queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] }); }, onError: (error: Error) => showNotification(error.message, "error") });
+  const starterClaim = useMutation({ mutationFn: async (id: string) => { const response = await fetch(`/api/starter-tasks/${id}/claim`, { method: "POST", credentials: "include" }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Failed to claim"); return data; }, onSuccess: data => { const reward = Number(data?.rewardGold ?? data?.rewardGems ?? data?.reward ?? data?.amount ?? 0); showNotification(data?.message || "Task claimed", "success", reward > 0 ? reward : undefined); queryClient.invalidateQueries({ queryKey: ["/api/starter-tasks"] }); queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] }); }, onError: (error: Error) => showNotification(error.message, "error") });
   const tasks = data?.tasks || [];
   if (!tasks.length) return null;
   return <section style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>

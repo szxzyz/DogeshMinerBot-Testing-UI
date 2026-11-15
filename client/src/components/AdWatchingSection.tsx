@@ -76,12 +76,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
         return { ...old, ...updates };
       });
 
-      showNotification(
-        <div className="text-white">
-          <span className="font-semibold text-white">Ad Watch Successful — Earned {rewardGems} Gold</span>
-        </div> as any,
-        "success"
-      );
+      showNotification("Ad complete", "success", Number(rewardGems));
 
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });

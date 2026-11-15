@@ -83,10 +83,10 @@ export default function Mission() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(item.id)}
-                style={{ flex: '0 0 auto', minHeight: 42, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 18, color: active ? '#fff' : 'rgba(255,255,255,0.58)', background: active ? '#252530' : 'transparent', border: 'none', fontSize: 13, fontWeight: active ? 750 : 600, whiteSpace: 'nowrap' }}
+                style={{ flex: '0 0 auto', minHeight: 42, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 18, color: active ? '#fff' : 'rgba(255,255,255,0.68)', background: active ? '#353540' : '#1E1E26', border: 'none', fontSize: 13, fontWeight: active ? 750 : 600, whiteSpace: 'nowrap' }}
               >
                 <span>{item.label}</span>
-                <span style={{ minWidth: 23, height: 21, padding: '0 5px', display: 'inline-grid', placeItems: 'center', borderRadius: 999, color: active ? '#fff' : 'rgba(255,255,255,0.58)', border: 'none', fontSize: 10, fontWeight: 800, lineHeight: 1 }}>{counts[item.id]}</span>
+                <span style={{ minWidth: 23, height: 21, padding: '0 5px', display: 'inline-grid', placeItems: 'center', borderRadius: 999, color: active ? '#fff' : 'rgba(255,255,255,0.68)', background: active ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.07)', border: 'none', fontSize: 10, fontWeight: 800, lineHeight: 1 }}>{counts[item.id]}</span>
               </button>
             );
           })}

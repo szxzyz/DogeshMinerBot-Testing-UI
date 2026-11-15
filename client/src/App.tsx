@@ -15,7 +15,6 @@ import { useAdmin } from "@/hooks/useAdmin";
 import BottomNav from "@/components/BottomNav";
 
 import { LanguageProvider } from "@/hooks/useLanguage";
-import { Loader2 } from "lucide-react";
 import Home from "@/pages/Home";
 
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
@@ -29,25 +28,6 @@ import Account from "@/pages/Account";
 const Admin = lazy(() => import("@/pages/Admin"));
 const CountryControls = lazy(() => import("@/pages/CountryControls"));
 const NotFound = lazy(() => import("@/pages/not-found"));
-const LOGO_SRC = '/paid-adz-logo.png';
-function LoadingFallback() {
-  return (
-    <div className="fixed inset-0 overflow-hidden" style={{
-      background: '#000000', zIndex: 9999,
-      pointerEvents: 'auto',
-      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-    }}>
-      <img src={LOGO_SRC} alt="Paid Adz" style={{
-        width: 92, height: 92, borderRadius: '50%', objectFit: 'cover',
-        display: 'block', border: '2px solid rgba(255,255,255,0.12)',
-      }} />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 18, color: '#ffffff' }}>
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        <span style={{ fontSize: 14, fontWeight: 700 }}>Connecting to Paid Adz…</span>
-      </div>
-    </div>
-  );
-}
 
 function Router() {
   return (
@@ -365,9 +345,7 @@ function App() {
     return <BanScreen reason={banReason} />;
   }
 
-  if (isAuthenticating) {
-    return <LoadingFallback />;
-  }
+  if (isAuthenticating) return null;
 
   if (isCountryBlocked) {
     return <CountryBlockedScreen />;
