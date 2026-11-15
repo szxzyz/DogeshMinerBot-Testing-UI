@@ -7,15 +7,11 @@ import { StarterTasksSection } from '@/components/DailyMissionTasks';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import CreatePanel from '@/components/CreatePanel';
 
-type MissionFilter = 'all' | 'ads' | 'partner' | 'social' | 'games' | 'special';
+type MissionFilter = 'all' | 'special';
 type TaskRecord = { taskType?: string; claimed?: boolean };
 
 const FILTERS: { id: MissionFilter; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'ads', label: 'Ads' },
-  { id: 'partner', label: 'Partner' },
-  { id: 'social', label: 'Social' },
-  { id: 'games', label: 'Games' },
   { id: 'special', label: 'Special' },
 ];
 
@@ -43,10 +39,6 @@ export default function Mission() {
 
   const counts: Record<MissionFilter, number> = {
     all: 1 + adProviderCount + tasks.length + starterTasks.length,
-    ads: 1 + adProviderCount,
-    partner: tasks.filter(task => task.taskType === 'partner').length,
-    social: tasks.filter(task => task.taskType === 'channel').length,
-    games: tasks.filter(task => task.taskType === 'bot').length,
     special: starterTasks.length,
   };
 
@@ -95,10 +87,10 @@ export default function Mission() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {(showAll || filter === 'ads') && <AdWatchingSection user={user} hideTitle sectionTitle="Ad Watch" />}
-          {(showAll || filter === 'partner') && <AdvertiserTaskFeed kind="partner" title="Partner Tasks" hideTitle />}
-          {(showAll || filter === 'social') && <AdvertiserTaskFeed kind="social" title="Social Tasks" hideTitle />}
-          {(showAll || filter === 'games') && <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />}
+          {showAll && <AdWatchingSection user={user} hideTitle sectionTitle="Ad Watch" />}
+          {showAll && <AdvertiserTaskFeed kind="partner" title="Partner Tasks" hideTitle />}
+          {showAll && <AdvertiserTaskFeed kind="social" title="Social Tasks" hideTitle />}
+          {showAll && <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />}
           {(showAll || filter === 'special') && <StarterTasksSection hideTitle />}
         </div>
 

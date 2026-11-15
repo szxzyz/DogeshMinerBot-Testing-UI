@@ -18,10 +18,10 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 1, adType: "adsgram", accentColor: "#2563eb", logo: "" },
-  { id: 2, adType: "monetag", accentColor: "#3b82f6", logo: "/monetag-logo.jpg" },
-  { id: 3, adType: "gigapub", accentColor: "#3b82f6", logo: "/gigapub-logo.jpg" },
-  { id: 4, adType: "uslads",  accentColor: "#3b82f6", logo: "/usl-logo.jpg" },
+  { id: 1, adType: "adsgram", title: "AdsGram", accentColor: "#2563eb", logo: "/adsgram-logo.jpg" },
+  { id: 2, adType: "monetag", title: "MonetaG", accentColor: "#3b82f6", logo: "/monetag-logo.jpg" },
+  { id: 3, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6", logo: "/gigapub-logo.jpg" },
+  { id: 4, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", logo: "/usl-logo.jpg" },
 ];
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle }: AdWatchingSectionProps) {
@@ -350,24 +350,26 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
 
         <div style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", marginBottom: 10, background: "#1E1E26", border: "1px solid rgba(65,205,157,0.38)", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 15, flexShrink: 0, overflow: "hidden", background: "#1E1E26" }}>
+            <div style={{ width: 44, height: 44, borderRadius: 15, flexShrink: 0, overflow: "hidden", background: "#1E1E26", boxShadow: "0 5px 12px rgba(230,170,35,0.18)" }}>
               <img src="/assets/view-ads.png" alt="" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>Daily limit</span>
-                <span style={{ color: "rgba(255,255,255,0.55)", fontSize: 11, fontWeight: 750, whiteSpace: "nowrap" }}>{adGoalProgress}/30</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", marginTop: 7, minHeight: 18 }}>
+              <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>View 30 ads</div>
+              <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>Progress is saved until the end of the day</div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 5 }}>
                 {adGoalRewardConfigured ? (
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1 }}>
                     <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{adGoalReward.toLocaleString()}
                   </span>
                 ) : <span style={{ color: "rgba(255,255,255,0.42)", fontSize: 10, fontWeight: 600 }}>Reward not set in Admin</span>}
+                <span style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>{adGoalProgress}/30</span>
+              </div>
+              <div role="progressbar" aria-label="Daily ads watched" aria-valuemin={0} aria-valuemax={30} aria-valuenow={adGoalProgress} style={{ height: 5, marginTop: 7, overflow: "hidden", borderRadius: 99, background: "rgba(255,255,255,0.16)" }}>
+                <div style={{ width: `${(adGoalProgress / 30) * 100}%`, height: "100%", borderRadius: 99, background: "#f4ce48", transition: "width 0.35s ease" }} />
               </div>
             </div>
             <button type="button" onClick={handleAdGoalAction} disabled={isShowingAds || adsGoalClaimMutation.isPending || adGoalClaimed || (adGoalReached && !adGoalRewardConfigured) || (!adGoalReached && visibleCards.length === 0)} style={{ background: adGoalClaimed || (adGoalReached && !adGoalRewardConfigured) ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: adGoalClaimed || (adGoalReached && !adGoalRewardConfigured) ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 74, height: 36, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isShowingAds || adsGoalClaimMutation.isPending || adGoalClaimed || (adGoalReached && !adGoalRewardConfigured) ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>
-              {adsGoalClaimMutation.isPending ? "..." : adGoalClaimed ? "DONE" : adGoalReached ? adGoalRewardConfigured ? "CLAIM" : "NOT SET" : isShowingAds ? "..." : "Watch"}
+              {adsGoalClaimMutation.isPending ? "..." : adGoalClaimed ? "DONE" : adGoalReached ? adGoalRewardConfigured ? "CLAIM" : "NOT SET" : isShowingAds ? "..." : "WATCH"}
             </button>
           </div>
         </div>
@@ -390,20 +392,22 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   handleStartEarning(card.id);
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: card.logo ? 10 : 0 }}>
-                  {card.logo && <div style={{
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{
                     width: 44, height: 44, borderRadius: 15, flexShrink: 0,
                     overflow: "hidden", background: `${card.accentColor}18`,
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
                     <img src={card.logo} alt="" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  </div>}
+                  </div>
 
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>
-                      <span>Daily limit</span>
-                      <span style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>{watched}/{limit}</span>
-                    </div>
+                    <p className="text-white font-bold" style={{ fontSize: 15, lineHeight: 1.2 }}>
+                      {card.title}
+                    </p>
+                    <p style={{ fontSize: 11, color: "rgba(255,255,255,0.48)", lineHeight: 1.3, marginTop: 3 }}>
+                      Daily limit · {watched}/{limit}
+                    </p>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1, marginTop: 5 }}>
                       <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{reward.toLocaleString()}
                     </span>
