@@ -92,7 +92,7 @@ function TaskCard({
   return (
     <div
       onClick={() => onGo(task)}
-      style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "1px solid rgba(65,205,157,0.38)", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", cursor: "pointer" }}
+      style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", cursor: "pointer" }}
       className="active:scale-[0.98] transition-transform"
     >
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -227,7 +227,7 @@ export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate 
       {isLoading ? (
         <div style={{ display: "flex", justifyContent: "center", padding: "30px 0" }}><Loader2 className="animate-spin text-white/20" /></div>
       ) : tasks.length === 0 ? (
-          <div style={{ boxSizing: "border-box", textAlign: "center", padding: "11px 12px", background: "#1E1E26", border: "1px solid rgba(65,205,157,0.38)", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", borderRadius: 18 }}>
+          <div style={{ boxSizing: "border-box", textAlign: "center", padding: "11px 12px", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", borderRadius: 18 }}>
           <p style={{ color: "rgba(255,255,255,0.52)", fontSize: 12, fontWeight: 600 }}>{kind === "social" ? "No social tasks are available right now." : kind === "game" ? "No game tasks are available right now." : "No partner tasks are available right now."}</p>
         </div>
       ) : (

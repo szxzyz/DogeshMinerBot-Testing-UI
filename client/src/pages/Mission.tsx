@@ -7,7 +7,7 @@ import { StarterTasksSection } from '@/components/DailyMissionTasks';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import CreatePanel from '@/components/CreatePanel';
 
-type MissionFilter = 'all' | 'ads' | 'partner' | 'social' | 'games' | 'special';
+type MissionFilter = 'all' | 'ads' | 'partner' | 'social' | 'games';
 type TaskRecord = { taskType?: string; claimed?: boolean };
 
 const FILTERS: { id: MissionFilter; label: string }[] = [
@@ -15,8 +15,7 @@ const FILTERS: { id: MissionFilter; label: string }[] = [
   { id: 'ads', label: 'Ads' },
   { id: 'partner', label: 'Partner' },
   { id: 'social', label: 'Social' },
-  { id: 'games', label: 'Games' },
-  { id: 'special', label: 'Special' },
+  { id: 'games', label: 'Game' },
 ];
 
 export default function Mission() {
@@ -47,7 +46,6 @@ export default function Mission() {
     partner: tasks.filter(task => task.taskType === 'partner').length,
     social: tasks.filter(task => task.taskType === 'channel').length,
     games: tasks.filter(task => task.taskType === 'bot').length,
-    special: starterTasks.length,
   };
 
   const showAll = filter === 'all';
@@ -63,13 +61,13 @@ export default function Mission() {
               aria-label="How tasks work"
               aria-expanded={showHelp}
               onClick={() => setShowHelp(value => !value)}
-              style={{ width: 38, height: 38, borderRadius: 999, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: '#23232d', border: '1px solid rgba(255,255,255,0.08)' }}
+              style={{ width: 38, height: 38, borderRadius: 999, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: '#23232d', border: 'none' }}
             >
               <CircleHelp size={19} aria-hidden="true" />
             </button>
           </div>
           {showHelp && (
-            <div role="status" style={{ marginTop: 10, padding: '10px 12px', borderRadius: 14, color: 'rgba(255,255,255,0.68)', background: '#1E1E26', border: '1px solid rgba(65,205,157,0.28)', fontSize: 12, lineHeight: 1.45 }}>
+            <div role="status" style={{ marginTop: 10, padding: '10px 12px', borderRadius: 14, color: 'rgba(255,255,255,0.68)', background: '#1E1E26', border: 'none', fontSize: 12, lineHeight: 1.45 }}>
               Choose a category, complete a task, and collect Gold when the app verifies it.
             </div>
           )}
@@ -85,10 +83,10 @@ export default function Mission() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(item.id)}
-                style={{ flex: '0 0 auto', minHeight: 42, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 18, color: active ? '#fff' : 'rgba(255,255,255,0.58)', background: active ? '#252530' : 'transparent', border: active ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(255,255,255,0.13)', fontSize: 13, fontWeight: active ? 750 : 600, whiteSpace: 'nowrap' }}
+                style={{ flex: '0 0 auto', minHeight: 42, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 18, color: active ? '#fff' : 'rgba(255,255,255,0.58)', background: active ? '#252530' : 'transparent', border: 'none', fontSize: 13, fontWeight: active ? 750 : 600, whiteSpace: 'nowrap' }}
               >
                 <span>{item.label}</span>
-                <span style={{ minWidth: 23, height: 21, padding: '0 5px', display: 'inline-grid', placeItems: 'center', borderRadius: 999, color: active ? '#fff' : 'rgba(255,255,255,0.58)', border: active ? '1px solid rgba(255,255,255,0.7)' : '1px solid rgba(255,255,255,0.26)', fontSize: 10, fontWeight: 800, lineHeight: 1 }}>{counts[item.id]}</span>
+                <span style={{ minWidth: 23, height: 21, padding: '0 5px', display: 'inline-grid', placeItems: 'center', borderRadius: 999, color: active ? '#fff' : 'rgba(255,255,255,0.58)', border: 'none', fontSize: 10, fontWeight: 800, lineHeight: 1 }}>{counts[item.id]}</span>
               </button>
             );
           })}
@@ -99,7 +97,7 @@ export default function Mission() {
           {(showAll || filter === 'partner') && <AdvertiserTaskFeed kind="partner" title="Partner Tasks" hideTitle />}
           {(showAll || filter === 'social') && <AdvertiserTaskFeed kind="social" title="Social Tasks" hideTitle />}
           {(showAll || filter === 'games') && <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />}
-          {(showAll || filter === 'special') && <StarterTasksSection hideTitle />}
+          {showAll && <StarterTasksSection hideTitle />}
         </div>
 
         <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
