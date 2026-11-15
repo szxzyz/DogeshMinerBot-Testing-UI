@@ -35,12 +35,9 @@ export default function BalanceSection() {
 
   return (
     <>
-      <section aria-label="Withdraw" style={{ marginBottom: 0 }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '0.12em', paddingLeft: 4 }}>
-          Withdraw
-        </div>
-        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', marginTop: 2, marginBottom: 8, paddingLeft: 4 }}>
-          Withdraw your gold to TON.
+      <section aria-label="Coin balance" style={{ marginBottom: 0 }}>
+        <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '0.02em', paddingLeft: 4, marginBottom: 8 }}>
+          Coin balance
         </div>
         <div
           style={{

@@ -1,115 +1,62 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { showNotification } from '@/components/AppNotification';
+import { Clock3, Receipt } from 'lucide-react';
 import Layout from '@/components/Layout';
-import MenuPopup from '@/components/GameMenuPopup';
-import { User, Receipt, Shield, Globe, FileCheck2 } from 'lucide-react';
-import { RiBarChartFill } from 'react-icons/ri';
-import { BsQuestionCircleFill } from 'react-icons/bs';
-import { MdOutlineSupportAgent } from 'react-icons/md';
-import { useAdmin } from '@/hooks/useAdmin';
-import { useSupportLink } from '@/hooks/useSupportLink';
-import { useLocation } from 'wouter';
-import { useLanguage } from '@/hooks/useLanguage';
 import BalanceSection from '@/components/BalanceSection';
 
-type AccountMenuView = 'transactions' | 'stats' | 'faq' | 'legal' | 'language';
-const ACCOUNT_CARD_BACKGROUND = 'var(--giveaway-card-surface)';
-
 export default function Account() {
-  const { isAdmin } = useAdmin();
-  const supportLink = useSupportLink();
-  const [, setLocation] = useLocation();
-  const [menuView, setMenuView] = useState<AccountMenuView | null>(null);
-  const { t } = useLanguage();
-
-  const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
-  const { data: appConfig } = useQuery<any>({ queryKey: ['/api/config/app'], retry: false, staleTime: 300000 });
-  const telegramUser = typeof window !== 'undefined' ? (window as any).Telegram?.WebApp?.initDataUnsafe?.user : null;
-  const profilePhoto = telegramUser?.photo_url || user?.profileImageUrl || null;
-  const displayName = user?.firstName || telegramUser?.first_name || 'User';
-  const username = user?.telegramUsername || telegramUser?.username || null;
-  const telegramId = user?.telegramId || telegramUser?.id?.toString() || null;
-  // Match the Telegram bot's PAYOUTS inline button (TELEGRAM_PAYOUT_CHANNEL_LINK).
-  // Keep the legacy proof URL as a fallback for deployments that still use it.
-  const proofOfPaymentLink = String(appConfig?.payoutChannelUrl || appConfig?.proofOfPaymentLink || '').trim();
-
-  const openSupport = () => {
-    if (!supportLink) {
-      showNotification('Support link is not configured', 'error');
-      return;
-    }
-    const tgWebApp = (window as any).Telegram?.WebApp;
-    if (tgWebApp?.openTelegramLink) tgWebApp.openTelegramLink(supportLink);
-    else window.open(supportLink, '_blank', 'noopener,noreferrer');
-  };
-
-  const openPaymentProof = () => {
-    if (!proofOfPaymentLink) {
-      showNotification('Payment proof link is not configured', 'error');
-      return;
-    }
-    const tgWebApp = (window as any).Telegram?.WebApp;
-    // Keep Telegram channel/bot links inside Telegram; ordinary web URLs use
-    // the regular external-link opener.
-    if (/^https?:\/\/t\.me\//i.test(proofOfPaymentLink) && tgWebApp?.openTelegramLink) {
-      tgWebApp.openTelegramLink(proofOfPaymentLink);
-    } else if (tgWebApp?.openLink) {
-      tgWebApp.openLink(proofOfPaymentLink);
-    }
-    else window.open(proofOfPaymentLink, '_blank', 'noopener,noreferrer');
-  };
-
-  const menuActions = [
-    { label: t('change_language'), icon: <Globe className="w-5 h-5 text-sky-400" />, action: () => setMenuView('language') },
-    { label: t('proof_of_payment'), icon: <FileCheck2 className="w-5 h-5 text-purple-400" />, action: openPaymentProof },
-    { label: t('transactions'), icon: <Receipt className="w-5 h-5 text-yellow-400" />, action: () => setMenuView('transactions') },
-    { label: t('project_statistics'), icon: <RiBarChartFill className="w-5 h-5 text-blue-400" />, action: () => setMenuView('stats') },
-    { label: t('faqs'), icon: <BsQuestionCircleFill className="w-5 h-5 text-sky-400" />, action: () => setMenuView('faq') },
-    { label: t('support'), icon: <MdOutlineSupportAgent className="w-5 h-5 text-pink-400" />, action: openSupport },
-    { label: t('legal_info_short'), icon: <Shield className="w-5 h-5 text-purple-400" />, action: () => setMenuView('legal') },
-  ];
+  const { data, isLoading } = useQuery<{ withdrawals?: any[] }>({
+    queryKey: ['/api/withdrawals'],
+    retry: false,
+  });
+  const withdrawals = data?.withdrawals ?? [];
 
   return (
     <Layout>
-      <main className="max-w-md mx-auto px-3 pt-3 bg-black pb-[88px]">
-        <div className="px-1 mb-3">
-          <h1 className="m-0 text-xl font-black text-white">{t('profile')}</h1>
-          <p className="m-0 mt-1 text-xs text-white/45">Manage your language settings and TON wallet payouts</p>
-        </div>
-        <section className="rounded-2xl p-4 mb-3" style={{ background: ACCOUNT_CARD_BACKGROUND, boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
-          <p className="text-white text-[13px] font-black uppercase tracking-widest mb-3">{t('account_info')}</p>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => { if (isAdmin) setLocation('/admin'); }}
-              disabled={!isAdmin}
-              aria-label={isAdmin ? 'Open admin panel' : 'Profile'}
-              className={`w-14 h-14 rounded-full overflow-hidden border border-white/10 bg-[#1b1b1b] flex items-center justify-center flex-shrink-0 ${isAdmin ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
-            >
-              {profilePhoto ? <img src={profilePhoto} alt="Profile" className="w-full h-full object-cover" /> : <User className="w-6 h-6 text-white/40" />}
-            </button>
-            <div className="flex-1 min-w-0">
-              <p className="text-white font-bold text-sm truncate">{displayName}</p>
-              {username && <p className="text-white/50 text-xs mt-0.5">@{username}</p>}
-              {telegramId && <p className="text-white/30 text-[10px] mt-1 font-mono">ID: {telegramId}</p>}
-            </div>
-          </div>
-        </section>
-        <div className="mb-3">
-          <BalanceSection />
-        </div>
+      <main className="max-w-md mx-auto px-3 pt-3 bg-black min-h-full pb-[88px]">
+        <BalanceSection />
 
-        <section className="space-y-2 mb-3" aria-label="Account actions">
-          {menuActions.map(({ label, icon, action }) => (
-            <button key={label} onClick={action} className="w-full flex items-center justify-between rounded-2xl p-4 hover:brightness-110 transition-all active:scale-[0.99]" style={{ background: ACCOUNT_CARD_BACKGROUND, boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
-              <div className="flex items-center gap-3">{icon}<span className="text-white font-bold text-sm">{label}</span></div>
-            </button>
-          ))}
+        <section className="mt-6" aria-labelledby="account-history-heading">
+          <div className="flex items-center gap-2 px-1 mb-3">
+            <Clock3 className="w-5 h-5 text-white/80" aria-hidden="true" />
+            <h1 id="account-history-heading" className="m-0 text-xl font-black text-white">History</h1>
+          </div>
+
+          {isLoading ? (
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-center text-sm text-white/45">
+              Loading history…
+            </div>
+          ) : withdrawals.length === 0 ? (
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-center">
+              <Receipt className="w-6 h-6 mx-auto mb-2 text-white/30" aria-hidden="true" />
+              <p className="m-0 text-sm font-semibold text-white/55">No transactions yet</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {withdrawals.map((withdrawal: any) => (
+                <article key={withdrawal.id} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-bold text-white">
+                      {Math.round(Number(withdrawal.amount || 0) * 100000).toLocaleString()} Gold
+                    </span>
+                    <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white/75">
+                      {withdrawal.status || 'pending'}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-3 text-xs text-white/45">
+                    <span>{withdrawal.method || 'TON withdrawal'}</span>
+                    <time dateTime={withdrawal.createdAt}>
+                      {withdrawal.createdAt ? new Date(withdrawal.createdAt).toLocaleDateString() : ''}
+                    </time>
+                  </div>
+                  {withdrawal.adminNotes && (
+                    <p className="mt-2 mb-0 rounded-lg bg-white/5 p-2 text-xs text-white/55">Note: {withdrawal.adminNotes}</p>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       </main>
-
-      {menuView && <MenuPopup key={menuView} onClose={() => setMenuView(null)} initialView={menuView} />}
     </Layout>
   );
 }
