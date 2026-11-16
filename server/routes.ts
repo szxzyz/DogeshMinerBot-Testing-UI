@@ -7220,214 +7220,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) { res.status(500).json({ success: false, message: 'Could not save wallet' }); }
   });
 
-  app.post('/api/payouts', authenticateTelegram, requireVerifiedSession, withdrawRateLimit, async (req: any, res) => {
-    try {
-      if (req.user?.secondaryAccountBlocked) {
-        return res.status(403).json({
-          success: false,
-          code: 'SECONDARY_ACCOUNT_BLOCKED',
-          message: `This is not your active account. Your original account is ${req.user.primaryAccountName || 'the first account created on this device'}. Withdrawals are disabled here.`,
-          primaryAccountName: req.user.primaryAccountName || null,
-        });
-      }
-      const userId = req.session?.user?.user?.id || req.user?.user?.id;
-      if (!userId) return res.status(401).json({ success: false, message: 'Authentication required' });
-      const requestedGold = req.body?.goldAmount === undefined || req.body?.goldAmount === '' ? NaN : Number(req.body.goldAmount);
-      const gold = Math.trunc(requestedGold);
-      if (!Number.isFinite(requestedGold) || !Number.isInteger(requestedGold) || gold <= 0) {
-        return res.status(400).json({ success: false, message: 'Enter a whole Gold amount to withdraw' });
-      }
-
-      const settingsRows = await db.select().from(adminSettings);
-      const setting = (key: string, alias: string, fallback: string) =>
-        settingsRows.find((row) => row.settingKey === key)?.settingValue
-        || settingsRows.find((row) => row.settingKey === alias)?.settingValue
-        || fallback;
-      const safeInt = (key: string, alias: string, fallback: number) => {
-        const value = Number.parseInt(setting(key, alias, String(fallback)), 10);
-        return Number.isFinite(value) && value >= 0 ? value : fallback;
-      };
-      const enabled = (key: string) => setting(key, key, 'true') === 'true';
-      const maxWithdrawalsPerDay = Math.max(1, safeInt('max_withdrawals_per_day', 'maxWithdrawalsPerDay', 1));
-      const minimumCashoutGold = Math.max(1, safeInt('minimum_cashout_gold', 'minimumCashoutGold', 1000));
-      const minimumAds = safeInt('minimum_ads_for_withdrawal', 'minimumAdsForWithdrawal', 100);
-      const minimumTasks = safeInt('minimum_tasks_for_withdrawal', 'minimumTasksForWithdrawal', 10);
-      const minimumInvites = safeInt('minimum_invites_for_withdrawal', 'minimumInvitesForWithdrawal', 3);
-      const adRequirementEnabled = enabled('withdrawal_ad_requirement_enabled');
-      const taskRequirementEnabled = enabled('withdrawal_task_requirement_enabled');
-      const inviteRequirementEnabled = enabled('withdrawal_invite_requirement_enabled');
-      const parsedFeePercent = Number.parseFloat(setting('withdrawal_fee_ton', 'withdrawalFeeTON', '9'));
-      const feePercent = Number.isFinite(parsedFeePercent) ? Math.max(0, Math.min(100, parsedFeePercent)) : 9;
-
-      const { getLiveTonPriceUSD, GEMS_PER_TON } = await import('./tonPriceService');
-      const { price: withdrawalTonPrice, source: withdrawalPriceSource } = await getLiveTonPriceUSD();
-      if (withdrawalPriceSource.includes('(stale)') || !Number.isFinite(withdrawalTonPrice) || withdrawalTonPrice <= 0) {
-        throw new Error('Live TON price is temporarily unavailable. Please try again in a few seconds.');
-      }
-
-      const outcome = await db.transaction(async (tx) => {
-        // Lock the user's row so concurrent submissions cannot pass the daily
-        // limit or spend the same Gold balance twice.
-        const [user] = await tx.select().from(users).where(eq(users.id, userId)).for('update');
-        if (!user) throw new Error('User not found');
-        if (user.banned) throw new Error('Account is banned and cannot withdraw');
-        if (!user.payoutWalletAddress) throw new Error('Save your TON address first');
-
-        const todayStart = new Date();
-        todayStart.setUTCHours(0, 0, 0, 0);
-        const [todayCountRow] = await tx.select({ count: sql<number>`count(*)` })
-          .from(withdrawals)
-          .where(and(
-            eq(withdrawals.userId, userId),
-            gte(withdrawals.createdAt, todayStart),
-            sql`COALESCE(LOWER(TRIM(CAST(${withdrawals.status} AS TEXT))), '') != 'rejected'`,
-          ));
-        const todayCount = Number(todayCountRow?.count || 0);
-        if (todayCount >= maxWithdrawalsPerDay) {
-          throw new Error(`Daily withdrawal limit reached. You can withdraw ${maxWithdrawalsPerDay} time${maxWithdrawalsPerDay === 1 ? '' : 's'} per day.`);
-        }
-
-        const [pending] = await tx.select({ id: withdrawals.id }).from(withdrawals).where(and(
-          eq(withdrawals.userId, userId),
-          sql`COALESCE(LOWER(TRIM(CAST(${withdrawals.status} AS TEXT))), '') IN ('pending', 'processing', 'under_review')`,
-        )).limit(1);
-        if (pending) throw new Error('A payout is already awaiting admin approval or processing');
-
-        const currentBalance = Math.floor(Number(user.balance || 0));
-        if (gold < minimumCashoutGold) {
-          throw new Error(`Minimum withdrawal is ${minimumCashoutGold.toLocaleString()} Gold`);
-        }
-        if (gold > currentBalance) throw new Error('Insufficient Gold balance');
-
-        // Ads reset after each submitted (non-rejected) withdrawal request.
-        const [lastWithdrawal] = await tx.select({ createdAt: withdrawals.createdAt }).from(withdrawals)
-          .where(and(
-            eq(withdrawals.userId, userId),
-            sql`COALESCE(LOWER(TRIM(CAST(${withdrawals.status} AS TEXT))), '') != 'rejected'`,
-          ))
-          .orderBy(desc(withdrawals.createdAt)).limit(1);
-        if (adRequirementEnabled) {
-          const adConditions = [eq(earnings.userId, userId), eq(earnings.source, 'ad_watch')];
-          if (lastWithdrawal?.createdAt) adConditions.push(gte(earnings.createdAt, lastWithdrawal.createdAt) as any);
-          const [adsRow] = await tx.select({ count: sql<number>`count(*)` }).from(earnings).where(and(...adConditions));
-          const adsWatched = Number(adsRow?.count || 0);
-          if (adsWatched < minimumAds) throw new Error(`Watch ${minimumAds - adsWatched} more ad${minimumAds - adsWatched === 1 ? '' : 's'} to unlock withdrawals.`);
-        }
-
-        if (taskRequirementEnabled) {
-          const [tasksRow] = await tx.select({ count: sql<number>`count(*)` }).from(taskClicks).where(eq(taskClicks.publisherId, userId));
-          const tasksCompleted = Number(tasksRow?.count || 0);
-          if (tasksCompleted < minimumTasks) throw new Error(`Complete ${minimumTasks - tasksCompleted} more task${minimumTasks - tasksCompleted === 1 ? '' : 's'} before withdrawing.`);
-        }
-
-        if (inviteRequirementEnabled) {
-          const [inviteRow] = await tx.select({ count: sql<number>`count(DISTINCT ${referrals.refereeId})` })
-            .from(referrals)
-            .innerJoin(users, eq(users.id, referrals.refereeId))
-            .where(and(
-              eq(referrals.referrerId, userId),
-              inArray(referrals.status, ['completed', 'active']),
-              sql`${users.banned} IS NOT TRUE`,
-            ));
-          const friendsInvited = Number(inviteRow?.count || 0);
-          if (friendsInvited < minimumInvites) {
-            const remaining = minimumInvites - friendsInvited;
-            throw new Error(`Invite ${remaining} more friend${remaining === 1 ? '' : 's'} to unlock withdrawals.`);
-          }
-        }
-
-        // Withdrawals follow the app's fixed Gold → TON rate. Use the live TON
-        // quote only to populate the existing USD accounting fields.
-        const usdValue = (gold / GEMS_PER_TON) * withdrawalTonPrice;
-        const fee = usdValue * (feePercent / 100);
-        const netAmount = usdValue - fee;
-        const tonAmount = netAmount / withdrawalTonPrice;
-        const [debited] = await tx.update(users)
-          .set({ balance: sql`${users.balance} - ${gold}`, updatedAt: new Date() })
-          .where(and(eq(users.id, userId), sql`CAST(${users.balance} AS NUMERIC) >= ${gold}`))
-          .returning({ id: users.id });
-        if (!debited) throw new Error('Balance changed; please try again');
-
-        const withdrawalDetails = {
-          walletAddress: user.payoutWalletAddress,
-          goldAmount: gold,
-          axnAmount: gold,
-          usdValue,
-          fee,
-          feePercent,
-          netAmount,
-          tonAmount,
-          marketRateUsd: withdrawalTonPrice,
-          totalDeducted: gold,
-          manualTonWithdrawal: true,
-        };
-        const [withdrawal] = await tx.insert(withdrawals).values({
-          userId,
-          amount: netAmount.toFixed(10),
-          method: 'TON',
-          status: 'pending',
-          details: withdrawalDetails,
-          goldAmount: String(gold),
-          usdValue: netAmount.toFixed(10),
-          payoutCurrency: 'TON',
-          cryptoAmount: tonAmount.toFixed(18),
-          marketRateUsd: withdrawalTonPrice.toFixed(18),
-          walletAddress: user.payoutWalletAddress,
-          deducted: true,
-          refunded: false,
-        }).returning();
-
-        return {
-          withdrawal,
-          user,
-          usdValue,
-          fee,
-          netAmount,
-          feePercent,
-          tonAmount,
-          tonPrice: withdrawalTonPrice,
-          gold,
-        };
-      });
-
-      const user = outcome.user;
-      const notificationSent = await sendWithdrawalRequestToAdmins({
-        withdrawalId: outcome.withdrawal.id,
-        userTelegramId: String(user.telegram_id || user.id),
-        userName: user.firstName || user.username || user.id,
-        userTelegramUsername: user.username ? `@${String(user.username).replace(/^@+/, '')}` : 'N/A',
-        walletAddress: String(user.payoutWalletAddress),
-        amount: outcome.netAmount,
-        usdAmount: outcome.netAmount,
-        fee: outcome.fee,
-        feePercent: outcome.feePercent,
-        axnAmount: outcome.gold,
-        tonAmount: outcome.tonAmount,
-        tonPrice: outcome.tonPrice,
-      });
-      if (!notificationSent) console.error(`❌ Withdrawal ${outcome.withdrawal.id} created but private admin delivery failed`);
-      res.json({
-        success: true,
-        status: 'pending',
-        withdrawalId: outcome.withdrawal.id,
-        goldAmount: outcome.gold,
-        usdValue: outcome.netAmount,
-        fee: outcome.fee,
-        feePercent: outcome.feePercent,
-        currency: 'TON',
-      });
-    } catch (error) {
-      console.error('Gold withdrawal request failed:', error);
-      const message = error instanceof Error ? error.message : 'Could not create withdrawal request. Please try again.';
-      const isExpectedValidation = /^(User not found|Account is banned|Save your TON address first|Daily withdrawal limit reached|A payout is already|Minimum withdrawal is|Insufficient Gold balance|Watch \d+ more ads?|Complete \d+ more tasks?|Invite \d+ more friends?|Balance changed;|Enter a whole Gold amount)/.test(message);
-      const isPriceUnavailable = message.startsWith('Live TON price is temporarily unavailable');
-      res.status(isExpectedValidation ? 400 : isPriceUnavailable ? 503 : 500).json({
-        success: false,
-        message: isExpectedValidation || isPriceUnavailable ? message : 'Could not create withdrawal request. Please try again.',
-      });
-    }
+  // Gold withdrawals are retired; users must exchange Gold into an in-app balance.
+  app.post('/api/payouts', authenticateTelegram, requireVerifiedSession, withdrawRateLimit, async (_req: any, res) => {
+    res.status(410).json({ success: false, message: 'Direct Gold withdrawals are no longer available. Exchange Gold to TON or USD in your Account.' });
   });
-
   // Save Cwallet ID endpoint
   app.post('/api/wallet/cwallet', authenticateTelegram, walletMutationRateLimit, async (req: any, res) => {
     try {
@@ -7795,260 +7591,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Gold conversion endpoint (supports USD, TON, BUG)
+  // Expose the per-user daily Gold exchange allowance to the client.
+  app.get('/api/conversion-status', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.user?.id || req.user?.user?.id;
+      if (!userId) return res.status(401).json({ message: 'Authentication required' });
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      const [row] = await db.select({ used: sql<number>`count(*)` }).from(transactions).where(and(
+        eq(transactions.userId, userId), eq(transactions.source, 'convert'),
+        eq(transactions.type, 'debit'), gte(transactions.createdAt, todayStart),
+      ));
+      const limit = 10;
+      const used = Number(row?.used || 0);
+      res.json({ limit, used, remaining: Math.max(0, limit - used) });
+    } catch (error) {
+      console.error('[GET /api/conversion-status] Failed:', error);
+      res.status(500).json({ message: 'Could not load exchange allowance' });
+    }
+  });
+
+  // Gold -> TON uses a fixed ratio; USD is priced from that TON at the live market rate.
   app.post('/api/convert-to-usd', authenticateTelegram, requireVerifiedSession, walletMutationRateLimit, async (req: any, res) => {
     try {
       const userId = req.session?.user?.user?.id || req.user?.user?.id;
-
-      if (!userId) {
-        console.log("⚠️ Conversion requested without session - skipping");
-        return res.json({ success: true, skipAuth: true });
-      }
+      if (!userId) return res.status(401).json({ success: false, message: 'Authentication required' });
 
       const { axnAmount, powAmount: powAmountBody, convertTo = 'USD' } = req.body;
-      const powAmount = axnAmount ?? powAmountBody;
-
-      console.log('💵 Gold conversion request:', { userId, axnAmount, powAmount, convertTo });
-
-      const convertAmount = parseFloat(powAmount);
-      if (!powAmount || isNaN(convertAmount) || convertAmount <= 0) {
-        return res.status(400).json({
-          success: false,
-          message: 'Please enter a valid Gold amount'
-        });
+      const rawAmount = axnAmount ?? powAmountBody;
+      const convertAmount = Number(rawAmount);
+      if (rawAmount === undefined || rawAmount === null || rawAmount === '' || !Number.isSafeInteger(convertAmount) || convertAmount <= 0) {
+        return res.status(400).json({ success: false, message: 'Enter a positive whole Gold amount' });
+      }
+      if (convertTo !== 'USD' && convertTo !== 'TON') {
+        return res.status(400).json({ success: false, message: 'Exchange currency must be USD or TON' });
       }
 
-      // Use transaction to ensure atomicity
+      const { GEMS_PER_TON, getLiveTonPriceUSD } = await import('./tonPriceService');
+      const tonPrice = convertTo === 'USD' ? (await getLiveTonPriceUSD()).price : null;
+      const tonAmount = convertAmount / GEMS_PER_TON;
+      const convertedAmount = convertTo === 'TON' ? tonAmount : tonAmount * Number(tonPrice);
+      if (!Number.isFinite(convertedAmount) || convertedAmount <= 0) {
+        return res.status(503).json({ success: false, message: 'Exchange price is temporarily unavailable' });
+      }
+
       const result = await db.transaction(async (tx) => {
-        // Lock user row and get current balances
-        const [user] = await tx
-          .select({
-            balance: users.balance,
-            usdBalance: users.usdBalance,
-            tonBalance: users.tonBalance,
-          })
-          .from(users)
-          .where(eq(users.id, userId))
-          .for('update');
+        const [user] = await tx.select({ balance: users.balance, usdBalance: users.usdBalance, tonBalance: users.tonBalance })
+          .from(users).where(eq(users.id, userId)).for('update');
+        if (!user) throw new Error('User not found');
 
-        if (!user) {
-          throw new Error('User not found');
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const [exchangeCount] = await tx.select({ count: sql<number>`count(*)` }).from(transactions).where(and(
+          eq(transactions.userId, userId), eq(transactions.source, 'convert'),
+          eq(transactions.type, 'debit'), gte(transactions.createdAt, todayStart),
+        ));
+        if (Number(exchangeCount?.count || 0) >= 10) {
+          throw new Error('Daily exchange limit reached. You can exchange up to 10 times per day.');
         }
 
-        const currentPowBalance = parseFloat(user.balance || '0');
-
-        if (currentPowBalance < convertAmount) {
-          throw new Error('Insufficient Gold balance');
-        }
-
-        const newPowBalance = currentPowBalance - convertAmount;
-        let updateData: any = {
-          balance: String(Math.round(newPowBalance)),
-          updatedAt: new Date()
-        };
-
-        let convertedAmount = 0;
-        let convertedCurrency = convertTo;
-
-        if (convertTo === 'USD') {
-          // User requirement: 100,000 Gold = 1 USD
-          const Gems_TO_USD_RATE = 100_000;
-          convertedAmount = convertAmount / Gems_TO_USD_RATE;
-          const currentUsdBalance = parseFloat(user.usdBalance || '0');
-          updateData.usdBalance = (currentUsdBalance + convertedAmount).toFixed(10);
-          console.log(`✅ Gold to USD: ${convertAmount} Gold → $${convertedAmount.toFixed(4)} USD`);
-        } else if (convertTo === 'TON') {
-          // Fixed conversion: 1,000,000 Gold = 1 TON
-          const { convertGemsToTon, GEMS_PER_TON } = await import('./tonPriceService');
-          convertedAmount = await convertGemsToTon(convertAmount);
-          const currentTonBalance = parseFloat(user.tonBalance || '0');
-          updateData.tonBalance = (currentTonBalance + convertedAmount).toFixed(10);
-          console.log(`✅ Gold to TON: ${convertAmount} Gold → ${convertedAmount.toFixed(6)} TON (${GEMS_PER_TON.toLocaleString()} Gold = 1 TON)`);
-        }
+        const currentGold = Number(user.balance || 0);
+        if (currentGold < convertAmount) throw new Error('Insufficient Gold balance');
+        const newGoldBalance = currentGold - convertAmount;
+        const updateData: any = { balance: String(newGoldBalance), updatedAt: new Date() };
+        if (convertTo === 'TON') updateData.tonBalance = (Number(user.tonBalance || 0) + convertedAmount).toFixed(10);
+        else updateData.usdBalance = (Number(user.usdBalance || 0) + convertedAmount).toFixed(10);
 
         await tx.update(users).set(updateData).where(eq(users.id, userId));
-
-        // Keep user_balances in sync — deduct the same Gold amount so the integrity guard
-        // doesn't mistake a legitimate conversion for drift and restore the old balance.
-        await tx
-          .update(userBalances)
-          .set({
-            balance: sql`GREATEST(0, COALESCE(${userBalances.balance}, 0) - ${String(convertAmount)})`,
-            updatedAt: new Date(),
-          })
-          .where(eq(userBalances.userId, userId));
-
-        // Log the conversion as a transaction record
+        await tx.update(userBalances).set({
+          balance: sql`GREATEST(0, COALESCE(${userBalances.balance}, 0) - ${String(convertAmount)})`, updatedAt: new Date(),
+        }).where(eq(userBalances.userId, userId));
         await tx.insert(transactions).values({
-          userId,
-          amount: String(-convertAmount),
-          type: 'debit',
-          source: 'convert',
-          description: `Converted ${convertAmount.toLocaleString()} Gold to ${convertedCurrency}`,
+          userId, amount: String(-convertAmount), type: 'debit', source: 'convert',
+          description: `Exchanged ${convertAmount.toLocaleString()} Gold to ${convertTo}`,
+          metadata: { goldAmount: convertAmount, currency: convertTo, tonAmount, tonPriceUsd: tonPrice, convertedAmount },
         });
-
         return {
-          axnAmount: convertAmount,
-          powAmount: convertAmount,
-          convertedAmount,
-          convertedCurrency,
-          newAxnBalance: newPowBalance,
-          newPowBalance,
-          newUsdBalance: updateData.usdBalance ?? user.usdBalance,
+          convertedAmount, convertedCurrency: convertTo, newGoldBalance,
+          newPowBalance: newGoldBalance, newUsdBalance: updateData.usdBalance ?? user.usdBalance,
           newTonBalance: updateData.tonBalance ?? user.tonBalance,
         };
       });
 
-      // Send actual new balance values so frontend updates INSTANTLY without waiting for refetch
       sendRealtimeUpdate(userId, {
-        type: 'balance_update',
-        balance: String(result.newPowBalance),
-        usdBalance: result.newUsdBalance,
-        tonBalance: result.newTonBalance,
+        type: 'balance_update', balance: String(result.newGoldBalance),
+        usdBalance: result.newUsdBalance, tonBalance: result.newTonBalance,
       });
-
-      res.json({
-        success: true,
-        message: `Converted to ${result.convertedCurrency} successfully!`,
-        ...result
-      });
-
+      res.json({ success: true, message: `Exchanged to ${result.convertedCurrency} successfully!`, ...result });
     } catch (error) {
-      console.error('❌ Error converting Gold:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Failed to convert';
-      res.status(errorMessage === 'Insufficient Gold balance' ? 400 : 500).json({
-        success: false,
-        message: errorMessage
-      });
+      console.error('Gold exchange failed:', error);
+      const message = error instanceof Error ? error.message : 'Exchange failed';
+      const expected = ['User not found', 'Insufficient Gold balance', 'Daily exchange limit reached. You can exchange up to 10 times per day.'].includes(message);
+      res.status(expected ? 400 : 500).json({ success: false, message: expected ? message : 'Could not exchange Gold. Please try again.' });
     }
   });
 
-  // Gold to TON conversion endpoint
-  app.post('/api/convert-to-ton', authenticateTelegram, requireVerifiedSession, walletMutationRateLimit, async (req: any, res) => {
-    try {
-      const userId = req.session?.user?.user?.id || req.user?.user?.id;
-
-      if (!userId) {
-        console.log("⚠️ TON conversion requested without session - skipping");
-        return res.json({ success: true, skipAuth: true });
-      }
-
-      const { axnAmount: axnAmountTon, powAmount: powAmountTon } = req.body;
-      const powAmount = axnAmountTon ?? powAmountTon;
-
-      console.log('💎 Gold to TON conversion request:', { userId, axnAmount: axnAmountTon, powAmount });
-
-      const convertAmount = parseFloat(powAmount);
-      if (!powAmount || isNaN(convertAmount) || convertAmount <= 0) {
-        return res.status(400).json({
-          success: false,
-          message: 'Please enter a valid Gold amount'
-        });
-      }
-
-      // Get minimum conversion from admin settings
-      const minConvertSetting = await storage.getAppSetting('minimum_convert_pad_to_ton', '10000');
-      const minimumConvertGems = parseFloat(minConvertSetting);
-
-      if (convertAmount < minimumConvertGems) {
-        return res.status(400).json({
-          success: false,
-          message: `Minimum Gold required for TON conversion`
-        });
-      }
-
-      // Fixed conversion: 1,000,000 Gold = 1 TON
-      const { convertGemsToTon, GEMS_PER_TON } = await import('./tonPriceService');
-      const tonAmount = await convertGemsToTon(convertAmount);
-
-      console.log(`📊 [/api/convert-to-ton] Fixed rate: ${GEMS_PER_TON.toLocaleString()} Gold = 1 TON`);
-
-      // Use transaction to ensure atomicity
-      const result = await db.transaction(async (tx) => {
-        const [user] = await tx
-          .select({
-            balance: users.balance,
-            tonBalance: users.tonBalance
-          })
-          .from(users)
-          .where(eq(users.id, userId))
-          .for('update');
-
-        if (!user) {
-          throw new Error('User not found');
-        }
-
-        const currentPowBalance = parseFloat(user.balance || '0');
-        const currentTonBalance = parseFloat(user.tonBalance || '0');
-
-        if (currentPowBalance < convertAmount) {
-          throw new Error('Insufficient Gold balance');
-        }
-
-        const newPowBalance = currentPowBalance - convertAmount;
-        const newTonBalance = currentTonBalance + tonAmount;
-
-        await tx
-          .update(users)
-          .set({
-            balance: String(Math.round(newPowBalance)),
-            tonBalance: newTonBalance.toFixed(10),
-            updatedAt: new Date()
-          })
-          .where(eq(users.id, userId));
-
-        // Keep user_balances in sync — deduct the same Gold so the integrity guard
-        // doesn't mistake this legitimate reduction for drift and restore the old balance.
-        await tx
-          .update(userBalances)
-          .set({
-            balance: sql`GREATEST(0, COALESCE(${userBalances.balance}, 0) - ${String(convertAmount)})`,
-            updatedAt: new Date(),
-          })
-          .where(eq(userBalances.userId, userId));
-
-        // Log the conversion as a transaction record
-        await tx.insert(transactions).values({
-          userId,
-          amount: String(-convertAmount),
-          type: 'debit',
-          source: 'convert',
-          description: `Converted ${convertAmount.toLocaleString()} Gold to TON`,
-        });
-
-        console.log(`✅ Gold to TON conversion successful: ${convertAmount} Gold → ${tonAmount.toFixed(6)} TON`);
-
-        return {
-          axnAmount: convertAmount,
-          powAmount: convertAmount,
-          tonAmount,
-          newAxnBalance: newPowBalance,
-          newPowBalance,
-          newTonBalance
-        };
-      });
-
-      sendRealtimeUpdate(userId, {
-        type: 'balance_update',
-        balance: String(result.newPowBalance),
-        tonBalance: result.newTonBalance.toFixed(10)
-      });
-
-      res.json({
-        success: true,
-        message: 'Conversion to TON successful!',
-        ...result
-      });
-
-    } catch (error) {
-      console.error('❌ Error converting Gold to TON:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Failed to convert';
-
-      res.status(errorMessage === 'Insufficient Gold balance' ? 400 : 500).json({
-        success: false,
-        message: errorMessage
-      });
-    }
+  // Retire the old duplicate converter so it cannot bypass the common exchange checks.
+  app.post('/api/convert-to-ton', authenticateTelegram, requireVerifiedSession, walletMutationRateLimit, async (_req: any, res) => {
+    res.status(410).json({ success: false, message: 'Please use the Exchange screen to convert Gold.' });
   });
 
   // USDT balance to TON conversion endpoint — lets users who accidentally
@@ -9899,6 +9539,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new withdrawal request
   app.post('/api/withdrawals', authenticateTelegram, requireVerifiedSession, withdrawRateLimit, async (req: any, res) => {
     try {
+      if (req.body?.axnAmount !== undefined && req.body?.axnAmount !== null && req.body?.axnAmount !== '') {
+        return res.status(410).json({ success: false, message: 'Direct Gold withdrawals are no longer available. Exchange Gold to TON or USD in your Account.' });
+      }
       if (req.user?.secondaryAccountBlocked) {
         return res.status(403).json({
           success: false,

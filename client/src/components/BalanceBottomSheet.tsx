@@ -297,9 +297,10 @@ export default function BalanceBottomSheet({ open, onClose }: BalanceBottomSheet
 
       <SwapSheet
         open={swapSheetOpen}
-        minimumGold={appSettings?.minimumConvertGold ?? appSettings?.minimumConvertSWAG ?? 100}
         onClose={() => setSwapSheetOpen(false)}
         balanceGold={balanceGold}
+        tonPriceUsd={tonPrice}
+        exchangesRemaining={10}
         onSwap={handleSwapConfirm}
         isPending={convertMutation.isPending}
       />
