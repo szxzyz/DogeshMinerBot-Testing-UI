@@ -108,20 +108,20 @@ export default function DepositPopup({ open = true, onClose }: Props) {
               aria-labelledby="deposit-heading"
               initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 320 }}
-              style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 1201, width: 'min(100%, 430px)', maxHeight: '92dvh', overflowY: 'auto', overscrollBehavior: 'contain', boxSizing: 'border-box', padding: '0 16px max(18px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1b1e27', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }}
+              style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 1201, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', overscrollBehavior: 'contain', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1b1e27', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }}
             >
-              <div style={{ width: 42, height: 4, borderRadius: 8, background: 'rgba(255,255,255,0.22)', margin: '10px auto 18px' }} />
+              <div style={{ width: 42, height: 4, borderRadius: 8, background: 'rgba(255,255,255,0.22)', margin: '10px auto 14px' }} />
 
-              <header style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '0 4px 18px' }}>
-                <span style={{ display: 'grid', placeItems: 'center', width: 54, height: 54, flexShrink: 0, borderRadius: '50%', background: '#0098ea' }}><TonIcon size={36} /></span>
+              <header style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '0 4px 13px' }}>
+                <span style={{ display: 'grid', placeItems: 'center', width: 48, height: 48, flexShrink: 0, borderRadius: '50%', background: '#0098ea' }}><TonIcon size={32} /></span>
                 <div>
-                  <h2 id="deposit-heading" style={{ margin: 0, fontSize: 26, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.035em' }}>Top up TON</h2>
-                  <p style={{ margin: '7px 0 0', color: 'rgba(255,255,255,0.56)', fontSize: 13, lineHeight: 1.45 }}>Transfer from any TON wallet. Credited automatically in ~5 minutes.</p>
+                  <h2 id="deposit-heading" style={{ margin: 0, fontSize: 24, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.035em' }}>Top up TON</h2>
+                  <p style={{ margin: '6px 0 0', color: 'rgba(255,255,255,0.56)', fontSize: 12, lineHeight: 1.4 }}>Transfer from any TON wallet. Credited automatically in ~5 minutes.</p>
                 </div>
               </header>
 
-              <section aria-label="Deposit amount" style={{ padding: '15px 13px 13px', marginBottom: 14, borderRadius: 22, background: 'linear-gradient(145deg, rgba(255,197,83,0.10), rgba(255,255,255,0.045) 72%)', border }}>
-                <label htmlFor="deposit-ton-amount" style={{ display: 'block', textAlign: 'center', color: 'rgba(255,255,255,0.55)', fontSize: 12, fontWeight: 900, letterSpacing: '0.1em' }}>AMOUNT, TON</label>
+              <section aria-label="Deposit amount" style={{ padding: '12px 13px', marginBottom: 10, borderRadius: 21, background: 'linear-gradient(145deg, rgba(255,197,83,0.10), rgba(255,255,255,0.045) 72%)', border }}>
+                <label htmlFor="deposit-ton-amount" style={{ display: 'block', textAlign: 'center', color: 'rgba(255,255,255,0.55)', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>AMOUNT, TON</label>
                 <input
                   id="deposit-ton-amount"
                   aria-label="Deposit amount in TON"
@@ -132,30 +132,30 @@ export default function DepositPopup({ open = true, onClose }: Props) {
                   value={amount}
                   onChange={event => { setAmount(event.target.value); setStatus('idle'); setMessage(''); }}
                   disabled={busy || status === 'success'}
-                  style={{ display: 'block', width: '100%', height: 82, boxSizing: 'border-box', border: 0, outline: 0, background: 'transparent', color: '#fff', fontSize: 42, fontWeight: 950, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}
+                  style={{ display: 'block', width: '100%', height: 58, boxSizing: 'border-box', border: 0, outline: 0, background: 'transparent', color: '#fff', fontSize: 38, fontWeight: 950, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}
                 />
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 7 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
                   {AMOUNT_PRESETS.map(preset => {
                     const selected = Number(amount) === preset;
-                    return <button key={preset} type="button" disabled={busy || status === 'success'} onClick={() => { setAmount(String(preset)); setStatus('idle'); setMessage(''); }} style={{ height: 46, padding: '0 4px', borderRadius: 14, border: selected ? '1px solid #f0bf4c' : border, background: selected ? 'rgba(240,191,76,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#f4c85d' : '#fff', fontSize: 15, fontWeight: 850 }}>{preset}</button>;
+                    return <button key={preset} type="button" disabled={busy || status === 'success'} onClick={() => { setAmount(String(preset)); setStatus('idle'); setMessage(''); }} style={{ height: 40, padding: '0 4px', borderRadius: 12, border: selected ? '1px solid #f0bf4c' : border, background: selected ? 'rgba(240,191,76,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#f4c85d' : '#fff', fontSize: 14, fontWeight: 850 }}>{preset}</button>;
                   })}
                 </div>
               </section>
 
-              {busy && <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#d8b4fe', fontSize: 12, fontWeight: 700, margin: '0 0 12px' }}><Loader2 size={15} style={{ animation: 'deposit-spin 1s linear infinite' }} />{status === 'sending' ? 'Opening wallet…' : 'Verifying on blockchain…'}</div>}
-              {status === 'success' && <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 12px', color: '#4ade80', fontSize: 12, fontWeight: 700 }}><CheckCircle2 size={17} />{message}</div>}
-              {status === 'error' && <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, margin: '0 0 12px', color: '#f87171', fontSize: 12, lineHeight: 1.4 }}><XCircle size={17} style={{ flexShrink: 0 }} />{message}</div>}
+              {busy && <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#d8b4fe', fontSize: 12, fontWeight: 700, margin: '0 0 8px' }}><Loader2 size={15} style={{ animation: 'deposit-spin 1s linear infinite' }} />{status === 'sending' ? 'Opening wallet…' : 'Verifying on blockchain…'}</div>}
+              {status === 'success' && <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 8px', color: '#4ade80', fontSize: 12, fontWeight: 700 }}><CheckCircle2 size={17} />{message}</div>}
+              {status === 'error' && <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, margin: '0 0 8px', color: '#f87171', fontSize: 12, lineHeight: 1.4 }}><XCircle size={17} style={{ flexShrink: 0 }} />{message}</div>}
 
-              <button type="button" onClick={buyTon} disabled={!canPay} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, width: '100%', height: 58, marginBottom: 10, border: 0, borderRadius: 999, background: canPay ? '#fff' : 'rgba(255,255,255,0.18)', color: canPay ? '#16171d' : 'rgba(255,255,255,0.4)', fontSize: 17, fontWeight: 900, cursor: canPay ? 'pointer' : 'not-allowed' }}>
+              <button type="button" onClick={buyTon} disabled={!canPay} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canPay ? '#fff' : 'rgba(255,255,255,0.18)', color: canPay ? '#16171d' : 'rgba(255,255,255,0.4)', fontSize: 16, fontWeight: 900, cursor: canPay ? 'pointer' : 'not-allowed' }}>
                 {busy ? <Loader2 size={20} style={{ animation: 'deposit-spin 1s linear infinite' }} /> : <Wallet size={21} />}
                 {status === 'success' ? 'Paid' : 'Pay with wallet'}
               </button>
-              <button type="button" disabled={busy} onClick={() => setExchangeOpen(true)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 54, marginBottom: 12, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 16, fontWeight: 850, cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.5 : 1 }}>
+              <button type="button" disabled={busy} onClick={() => setExchangeOpen(true)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 50, marginBottom: 9, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 15, fontWeight: 850, cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.5 : 1 }}>
                 <ArrowLeftRight size={19} />Exchange coins
               </button>
 
-              <p style={{ margin: '0 0 14px', color: 'rgba(255,255,255,0.48)', fontSize: 12, lineHeight: 1.5 }}>Minimum deposit: <b style={{ color: 'rgba(255,255,255,0.75)' }}>{MIN_TON_AMOUNT} TON</b>. Tonkeeper, MyTonWallet, Telegram Wallet and other TON wallets are supported.</p>
-              <button type="button" onClick={() => { if (!busy) onClose(); }} disabled={busy} style={{ width: '100%', height: 54, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 16, fontWeight: 850, opacity: busy ? 0.5 : 1 }}>Close</button>
+              <p style={{ margin: '0 0 10px', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.45 }}>Minimum deposit: <b style={{ color: 'rgba(255,255,255,0.75)' }}>{MIN_TON_AMOUNT} TON</b>. Tonkeeper, MyTonWallet, Telegram Wallet and other TON wallets are supported.</p>
+              <button type="button" onClick={() => { if (!busy) onClose(); }} disabled={busy} style={{ width: '100%', height: 50, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 15, fontWeight: 850, opacity: busy ? 0.5 : 1 }}>Close</button>
               <style>{`@keyframes deposit-spin { to { transform: rotate(360deg); } } input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
             </motion.div>
           </>

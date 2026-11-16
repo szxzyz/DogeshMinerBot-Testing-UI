@@ -55,10 +55,6 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
               Exchange Gold at 1,000,000 = 1 TON. Exchanged TON is for creating tasks in the app.
             </p>
 
-            <div aria-label="Exchange currency" style={{ display: 'flex', justifyContent: 'center', padding: 4, marginBottom: 10, borderRadius: 17, background: 'rgba(255,255,255,0.08)', border }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 38, width: '100%', borderRadius: 13, background: '#fff', color: '#16171d', fontSize: 15, fontWeight: 900 }}><TonIcon size={21} />TON</div>
-            </div>
-
             <section style={{ padding: '12px 13px', marginBottom: 10, borderRadius: 21, background: 'linear-gradient(145deg, rgba(255,197,83,0.12), rgba(255,255,255,0.045) 72%)', border }}>
               <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.54)', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>YOU GIVE, COINS</div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, margin: '7px 0 10px' }}>
