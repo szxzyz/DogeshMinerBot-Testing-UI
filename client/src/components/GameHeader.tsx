@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
+import { useLocation } from "wouter";
 import { TonIcon } from "@/components/TonIcon";
 import DepositPopup from "@/components/DepositPopup";
-import GameMenuPopup from "@/components/GameMenuPopup";
 
 interface GameHeaderProps {}
 
@@ -11,7 +11,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
   const [depositOpen, setDepositOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [, setLocation] = useLocation();
   useImperativeHandle(ref, () => innerRef.current!);
   const { data: user } = useQuery<any>({
     queryKey: ["/api/auth/user"],
@@ -77,14 +77,17 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px 10px", gap: 8 }}>
-        <button
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          aria-label="Open menu"
-          className="active:scale-[0.98] transition-transform"
-          style={{ display: "flex", alignItems: "center", gap: 9, flex: 1, minWidth: 0, padding: 0, border: 0, background: "transparent", textAlign: "left", cursor: "pointer" }}
-        >
-          <span style={{ width: 36, height: 36, borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, background: "rgba(255,255,255,0.08)", border: "1.5px solid rgba(255,255,255,0.12)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 9, flex: 1, minWidth: 0 }}>
+          <span
+            role="button"
+            tabIndex={0}
+            aria-label="Double-click profile photo to open Admin panel"
+            title="Double-click to open Admin panel"
+            onDoubleClick={() => setLocation("/admin")}
+            onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") setLocation("/admin"); }}
+            className="active:scale-[0.98] transition-transform"
+            style={{ width: 36, height: 36, borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, background: "rgba(255,255,255,0.08)", border: "1.5px solid rgba(255,255,255,0.12)", cursor: "pointer" }}
+          >
             {profileImageUrl ? (
               <img src={profileImageUrl} alt={displayName} style={{ width: "100%", height: "100%", objectFit: "cover" }} onError={(event) => { event.currentTarget.style.display = "none"; }} />
             ) : (
@@ -95,7 +98,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
             <span style={{ color: "#fff", fontSize: 14, fontWeight: 700, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{displayName}</span>
             {telegramId && <span style={{ color: "rgba(255,255,255,0.35)", fontSize: 10, fontWeight: 500, marginTop: 1, fontFamily: "monospace", letterSpacing: "0.02em" }}>ID: {telegramId}</span>}
           </span>
-        </button>
+        </div>
         <div style={{ display: "flex", alignItems: "center", gap: 5, flexShrink: 0 }}>
           <button
             type="button"
@@ -125,7 +128,6 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
         </div>
       </div>
       <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
-      {menuOpen && <GameMenuPopup onClose={() => setMenuOpen(false)} />}
     </div>
   );
 });

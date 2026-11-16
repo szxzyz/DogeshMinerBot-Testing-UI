@@ -1,62 +1,60 @@
-import { useQuery } from '@tanstack/react-query';
-import { Clock3, Receipt } from 'lucide-react';
+import { useState } from 'react';
+import { Receipt, Shield, Headset, CircleHelp } from 'lucide-react';
 import Layout from '@/components/Layout';
+import MenuPopup from '@/components/GameMenuPopup';
 import BalanceSection from '@/components/BalanceSection';
+import { showNotification } from '@/components/AppNotification';
+import { useSupportLink } from '@/hooks/useSupportLink';
+import { useLanguage } from '@/hooks/useLanguage';
+
+type AccountMenuView = 'transactions' | 'faq' | 'legal';
 
 export default function Account() {
-  const { data, isLoading } = useQuery<{ withdrawals?: any[] }>({
-    queryKey: ['/api/withdrawals'],
-    retry: false,
-  });
-  const withdrawals = data?.withdrawals ?? [];
+  const [menuView, setMenuView] = useState<AccountMenuView | null>(null);
+  const supportLink = useSupportLink();
+  const { t } = useLanguage();
+
+  const openSupport = () => {
+    if (!supportLink) {
+      showNotification('Support link is not configured', 'error');
+      return;
+    }
+    const telegram = (window as any).Telegram?.WebApp;
+    if (telegram?.openTelegramLink) telegram.openTelegramLink(supportLink);
+    else window.open(supportLink, '_blank', 'noopener,noreferrer');
+  };
+
+  const menuItems = [
+    { label: t('transactions'), icon: <Receipt className="w-5 h-5 text-yellow-400" />, action: () => setMenuView('transactions') },
+    { label: t('faqs'), icon: <CircleHelp className="w-5 h-5 text-sky-400" />, action: () => setMenuView('faq') },
+    { label: t('support'), icon: <Headset className="w-5 h-5 text-pink-400" />, action: openSupport },
+    { label: t('legal_info_short'), icon: <Shield className="w-5 h-5 text-purple-400" />, action: () => setMenuView('legal') },
+  ];
 
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-3 bg-black min-h-full pb-[88px]">
-        <BalanceSection />
+        <div className="mb-4">
+          <BalanceSection />
+        </div>
 
-        <section className="mt-6" aria-labelledby="account-history-heading">
-          <div className="flex items-center gap-2 px-1 mb-3">
-            <Clock3 className="w-5 h-5 text-white/80" aria-hidden="true" />
-            <h1 id="account-history-heading" className="m-0 text-xl font-black text-white">History</h1>
-          </div>
-
-          {isLoading ? (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-center text-sm text-white/45">
-              Loading history…
-            </div>
-          ) : withdrawals.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-center">
-              <Receipt className="w-6 h-6 mx-auto mb-2 text-white/30" aria-hidden="true" />
-              <p className="m-0 text-sm font-semibold text-white/55">No transactions yet</p>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {withdrawals.map((withdrawal: any) => (
-                <article key={withdrawal.id} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-bold text-white">
-                      {Math.round(Number(withdrawal.amount || 0) * 100000).toLocaleString()} Gold
-                    </span>
-                    <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white/75">
-                      {withdrawal.status || 'pending'}
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between gap-3 text-xs text-white/45">
-                    <span>{withdrawal.method || 'TON withdrawal'}</span>
-                    <time dateTime={withdrawal.createdAt}>
-                      {withdrawal.createdAt ? new Date(withdrawal.createdAt).toLocaleDateString() : ''}
-                    </time>
-                  </div>
-                  {withdrawal.adminNotes && (
-                    <p className="mt-2 mb-0 rounded-lg bg-white/5 p-2 text-xs text-white/55">Note: {withdrawal.adminNotes}</p>
-                  )}
-                </article>
-              ))}
-            </div>
-          )}
+        <section aria-label="Account options" className="space-y-2">
+          {menuItems.map(({ label, icon, action }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={action}
+              className="w-full flex items-center justify-between rounded-2xl p-4 hover:brightness-110 transition-all active:scale-[0.99]"
+              style={{ background: 'var(--giveaway-card-surface)', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}
+            >
+              <span className="flex items-center gap-3">{icon}<span className="text-white font-bold text-sm">{label}</span></span>
+              <span aria-hidden="true" className="text-white/30">›</span>
+            </button>
+          ))}
         </section>
       </main>
+
+      {menuView && <MenuPopup key={menuView} onClose={() => setMenuView(null)} initialView={menuView} fullScreen />}
     </Layout>
   );
 }

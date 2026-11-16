@@ -36,9 +36,6 @@ export default function BalanceSection() {
   return (
     <>
       <section aria-label="Coin balance" style={{ marginBottom: 0 }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '0.02em', paddingLeft: 4, marginBottom: 8 }}>
-          Coin balance
-        </div>
         <div
           style={{
             position: 'relative', width: '100%', boxSizing: 'border-box', overflow: 'hidden', padding: 12,
@@ -46,6 +43,9 @@ export default function BalanceSection() {
             boxShadow: '0 8px 22px rgba(0,0,0,0.25)',
           }}
         >
+          <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '0.02em', marginBottom: 8 }}>
+            Coin balance
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 42 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
               <img src="/assets/gem-icon.png" alt="Gold" style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }} />
