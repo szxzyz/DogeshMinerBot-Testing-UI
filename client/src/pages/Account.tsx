@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
-import { ArrowUpFromLine, CircleHelp, Gift, Headset, Plus, Receipt, Shield } from 'lucide-react';
+import { ArrowUpFromLine, CircleHelp, Gift, Headset, Plus, Shield } from 'lucide-react';
 import Layout from '@/components/Layout';
 import MenuPopup from '@/components/GameMenuPopup';
 import DepositPopup from '@/components/DepositPopup';
@@ -47,7 +47,6 @@ export default function Account() {
   };
 
   const menuItems = [
-    { label: t('transactions'), icon: <Receipt className="w-5 h-5 text-yellow-400" />, action: () => setMenuView('transactions') },
     { label: t('faqs'), icon: <CircleHelp className="w-5 h-5 text-sky-400" />, action: () => setMenuView('faq') },
     { label: t('support'), icon: <Headset className="w-5 h-5 text-pink-400" />, action: openSupport },
     { label: t('legal_info_short'), icon: <Shield className="w-5 h-5 text-purple-400" />, action: () => setMenuView('legal') },
