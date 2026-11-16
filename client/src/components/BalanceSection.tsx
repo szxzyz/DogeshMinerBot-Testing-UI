@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeftRight, ChevronRight, Receipt } from 'lucide-react';
-import { showNotification } from '@/components/AppNotification';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowUpFromLine, ChevronRight, Receipt } from 'lucide-react';
 import MenuPopup from '@/components/GameMenuPopup';
-import SwapSheet from '@/components/SwapSheet';
+import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import { GEMS_PER_TON } from '@/lib/tonPriceService';
 
 const balanceCardBackground = 'var(--giveaway-card-surface)';
@@ -18,9 +17,8 @@ function numericValue(...values: unknown[]): number {
 }
 
 export default function BalanceSection() {
-  const [exchangeOpen, setExchangeOpen] = useState(false);
   const [transactionsOpen, setTransactionsOpen] = useState(false);
-  const queryClient = useQueryClient();
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const { data: user } = useQuery<any>({
     queryKey: ['/api/auth/user'],
     retry: 3,
@@ -29,65 +27,10 @@ export default function BalanceSection() {
     refetchInterval: 30_000,
     staleTime: 10_000,
   });
-  const { data: priceData } = useQuery<{ price?: number }>({
-    queryKey: ['/api/ton-price'],
-    queryFn: async () => {
-      const response = await fetch('/api/ton-price');
-      if (!response.ok) throw new Error('TON price unavailable');
-      return response.json();
-    },
-    staleTime: 15_000,
-    refetchInterval: 30_000,
-    retry: 1,
-  });
-  const { data: conversionStatus, refetch: refetchConversionStatus } = useQuery<{ limit: number; used: number; remaining: number }>({
-    queryKey: ['/api/conversion-status'],
-    queryFn: async () => {
-      const response = await fetch('/api/conversion-status', { credentials: 'include' });
-      if (!response.ok) throw new Error('Could not load exchange limit');
-      return response.json();
-    },
-    staleTime: 10_000,
-    refetchInterval: 30_000,
-    retry: false,
-  });
-
-  const exchange = useMutation({
-    mutationFn: async ({ amount }: { amount: number }) => {
-      const response = await fetch('/api/convert-to-usd', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ axnAmount: amount, convertTo: 'TON' }),
-      });
-      const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.message || 'Could not exchange Gold');
-      return data;
-    },
-    onSuccess: (data, variables) => {
-      queryClient.setQueryData(['/api/auth/user'], (old: any) => old ? {
-        ...old,
-        balance: String(data.newGoldBalance ?? data.newPowBalance ?? old.balance),
-        ...(data.newTonBalance !== undefined ? { tonBalance: String(data.newTonBalance) } : {}),
-      } : old);
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
-      void refetchConversionStatus();
-      showNotification(`Exchanged ${Number(variables.amount).toLocaleString()} Gold for ${Number(data.convertedAmount).toFixed(4)} TON.`, 'success');
-      setExchangeOpen(false);
-    },
-    onError: (error: Error) => {
-      void refetchConversionStatus();
-      showNotification(error.message, 'error');
-    },
-  });
 
   const rawGoldBalance = numericValue(user?.balance, user?.balanceGold, user?.balance_gold, user?.gemBalance);
   const goldBalance = Math.max(0, Math.floor(rawGoldBalance));
   const tonEquivalent = goldBalance / GEMS_PER_TON;
-  const tonPrice = Number(priceData?.price);
-  const tonPriceUsd = Number.isFinite(tonPrice) && tonPrice > 0 ? tonPrice : null;
-  const remaining = Math.max(0, Number(conversionStatus?.remaining ?? conversionStatus?.limit ?? 10));
   const hasUserData = Boolean(user);
 
   return (
@@ -103,8 +46,8 @@ export default function BalanceSection() {
                 <span style={{ color: 'rgba(228,231,238,0.55)', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>Gold</span>
               </div>
             </div>
-            <button type="button" onClick={() => setExchangeOpen(true)} disabled={!hasUserData} aria-label="Exchange Gold" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 116, height: 42, padding: '0 14px', border: 0, borderRadius: 999, background: '#f7f8fa', color: '#191a20', fontSize: 14, fontWeight: 800, cursor: hasUserData ? 'pointer' : 'not-allowed', flexShrink: 0, opacity: hasUserData ? 1 : 0.65 }}>
-              <ArrowLeftRight size={18} strokeWidth={2.2} aria-hidden="true" />Exchange
+            <button type="button" onClick={() => setWithdrawOpen(true)} disabled={!hasUserData} aria-label="Withdraw Gold" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 116, height: 42, padding: '0 14px', border: 0, borderRadius: 999, background: '#f7f8fa', color: '#191a20', fontSize: 14, fontWeight: 800, cursor: hasUserData ? 'pointer' : 'not-allowed', flexShrink: 0, opacity: hasUserData ? 1 : 0.65 }}>
+              <ArrowUpFromLine size={18} strokeWidth={2.2} aria-hidden="true" />Withdraw
             </button>
           </div>
           <p style={{ margin: '8px 0 0', color: 'rgba(236,239,246,0.72)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>≈ {tonEquivalent.toFixed(4)} TON</p>
@@ -116,16 +59,7 @@ export default function BalanceSection() {
           {!hasUserData && <span aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Loading balance</span>}
         </div>
       </section>
-
-      <SwapSheet
-        open={exchangeOpen}
-        onClose={() => setExchangeOpen(false)}
-        balanceGold={goldBalance}
-        tonPriceUsd={tonPriceUsd}
-        exchangesRemaining={remaining}
-        onSwap={(_convertTo, amount) => exchange.mutate({ amount })}
-        isPending={exchange.isPending}
-      />
+      <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={goldBalance} />
       {transactionsOpen && <MenuPopup onClose={() => setTransactionsOpen(false)} initialView="transactions" fullScreen />}
     </>
   );
