@@ -10,7 +10,7 @@ export interface SwapSheetProps {
   balanceGold: number;
   tonPriceUsd: number | null;
   exchangesRemaining: number;
-  onSwap: (convertTo: 'USD' | 'TON', amount: number) => void;
+  onSwap: (convertTo: 'TON', amount: number) => void;
   isPending: boolean;
 }
 
@@ -18,7 +18,6 @@ const border = '1px solid rgba(255,255,255,0.09)';
 const goldAmountPresets = [100_000, 500_000, 1_000_000];
 
 export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exchangesRemaining, onSwap, isPending }: SwapSheetProps) {
-  const [currency, setCurrency] = useState<'TON' | 'USD'>('TON');
   const [input, setInput] = useState('');
 
   useEffect(() => {
@@ -28,11 +27,8 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
   const parsed = Math.max(0, Math.floor(Number(input.replace(/,/g, '')) || 0));
   const amount = Math.min(parsed, Math.floor(balanceGold));
   const tonAmount = amount / GEMS_PER_TON;
-  const usdAmount = tonAmount * (tonPriceUsd ?? 0);
-  const canExchange = amount > 0 && amount <= balanceGold && exchangesRemaining > 0 && !isPending && (currency === 'TON' || (tonPriceUsd !== null && tonPriceUsd > 0));
-  const received = currency === 'TON'
-    ? `${tonAmount.toFixed(4)} TON`
-    : `$${usdAmount.toFixed(2)} USD`;
+  const received = `${tonAmount.toFixed(4)} TON`;
+  const canExchange = amount > 0 && amount <= balanceGold && exchangesRemaining > 0 && !isPending;
 
   return (
     <AnimatePresence>
@@ -56,18 +52,11 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
             <div style={{ width: 42, height: 4, borderRadius: 8, background: 'rgba(255,255,255,0.22)', margin: '10px auto 14px' }} />
             <h2 id="exchange-heading" style={{ margin: '0 0 5px', fontSize: 25, lineHeight: 1.08, letterSpacing: '-0.04em', fontWeight: 950 }}>Exchange coins</h2>
             <p style={{ margin: '0 0 13px', color: 'rgba(255,255,255,0.56)', fontSize: 12, lineHeight: 1.4 }}>
-              Exchange Gold at 1,000,000 = 1 TON. USD is calculated from the live TON price.
+              Exchange Gold at 1,000,000 = 1 TON. Exchanged TON is for creating tasks in the app.
             </p>
 
-            <div role="tablist" aria-label="Exchange currency" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: 4, marginBottom: 10, borderRadius: 17, background: 'rgba(255,255,255,0.08)', border }}>
-              {(['TON', 'USD'] as const).map((option) => {
-                const selected = currency === option;
-                return (
-                  <button key={option} type="button" role="tab" aria-selected={selected} onClick={() => setCurrency(option)} style={{ minHeight: 40, border: 0, borderRadius: 13, background: selected ? '#fff' : 'transparent', color: selected ? '#16171d' : 'rgba(255,255,255,0.58)', fontSize: 15, fontWeight: 900 }}>
-                    {option}
-                  </button>
-                );
-              })}
+            <div aria-label="Exchange currency" style={{ display: 'flex', justifyContent: 'center', padding: 4, marginBottom: 10, borderRadius: 17, background: 'rgba(255,255,255,0.08)', border }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 38, width: '100%', borderRadius: 13, background: '#fff', color: '#16171d', fontSize: 15, fontWeight: 900 }}><TonIcon size={21} />TON</div>
             </div>
 
             <section style={{ padding: '12px 13px', marginBottom: 10, borderRadius: 21, background: 'linear-gradient(145deg, rgba(255,197,83,0.12), rgba(255,255,255,0.045) 72%)', border }}>
@@ -86,7 +75,7 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
               <div style={{ height: 1, margin: '12px 0 9px', borderTop: '1px dashed rgba(255,255,255,0.15)' }} />
               <div style={{ color: 'rgba(255,255,255,0.5)', textAlign: 'center', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>YOU GET</div>
               <div aria-live="polite" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 7, marginTop: 5, color: '#f4c85d', fontSize: 'clamp(20px, 6vw, 29px)', fontWeight: 950, letterSpacing: '-0.035em', fontVariantNumeric: 'tabular-nums' }}>
-                {currency === 'TON' ? <TonIcon size={24} /> : <span aria-hidden="true" style={{ color: '#68c598', fontSize: 21 }}>$</span>}
+                <TonIcon size={24} />
                 <span>{received}</span>
               </div>
               {parsed > balanceGold && <p style={{ margin: '8px 0 0', color: '#fb7185', textAlign: 'center', fontSize: 12 }}>Amount is greater than your Gold balance.</p>}
@@ -96,10 +85,9 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Rate</span><b>1,000,000 Gold = 1 TON</b></div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>TON price (live)</span><b>{tonPriceUsd === null ? 'Loading…' : `$${tonPriceUsd.toFixed(3)}`}</b></div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Daily limit</span><b>{exchangesRemaining} of 10 left</b></div>
-              {currency === 'TON' && <p style={{ margin: '1px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 10, lineHeight: 1.35 }}>Exchanged TON can only be used to create tasks in the app.</p>}
             </section>
 
-            <button type="button" disabled={!canExchange} onClick={() => onSwap(currency, amount)} style={{ width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canExchange ? '#fff' : 'rgba(255,255,255,0.18)', color: canExchange ? '#15161b' : 'rgba(255,255,255,0.4)', fontSize: 16, fontWeight: 950, cursor: canExchange ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <button type="button" disabled={!canExchange} onClick={() => onSwap('TON', amount)} style={{ width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canExchange ? '#fff' : 'rgba(255,255,255,0.18)', color: canExchange ? '#15161b' : 'rgba(255,255,255,0.4)', fontSize: 16, fontWeight: 950, cursor: canExchange ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               {isPending && <Loader2 size={19} style={{ animation: 'spin 1s linear infinite' }} />}
               {exchangesRemaining <= 0 ? 'Daily limit reached' : 'Exchange'}
             </button>

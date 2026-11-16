@@ -1,12 +1,11 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { ArrowUpFromLine, CircleHelp, Gift, Headset, Plus, Receipt, Shield } from 'lucide-react';
 import Layout from '@/components/Layout';
 import MenuPopup from '@/components/GameMenuPopup';
-import BalanceSection from '@/components/BalanceSection';
 import DepositPopup from '@/components/DepositPopup';
-import CwalletSetupDialog from '@/components/CwalletSetupDialog';
-import UsdWithdrawSheet from '@/components/UsdWithdrawSheet';
+import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import { showNotification } from '@/components/AppNotification';
 import { useSupportLink } from '@/hooks/useSupportLink';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -31,10 +30,11 @@ export default function Account() {
   const [menuView, setMenuView] = useState<AccountMenuView | null>(null);
   const [depositOpen, setDepositOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const [walletSetupOpen, setWalletSetupOpen] = useState(false);
   const supportLink = useSupportLink();
   const { t } = useLanguage();
   const [, setLocation] = useLocation();
+  const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
+  const goldBalance = Math.max(0, Math.floor(Number(user?.balance ?? user?.balanceGold ?? 0) || 0));
 
   const openSupport = () => {
     if (!supportLink) {
@@ -53,18 +53,9 @@ export default function Account() {
     { label: t('legal_info_short'), icon: <Shield className="w-5 h-5 text-purple-400" />, action: () => setMenuView('legal') },
   ];
 
-  const openWalletSetup = () => {
-    setWithdrawOpen(false);
-    setWalletSetupOpen(true);
-  };
-
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-3 bg-black min-h-full pb-[88px]">
-        <div style={{ marginBottom: 12 }}>
-          <BalanceSection />
-        </div>
-
         <section aria-label="Account actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginBottom: 18 }}>
           <button type="button" onClick={() => setDepositOpen(true)} style={{ ...actionTileBase, border: '1px solid rgba(89,132,255,0.32)', background: 'linear-gradient(145deg, rgba(62,85,173,0.3), rgba(28,31,53,0.78))' }}>
             <span style={{ display: 'grid', placeItems: 'center', width: 46, height: 46, borderRadius: 15, background: 'rgba(88,117,230,0.38)', color: '#b9c8ff' }}><Plus size={25} strokeWidth={2} /></span>
@@ -97,8 +88,7 @@ export default function Account() {
       </main>
 
       <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
-      <UsdWithdrawSheet open={withdrawOpen} onClose={() => setWithdrawOpen(false)} onSetWallet={openWalletSetup} />
-      <CwalletSetupDialog open={walletSetupOpen} onOpenChange={setWalletSetupOpen} initialWalletType="USDT" />
+      <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={goldBalance} />
       {menuView && <MenuPopup key={menuView} onClose={() => setMenuView(null)} initialView={menuView} fullScreen />}
     </Layout>
   );

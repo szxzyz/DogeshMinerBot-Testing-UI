@@ -52,12 +52,12 @@ export default function BalanceSection() {
   });
 
   const exchange = useMutation({
-    mutationFn: async ({ amount, convertTo }: { amount: number; convertTo: 'USD' | 'TON' }) => {
+    mutationFn: async ({ amount }: { amount: number }) => {
       const response = await fetch('/api/convert-to-usd', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ axnAmount: amount, convertTo }),
+        body: JSON.stringify({ axnAmount: amount, convertTo: 'TON' }),
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.message || 'Could not exchange Gold');
@@ -68,13 +68,11 @@ export default function BalanceSection() {
         ...old,
         balance: String(data.newGoldBalance ?? data.newPowBalance ?? old.balance),
         ...(data.newTonBalance !== undefined ? { tonBalance: String(data.newTonBalance) } : {}),
-        ...(data.newUsdBalance !== undefined ? { usdBalance: String(data.newUsdBalance) } : {}),
       } : old);
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
       void refetchConversionStatus();
-      const amountReceived = variables.convertTo === 'TON' ? `${Number(data.convertedAmount).toFixed(4)} TON` : `$${Number(data.convertedAmount).toFixed(2)} USD`;
-      showNotification(`Exchanged ${Number(variables.amount).toLocaleString()} Gold for ${amountReceived}.`, 'success');
+      showNotification(`Exchanged ${Number(variables.amount).toLocaleString()} Gold for ${Number(data.convertedAmount).toFixed(4)} TON.`, 'success');
       setExchangeOpen(false);
     },
     onError: (error: Error) => {
@@ -138,7 +136,7 @@ export default function BalanceSection() {
         balanceGold={goldBalance}
         tonPriceUsd={tonPriceUsd}
         exchangesRemaining={remaining}
-        onSwap={(convertTo, amount) => exchange.mutate({ convertTo, amount })}
+        onSwap={(_convertTo, amount) => exchange.mutate({ amount })}
         isPending={exchange.isPending}
       />
     </>

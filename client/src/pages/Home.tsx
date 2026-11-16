@@ -4,11 +4,13 @@ import DailyCheckinCard from "@/components/DailyCheckinCard";
 import GiveawaysSection from "@/components/GiveawaysSection";
 import PromoCodeInput from "@/components/PromoCodeInput";
 import MissionDailyRewards from "@/components/MissionDailyRewards";
+import BalanceSection from "@/components/BalanceSection";
 
 export default function Home() {
   return (
     <Layout>
       <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white space-y-4">
+        <BalanceSection />
         <AutumnEventCard />
         <DailyCheckinCard />
         <GiveawaysSection />
