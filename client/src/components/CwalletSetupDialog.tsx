@@ -10,13 +10,14 @@ import { apiRequest } from "@/lib/queryClient";
 interface CwalletSetupDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialWalletType?: WalletType;
 }
 
 type WalletType = 'TON' | 'USDT' | 'STARS';
 
-export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupDialogProps) {
+export default function CwalletSetupDialog({ open, onOpenChange, initialWalletType = 'TON' }: CwalletSetupDialogProps) {
   const queryClient = useQueryClient();
-  const [selectedWalletType, setSelectedWalletType] = useState<WalletType>('TON');
+  const [selectedWalletType, setSelectedWalletType] = useState<WalletType>(initialWalletType);
 
   // TON wallet states
   const [tonWalletId, setTonWalletId] = useState('');

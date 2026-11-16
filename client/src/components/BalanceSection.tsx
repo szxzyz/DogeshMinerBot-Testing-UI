@@ -4,6 +4,7 @@ import { ArrowLeftRight } from 'lucide-react';
 import { showNotification } from '@/components/AppNotification';
 import SwapSheet from '@/components/SwapSheet';
 import { GEMS_PER_TON } from '@/lib/tonPriceService';
+import { TonIcon } from '@/components/TonIcon';
 
 const balanceCardBackground = 'var(--giveaway-card-surface)';
 
@@ -85,6 +86,7 @@ export default function BalanceSection() {
   const rawGoldBalance = numericValue(user?.balance, user?.balanceGold, user?.balance_gold, user?.gemBalance);
   const goldBalance = Math.max(0, Math.floor(rawGoldBalance));
   const tonEquivalent = goldBalance / GEMS_PER_TON;
+  const tonBalance = Math.max(0, numericValue(user?.tonBalance));
   const usdBalance = Math.max(0, numericValue(user?.usdBalance));
   const tonPrice = Number(priceData?.price);
   const tonPriceUsd = Number.isFinite(tonPrice) && tonPrice > 0 ? tonPrice : null;
@@ -110,8 +112,21 @@ export default function BalanceSection() {
           </div>
           <p style={{ margin: '8px 0 0', color: 'rgba(236,239,246,0.72)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>≈ {tonEquivalent.toFixed(4)} TON</p>
           <div style={{ height: 1, margin: '12px 0 9px', background: 'rgba(255,255,255,0.08)' }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: 'rgba(236,239,246,0.62)', fontSize: 12 }}>
-            <span>USD balance</span><b style={{ color: '#fff', fontVariantNumeric: 'tabular-nums' }}>${usdBalance.toFixed(2)}</b>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: 48 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, padding: '2px 9px 2px 2px' }}>
+              <TonIcon size={24} />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ color: '#fff', fontSize: 15, fontWeight: 800, fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>{tonBalance.toFixed(4)}</div>
+                <div style={{ marginTop: 3, color: 'rgba(236,239,246,0.54)', fontSize: 11 }}>TON</div>
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, padding: '2px 0 2px 12px', borderLeft: '1px solid rgba(255,255,255,0.08)' }}>
+              <span aria-hidden="true" style={{ display: 'grid', placeItems: 'center', width: 24, height: 24, flexShrink: 0, borderRadius: '50%', background: 'rgba(75,190,145,0.18)', color: '#70d2aa', fontSize: 17, fontWeight: 900 }}>$</span>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ color: '#fff', fontSize: 15, fontWeight: 800, fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>{usdBalance.toFixed(4)}</div>
+                <div style={{ marginTop: 3, color: 'rgba(236,239,246,0.54)', fontSize: 11 }}>USD</div>
+              </div>
+            </div>
           </div>
           {!hasUserData && <span aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Loading balance</span>}
         </div>

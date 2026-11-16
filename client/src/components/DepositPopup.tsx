@@ -6,7 +6,7 @@ import { apiRequest } from "@/lib/queryClient";
 import PopupShell from "@/components/PopupShell";
 
 const TREASURY = "UQCW9LwFkPRsLOVsGfl-65t9AJsfPXs8fTpDDEJL_RQhwPvJ";
-const MIN_GRAM_AMOUNT = 0.1;
+const MIN_TON_AMOUNT = 0.1;
 type Props = { open?: boolean; onClose: () => void };
 type Status = "idle" | "sending" | "verifying" | "success" | "error";
 
@@ -46,9 +46,9 @@ export default function DepositPopup({ open = true, onClose }: Props) {
     if (status === "sending" || status === "verifying") return;
 
     const amt = parseFloat(amount);
-    if (isNaN(amt) || amt < MIN_GRAM_AMOUNT) {
+    if (isNaN(amt) || amt < MIN_TON_AMOUNT) {
       setStatus("error");
-      setMessage(`Minimum deposit is ${MIN_GRAM_AMOUNT} GRAM.`);
+      setMessage(`Minimum deposit is ${MIN_TON_AMOUNT} TON.`);
       return;
     }
 
@@ -80,7 +80,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
 
       if (data.success) {
         setStatus("success");
-        setMessage(`Deposit Successful! ${amt} GRAM credited.`);
+        setMessage(`Deposit Successful! ${amt} TON credited.`);
         queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
         queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
       } else if (data.pending) {
@@ -118,7 +118,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
     <PopupShell onClose={onClose} maxWidth={390} closeOnBackdrop={!busy}>
       <div style={{ position: "relative", width: "100%" }}>
         <div style={{ color: "#fff", fontSize: 18, fontWeight: 900, letterSpacing: "0.02em" }}>
-          <span>GRAM</span> <span style={{ color: "#fff" }}>DEPOSIT</span>
+          <span>TON</span> <span style={{ color: "#fff" }}>DEPOSIT</span>
         </div>
         <div style={{ marginTop: 15, display: "flex", justifyContent: "center" }}>
           <button
@@ -131,7 +131,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
         </div>
 
         <div style={{ marginTop: 14 }}>
-          <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, fontWeight: 700, marginBottom: 7 }}>Amount of GRAM</div>
+              <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, fontWeight: 700, marginBottom: 7 }}>Amount of TON</div>
           <div style={{ position: "relative" }}>
             <input
               value={amount}
@@ -141,9 +141,9 @@ export default function DepositPopup({ open = true, onClose }: Props) {
               placeholder="0.00"
               style={{ width: "100%", height: 44, boxSizing: "border-box", border: "none", outline: "none", borderRadius: 12, padding: "0 58px 0 14px", background: "rgba(255,255,255,0.07)", color: "#fff", fontSize: 14, fontWeight: 700 }}
             />
-            <div style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(255,255,255,0.3)", fontSize: 12, fontWeight: 800 }}>GRAM</div>
+            <div style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(255,255,255,0.3)", fontSize: 12, fontWeight: 800 }}>TON</div>
           </div>
-          <div style={{ color: "rgba(255,255,255,0.38)", fontSize: 10, marginTop: 7 }}>Minimum deposit: {MIN_GRAM_AMOUNT} GRAM</div>
+            <div style={{ color: "rgba(255,255,255,0.38)", fontSize: 10, marginTop: 7 }}>Minimum deposit: {MIN_TON_AMOUNT} TON</div>
         </div>
 
 
