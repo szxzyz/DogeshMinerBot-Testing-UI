@@ -6,7 +6,6 @@ import { showNotification } from '@/components/AppNotification';
 import { useLanguage } from '@/hooks/useLanguage';
 
 const FRIENDS_CARD_BACKGROUND = 'var(--giveaway-card-surface)';
-const INVITE_BUTTON_BACKGROUND = 'linear-gradient(135deg, #2563eb, #3b82f6)';
 const formatReward = (value: number) => Math.trunc(value).toLocaleString();
 type FriendStatus = 'active' | 'pending';
 type FriendTab = 'all' | FriendStatus;
@@ -160,8 +159,16 @@ export default function Affiliates() {
             <h2 style={{ margin: 0, color: '#fff', fontSize: 23, lineHeight: 1.1, fontWeight: 950, letterSpacing: '-0.035em' }}>MY FRIENDS</h2>
             <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: 800 }}>{activeFriends.toLocaleString()} active · {pendingFriends.toLocaleString()} pending</span>
           </div>
-          <div style={{ margin: '0 0 10px', padding: 4, borderRadius: 14, background: 'rgba(255,255,255,0.06)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }} role="tablist" aria-label="Friend status filters">
-            {([['all', `All (${friends.length})`], ['active', `Active (${activeFriends})`], ['pending', `Pending (${pendingFriends})`]] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={friendTab === id} onClick={() => setFriendTab(id)} style={{ border: 0, borderRadius: 11, padding: '10px 4px', background: friendTab === id ? INVITE_BUTTON_BACKGROUND : 'transparent', color: friendTab === id ? '#fff' : 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: 900, cursor: 'pointer' }}>{label}</button>)}
+          <div role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 5, margin: '0 -2px 10px', scrollbarWidth: 'none' }}>
+            {([['all', 'All', friends.length], ['active', 'Active', activeFriends], ['pending', 'Pending', pendingFriends]] as const).map(([id, label, count]) => {
+              const selected = friendTab === id;
+              return (
+                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} style={{ flex: '0 0 auto', minHeight: 42, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 18, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? '#353540' : '#1E1E26', border: 'none', fontSize: 13, fontWeight: selected ? 750 : 600, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                  <span>{label}</span>
+                  <span style={{ minWidth: 23, height: 21, padding: '0 5px', display: 'inline-grid', placeItems: 'center', borderRadius: 999, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.07)', fontSize: 10, fontWeight: 800, lineHeight: 1 }}>{count}</span>
+                </button>
+              );
+            })}
           </div>
           {referralsLoading ? <div className="py-8 text-center text-xs text-white/40">Loading friends…</div> : visibleFriends.length === 0 ? <div className="py-8 text-center"><Users className="mx-auto mb-2 text-white/20" size={25} /><p className="m-0 text-xs text-white/40">No {friendTab === 'all' ? '' : friendTab} friends yet.</p></div> : <div className="flex flex-col gap-2">{visibleFriends.map((friend) => <FriendCard key={friend.id} friend={friend} />)}</div>}
         </section>

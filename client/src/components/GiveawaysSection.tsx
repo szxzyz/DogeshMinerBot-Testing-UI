@@ -7,10 +7,6 @@ const SURFACE = 'var(--giveaway-card-surface)';
 export default function GiveawaysSection() {
   const [, setLocation] = useLocation();
 
-  const openTasks = () => {
-    document.getElementById('daily-task')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const cardStyle = {
     position: 'relative' as const,
     display: 'flex',
@@ -60,7 +56,7 @@ export default function GiveawaysSection() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
         <button
           type="button"
-          onClick={openTasks}
+          onClick={() => setLocation('/leaderboard')}
           aria-label="TON Giveaway. Up to 10 TON every week for 10 winners. Get tickets for tasks."
           style={cardStyle}
         >

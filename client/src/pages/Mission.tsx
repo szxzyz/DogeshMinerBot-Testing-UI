@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CircleHelp } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Layout from '@/components/Layout';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import { StarterTasksSection } from '@/components/DailyMissionTasks';
@@ -20,7 +20,6 @@ const FILTERS: { id: MissionFilter; label: string }[] = [
 
 export default function Mission() {
   const [filter, setFilter] = useState<MissionFilter>('all');
-  const [showHelp, setShowHelp] = useState(false);
   const [createTaskOpen, setCreateTaskOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'create');
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: taskData } = useQuery<{ tasks?: TaskRecord[] }>({ queryKey: ['/api/tasks/home/unified'], retry: false });
@@ -58,19 +57,13 @@ export default function Mission() {
             <h1 style={{ margin: 0, color: '#fff', fontSize: 27, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.025em' }}>TASKS</h1>
             <button
               type="button"
-              aria-label="How tasks work"
-              aria-expanded={showHelp}
-              onClick={() => setShowHelp(value => !value)}
-              style={{ width: 38, height: 38, borderRadius: 999, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: '#23232d', border: 'none' }}
+              aria-label="Add Task"
+              onClick={() => setCreateTaskOpen(true)}
+              style={{ minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexShrink: 0, padding: '0 12px', borderRadius: 12, color: '#fff', background: 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)', border: '1px solid rgba(255,255,255,0.08)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}
             >
-              <CircleHelp size={19} aria-hidden="true" />
+              <Plus size={15} strokeWidth={3} aria-hidden="true" />Add Task
             </button>
           </div>
-          {showHelp && (
-            <div role="status" style={{ marginTop: 10, padding: '10px 12px', borderRadius: 14, color: 'rgba(255,255,255,0.68)', background: '#1E1E26', border: 'none', fontSize: 12, lineHeight: 1.45 }}>
-              Choose a category, complete a task, and collect Gold when the app verifies it.
-            </div>
-          )}
         </header>
 
         <div role="tablist" aria-label="Task categories" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 5, margin: '0 -2px 14px', scrollbarWidth: 'none' }}>

@@ -112,15 +112,17 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>(({ onAddTask }, ref) 
               <Plus size={11} strokeWidth={3} />
             </span>
           </button>
-          <button
-            type="button"
-            onClick={() => onAddTask ? onAddTask() : setLocation("/mission?open=create")}
-            aria-label="Add Task"
-            className="angular-header-control active:scale-95 transition-transform"
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, padding: "7px 8px", minWidth: 78, height: 36, boxSizing: "border-box", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: "none", borderRadius: 10, cursor: "pointer", flexShrink: 0, color: "#fff", fontSize: 11, fontWeight: 900, boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}
-          >
-            <Plus size={14} strokeWidth={3} />Add Task
-          </button>
+          {!onAddTask && (
+            <button
+              type="button"
+              onClick={() => setLocation("/mission?open=create")}
+              aria-label="Add Task"
+              className="angular-header-control active:scale-95 transition-transform"
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, padding: "7px 8px", minWidth: 78, height: 36, boxSizing: "border-box", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: "none", borderRadius: 10, cursor: "pointer", flexShrink: 0, color: "#fff", fontSize: 11, fontWeight: 900, boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}
+            >
+              <Plus size={14} strokeWidth={3} />Add Task
+            </button>
+          )}
         </div>
       </div>
       <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
