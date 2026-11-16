@@ -1,19 +1,17 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
-import { useLocation } from "wouter";
 import { TonIcon } from "@/components/TonIcon";
 import DepositPopup from "@/components/DepositPopup";
 import GameMenuPopup from "@/components/GameMenuPopup";
 
-interface GameHeaderProps { onAddTask?: () => void; }
+interface GameHeaderProps {}
 
-const Header = forwardRef<HTMLDivElement, GameHeaderProps>(({ onAddTask }, ref) => {
+const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
   const [depositOpen, setDepositOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [, setLocation] = useLocation();
   useImperativeHandle(ref, () => innerRef.current!);
   const { data: user } = useQuery<any>({
     queryKey: ["/api/auth/user"],
@@ -29,6 +27,8 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>(({ onAddTask }, ref) 
   const tonBalance = user?.tonBalance === undefined || user?.tonBalance === null
     ? null
     : parseFloat(String(user.tonBalance));
+  const goldBalanceValue = Number(user?.balance ?? user?.balanceGold ?? user?.balance_gold ?? user?.gemBalance ?? 0);
+  const goldBalance = Number.isFinite(goldBalanceValue) ? Math.max(0, Math.floor(goldBalanceValue)) : 0;
   const initials = displayName.slice(0, 2).toUpperCase();
 
   useEffect(() => {
@@ -112,17 +112,16 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>(({ onAddTask }, ref) 
               <Plus size={11} strokeWidth={3} />
             </span>
           </button>
-          {!onAddTask && (
-            <button
-              type="button"
-              onClick={() => setLocation("/mission?open=create")}
-              aria-label="Add Task"
-              className="angular-header-control active:scale-95 transition-transform"
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, padding: "7px 8px", minWidth: 78, height: 36, boxSizing: "border-box", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: "none", borderRadius: 10, cursor: "pointer", flexShrink: 0, color: "#fff", fontSize: 11, fontWeight: 900, boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}
-            >
-              <Plus size={14} strokeWidth={3} />Add Task
-            </button>
-          )}
+          <div
+            aria-label={`Gold balance: ${goldBalance.toLocaleString()}`}
+            title="Gold balance"
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, padding: "7px 6px", minWidth: 92, maxWidth: 112, height: 36, boxSizing: "border-box", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: "none", borderRadius: 10, flexShrink: 0, boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}
+          >
+            <img src="/assets/gem-icon.png" alt="" style={{ width: 18, height: 18, objectFit: "contain", flexShrink: 0 }} />
+            <span style={{ color: "#fff", fontSize: 13, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {goldBalance.toLocaleString()}
+            </span>
+          </div>
         </div>
       </div>
       <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />

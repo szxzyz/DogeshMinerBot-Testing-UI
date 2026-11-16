@@ -7,13 +7,12 @@ import { StarterTasksSection } from '@/components/DailyMissionTasks';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import CreatePanel from '@/components/CreatePanel';
 
-type MissionFilter = 'all' | 'ads' | 'partner' | 'social' | 'games';
+type MissionFilter = 'all' | 'ads' | 'social' | 'games';
 type TaskRecord = { taskType?: string; claimed?: boolean };
 
 const FILTERS: { id: MissionFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'ads', label: 'Ads' },
-  { id: 'partner', label: 'Partner' },
   { id: 'social', label: 'Social' },
   { id: 'games', label: 'Game' },
 ];
@@ -42,7 +41,6 @@ export default function Mission() {
   const counts: Record<MissionFilter, number> = {
     all: adProviderCount + tasks.length + starterTasks.length,
     ads: adProviderCount,
-    partner: tasks.filter(task => task.taskType === 'partner').length,
     social: tasks.filter(task => task.taskType === 'channel').length,
     games: tasks.filter(task => task.taskType === 'bot').length,
   };
@@ -50,7 +48,7 @@ export default function Mission() {
   const showAll = filter === 'all';
 
   return (
-    <Layout onAddTask={() => setCreateTaskOpen(true)}>
+    <Layout>
       <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white">
         <header style={{ marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
@@ -87,7 +85,6 @@ export default function Mission() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {(showAll || filter === 'ads') && <AdWatchingSection user={user} hideTitle sectionTitle="Ad Watch" />}
-          {(showAll || filter === 'partner') && <AdvertiserTaskFeed kind="partner" title="Partner Tasks" hideTitle />}
           {(showAll || filter === 'social') && <AdvertiserTaskFeed kind="social" title="Social Tasks" hideTitle />}
           {(showAll || filter === 'games') && <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />}
           {showAll && <StarterTasksSection hideTitle />}
