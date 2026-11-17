@@ -25,7 +25,7 @@ export default function Layout({ children }: LayoutProps) {
     return <BanScreen reason={user.bannedReason} />;
   }
   return (
-    <div className="h-[100dvh] w-full flex flex-col bg-[#0f0f0f] overflow-hidden">
+    <div className="h-[100dvh] w-full flex flex-col bg-black overflow-hidden">
       {/* Fixed header — always visible on all pages */}
       <GameHeader />
 

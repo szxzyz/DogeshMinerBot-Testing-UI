@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Loader2, Wallet } from 'lucide-react';
 import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
@@ -32,7 +33,6 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
 
   const savedAddress = user?.payoutWalletAddress || '';
   const minimumGold = Math.max(1, Number(settings?.minimumCashoutGold || 1000));
-  const minimumTon = minimumGold / GEMS_PER_TON;
   const feePercent = Math.max(0, Math.min(100, Number(settings?.withdrawalFeeTON ?? 9)));
   const secondaryAccountBlocked = Boolean(user?.secondaryAccountBlocked);
   const availableGold = Math.max(0, Math.floor(userBalance));
@@ -71,18 +71,17 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
   };
   const remaining = Math.max(0, availableTon - requestedTon);
 
-  return (
-    <AnimatePresence>
+  return createPortal(<AnimatePresence>
       {open && (
         <>
-          <motion.button type="button" aria-label="Close withdrawal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 1200, width: '100%', height: '100%', border: 0, background: 'rgba(0,0,0,0.68)', backdropFilter: 'blur(5px)' }} />
-          <motion.div role="dialog" aria-modal="true" aria-labelledby="withdraw-heading" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 320 }} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 1201, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', overscrollBehavior: 'contain', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1b1e27', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }} onClick={event => event.stopPropagation()}>
+          <motion.button type="button" aria-label="Close withdrawal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 2000, width: '100%', height: '100%', border: 0, background: 'rgba(0,0,0,0.52)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }} />
+          <motion.div role="dialog" aria-modal="true" aria-labelledby="withdraw-heading" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 320 }} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 2001, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', overscrollBehavior: 'contain', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1b1e27', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }} onClick={event => event.stopPropagation()}>
             <div style={{ width: 42, height: 4, borderRadius: 8, background: 'rgba(255,255,255,0.22)', margin: '10px auto 14px' }} />
             <header style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '0 4px 14px' }}>
               <span style={{ display: 'grid', placeItems: 'center', width: 48, height: 48, flexShrink: 0, borderRadius: '50%', background: '#0098ea' }}><TonIcon size={32} /></span>
               <div>
                 <h2 id="withdraw-heading" style={{ margin: 0, fontSize: 24, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.035em' }}>Withdraw TON</h2>
-                <p style={{ margin: '6px 0 0', color: 'rgba(255,255,255,0.56)', fontSize: 13 }}>Available: <b style={{ color: '#fff' }}>{availableTon.toFixed(4)} TON</b></p>
+                <p style={{ margin: '6px 0 0', color: 'rgba(255,255,255,0.56)', fontSize: 13 }}>Available: <b style={{ color: '#fff' }}>{availableGold.toLocaleString()} coins</b></p>
               </div>
             </header>
 
@@ -102,7 +101,7 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
 
             <section aria-label="Withdrawal details" style={{ display: 'grid', gap: 7, padding: '11px 13px', margin: '4px 0 12px', borderRadius: 17, background: 'rgba(0,0,0,0.22)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Withdrawal fee</span><b>{feePercent}%</b></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Minimum</span><b>{minimumTon.toFixed(4)} TON</b></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Minimum</span><b>{minimumGold.toLocaleString()} coins</b></div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Processing time</span><b>up to 24 hours</b></div>
               <div style={{ height: 1, margin: '2px 0', background: 'rgba(255,255,255,0.1)' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', fontSize: 14 }}><b>You will receive</b><b style={{ color: '#6ee7b7', fontSize: 17, fontVariantNumeric: 'tabular-nums' }}>{requestedTon > 0 ? netTon.toFixed(4) : '0.0000'} TON</b></div>
@@ -114,12 +113,11 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
             {!eligibilityLoading && !eligibility && <p style={{ margin: '0 0 8px', color: '#fca5a5', fontSize: 10 }}>Could not check withdrawal requirements. Reopen this popup to retry.</p>}
             {eligibility && (eligibility.adRequirementEnabled || eligibility.taskRequirementEnabled || eligibility.inviteRequirementEnabled || eligibility.pendingWithdrawal) && <details style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.48)', fontSize: 10 }}><summary style={{ cursor: 'pointer' }}>Withdrawal requirements</summary><div style={{ display: 'grid', gap: 4, marginTop: 6 }}>{eligibility.adRequirementEnabled && <span>Ads: {eligibility.adsWatchedSinceLastWithdrawal}/{eligibility.requiredAds}</span>}{eligibility.taskRequirementEnabled && <span>Tasks: {eligibility.tasksCompleted}/{eligibility.requiredTasks}</span>}{eligibility.inviteRequirementEnabled && <span>Invites: {eligibility.friendsInvited}/{eligibility.requiredInvites}</span>}{eligibility.pendingWithdrawal && <span style={{ color: '#fcd34d' }}>A withdrawal is already awaiting admin processing.</span>}</div></details>}
 
-            <button type="button" onClick={() => withdrawal.mutate()} disabled={!canSubmit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canSubmit ? '#fff' : 'rgba(255,255,255,0.42)', color: canSubmit ? '#15161b' : 'rgba(0,0,0,0.7)', fontSize: 15, fontWeight: 900, cursor: canSubmit ? 'pointer' : 'not-allowed' }}>{withdrawal.isPending ? <Loader2 size={18} style={{ animation: 'withdraw-spin 1s linear infinite' }} /> : requestedGold < minimumGold ? `Minimum ${minimumTon.toFixed(4)} TON` : 'Withdraw TON'}</button>
+            <button type="button" onClick={() => withdrawal.mutate()} disabled={!canSubmit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canSubmit ? '#fff' : 'rgba(255,255,255,0.42)', color: canSubmit ? '#15161b' : 'rgba(0,0,0,0.7)', fontSize: 15, fontWeight: 900, cursor: canSubmit ? 'pointer' : 'not-allowed' }}>{withdrawal.isPending ? <Loader2 size={18} style={{ animation: 'withdraw-spin 1s linear infinite' }} /> : requestedGold < minimumGold ? `Minimum ${minimumGold.toLocaleString()} coins` : 'Withdraw TON'}</button>
             <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 15, fontWeight: 850 }}>Close</button>
             <style>{`@keyframes withdraw-spin { to { transform: rotate(360deg); } } .withdraw-input::placeholder{color:rgba(255,255,255,0.58);opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
           </motion.div>
         </>
       )}
-    </AnimatePresence>
-  );
+    </AnimatePresence>, document.body);
 }
