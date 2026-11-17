@@ -14,7 +14,7 @@ const amountPresets = [25, 50, 75];
 
 export default function GameWithdrawPopup({ open, onClose, userBalance }: Props) {
   const queryClient = useQueryClient();
-  const [amountTon, setAmountTon] = useState('');
+  const [amountGold, setAmountGold] = useState('');
   const connectedAddress = useTonAddress();
   const [tonConnectUI] = useTonConnectUI();
   const [walletAddress, setWalletAddress] = useState('');
@@ -27,7 +27,7 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
   useEffect(() => {
     if (!open) return;
     setWalletAddress(connectedAddress || user?.payoutWalletAddress || '');
-    setAmountTon('');
+    setAmountGold('');
   }, [open, connectedAddress, user?.payoutWalletAddress]);
 
   const savedAddress = user?.payoutWalletAddress || '';
@@ -37,9 +37,9 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
   const secondaryAccountBlocked = Boolean(user?.secondaryAccountBlocked);
   const availableGold = Math.max(0, Math.floor(userBalance));
   const availableTon = availableGold / GEMS_PER_TON;
-  const requestedTon = Number(amountTon) || 0;
-  const requestedGold = Math.ceil(requestedTon * GEMS_PER_TON);
-  const netTon = (requestedGold / GEMS_PER_TON) * (1 - feePercent / 100);
+  const requestedGold = Math.floor(Number(amountGold) || 0);
+  const requestedTon = requestedGold / GEMS_PER_TON;
+  const netTon = requestedTon * (1 - feePercent / 100);
   const withdrawal = useMutation({
     mutationFn: async () => {
       const normalizedAddress = walletAddress.trim();
@@ -61,7 +61,7 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
   });
   const canSubmit = !secondaryAccountBlocked && walletAddress.trim().length >= 8 && Number.isFinite(requestedTon) && requestedGold >= minimumGold && requestedGold <= availableGold && !withdrawal.isPending;
 
-  const fillPercent = (percent: number) => setAmountTon((availableTon * percent / 100).toFixed(6).replace(/\.?0+$/, ''));
+  const fillPercent = (percent: number) => setAmountGold(String(Math.floor(availableGold * percent / 100)));
   const takeFromWallet = async () => {
     try {
       await tonConnectUI.openModal();
@@ -89,15 +89,15 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
             {secondaryAccountBlocked && <div role="alert" style={{ padding: '9px 11px', marginBottom: 10, borderRadius: 12, border: '1px solid rgba(248,113,113,0.3)', background: 'rgba(248,113,113,0.1)', color: '#fee2e2', fontSize: 11, lineHeight: 1.4 }}>This is not your active account. Your original account is <b>{user?.primaryAccountName || 'the first account created on this device'}</b>. Withdrawals are disabled here.</div>}
 
             <label htmlFor="withdraw-wallet-address" style={{ display: 'block', margin: '0 4px 6px', color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 750 }}>Wallet address</label>
-            <input id="withdraw-wallet-address" type="text" autoComplete="off" spellCheck={false} value={walletAddress} onChange={event => setWalletAddress(event.target.value)} placeholder="UQ…" style={{ width: '100%', height: 54, boxSizing: 'border-box', padding: '0 14px', borderRadius: 18, border, outline: 'none', background: 'rgba(0,0,0,0.22)', color: '#fff', fontSize: 14 }} />
+            <input id="withdraw-wallet-address" className="withdraw-input" type="text" autoComplete="off" spellCheck={false} value={walletAddress} onChange={event => setWalletAddress(event.target.value)} placeholder="Enter TON wallet address" style={{ width: '100%', height: 54, boxSizing: 'border-box', padding: '0 14px', borderRadius: 18, border, outline: 'none', background: 'rgba(0,0,0,0.22)', color: '#fff', fontSize: 14 }} />
             <button type="button" onClick={takeFromWallet} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 34, padding: '0 11px', margin: '7px 0 12px', borderRadius: 999, border, background: 'rgba(255,255,255,0.06)', color: '#f5f6fa', fontSize: 12, fontWeight: 800 }}><Wallet size={15} />{connectedAddress ? 'Use connected wallet' : 'Take from my wallet'}</button>
             {connectedAddress && <button type="button" onClick={() => setWalletAddress(connectedAddress)} style={{ display: 'block', margin: '-8px 0 12px 4px', padding: 0, border: 0, background: 'transparent', color: '#64c5ff', fontSize: 11, fontWeight: 700 }}>Use connected address: {connectedAddress.slice(0, 8)}…{connectedAddress.slice(-6)}</button>}
 
-            <label htmlFor="withdraw-amount-ton" style={{ display: 'block', margin: '0 4px 6px', color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 750 }}>Amount, TON</label>
-            <input id="withdraw-amount-ton" type="number" inputMode="decimal" min={minimumTon} max={availableTon} step="0.000001" value={amountTon} onChange={event => setAmountTon(event.target.value)} placeholder={availableTon.toFixed(6)} style={{ width: '100%', height: 54, boxSizing: 'border-box', padding: '0 14px', borderRadius: 18, border, outline: 'none', background: 'rgba(0,0,0,0.22)', color: '#fff', fontSize: 14, fontVariantNumeric: 'tabular-nums' }} />
+            <label htmlFor="withdraw-amount-gold" style={{ display: 'block', margin: '0 4px 6px', color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 750 }}>Amount, coins</label>
+            <input id="withdraw-amount-gold" className="withdraw-input" type="number" inputMode="numeric" min={minimumGold} max={availableGold} step="1" value={amountGold} onChange={event => setAmountGold(event.target.value.replace(/[^0-9]/g, ''))} placeholder="Enter coin amount" style={{ width: '100%', height: 54, boxSizing: 'border-box', padding: '0 14px', borderRadius: 18, border, outline: 'none', background: 'rgba(0,0,0,0.22)', color: '#fff', fontSize: 14, fontVariantNumeric: 'tabular-nums' }} />
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6, margin: '10px 0' }}>
               {amountPresets.map(percent => <button key={percent} type="button" onClick={() => fillPercent(percent)} style={{ height: 40, borderRadius: 12, border: border, background: 'rgba(255,255,255,0.05)', color: '#f5f6fa', fontSize: 13, fontWeight: 850 }}>{percent}%</button>)}
-              <button type="button" onClick={() => setAmountTon(availableTon.toFixed(6))} style={{ height: 40, borderRadius: 12, border: '1px solid #f0bf4c', background: 'rgba(240,191,76,0.13)', color: '#f4c85d', fontSize: 13, fontWeight: 850 }}>All</button>
+              <button type="button" onClick={() => setAmountGold(String(availableGold))} style={{ height: 40, borderRadius: 12, border: '1px solid #f0bf4c', background: 'rgba(240,191,76,0.13)', color: '#f4c85d', fontSize: 13, fontWeight: 850 }}>All</button>
             </div>
 
             <section aria-label="Withdrawal details" style={{ display: 'grid', gap: 7, padding: '11px 13px', margin: '4px 0 12px', borderRadius: 17, background: 'rgba(0,0,0,0.22)' }}>
@@ -106,7 +106,7 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Processing time</span><b>up to 24 hours</b></div>
               <div style={{ height: 1, margin: '2px 0', background: 'rgba(255,255,255,0.1)' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', fontSize: 14 }}><b>You will receive</b><b style={{ color: '#6ee7b7', fontSize: 17, fontVariantNumeric: 'tabular-nums' }}>{requestedTon > 0 ? netTon.toFixed(4) : '0.0000'} TON</b></div>
-              {requestedTon > 0 && <div style={{ color: 'rgba(255,255,255,0.38)', fontSize: 10, textAlign: 'right' }}>Remaining after request: {remaining.toFixed(4)} TON</div>}
+              {requestedGold > 0 && <div style={{ color: 'rgba(255,255,255,0.38)', fontSize: 10, textAlign: 'right' }}>Coin amount: {requestedGold.toLocaleString()} · Remaining: {remaining.toFixed(4)} TON</div>}
             </section>
 
             {eligibilityLoading && <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.46)', fontSize: 10 }}>Checking withdrawal requirements…</p>}
@@ -116,7 +116,7 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
 
             <button type="button" onClick={() => withdrawal.mutate()} disabled={!canSubmit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canSubmit ? '#fff' : 'rgba(255,255,255,0.42)', color: canSubmit ? '#15161b' : 'rgba(0,0,0,0.7)', fontSize: 15, fontWeight: 900, cursor: canSubmit ? 'pointer' : 'not-allowed' }}>{withdrawal.isPending ? <Loader2 size={18} style={{ animation: 'withdraw-spin 1s linear infinite' }} /> : requestedGold < minimumGold ? `Minimum ${minimumTon.toFixed(4)} TON` : 'Withdraw TON'}</button>
             <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 15, fontWeight: 850 }}>Close</button>
-            <style>{`@keyframes withdraw-spin { to { transform: rotate(360deg); } } input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
+            <style>{`@keyframes withdraw-spin { to { transform: rotate(360deg); } } .withdraw-input::placeholder{color:rgba(255,255,255,0.58);opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
           </motion.div>
         </>
       )}
