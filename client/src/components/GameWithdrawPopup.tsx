@@ -1,174 +1,124 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Wallet } from 'lucide-react';
 import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { showNotification } from '@/components/AppNotification';
 import { GEMS_PER_TON } from '@/lib/tonPriceService';
+import { TonIcon } from '@/components/TonIcon';
 
 type Props = { open: boolean; onClose: () => void; userBalance: number };
+const border = '1px solid rgba(255,255,255,0.09)';
+const amountPresets = [25, 50, 75];
 
 export default function GameWithdrawPopup({ open, onClose, userBalance }: Props) {
   const queryClient = useQueryClient();
-  const [amount, setAmount] = useState('');
+  const [amountTon, setAmountTon] = useState('');
   const connectedAddress = useTonAddress();
   const [tonConnectUI] = useTonConnectUI();
+  const [walletAddress, setWalletAddress] = useState('');
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], enabled: open, retry: false });
   const { data: settings } = useQuery<any>({ queryKey: ['/api/app-settings'], enabled: open, retry: false, staleTime: 60000 });
   const { data: eligibility, isLoading: eligibilityLoading } = useQuery<any>({
-    queryKey: ['/api/withdrawal-eligibility'],
-    enabled: open,
-    retry: false,
-    refetchOnWindowFocus: true,
+    queryKey: ['/api/withdrawal-eligibility'], enabled: open, retry: false, refetchOnWindowFocus: true,
   });
+
+  useEffect(() => {
+    if (!open) return;
+    setWalletAddress(connectedAddress || user?.payoutWalletAddress || '');
+    setAmountTon('');
+  }, [open, connectedAddress, user?.payoutWalletAddress]);
 
   const savedAddress = user?.payoutWalletAddress || '';
-  const address = connectedAddress || savedAddress;
-  const minimum = Math.max(1, Number(settings?.minimumCashoutGold || 1000));
+  const minimumGold = Math.max(1, Number(settings?.minimumCashoutGold || 1000));
+  const minimumTon = minimumGold / GEMS_PER_TON;
   const feePercent = Math.max(0, Math.min(100, Number(settings?.withdrawalFeeTON ?? 9)));
   const secondaryAccountBlocked = Boolean(user?.secondaryAccountBlocked);
-
-  const saveWallet = useMutation({
-    mutationFn: async () => (await apiRequest('PATCH', '/api/wallet/payout', { currency: 'TON', address: address.trim() })).json(),
-    onSuccess: (data) => {
-      if (!data.success) throw new Error(data.message);
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/withdrawal-eligibility'] });
-      showNotification('TON address saved successfully', 'success');
-    },
-    onError: (error: any) => showNotification(error.message || 'Could not save TON address', 'error'),
-  });
-
+  const availableGold = Math.max(0, Math.floor(userBalance));
+  const availableTon = availableGold / GEMS_PER_TON;
+  const requestedTon = Number(amountTon) || 0;
+  const requestedGold = Math.ceil(requestedTon * GEMS_PER_TON);
+  const netTon = (requestedGold / GEMS_PER_TON) * (1 - feePercent / 100);
   const withdrawal = useMutation({
     mutationFn: async () => {
-      // Persist a newly connected wallet before submitting the Swag Bux Gold payout.
-      if (connectedAddress && connectedAddress !== savedAddress) {
-        const response = await apiRequest('PATCH', '/api/wallet/payout', {
-          currency: 'TON',
-          address: connectedAddress.trim(),
-        });
-        const data = await response.json();
-        if (!data.success) throw new Error(data.message || 'Could not save TON wallet');
+      const normalizedAddress = walletAddress.trim();
+      if (normalizedAddress !== savedAddress) {
+        const saved = await apiRequest('PATCH', '/api/wallet/payout', { currency: 'TON', address: normalizedAddress }).then(response => response.json());
+        if (!saved.success) throw new Error(saved.message || 'Could not save TON wallet address');
       }
-      return (await apiRequest('POST', '/api/payouts', { goldAmount: Number(amount) })).json();
+      return apiRequest('POST', '/api/payouts', { goldAmount: requestedGold }).then(response => response.json());
     },
     onSuccess: (data) => {
-      if (!data.success) throw new Error(data.message);
+      if (!data.success) throw new Error(data.message || 'Could not create withdrawal request');
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       queryClient.invalidateQueries({ queryKey: ['/api/withdrawals'] });
       queryClient.invalidateQueries({ queryKey: ['/api/withdrawal-eligibility'] });
-      showNotification('Gold withdrawal request sent to admin', 'success');
+      showNotification('TON withdrawal request sent to admin', 'success');
       onClose();
     },
     onError: (error: any) => showNotification(error.message || 'Could not create withdrawal request', 'error'),
   });
+  const canSubmit = !secondaryAccountBlocked && walletAddress.trim().length >= 8 && Number.isFinite(requestedTon) && requestedGold >= minimumGold && requestedGold <= availableGold && !withdrawal.isPending;
 
-  const value = Number(amount || 0);
-  const netTon = (value / GEMS_PER_TON) * (1 - feePercent / 100);
-  // Eligibility is ultimately enforced by the server. Don't silently disable
-  // the submit action for incomplete ad/task/invite progress: let the user tap
-  // and receive the exact server-side reason instead.
-  const canSubmit = !secondaryAccountBlocked && Boolean(address) && Number.isInteger(value) && value >= minimum && value <= userBalance && !withdrawal.isPending;
-  const handleMax = () => setAmount(String(Math.floor(userBalance)));
-  const openWallet = async () => {
+  const fillPercent = (percent: number) => setAmountTon((availableTon * percent / 100).toFixed(6).replace(/\.?0+$/, ''));
+  const takeFromWallet = async () => {
     try {
-      if (connectedAddress) await tonConnectUI.disconnect();
       await tonConnectUI.openModal();
     } catch (error: any) {
       showNotification(error?.message || 'Could not open TON wallet connection', 'error');
     }
   };
+  const remaining = Math.max(0, availableTon - requestedTon);
 
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[1200] flex items-end justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-          <motion.div
-            className="relative w-full max-w-md bg-[#0f0f0f] border border-white/10 rounded-t-2xl overflow-hidden"
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-            style={{ maxHeight: '90vh', overflowY: 'auto' }}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex justify-center pt-3 pb-1"><div className="w-10 h-1 rounded-full bg-white/20" /></div>
-            <div className="flex items-center px-5 py-3 border-b border-white/5">
-              <h2 className="text-white font-bold text-base">Gold Withdrawal</h2>
+        <>
+          <motion.button type="button" aria-label="Close withdrawal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 1200, width: '100%', height: '100%', border: 0, background: 'rgba(0,0,0,0.68)', backdropFilter: 'blur(5px)' }} />
+          <motion.div role="dialog" aria-modal="true" aria-labelledby="withdraw-heading" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 320 }} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 1201, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', overscrollBehavior: 'contain', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1b1e27', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }} onClick={event => event.stopPropagation()}>
+            <div style={{ width: 42, height: 4, borderRadius: 8, background: 'rgba(255,255,255,0.22)', margin: '10px auto 14px' }} />
+            <header style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '0 4px 14px' }}>
+              <span style={{ display: 'grid', placeItems: 'center', width: 48, height: 48, flexShrink: 0, borderRadius: '50%', background: '#0098ea' }}><TonIcon size={32} /></span>
+              <div>
+                <h2 id="withdraw-heading" style={{ margin: 0, fontSize: 24, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.035em' }}>Withdraw TON</h2>
+                <p style={{ margin: '6px 0 0', color: 'rgba(255,255,255,0.56)', fontSize: 13 }}>Available: <b style={{ color: '#fff' }}>{availableTon.toFixed(4)} TON</b></p>
+              </div>
+            </header>
+
+            {secondaryAccountBlocked && <div role="alert" style={{ padding: '9px 11px', marginBottom: 10, borderRadius: 12, border: '1px solid rgba(248,113,113,0.3)', background: 'rgba(248,113,113,0.1)', color: '#fee2e2', fontSize: 11, lineHeight: 1.4 }}>This is not your active account. Your original account is <b>{user?.primaryAccountName || 'the first account created on this device'}</b>. Withdrawals are disabled here.</div>}
+
+            <label htmlFor="withdraw-wallet-address" style={{ display: 'block', margin: '0 4px 6px', color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 750 }}>Wallet address</label>
+            <input id="withdraw-wallet-address" type="text" autoComplete="off" spellCheck={false} value={walletAddress} onChange={event => setWalletAddress(event.target.value)} placeholder="UQ…" style={{ width: '100%', height: 54, boxSizing: 'border-box', padding: '0 14px', borderRadius: 18, border, outline: 'none', background: 'rgba(0,0,0,0.22)', color: '#fff', fontSize: 15 }} />
+            <button type="button" onClick={takeFromWallet} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 40, padding: '0 14px', margin: '8px 0 14px', borderRadius: 999, border, background: 'rgba(255,255,255,0.06)', color: '#f5f6fa', fontSize: 13, fontWeight: 850 }}><Wallet size={17} />{connectedAddress ? 'Use connected wallet' : 'Take from my wallet'}</button>
+            {connectedAddress && <button type="button" onClick={() => setWalletAddress(connectedAddress)} style={{ display: 'block', margin: '-8px 0 12px 4px', padding: 0, border: 0, background: 'transparent', color: '#64c5ff', fontSize: 11, fontWeight: 700 }}>Use connected address: {connectedAddress.slice(0, 8)}…{connectedAddress.slice(-6)}</button>}
+
+            <label htmlFor="withdraw-amount-ton" style={{ display: 'block', margin: '0 4px 6px', color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 750 }}>Amount, TON</label>
+            <input id="withdraw-amount-ton" type="number" inputMode="decimal" min={minimumTon} max={availableTon} step="0.000001" value={amountTon} onChange={event => setAmountTon(event.target.value)} placeholder={availableTon.toFixed(6)} style={{ width: '100%', height: 54, boxSizing: 'border-box', padding: '0 14px', borderRadius: 18, border, outline: 'none', background: 'rgba(0,0,0,0.22)', color: '#fff', fontSize: 16, fontVariantNumeric: 'tabular-nums' }} />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6, margin: '10px 0' }}>
+              {amountPresets.map(percent => <button key={percent} type="button" onClick={() => fillPercent(percent)} style={{ height: 40, borderRadius: 12, border: border, background: 'rgba(255,255,255,0.05)', color: '#f5f6fa', fontSize: 13, fontWeight: 850 }}>{percent}%</button>)}
+              <button type="button" onClick={() => setAmountTon(availableTon.toFixed(6))} style={{ height: 40, borderRadius: 12, border: '1px solid #f0bf4c', background: 'rgba(240,191,76,0.13)', color: '#f4c85d', fontSize: 13, fontWeight: 850 }}>All</button>
             </div>
-            <div className="px-5 py-4 space-y-4">
-              {secondaryAccountBlocked && (
-                <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-xs leading-relaxed text-red-100">
-                  This is not your active account. Your original account is <b>{user?.primaryAccountName || 'the first account created on this device'}</b>. Withdrawals are disabled here.
-                </div>
-              )}
-              <div className="bg-white/5 rounded-xl px-4 py-3 flex justify-between items-center">
-                <span className="text-white text-xs font-semibold">Available Balance</span>
-                <span className="text-white text-sm font-black tabular-nums inline-flex items-center gap-1.5">
-                  <img src="/assets/gem-icon.png" alt="Gold" className="w-5 h-5 object-contain" />
-                  {Math.floor(userBalance).toLocaleString()} Gold
-                </span>
-              </div>
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-white/40 text-[10px] font-black uppercase tracking-widest">TON wallet address</label>
-                </div>
-                <div className="flex justify-center">
-                  <button type="button" onClick={openWallet} className="h-9 px-4 rounded-lg border border-[#0098ea]/55 bg-[#0098ea] text-white text-sm font-bold shadow-[0_2px_8px_rgba(0,152,234,0.22)]">
-                    {connectedAddress || savedAddress ? 'CHANGE WALLET' : 'Connect TON Wallet'}
-                  </button>
-                </div>
-                {address && <div className="bg-white/5 border border-white/10 text-white h-11 rounded-xl px-3 flex items-center text-xs font-medium truncate">{address}</div>}
-                {connectedAddress && connectedAddress !== savedAddress && (
-                  <button onClick={() => saveWallet.mutate()} disabled={saveWallet.isPending} className="w-full h-10 bg-[#007AFF]/15 hover:bg-[#007AFF]/25 text-[#60a5fa] rounded-xl text-xs font-black uppercase tracking-wider">
-                    {saveWallet.isPending ? 'Saving…' : 'Use Connected Wallet'}
-                  </button>
-                )}
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-white/40 text-[10px] font-black uppercase tracking-widest">Gold amount</label>
-                <div className="relative">
-                  <input inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value.replace(/[^0-9]/g, ''))} placeholder={minimum.toLocaleString()} className="w-full bg-white/5 border border-white/10 text-white h-11 rounded-xl font-bold text-sm px-3.5 pr-16 placeholder:text-white/20 focus:outline-none focus:border-[#0066D6]/40" />
-                  <button onClick={handleMax} className="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-white hover:bg-gray-200 text-gray-700 text-[10px] font-black rounded-lg uppercase">Max</button>
-                </div>
-                {value > 0 && value < minimum && <p className="text-red-400 text-[11px]">Minimum {minimum.toLocaleString()} Gold required</p>}
-              </div>
-              <div className="bg-white/5 rounded-xl p-4 space-y-2.5">
-                <div className="flex justify-between items-center"><span className="text-white/50 text-xs font-semibold">Withdraw Fee</span><span className="text-white text-xs font-bold">{feePercent}%</span></div>
-                <div className="h-px bg-white/5" />
-                <div className="flex justify-between items-center"><span className="text-white/50 text-xs font-semibold">Min. Withdrawal</span><span className="text-white text-xs font-bold">{minimum.toLocaleString()} Gold</span></div>
-                <div className="h-px bg-white/5" />
-                <div className="flex justify-between items-center"><span className="text-white/50 text-xs font-semibold">You Receive</span><span className="text-white text-sm font-black tabular-nums">{value > 0 ? `${netTon.toFixed(6)} TON` : '—'}</span></div>
-              </div>
-              <div className="bg-white/5 rounded-xl px-4 py-3 space-y-2 text-[11px]">
-                <p className="text-white/70 font-black uppercase tracking-wider">Withdrawal requirements</p>
-                {eligibilityLoading && <p className="text-white/45">Checking your progress…</p>}
-                {!eligibilityLoading && eligibility && (
-                  <>
-                    {eligibility.adRequirementEnabled && <p className={Number(eligibility.adsWatchedSinceLastWithdrawal) >= Number(eligibility.requiredAds) ? 'text-green-400' : 'text-white/55'}>Ads since last withdrawal: {eligibility.adsWatchedSinceLastWithdrawal}/{eligibility.requiredAds}</p>}
-                    {eligibility.taskRequirementEnabled && <p className={Number(eligibility.tasksCompleted) >= Number(eligibility.requiredTasks) ? 'text-green-400' : 'text-white/55'}>Tasks completed: {eligibility.tasksCompleted}/{eligibility.requiredTasks}</p>}
-                    {eligibility.inviteRequirementEnabled && <p className={Number(eligibility.friendsInvited) >= Number(eligibility.requiredInvites) ? 'text-green-400' : 'text-white/55'}>Valid friends invited: {eligibility.friendsInvited}/{eligibility.requiredInvites}</p>}
-                    <p className={Number(eligibility.todayWithdrawalCount) < Number(eligibility.maxWithdrawalsPerDay) ? 'text-green-400' : 'text-white/55'}>Withdrawals today: {eligibility.todayWithdrawalCount}/{eligibility.maxWithdrawalsPerDay}</p>
-                    {eligibility.pendingWithdrawal && <p className="text-amber-300">A withdrawal is already awaiting admin processing.</p>}
-                  </>
-                )}
-                {!eligibilityLoading && !eligibility && <p className="text-red-300">Could not check withdrawal requirements. Reopen this window to retry.</p>}
-              </div>
-              {!eligibilityLoading && eligibility?.canWithdraw === false && (
-                <p role="status" className="text-amber-200/80 text-[11px] leading-relaxed">
-                  Some withdrawal requirements are still incomplete. You can submit to see the exact next step; server checks remain in place.
-                </p>
-              )}
-              <button onClick={() => withdrawal.mutate()} disabled={!canSubmit} className="w-full h-11 bg-[#007AFF] hover:bg-[#0066D6] text-white rounded-xl font-black text-sm uppercase tracking-widest transition-all active:scale-[0.98] disabled:opacity-50 border-0 flex items-center justify-center gap-2">
-                {withdrawal.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Withdraw Gold'}
-              </button>
-              <button onClick={onClose} className="w-full text-white/40 text-xs font-bold uppercase tracking-wider py-2 hover:text-white/60 transition-colors">Close</button>
-            </div>
-            <div className="h-4" />
+
+            <section aria-label="Withdrawal details" style={{ display: 'grid', gap: 7, padding: '11px 13px', margin: '4px 0 12px', borderRadius: 17, background: 'rgba(0,0,0,0.22)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Withdrawal fee</span><b>{feePercent}%</b></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Minimum</span><b>{minimumTon.toFixed(4)} TON</b></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Processing time</span><b>up to 24 hours</b></div>
+              <div style={{ height: 1, margin: '2px 0', background: 'rgba(255,255,255,0.1)' }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', fontSize: 14 }}><b>You will receive</b><b style={{ color: '#6ee7b7', fontSize: 17, fontVariantNumeric: 'tabular-nums' }}>{requestedTon > 0 ? netTon.toFixed(4) : '0.0000'} TON</b></div>
+              {requestedTon > 0 && <div style={{ color: 'rgba(255,255,255,0.38)', fontSize: 10, textAlign: 'right' }}>Remaining after request: {remaining.toFixed(4)} TON</div>}
+            </section>
+
+            {eligibilityLoading && <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.46)', fontSize: 10 }}>Checking withdrawal requirements…</p>}
+            {!eligibilityLoading && eligibility?.canWithdraw === false && <p style={{ margin: '0 0 8px', color: '#fcd34d', fontSize: 10, lineHeight: 1.4 }}>Some withdrawal requirements are incomplete. The server will show the exact next step when you submit.</p>}
+            {!eligibilityLoading && !eligibility && <p style={{ margin: '0 0 8px', color: '#fca5a5', fontSize: 10 }}>Could not check withdrawal requirements. Reopen this popup to retry.</p>}
+            {eligibility && (eligibility.adRequirementEnabled || eligibility.taskRequirementEnabled || eligibility.inviteRequirementEnabled || eligibility.pendingWithdrawal) && <details style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.48)', fontSize: 10 }}><summary style={{ cursor: 'pointer' }}>Withdrawal requirements</summary><div style={{ display: 'grid', gap: 4, marginTop: 6 }}>{eligibility.adRequirementEnabled && <span>Ads: {eligibility.adsWatchedSinceLastWithdrawal}/{eligibility.requiredAds}</span>}{eligibility.taskRequirementEnabled && <span>Tasks: {eligibility.tasksCompleted}/{eligibility.requiredTasks}</span>}{eligibility.inviteRequirementEnabled && <span>Invites: {eligibility.friendsInvited}/{eligibility.requiredInvites}</span>}{eligibility.pendingWithdrawal && <span style={{ color: '#fcd34d' }}>A withdrawal is already awaiting admin processing.</span>}</div></details>}
+
+            <button type="button" onClick={() => withdrawal.mutate()} disabled={!canSubmit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canSubmit ? '#fff' : 'rgba(255,255,255,0.42)', color: canSubmit ? '#15161b' : 'rgba(0,0,0,0.7)', fontSize: 15, fontWeight: 900, cursor: canSubmit ? 'pointer' : 'not-allowed' }}>{withdrawal.isPending ? <Loader2 size={18} style={{ animation: 'withdraw-spin 1s linear infinite' }} /> : requestedGold < minimumGold ? `Minimum ${minimumTon.toFixed(4)} TON` : 'Withdraw TON'}</button>
+            <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 15, fontWeight: 850 }}>Close</button>
+            <style>{`@keyframes withdraw-spin { to { transform: rotate(360deg); } } input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
           </motion.div>
-        </motion.div>
+        </>
       )}
     </AnimatePresence>
   );
