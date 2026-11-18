@@ -1598,6 +1598,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         rewardPerAd,
         rewardPerAdGems: rewardPerAd,
         seasonBroadcastActive,
+        autumnEventEnabled: getSetting('autumn_event_enabled', 'false') === 'true',
         affiliateCommission,
         affiliateCommissionPercent: affiliateCommission,
         walletChangeFee: walletChangeFeeGems,
@@ -5367,6 +5368,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         minimumConvertUSD: parseInt(getSetting('minimum_convert_pad', '100')) / 10000, // Convert to USD
         minimumClicks: parseInt(getSetting('minimum_clicks', '500')), // NEW: Min clicks for task creation
         seasonBroadcastActive: getSetting('season_broadcast_active', 'false') === 'true',
+        autumnEventEnabled: getSetting('autumn_event_enabled', 'false') === 'true',
         hourlyAdLimit: parseInt(getSetting('hourly_ad_limit', '63')),
         referralJoinRewardGold: Math.max(0, parseInt(getSetting('referral_reward_join_gold', '500')) || 0),
         referralActiveRewardGold: Math.max(0, parseInt(getSetting('referral_reward_pad', getSetting('referral_reward_swag', '2000'))) || 0),

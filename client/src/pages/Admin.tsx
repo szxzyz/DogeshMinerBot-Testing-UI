@@ -2532,6 +2532,7 @@ function SettingsSection() {
     mysteryBoxMaxReward: '100',
     minimumClicks: '500',
     seasonBroadcastActive: false,
+    autumnEventEnabled: false,
     referralJoinRewardGold: '500',
     referralActiveRewardGold: '2000',
     referralAdsRequired: '15',
@@ -2590,6 +2591,7 @@ function SettingsSection() {
         mysteryBoxMaxReward: (settingsData as any).mysteryBoxMaxReward?.toString() || '100',
         minimumClicks: settingsData.minimumClicks?.toString() || '500',
         seasonBroadcastActive: settingsData.seasonBroadcastActive || false,
+        autumnEventEnabled: settingsData.autumnEventEnabled === true,
         referralJoinRewardGold: settingsData.referralJoinRewardGold?.toString() ?? '500',
         referralActiveRewardGold: settingsData.referralActiveRewardGold?.toString() ?? '2000',
         referralAdsRequired: settingsData.referralAdsRequired?.toString() ?? '15',
@@ -2755,6 +2757,7 @@ function SettingsSection() {
         mysteryBoxMaxReward,
         minimumClicks: minClicks,
         seasonBroadcastActive: settings.seasonBroadcastActive,
+        autumnEventEnabled: settings.autumnEventEnabled,
         referral_reward_join_gold: referralJoinRewardGold,
         referral_reward_pad: referralActiveRewardGold,
         referralAdsRequired,
@@ -3516,6 +3519,27 @@ function SettingsSection() {
 
         {activeCategory === 'other' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="space-y-2 p-3 border border-amber-500/20 rounded-lg bg-amber-500/5">
+              <div className="flex items-center justify-between gap-3">
+                <Label className="text-sm font-semibold">
+                  <i className="fas fa-leaf mr-2 text-amber-400"></i>
+                  Autumn Event
+                </Label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.autumnEventEnabled}
+                  aria-label="Enable Autumn Event"
+                  onClick={() => setSettings({ ...settings, autumnEventEnabled: !settings.autumnEventEnabled })}
+                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.autumnEventEnabled ? 'bg-emerald-500' : 'bg-gray-600'}`}
+                >
+                  <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${settings.autumnEventEnabled ? 'translate-x-5' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {settings.autumnEventEnabled ? 'Enabled — visible to users' : 'Disabled — hidden from users'}; use Save Settings to apply.
+              </p>
+            </div>
             <div className="space-y-2 p-3 border rounded-lg">
               <div className="flex items-center justify-between">
                 <Label className="text-sm font-semibold">

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Sparkles, Trophy, Users } from 'lucide-react';
+import { Sparkles, Trophy, Users } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { TonIcon } from '@/components/TonIcon';
 
@@ -89,9 +89,6 @@ export default function GiveawaysSection() {
           <span style={titleStyle}>INVITE &amp; WIN</span>
           <span style={subtitleStyle}>
             Invite friends and share <b style={{ color: '#f3ca59', fontWeight: 800 }}>up to 10 TON</b> every week.
-          </span>
-          <span aria-hidden="true" style={{ position: 'absolute', right: 10, top: 10, display: 'grid', placeItems: 'center', width: 24, height: 24, borderRadius: '50%', background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.48)' }}>
-            <ArrowUpRight size={13} />
           </span>
         </button>
       </div>
