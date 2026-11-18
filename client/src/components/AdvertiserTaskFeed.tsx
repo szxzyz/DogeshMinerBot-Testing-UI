@@ -102,7 +102,7 @@ function TaskCard({
             {task.title}
           </p>
           <p style={{ fontSize: 11, color: "rgba(255,255,255,0.48)", lineHeight: 1.3, marginTop: 3 }}>
-            Sponsored task · Limit {currentClicks}/{totalClicks}
+            Sponsored task
           </p>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1, marginTop: 5 }}>
             <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{reward.toLocaleString()}
@@ -123,7 +123,7 @@ function TaskCard({
             color: limitReached || directPending ? "rgba(255,255,255,0.48)" : "#18181d",
           }}
         >
-          {limitReached ? "LIMIT" : directPending ? "WAIT 5s" : directReady ? "CLAIM" : "Start"}
+          {limitReached ? "DONE" : directPending ? "WAIT 5s" : directReady ? "CLAIM" : "Start"}
         </button>
       </div>
     </div>
