@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import Layout from '@/components/Layout';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
-import DailyCheckinCard from '@/components/DailyCheckinCard';
 import { StarterTasksSection } from '@/components/DailyMissionTasks';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import CreatePanel from '@/components/CreatePanel';
@@ -51,7 +50,6 @@ export default function Mission() {
   return (
     <Layout>
       <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white">
-        <DailyCheckinCard />
         <header style={{ marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <h1 style={{ margin: 0, color: '#fff', fontSize: 27, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.025em' }}>TASKS</h1>
