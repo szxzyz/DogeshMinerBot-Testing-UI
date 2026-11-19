@@ -13,6 +13,7 @@ import SeasonEndOverlay from "@/components/SeasonEndOverlay";
 import { SeasonEndContext } from "@/lib/SeasonEndContext";
 import { useAdmin } from "@/hooks/useAdmin";
 import BottomNav from "@/components/BottomNav";
+import DailyCheckinAutoPrompt from "@/components/DailyCheckinAutoPrompt";
 
 import { LanguageProvider } from "@/hooks/useLanguage";
 import Home from "@/pages/Home";
@@ -77,6 +78,8 @@ function AppContent() {
   const [seasonLockActive, setSeasonLockActive] = useState(false);
   const { isAdmin } = useAdmin();
   const adsgramOpenShown = useRef(false);
+  const [dailyBonusPromptOpen, setDailyBonusPromptOpen] = useState(false);
+  const [dailyBonusStatusReady, setDailyBonusStatusReady] = useState(false);
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
 
   // Keep the environment-configured AdsGram startup placement available for
@@ -87,19 +90,18 @@ function AppContent() {
   });
 
   useEffect(() => {
-    if (isDevMode) return;
-    if (adsgramOpenShown.current) return;
-    adsgramOpenShown.current = true;
+    if (isDevMode || adsgramOpenShown.current || dailyBonusPromptOpen || !dailyBonusStatusReady) return;
     const blockId = appConfig?.adsgramPopupBlockId || import.meta.env.VITE_ADSGRAM_POPUP_BLOCK_ID || '';
     if (!blockId) return;
 
     const t = setTimeout(() => {
+      adsgramOpenShown.current = true;
       if (window.Adsgram) {
         window.Adsgram.init({ blockId }).show().catch(() => {});
       }
     }, 3000);
     return () => clearTimeout(t);
-  }, [isDevMode, appConfig?.adsgramPopupBlockId]);
+  }, [isDevMode, appConfig?.adsgramPopupBlockId, dailyBonusPromptOpen, dailyBonusStatusReady]);
 
   // Use React Query so app-settings is deduplicated with every other component
   // fetching the same key, and the 10 s interval is replaced by a 30 s refetch
@@ -135,6 +137,11 @@ function AppContent() {
       <AppNotification />
       <DeepLinkRedirector />
       {shouldShowSeasonEnd && <SeasonEndOverlay onClose={handleCloseSeasonEnd} isLocked={seasonLockActive} />}
+      <DailyCheckinAutoPrompt
+        adsgramBlockId={appConfig?.adsgramCheckinBlockId || ''}
+        onOpenChange={setDailyBonusPromptOpen}
+        onStatusReady={() => setDailyBonusStatusReady(true)}
+      />
       <Router />
       <TelegramJoinGate />
     </SeasonEndContext.Provider>
