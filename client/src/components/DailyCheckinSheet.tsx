@@ -165,25 +165,26 @@ export default function DailyCheckinSheet({
 
   return (
     <PopupShell onClose={onClose} maxWidth={390}>
-      <div style={{ position: "relative", margin: "-22px -18px -20px", padding: "15px 14px 16px", borderRadius: 20, background: "#1b1e27", color: "#fff" }}>
-        <button type="button" onClick={onClose} aria-label="Close Daily Bonus" style={{ position: "absolute", top: 10, right: 10, width: 30, height: 30, display: "grid", placeItems: "center", border: 0, borderRadius: 9, background: "transparent", color: "rgba(255,255,255,0.55)" }}>
+      <div style={{ position: "relative", margin: "-22px -18px -20px", padding: "15px 14px 16px", borderRadius: 20, border: "1px solid rgba(255,255,255,0.15)", background: "linear-gradient(145deg, rgba(255,255,255,0.13) 0%, rgba(35,38,50,0.94) 34%, rgba(19,21,29,0.96) 100%)", color: "#fff", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -1px 0 rgba(255,255,255,0.04), 0 22px 55px rgba(0,0,0,0.42)", backdropFilter: "blur(24px) saturate(145%)", WebkitBackdropFilter: "blur(24px) saturate(145%)" }}>
+        <div aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: "inherit", pointerEvents: "none", background: "radial-gradient(ellipse at 8% 0%, rgba(255,255,255,0.14), transparent 38%), linear-gradient(110deg, rgba(255,255,255,0.045), transparent 38%, rgba(255,255,255,0.025))" }} />
+        <button type="button" onClick={onClose} aria-label="Close Daily Bonus" style={{ position: "absolute", zIndex: 2, top: 10, right: 10, width: 30, height: 30, display: "grid", placeItems: "center", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 9, background: "rgba(255,255,255,0.055)", color: "rgba(255,255,255,0.68)", backdropFilter: "blur(10px)" }}>
           <X size={22} />
         </button>
 
-        <div style={{ textAlign: "center", padding: "2px 20px 0" }}>
-          <div aria-hidden="true" style={{ fontSize: 48, lineHeight: 1.1, marginBottom: 5 }}>🎁</div>
+        <div style={{ position: "relative", zIndex: 1, textAlign: "center", padding: "2px 20px 0" }}>
+          <img src="/assets/daily-checkin.png" alt="" aria-hidden="true" draggable={false} style={{ display: "block", width: 66, height: 66, margin: "0 auto 5px", objectFit: "contain", filter: "drop-shadow(0 7px 12px rgba(0,0,0,0.32))" }} />
           <h2 style={{ margin: 0, color: "#fff", fontSize: 25, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</h2>
           <p style={{ margin: "8px 0 0", color: "rgba(255,255,255,0.72)", fontSize: 12, lineHeight: 1.4 }}>
             Come back every day — the reward grows. Miss a day and the series starts over.
           </p>
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "18px 2px 8px", color: "rgba(255,255,255,0.52)", fontSize: 11, fontWeight: 800 }}>
+        <div style={{ position: "relative", zIndex: 1, display: "flex", justifyContent: "space-between", alignItems: "center", margin: "18px 2px 8px", color: "rgba(255,255,255,0.58)", fontSize: 11, fontWeight: 800 }}>
           <span>{streak > 0 ? `WEEK 1 · STREAK ${streak}` : "WEEK 1"}</span>
           <span>Day {Math.min(dayIndex + 1, CHECKIN_REWARDS.length)} of {CHECKIN_REWARDS.length}</span>
         </div>
 
-        <div ref={daysRef} style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 7 }}>
+        <div ref={daysRef} style={{ position: "relative", zIndex: 1, display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 7 }}>
           {CHECKIN_REWARDS.map((reward, idx) => {
             const isCurrentDay = idx === dayIndex && !alreadyClaimedToday;
             const isPast = idx < dayIndex || alreadyClaimedToday;
@@ -202,11 +203,12 @@ export default function DailyCheckinSheet({
                   gap: 3,
                   padding: "7px 4px",
                   borderRadius: 14,
-                  border: isCurrentDay ? "2px solid #f4ce48" : "1px solid rgba(255,255,255,0.045)",
-                  background: isCurrentDay ? "rgba(244,206,72,0.09)" : "rgba(255,255,255,0.045)",
+                  border: isCurrentDay ? "1px solid rgba(244,206,72,0.92)" : "1px solid rgba(255,255,255,0.085)",
+                  background: isCurrentDay ? "linear-gradient(145deg, rgba(244,206,72,0.18), rgba(244,206,72,0.055))" : "linear-gradient(145deg, rgba(255,255,255,0.09), rgba(255,255,255,0.035))",
                   textAlign: "center",
                   opacity: isFuture ? 0.62 : 1,
-                  boxShadow: isCurrentDay ? "0 0 14px rgba(244,206,72,0.12)" : "none",
+                  boxShadow: isCurrentDay ? "inset 0 1px 0 rgba(255,255,255,0.13), 0 0 16px rgba(244,206,72,0.15)" : "inset 0 1px 0 rgba(255,255,255,0.08), 0 5px 14px rgba(0,0,0,0.12)",
+                  backdropFilter: "blur(12px)",
                 }}
               >
                 <span style={{ color: isCurrentDay ? "#f4ce48" : "rgba(255,255,255,0.5)", fontSize: 10, fontWeight: 750 }}>Day {idx + 1}</span>
@@ -217,7 +219,7 @@ export default function DailyCheckinSheet({
           })}
         </div>
 
-        <div style={{ display: "grid", gap: 8, marginTop: 14 }}>
+        <div style={{ position: "relative", zIndex: 1, display: "grid", gap: 8, marginTop: 14 }}>
           <button
             onClick={handleClaim}
             disabled={isPending || alreadyClaimedToday}
