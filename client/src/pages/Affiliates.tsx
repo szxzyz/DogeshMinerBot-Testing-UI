@@ -105,7 +105,7 @@ export default function Affiliates() {
   return (
     <Layout>
       <main className="friends-page max-w-md mx-auto min-h-full px-4 pt-2 bg-black pb-24 text-white">
-        <header style={{ margin: '0 4px 14px' }}>
+        <header style={{ margin: '0 0 14px' }}>
           <h1 style={{ margin: 0, color: '#fff', fontSize: 27, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>FRIENDS</h1>
           <p style={{ margin: '7px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 15, lineHeight: 1.25 }}>Invited: {totalFriends.toLocaleString()}</p>
         </header>
