@@ -5,9 +5,11 @@ import { useLocation } from "wouter";
 import { TonIcon } from "@/components/TonIcon";
 import DepositPopup from "@/components/DepositPopup";
 
-interface GameHeaderProps {}
+interface GameHeaderProps {
+  hideWalletSummary?: boolean;
+}
 
-const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
+const Header = forwardRef<HTMLDivElement, GameHeaderProps>(({ hideWalletSummary = false }, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
   const [depositOpen, setDepositOpen] = useState(false);
@@ -99,7 +101,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
             {telegramId && <span style={{ color: "rgba(255,255,255,0.35)", fontSize: 10, fontWeight: 500, marginTop: 1, fontFamily: "monospace", letterSpacing: "0.02em" }}>ID: {telegramId}</span>}
           </span>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 5, flexShrink: 0 }}>
+        <div style={{ display: hideWalletSummary ? "none" : "flex", alignItems: "center", gap: 5, flexShrink: 0 }}>
           <button
             type="button"
             onClick={() => setDepositOpen(true)}
@@ -127,7 +129,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
           </div>
         </div>
       </div>
-      <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
+      {!hideWalletSummary && <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />}
     </div>
   );
 });

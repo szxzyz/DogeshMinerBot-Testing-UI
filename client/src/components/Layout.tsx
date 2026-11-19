@@ -9,9 +9,10 @@ import BottomNav from "@/components/BottomNav";
 
 interface LayoutProps {
   children: React.ReactNode;
+  hideWalletSummary?: boolean;
 }
 
-export default function Layout({ children }: LayoutProps) {
+export default function Layout({ children, hideWalletSummary = false }: LayoutProps) {
   const [location] = useLocation();
   const { isConnected } = useWebSocket();
   const { showSeasonEnd } = useSeasonEnd();
@@ -27,7 +28,7 @@ export default function Layout({ children }: LayoutProps) {
   return (
     <div className="h-[100dvh] w-full flex flex-col bg-black overflow-hidden">
       {/* Fixed header — always visible on all pages */}
-      <GameHeader />
+      <GameHeader hideWalletSummary={hideWalletSummary} />
 
       <div
         className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide"
