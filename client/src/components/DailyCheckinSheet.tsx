@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef } from "react";
+import { Play, X } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
 import PopupShell from "@/components/PopupShell";
 import { useAdSession } from "@/hooks/useAdSession";
@@ -20,28 +21,6 @@ interface DailyCheckinSheetProps {
   onClaimed: (data: { reward: number; newStreak: number }) => void;
   /** AdsGram interstitial block id (env-based, never hardcoded). Optional. */
   adsgramBlockId?: string;
-}
-
-// Same calendar icon used by the Home "Daily Check-In" card — same colour.
-function CalendarIcon({ color = "#2563eb", size = 22 }: { color?: string; size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke={color}
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-      <line x1="16" y1="2" x2="16" y2="6" />
-      <line x1="8" y1="2" x2="8" y2="6" />
-      <line x1="3" y1="10" x2="21" y2="10" />
-      <polyline points="9 16 11 18 15 14" />
-    </svg>
-  );
 }
 
 function GemCoin({ size = 20, circle = false }: { size?: number; circle?: boolean }) {
@@ -179,89 +158,32 @@ export default function DailyCheckinSheet({
   useEffect(() => {
     if (!open) return;
     const current = daysRef.current?.children?.[Math.min(dayIndex, CHECKIN_REWARDS.length - 1)] as HTMLElement | undefined;
-    current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [open, dayIndex]);
 
   if (!open) return null;
 
   return (
     <PopupShell onClose={onClose} maxWidth={390}>
-      <div style={{ position: "relative", width: "100%" }}>
-        {/* Header row */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
-          <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-            <polyline points="9 16 11 18 15 14"/>
-          </svg>
-          <div style={{ flex: 1 }}>
-            <div
-              style={{
-                fontSize: 16,
-                fontWeight: 900,
-                color: "#fff",
-                lineHeight: 1.1,
-                letterSpacing: "0.02em",
-              }}
-            >
-              {alreadyClaimedToday
-                ? <span>DAILY <span style={{ color: "#2563eb" }}>BONUS DONE</span></span>
-                : <span>DAILY <span style={{ color: "#2563eb" }}>BONUS</span></span>}
-            </div>
-            <div
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: "#60a5fa",
-                marginTop: 3,
-                lineHeight: 1.2,
-              }}
-            >
-              {!alreadyClaimedToday &&
-                (streak > 0
-                  ? `Keep it up — streak ${streak} day${streak > 1 ? "s" : ""}`
-                  : "Start your streak today")}
-              {alreadyClaimedToday && "Come back tomorrow for more rewards"}
-            </div>
-          </div>
-          {/* Streak pill */}
-          {streak > 0 && (
-            <div
-              style={{
-                flexShrink: 0,
-                background: "rgba(59,130,246,0.16)",
-                borderRadius: 20,
-                padding: "4px 10px",
-                display: "flex",
-                alignItems: "center",
-                gap: 5,
-              }}
-            >
-              <CalendarIcon color="#60a5fa" size={13} />
-              <span
-                style={{ fontSize: 13, fontWeight: 800, color: "#60a5fa", lineHeight: 1 }}
-              >
-                {streak}
-              </span>
-            </div>
-          )}
+      <div style={{ position: "relative", margin: "-22px -18px -20px", padding: "15px 14px 16px", borderRadius: 20, background: "#1b1e27", color: "#fff" }}>
+        <button type="button" onClick={onClose} aria-label="Close Daily Bonus" style={{ position: "absolute", top: 10, right: 10, width: 30, height: 30, display: "grid", placeItems: "center", border: 0, borderRadius: 9, background: "transparent", color: "rgba(255,255,255,0.55)" }}>
+          <X size={22} />
+        </button>
+
+        <div style={{ textAlign: "center", padding: "2px 20px 0" }}>
+          <div aria-hidden="true" style={{ fontSize: 48, lineHeight: 1.1, marginBottom: 5 }}>🎁</div>
+          <h2 style={{ margin: 0, color: "#fff", fontSize: 25, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</h2>
+          <p style={{ margin: "8px 0 0", color: "rgba(255,255,255,0.72)", fontSize: 12, lineHeight: 1.4 }}>
+            Come back every day — the reward grows. Miss a day and the series starts over.
+          </p>
         </div>
 
-        {/* Horizontal scrolling day cards */}
-        <div
-          ref={daysRef}
-          style={{
-            display: "flex",
-            gap: 10,
-            overflowX: "auto",
-            paddingBottom: 16,
-            scrollSnapType: "x mandatory",
-            WebkitOverflowScrolling: "touch",
-          }}
-          className="scrollbar-hide"
-        >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "18px 2px 8px", color: "rgba(255,255,255,0.52)", fontSize: 11, fontWeight: 800 }}>
+          <span>{streak > 0 ? `WEEK 1 · STREAK ${streak}` : "WEEK 1"}</span>
+          <span>Day {Math.min(dayIndex + 1, CHECKIN_REWARDS.length)} of {CHECKIN_REWARDS.length}</span>
+        </div>
+
+        <div ref={daysRef} style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 7 }}>
           {CHECKIN_REWARDS.map((reward, idx) => {
             const isCurrentDay = idx === dayIndex && !alreadyClaimedToday;
             const isPast = idx < dayIndex || alreadyClaimedToday;
@@ -270,90 +192,61 @@ export default function DailyCheckinSheet({
               <div
                 key={idx}
                 style={{
-                  flex: "0 0 auto",
-                  width: 80,
-                  borderRadius: 16,
-                  border: isCurrentDay
-                    ? "2px solid #2563eb"
-                    : "1px solid rgba(255,255,255,0.08)",
-                  background: isCurrentDay ? "rgba(37,99,235,0.1)" : "rgba(255,255,255,0.04)",
-                  padding: "12px 4px 11px",
+                  gridColumn: idx === 6 ? "span 2" : undefined,
+                  minHeight: 78,
+                  boxSizing: "border-box",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 3,
+                  padding: "7px 4px",
+                  borderRadius: 14,
+                  border: isCurrentDay ? "2px solid #f4ce48" : "1px solid rgba(255,255,255,0.045)",
+                  background: isCurrentDay ? "rgba(244,206,72,0.09)" : "rgba(255,255,255,0.045)",
                   textAlign: "center",
-                  scrollSnapAlign: "start",
-                  opacity: isFuture ? 0.5 : 1,
-                  boxShadow: isCurrentDay ? "0 0 20px rgba(37,99,235,0.3)" : "none",
+                  opacity: isFuture ? 0.62 : 1,
+                  boxShadow: isCurrentDay ? "0 0 14px rgba(244,206,72,0.12)" : "none",
                 }}
               >
-                <div
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 800,
-                    color: isCurrentDay ? "#60a5fa" : "rgba(255,255,255,0.5)",
-                  }}
-                >
-                  D{idx + 1}
-                </div>
-                <div style={{ margin: "8px auto 6px" }}>
-                  <GemCoin size={36} circle />
-                </div>
-                <div
-                  style={{
-                    fontSize: 16,
-                    fontWeight: 900,
-                    color: isPast ? "#60a5fa" : "#fff",
-                    lineHeight: 1.1,
-                    marginTop: 3,
-                  }}
-                >
-                  {reward.toLocaleString()}
-                </div>
-                <div
-                  style={{
-                    fontSize: 10,
-                    fontWeight: 700,
-                    color: isPast ? "rgba(96,165,250,0.7)" : "rgba(255,255,255,0.35)",
-                    marginTop: 1,
-                  }}
-                >
-                  Gold
-                </div>
+                <span style={{ color: isCurrentDay ? "#f4ce48" : "rgba(255,255,255,0.5)", fontSize: 10, fontWeight: 750 }}>Day {idx + 1}</span>
+                <GemCoin size={24} circle />
+                <span style={{ color: isPast ? "#f4ce48" : "#fff", fontSize: 14, lineHeight: 1, fontWeight: 900 }}>{reward.toLocaleString()}</span>
               </div>
             );
           })}
         </div>
 
-        {/* Claim buttons row */}
-        <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
+        <div style={{ display: "grid", gap: 8, marginTop: 14 }}>
           <button
             onClick={handleClaim}
             disabled={isPending || alreadyClaimedToday}
             style={{
-              flex: 1,
-              height: 48,
-              borderRadius: 12,
-              border: "none",
-              background: alreadyClaimedToday
-                ? "rgba(255,255,255,0.07)"
-                : "linear-gradient(135deg, #1d4ed8, #2563eb)",
-              color: alreadyClaimedToday ? "rgba(255,255,255,0.25)" : "#fff",
-              fontSize: 14,
-              fontWeight: 800,
+              width: "100%", height: 46, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
+              borderRadius: 12, border: 0,
+              background: alreadyClaimedToday ? "rgba(255,255,255,0.08)" : "#f4d044",
+              color: alreadyClaimedToday ? "rgba(255,255,255,0.4)" : "#17171a",
+              fontSize: 12, fontWeight: 900, letterSpacing: "0.01em",
               cursor: isPending || alreadyClaimedToday ? "not-allowed" : "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 8,
-              boxShadow: alreadyClaimedToday ? "none" : "0 4px 16px rgba(37,99,235,0.4)",
+              boxShadow: alreadyClaimedToday ? "none" : "0 4px 12px rgba(244,208,68,0.14)",
             }}
-            className="active:scale-95 transition-transform"
+            className="active:scale-[0.98] transition-transform"
           >
             {isPending ? (
-              <span style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.3)", borderTopColor: "#fff", animation: "spin-hdc 0.7s linear infinite" }} />
+              <span style={{ width: 15, height: 15, borderRadius: "50%", border: "2px solid rgba(23,23,26,0.25)", borderTopColor: "#17171a", animation: "spin-hdc 0.7s linear infinite" }} />
             ) : alreadyClaimedToday ? (
               "CLAIMED TODAY"
             ) : (
-              "CLAIM REWARD"
+              <><Play size={15} fill="currentColor" />WATCH THE AD AND CLAIM</>
             )}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            style={{ width: "100%", height: 42, boxSizing: "border-box", border: "1px solid rgba(255,255,255,0.32)", borderRadius: 12, background: "transparent", color: "#fff", fontSize: 13, fontWeight: 850, letterSpacing: "0.02em" }}
+            className="active:scale-[0.98] transition-transform"
+          >
+            LATER
           </button>
         </div>
         <style>{`@keyframes spin-hdc { to { transform: rotate(360deg); } }`}</style>
