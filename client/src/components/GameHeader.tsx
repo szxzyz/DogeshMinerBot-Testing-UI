@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import { useLocation } from "wouter";
 import { TonIcon } from "@/components/TonIcon";
 import DepositPopup from "@/components/DepositPopup";
@@ -110,9 +109,6 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
             <TonIcon size={18} />
             <span style={{ color: "#fff", fontSize: 13, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {tonBalance === null || !Number.isFinite(tonBalance) ? "—" : tonBalance.toLocaleString(undefined, { maximumFractionDigits: 4 })}
-            </span>
-            <span style={{ width: 16, height: 16, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "50%", background: "rgba(255,255,255,0.16)", color: "#fff", flexShrink: 0 }}>
-              <Plus size={11} strokeWidth={3} />
             </span>
           </button>
           <div

@@ -130,9 +130,10 @@ export default function DepositPopup({ open = true, onClose }: Props) {
                   min={MIN_TON_AMOUNT}
                   step="0.1"
                   value={amount}
+                  placeholder="Enter TON amount"
                   onChange={event => { setAmount(event.target.value); setStatus('idle'); setMessage(''); }}
                   disabled={busy || status === 'success'}
-                  style={{ display: 'block', width: '100%', height: 58, boxSizing: 'border-box', border: 0, outline: 0, background: 'transparent', color: '#fff', fontSize: 38, fontWeight: 950, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}
+                  style={{ display: 'block', width: '100%', height: 40, boxSizing: 'border-box', border: 0, outline: 0, background: 'transparent', color: '#fff', fontSize: 14, fontWeight: 700, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}
                 />
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
                   {AMOUNT_PRESETS.map(preset => {
@@ -156,7 +157,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
 
               <p style={{ margin: '0 0 10px', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.45 }}>Minimum deposit: <b style={{ color: 'rgba(255,255,255,0.75)' }}>{MIN_TON_AMOUNT} TON</b>. Tonkeeper, MyTonWallet, Telegram Wallet and other TON wallets are supported.</p>
               <button type="button" onClick={() => { if (!busy) onClose(); }} disabled={busy} style={{ width: '100%', height: 50, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 15, fontWeight: 850, opacity: busy ? 0.5 : 1 }}>Close</button>
-              <style>{`@keyframes deposit-spin { to { transform: rotate(360deg); } } input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
+              <style>{`@keyframes deposit-spin { to { transform: rotate(360deg); } } #deposit-ton-amount::placeholder{color:rgba(255,255,255,0.56) !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
             </motion.div>
           </>
         )}
