@@ -59,7 +59,7 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
               <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.54)', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>YOU GIVE, COINS</div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, margin: '7px 0 10px' }}>
                 <img src="/assets/gem-icon.png" alt="Gold" style={{ width: 27, height: 27, objectFit: 'contain', flexShrink: 0 }} />
-                <input aria-label="Gold amount to exchange" inputMode="numeric" type="number" min={0} max={balanceGold} step={1} value={input} onChange={(event) => setInput(event.target.value)} style={{ width: 'min(70%, 300px)', minWidth: 0, padding: 0, border: 0, outline: 0, background: 'transparent', color: '#fff', fontSize: 'clamp(27px, 8vw, 38px)', fontWeight: 950, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }} />
+                <input className="exchange-amount-input" aria-label="Gold amount to exchange" inputMode="numeric" type="number" min={0} max={balanceGold} step={1} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Enter coin amount" style={{ width: 'min(70%, 300px)', minWidth: 0, padding: 0, border: 0, outline: 0, background: 'transparent', color: '#fff', fontSize: 'clamp(27px, 8vw, 38px)', fontWeight: 950, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
                 {[...goldAmountPresets, Math.floor(balanceGold)].map((preset, index) => {
@@ -88,7 +88,7 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
               {exchangesRemaining <= 0 ? 'Daily limit reached' : 'Exchange'}
             </button>
             <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 16, fontWeight: 850 }}>Close</button>
-            <style>{`@keyframes spin { to { transform: rotate(360deg) } } input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
+            <style>{`@keyframes spin { to { transform: rotate(360deg) } } .exchange-amount-input::placeholder{color:#6ee7b7 !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
           </motion.div>
         </>
       )}

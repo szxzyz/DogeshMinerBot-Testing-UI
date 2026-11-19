@@ -28,7 +28,7 @@ const FriendsIcon = ({ active, c }: { active: boolean; c: string }) => (
 );
 
 const GameIcon = ({ active, c }: { active: boolean; c: string }) => (
-  <svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path d="M7.1 7.2h9.8a3.2 3.2 0 0 1 3.1 2.5l1 5a2.5 2.5 0 0 1-4.2 2.3l-2-1.8H9.2l-2 1.8A2.5 2.5 0 0 1 3 14.7l1-5a3.2 3.2 0 0 1 3.1-2.5Z" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
     <path d="M8 10v4M6 12h4" stroke={c} strokeWidth="1.6" strokeLinecap="round" />
     <circle cx="16" cy="11" r=".9" fill={c} />
@@ -49,13 +49,13 @@ const TABS = [
   { id: "home", key: "nav_home", path: "/" },
   { id: "mission", key: "nav_mission", path: "/mission" },
   { id: "friends", key: "nav_friends", path: "/affiliates" },
-  { id: "account", key: "nav_game", path: "/account" },
+  { id: "account", key: "nav_account", path: "/account" },
 ] as const;
 
 export default function BottomNav() {
   const [location, setLocation] = useLocation();
   const { t } = useLanguage();
-  const labels = TABS.map((tab) => ({ ...tab, label: tab.id === "home" ? "Home" : tab.id === "mission" ? "Mission" : tab.id === "account" ? "Game" : t(tab.key) }));
+  const labels = TABS.map((tab) => ({ ...tab, label: tab.id === "home" ? "Home" : tab.id === "mission" ? "Mission" : tab.id === "account" ? "Explore" : t(tab.key) }));
 
   return (
     <nav

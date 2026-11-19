@@ -115,7 +115,7 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
 
             <button type="button" onClick={() => withdrawal.mutate()} disabled={!canSubmit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canSubmit ? '#fff' : 'rgba(255,255,255,0.42)', color: canSubmit ? '#15161b' : 'rgba(0,0,0,0.7)', fontSize: 15, fontWeight: 900, cursor: canSubmit ? 'pointer' : 'not-allowed' }}>{withdrawal.isPending ? <Loader2 size={18} style={{ animation: 'withdraw-spin 1s linear infinite' }} /> : requestedGold < minimumGold ? `Minimum ${minimumGold.toLocaleString()} coins` : 'Withdraw TON'}</button>
             <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 15, fontWeight: 850 }}>Close</button>
-            <style>{`@keyframes withdraw-spin { to { transform: rotate(360deg); } } .withdraw-input::placeholder{color:rgba(255,255,255,0.56) !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
+            <style>{`@keyframes withdraw-spin { to { transform: rotate(360deg); } } .withdraw-input::placeholder{color:#6ee7b7 !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
           </motion.div>
         </>
       )}

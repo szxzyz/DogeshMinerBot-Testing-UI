@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
 import { useLocation } from "wouter";
 import { TonIcon } from "@/components/TonIcon";
 import DepositPopup from "@/components/DepositPopup";
@@ -104,11 +105,14 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
             onClick={() => setDepositOpen(true)}
             aria-label="Top up TON balance"
             className="angular-header-control active:scale-95 transition-transform"
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, padding: "7px 6px", minWidth: 92, maxWidth: 112, height: 36, boxSizing: "border-box", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: "none", borderRadius: 10, cursor: "pointer", flexShrink: 0, boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 3, padding: "7px 6px", minWidth: 102, maxWidth: 112, height: 36, boxSizing: "border-box", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: "none", borderRadius: 10, cursor: "pointer", flexShrink: 0, boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}
           >
-            <TonIcon size={18} />
-            <span style={{ color: "#fff", fontSize: 13, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <TonIcon size={16} />
+            <span style={{ flex: "1 1 auto", minWidth: 0, color: "#fff", fontSize: 12, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {tonBalance === null || !Number.isFinite(tonBalance) ? "—" : tonBalance.toLocaleString(undefined, { maximumFractionDigits: 4 })}
+            </span>
+            <span style={{ width: 14, height: 14, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "50%", background: "rgba(255,255,255,0.16)", color: "#fff", flexShrink: 0 }}>
+              <Plus size={10} strokeWidth={3} />
             </span>
           </button>
           <div
