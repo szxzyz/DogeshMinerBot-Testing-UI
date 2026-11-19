@@ -105,7 +105,7 @@ function TaskCard({
             Sponsored task
           </p>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1, marginTop: 5 }}>
-            <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{reward.toLocaleString()}
+            <img src="/assets/gold.svg" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{reward.toLocaleString()}
           </span>
         </div>
         <button

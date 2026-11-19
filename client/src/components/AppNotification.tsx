@@ -75,7 +75,7 @@ export default function AppNotification() {
         finalMessage = (
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <span>Received {formatCurrency(rewardAmount!, false)}</span>
-            <img src="/assets/gem-icon.png" alt="Gold" aria-hidden="true" style={{ width: 20, height: 20, objectFit: "contain" }} />
+            <img src="/assets/gold.svg" alt="Gold" aria-hidden="true" style={{ width: 20, height: 20, objectFit: "contain" }} />
           </span>
         );
       } else if (amount !== undefined && Number.isFinite(Number(amount)) && Number(amount) > 0) {

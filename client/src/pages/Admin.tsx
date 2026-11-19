@@ -132,7 +132,7 @@ function StatCard({ icon, label, value, iconColor }: {
   return (
     <div className="bg-[#121212] border border-white/10 rounded-xl p-4 hover:border-[#6b21a8]/40 transition-all">
       <div className={`w-9 h-9 rounded-lg bg-[#1a1a1a] flex items-center justify-center mb-3`}>
-        {icon === 'gold' ? <img src="/assets/gem-icon.png" alt="" aria-hidden="true" className="w-6 h-6 object-contain" /> : <i className={`fas fa-${icon} ${iconColor}`}></i>}
+        {icon === 'gold' ? <img src="/assets/gold.svg" alt="" aria-hidden="true" className="w-6 h-6 object-contain" /> : <i className={`fas fa-${icon} ${iconColor}`}></i>}
       </div>
       <p className="text-xs uppercase text-gray-500 tracking-wide mb-1">{label}</p>
       <p className="text-xl font-semibold text-white">{value}</p>
