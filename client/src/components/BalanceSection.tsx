@@ -60,7 +60,7 @@ export default function BalanceSection() {
         </div>
       </section>
       <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={goldBalance} />
-      {transactionsOpen && <MenuPopup onClose={() => setTransactionsOpen(false)} initialView="transactions" fullScreen />}
+      {transactionsOpen && <MenuPopup onClose={() => setTransactionsOpen(false)} initialView="transactions" />}
     </>
   );
 }

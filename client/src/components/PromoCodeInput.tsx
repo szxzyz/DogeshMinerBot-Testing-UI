@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
 import { FiExternalLink } from "react-icons/fi";
-import { ChevronRight, CircleHelp, MessageSquare, Ticket } from "lucide-react";
+import { ChevronRight, MessageSquare, Ticket } from "lucide-react";
 import { useAdSession } from "@/hooks/useAdSession";
 import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
 import { showAdgramAd } from "@/lib/showAd";
@@ -15,7 +15,6 @@ export default function PromoCodeInput() {
   const [inlineError, setInlineError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [channelRequired, setChannelRequired] = useState<{ channelLink: string | null; channelName: string } | null>(null);
-  const [helpOpen, setHelpOpen] = useState(false);
   const queryClient = useQueryClient();
   const { data: appConfig } = useQuery<any>({ queryKey: ['/api/config/app'], staleTime: 300000 });
   const supportLink = useSupportLink();
@@ -173,9 +172,6 @@ export default function PromoCodeInput() {
         <button type="button" onClick={handleOpenCodesChat} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: 0, border: 0, background: "transparent", color: "#f3d15b", fontSize: 12, lineHeight: 1.2, fontWeight: 800, cursor: "pointer", textAlign: "left" }}>
           <MessageSquare size={16} strokeWidth={2} aria-hidden="true" />Get codes in our chat<ChevronRight size={16} strokeWidth={2.5} aria-hidden="true" />
         </button>
-        <button type="button" onClick={() => setHelpOpen(true)} aria-label="Promo code help" style={{ width: 28, height: 28, flex: "0 0 28px", display: "grid", placeItems: "center", border: 0, borderRadius: "50%", background: "rgba(255,255,255,0.08)", color: "#fff", cursor: "pointer" }}>
-          <CircleHelp size={16} strokeWidth={2} />
-        </button>
       </div>
 
       <Dialog
@@ -214,19 +210,6 @@ export default function PromoCodeInput() {
               {isLoading ? "Checking membership…" : "Verify & Claim"}
             </button>
           </div>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-        <DialogContent className="sm:max-w-sm border-white/10 bg-[#121317] text-white">
-          <DialogHeader>
-            <DialogTitle>Have a promo code?</DialogTitle>
-            <DialogDescription className="text-white/65">
-              Moderators post new promo codes in our chat. Enter a code above and tap Activate to redeem it.
-            </DialogDescription>
-          </DialogHeader>
-          <button type="button" onClick={handleOpenCodesChat} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-amber-300 text-sm font-bold text-black">
-            <MessageSquare size={16} />Get codes in our chat
-          </button>
         </DialogContent>
       </Dialog>
     </div>

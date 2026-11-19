@@ -1,40 +1,17 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { useLocation } from 'wouter';
-import { ArrowUpFromLine, CircleHelp, Gift, Headset, Plus, Shield } from 'lucide-react';
+import { CircleHelp, Headset, Shield } from 'lucide-react';
 import Layout from '@/components/Layout';
 import MenuPopup from '@/components/GameMenuPopup';
-import DepositPopup from '@/components/DepositPopup';
-import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import { showNotification } from '@/components/AppNotification';
 import { useSupportLink } from '@/hooks/useSupportLink';
 import { useLanguage } from '@/hooks/useLanguage';
 
-type AccountMenuView = 'transactions' | 'faq' | 'legal';
-
-const actionTileBase: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 7,
-  height: 100,
-  padding: '8px 6px',
-  borderRadius: 21,
-  color: '#f8fafc',
-  cursor: 'pointer',
-  boxSizing: 'border-box',
-};
+type AccountMenuView = 'faq' | 'legal';
 
 export default function Account() {
   const [menuView, setMenuView] = useState<AccountMenuView | null>(null);
-  const [depositOpen, setDepositOpen] = useState(false);
-  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const supportLink = useSupportLink();
   const { t } = useLanguage();
-  const [, setLocation] = useLocation();
-  const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
-  const goldBalance = Math.max(0, Math.floor(Number(user?.balance ?? user?.balanceGold ?? 0) || 0));
 
   const openSupport = () => {
     if (!supportLink) {
@@ -55,21 +32,6 @@ export default function Account() {
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-3 bg-black min-h-full pb-[88px]">
-        <section aria-label="Account actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginBottom: 18 }}>
-          <button type="button" onClick={() => setDepositOpen(true)} style={{ ...actionTileBase, border: '1px solid rgba(89,132,255,0.32)', background: 'linear-gradient(145deg, rgba(62,85,173,0.3), rgba(28,31,53,0.78))' }}>
-            <span style={{ display: 'grid', placeItems: 'center', width: 46, height: 46, borderRadius: 15, background: 'rgba(88,117,230,0.38)', color: '#b9c8ff' }}><Plus size={25} strokeWidth={2} /></span>
-            <span style={{ fontSize: 14, fontWeight: 850, lineHeight: 1 }}>Top up</span>
-          </button>
-          <button type="button" onClick={() => setWithdrawOpen(true)} style={{ ...actionTileBase, border: '1px solid rgba(63,193,143,0.33)', background: 'linear-gradient(145deg, rgba(28,111,82,0.31), rgba(22,44,42,0.8))' }}>
-            <span style={{ display: 'grid', placeItems: 'center', width: 46, height: 46, borderRadius: 15, background: 'rgba(42,171,121,0.35)', color: '#83e0b7' }}><ArrowUpFromLine size={24} strokeWidth={2} /></span>
-            <span style={{ fontSize: 14, fontWeight: 850, lineHeight: 1 }}>Withdraw</span>
-          </button>
-          <button type="button" onClick={() => setLocation('/mission')} style={{ ...actionTileBase, border: '1px solid rgba(224,104,164,0.32)', background: 'linear-gradient(145deg, rgba(125,54,95,0.32), rgba(48,30,47,0.8))' }}>
-            <span style={{ display: 'grid', placeItems: 'center', width: 46, height: 46, borderRadius: 15, background: 'rgba(197,92,145,0.3)', color: '#f0b0d0' }}><Gift size={23} strokeWidth={2} /></span>
-            <span style={{ fontSize: 14, fontWeight: 850, lineHeight: 1 }}>Earn</span>
-          </button>
-        </section>
-
         <section aria-label="Account options" style={{ display: 'grid', gap: 8 }}>
           {menuItems.map(({ label, icon, action }) => (
             <button
@@ -86,8 +48,6 @@ export default function Account() {
         </section>
       </main>
 
-      <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
-      <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={goldBalance} />
       {menuView && <MenuPopup key={menuView} onClose={() => setMenuView(null)} initialView={menuView} fullScreen />}
     </Layout>
   );

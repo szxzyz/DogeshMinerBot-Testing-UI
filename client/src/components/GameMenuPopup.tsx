@@ -92,7 +92,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
   const telegramId = user?.telegramId || telegramUser?.id?.toString() || null;
 
   const withdrawals = txData?.withdrawals || [];
-  const transactionsPerPage = 5;
+  const transactionsPerPage = 10;
   const transactionPageCount = Math.max(1, Math.ceil(withdrawals.length / transactionsPerPage));
   const visibleWithdrawals = withdrawals.slice(transactionPage * transactionsPerPage, (transactionPage + 1) * transactionsPerPage);
   React.useEffect(() => {
