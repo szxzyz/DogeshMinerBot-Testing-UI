@@ -165,9 +165,8 @@ export default function DailyCheckinSheet({
 
   return (
     <PopupShell onClose={onClose} maxWidth={390}>
-      <div style={{ position: "relative", margin: "-22px -18px -20px", padding: "15px 14px 16px", borderRadius: 20, border: "1px solid rgba(255,255,255,0.15)", background: "linear-gradient(145deg, rgba(255,255,255,0.13) 0%, rgba(35,38,50,0.94) 34%, rgba(19,21,29,0.96) 100%)", color: "#fff", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -1px 0 rgba(255,255,255,0.04), 0 22px 55px rgba(0,0,0,0.42)", backdropFilter: "blur(24px) saturate(145%)", WebkitBackdropFilter: "blur(24px) saturate(145%)" }}>
-        <div aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: "inherit", pointerEvents: "none", background: "radial-gradient(ellipse at 8% 0%, rgba(255,255,255,0.14), transparent 38%), linear-gradient(110deg, rgba(255,255,255,0.045), transparent 38%, rgba(255,255,255,0.025))" }} />
-        <button type="button" onClick={onClose} aria-label="Close Daily Bonus" style={{ position: "absolute", zIndex: 2, top: 10, right: 10, width: 30, height: 30, display: "grid", placeItems: "center", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 9, background: "rgba(255,255,255,0.055)", color: "rgba(255,255,255,0.68)", backdropFilter: "blur(10px)" }}>
+      <div style={{ position: "relative", margin: "-22px -18px -20px", padding: "15px 14px 16px", borderRadius: 24, border: "1px solid rgba(255,255,255,0.035)", background: "var(--giveaway-card-surface)", color: "#fff", boxShadow: "0 9px 24px rgba(0,0,0,0.23)" }}>
+        <button type="button" onClick={onClose} aria-label="Close Daily Bonus" style={{ position: "absolute", zIndex: 2, top: 10, right: 10, width: 30, height: 30, display: "grid", placeItems: "center", border: 0, borderRadius: 9, background: "transparent", color: "rgba(255,255,255,0.6)" }}>
           <X size={22} />
         </button>
 
