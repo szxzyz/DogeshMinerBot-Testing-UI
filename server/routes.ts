@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage, ADSGRAM_AD_EARNING_DESCRIPTION } from "./storage";
 import { WebSocketServer, WebSocket } from 'ws';
+import { Address, Cell } from '@ton/core';
 import { alias } from "drizzle-orm/pg-core";
 import {
   insertEarningSchema,
@@ -16,6 +17,7 @@ import {
   promoCodeUsage,
   transactions,
   adminSettings,
+  contestSponsorships,
   advertiserTasks,
   taskClicks,
   channelPenaltyCases,
@@ -13754,6 +13756,231 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   };
 
+  // Sponsorship payments are kept separate from user balance deposits. Each
+  // reservation carries a unique on-chain comment so equal-price transfers
+  // cannot be confused with another user's payment.
+  const SPONSOR_DEPOSIT_WALLET = 'UQCW9LwFkPRsLOVsGfl-65t9AJsfPXs8fTpDDEJL_RQhwPvJ';
+  const SPONSOR_RESERVATION_MS = 20 * 60 * 1000;
+  type SponsorContest = 'weekly' | 'referral';
+  const sponsorSettingKeys = (type: SponsorContest) => ({
+    enabled: `${type}_sponsor_enabled`,
+    price: `${type}_sponsor_price_ton`,
+    duration: `${type}_sponsor_duration_days`,
+  });
+  async function readSponsorConfig(type: SponsorContest) {
+    const settings = await db.select().from(adminSettings);
+    const keys = sponsorSettingKeys(type);
+    const setting = (key: string, fallback: string) => settings.find((row) => row.settingKey === key)?.settingValue || fallback;
+    const price = Number(setting(keys.price, '0'));
+    const normalizedPrice = Number.isFinite(price) && price >= 0.000000001 ? Math.min(Math.round(price * 1_000_000_000) / 1_000_000_000, 1000) : 0;
+    const duration = Number.parseInt(setting(keys.duration, '7'), 10);
+    return {
+      enabled: setting(keys.enabled, 'false') === 'true' && normalizedPrice > 0,
+      priceTon: normalizedPrice,
+      durationDays: Math.max(1, Math.min(365, Number.isFinite(duration) ? duration : 7)),
+    };
+  }
+  async function expireSponsorReservations(type?: SponsorContest) {
+    const now = new Date();
+    const typeFilter = type ? [eq(contestSponsorships.contestType, type)] : [];
+    const activeFilters = [eq(contestSponsorships.status, 'active'), lt(contestSponsorships.sponsorExpiresAt, now), ...typeFilter];
+    const pendingFilters = [eq(contestSponsorships.status, 'pending'), lt(contestSponsorships.reservationExpiresAt, now), ...typeFilter];
+    await db.update(contestSponsorships).set({ status: 'expired', updatedAt: now }).where(and(...activeFilters));
+    await db.update(contestSponsorships).set({ status: 'cancelled', updatedAt: now }).where(and(...pendingFilters));
+  }
+  function normalizeTelegramSponsorLink(input: unknown): string | null {
+    if (typeof input !== 'string') return null;
+    let value = input.trim();
+    if (/^(?:www\.)?(?:t\.me|telegram\.me)\//i.test(value)) value = `https://${value}`;
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || !['t.me', 'www.t.me', 'telegram.me', 'www.telegram.me'].includes(url.hostname.toLowerCase())) return null;
+      if (!url.pathname.replace(/^\/+/, '').trim()) return null;
+      return url.toString();
+    } catch {
+      return null;
+    }
+  }
+  function tonAddressKey(value: unknown): string | null {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    try { return Address.parse(value.trim()).toRawString().toLowerCase(); }
+    catch { return value.trim().toLowerCase(); }
+  }
+  function decodeTonComment(body: unknown): string | null {
+    if (typeof body !== 'string' || !body) return null;
+    try {
+      const cell = Cell.fromBoc(Buffer.from(body, 'base64'))[0];
+      if (!cell) return null;
+      const slice = cell.beginParse();
+      if (slice.remainingBits < 32 || slice.loadUint(32) !== 0) return null;
+      return slice.loadStringTail();
+    } catch { return null; }
+  }
+  async function findSponsorPayment(reference: string, amountTon: string, createdAt: Date, reservationExpiresAt: Date) {
+    try {
+      const expectedNano = BigInt(Math.round(Number(amountTon) * 1_000_000_000));
+      const url = `https://toncenter.com/api/v3/transactions?account=${SPONSOR_DEPOSIT_WALLET}&limit=100&sort=desc`;
+      const resp = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+      if (!resp.ok) return null;
+      const data = await resp.json() as any;
+      for (const tx of (Array.isArray(data.transactions) ? data.transactions : [])) {
+        const txTime = Number(tx.now ?? tx.utime ?? 0);
+        if (!txTime || txTime * 1000 < createdAt.getTime() - 120_000 || txTime * 1000 > reservationExpiresAt.getTime() + 120_000) continue;
+        const incoming = tx.in_msg;
+        if (!incoming?.value || !tx.hash) continue;
+        const destination = tonAddressKey(incoming.destination);
+        const expectedDestination = tonAddressKey(SPONSOR_DEPOSIT_WALLET);
+        if (destination && expectedDestination && destination !== expectedDestination) continue;
+        let receivedNano: bigint;
+        try { receivedNano = BigInt(incoming.value); } catch { continue; }
+        if (receivedNano < expectedNano || receivedNano > expectedNano + 1_000_000n) continue;
+        const decoded = incoming.message_content?.decoded ?? incoming.decoded ?? {};
+        const comment = decoded.comment ?? decoded.text ?? decodeTonComment(incoming.message_content?.body ?? incoming.msg_data?.body);
+        if (comment !== `CLOVER_SPONSOR:${reference}`) continue;
+        return { txHash: String(tx.hash), actualNano: receivedNano };
+      }
+      return null;
+    } catch (error) {
+      console.warn('Contest sponsorship on-chain verification failed:', error instanceof Error ? error.message : error);
+      return null;
+    }
+  }
+  async function getPublicSponsorInfo(type: SponsorContest) {
+    await expireSponsorReservations(type);
+    const config = await readSponsorConfig(type);
+    const [slot] = await db.select().from(contestSponsorships)
+      .where(and(eq(contestSponsorships.contestType, type), inArray(contestSponsorships.status, ['pending', 'active'])))
+      .limit(1);
+    const active = slot?.status === 'active' && !!slot.sponsorExpiresAt && slot.sponsorExpiresAt.getTime() > Date.now();
+    return {
+      enabled: config.enabled,
+      priceTon: config.priceTon,
+      durationDays: config.durationDays,
+      slotAvailable: !slot,
+      paymentWalletAddress: SPONSOR_DEPOSIT_WALLET,
+      sponsor: active ? { link: slot.sponsorLink, expiresAt: slot.sponsorExpiresAt, startedAt: slot.createdAt } : null,
+    };
+  }
+
+  app.post('/api/contest-sponsorships', requireAuth, walletMutationRateLimit, async (req: any, res) => {
+    try {
+      const userId = String(req.user.user.id);
+      const type = req.body?.contestType as SponsorContest;
+      if (type !== 'weekly' && type !== 'referral') return res.status(400).json({ error: 'Invalid contest type.' });
+      const sponsorLink = normalizeTelegramSponsorLink(req.body?.link);
+      if (!sponsorLink) return res.status(400).json({ error: 'Enter a valid public Telegram channel or bot link (https://t.me/...).' });
+      await expireSponsorReservations(type);
+      const config = await readSponsorConfig(type);
+      if (!config.enabled || config.priceTon <= 0) return res.status(403).json({ error: 'Sponsorship is not currently available for this contest.' });
+      const [existingSlot] = await db.select({ id: contestSponsorships.id }).from(contestSponsorships)
+        .where(and(eq(contestSponsorships.contestType, type), inArray(contestSponsorships.status, ['pending', 'active'])))
+        .limit(1);
+      if (existingSlot) return res.status(409).json({ error: 'This contest already has a sponsor or a payment in progress.' });
+      const reservationExpiresAt = new Date(Date.now() + SPONSOR_RESERVATION_MS);
+      const amountTon = config.priceTon.toFixed(9).replace(/0+$/, '').replace(/\.$/, '');
+      const [reservation] = await db.insert(contestSponsorships).values({
+        userId, contestType: type, sponsorLink, amountTon, status: 'pending', reservationExpiresAt,
+      }).returning({ id: contestSponsorships.id, amountTon: contestSponsorships.amountTon, reservationExpiresAt: contestSponsorships.reservationExpiresAt });
+      if (!reservation) return res.status(500).json({ error: 'Could not create the sponsorship request.' });
+      res.json({ id: reservation.id, amountTon: reservation.amountTon, paymentWalletAddress: SPONSOR_DEPOSIT_WALLET, reservationExpiresAt: reservation.reservationExpiresAt });
+    } catch (error: any) {
+      if (error?.code === '23505') return res.status(409).json({ error: 'This contest already has a sponsor or a payment in progress.' });
+      console.error('Error creating contest sponsorship:', error);
+      res.status(500).json({ error: 'Failed to create the sponsorship request.' });
+    }
+  });
+
+  app.post('/api/contest-sponsorships/:id/verify', requireAuth, walletMutationRateLimit, async (req: any, res) => {
+    try {
+      const userId = String(req.user.user.id);
+      const [row] = await db.select().from(contestSponsorships).where(eq(contestSponsorships.id, String(req.params.id))).limit(1);
+      if (!row || row.userId !== userId) return res.status(404).json({ error: 'Sponsorship request not found.' });
+      if (row.status === 'active' && row.paymentHash) return res.json({ success: true, sponsorExpiresAt: row.sponsorExpiresAt });
+      if (row.status !== 'pending' || row.reservationExpiresAt.getTime() < Date.now()) return res.status(410).json({ error: 'This payment reservation has expired. Please start again.' });
+      const payment = await findSponsorPayment(row.id, row.amountTon, row.createdAt || new Date(), row.reservationExpiresAt);
+      if (!payment) return res.status(202).json({ success: false, pending: true, message: 'Payment is not visible on-chain yet. We will verify it automatically; please retry shortly.' });
+      const alreadyUsed = await db.select({ id: contestSponsorships.id }).from(contestSponsorships).where(eq(contestSponsorships.paymentHash, payment.txHash)).limit(1);
+      if (alreadyUsed.length) return res.status(409).json({ error: 'This TON transaction has already been used.' });
+      const now = new Date();
+      const sponsorExpiresAt = new Date(now.getTime() + (await readSponsorConfig(row.contestType as SponsorContest)).durationDays * 86_400_000);
+      const [activated] = await db.update(contestSponsorships).set({
+        status: 'active', paymentHash: payment.txHash, sponsorExpiresAt, updatedAt: now,
+      }).where(and(eq(contestSponsorships.id, row.id), eq(contestSponsorships.userId, userId), eq(contestSponsorships.status, 'pending')))
+        .returning({ id: contestSponsorships.id });
+      if (!activated) {
+        const [latest] = await db.select().from(contestSponsorships).where(eq(contestSponsorships.id, row.id)).limit(1);
+        if (latest?.status === 'active' && latest.paymentHash === payment.txHash) return res.json({ success: true, sponsorExpiresAt: latest.sponsorExpiresAt });
+        return res.status(409).json({ error: 'Sponsorship slot changed while payment was being verified.' });
+      }
+      res.json({ success: true, sponsorExpiresAt });
+    } catch (error: any) {
+      if (error?.code === '23505') return res.status(409).json({ error: 'This transaction or sponsor slot has already been claimed.' });
+      console.error('Error verifying contest sponsorship:', error);
+      res.status(500).json({ error: 'Failed to verify sponsorship payment.' });
+    }
+  });
+
+  app.post('/api/contest-sponsorships/:id/cancel', requireAuth, walletMutationRateLimit, async (req: any, res) => {
+    try {
+      const userId = String(req.user.user.id);
+      const [row] = await db.select().from(contestSponsorships).where(eq(contestSponsorships.id, String(req.params.id))).limit(1);
+      if (!row || row.userId !== userId) return res.status(404).json({ error: 'Sponsorship request not found.' });
+      if (row.status !== 'pending') return res.status(409).json({ error: 'This sponsorship can no longer be cancelled.' });
+      const payment = await findSponsorPayment(row.id, row.amountTon, row.createdAt || new Date(), row.reservationExpiresAt);
+      if (payment) return res.status(409).json({ error: 'A payment was detected. Verify the transaction to activate the sponsor link.' });
+      await db.update(contestSponsorships).set({ status: 'cancelled', updatedAt: new Date() })
+        .where(and(eq(contestSponsorships.id, row.id), eq(contestSponsorships.userId, userId), eq(contestSponsorships.status, 'pending')));
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error cancelling contest sponsorship reservation:', error);
+      res.status(500).json({ error: 'Could not cancel the sponsorship reservation.' });
+    }
+  });
+
+  app.get('/api/admin/contest-sponsorships', authenticateAdmin, async (_req: any, res) => {
+    try {
+      await expireSponsorReservations();
+      const rows = await db.select({
+        id: contestSponsorships.id, userId: contestSponsorships.userId, contestType: contestSponsorships.contestType,
+        sponsorLink: contestSponsorships.sponsorLink, amountTon: contestSponsorships.amountTon, status: contestSponsorships.status,
+        paymentHash: contestSponsorships.paymentHash, reservationExpiresAt: contestSponsorships.reservationExpiresAt,
+        sponsorExpiresAt: contestSponsorships.sponsorExpiresAt, createdAt: contestSponsorships.createdAt,
+        username: users.username, firstName: users.firstName,
+      }).from(contestSponsorships).leftJoin(users, eq(contestSponsorships.userId, users.id))
+        .orderBy(desc(contestSponsorships.createdAt)).limit(100);
+      res.json({ sponsors: rows });
+    } catch (error) {
+      console.error('Error listing contest sponsors:', error);
+      res.status(500).json({ error: 'Failed to fetch contest sponsors.' });
+    }
+  });
+
+  app.patch('/api/admin/contest-sponsorships/:id', authenticateAdmin, async (req: any, res) => {
+    try {
+      const [row] = await db.select().from(contestSponsorships).where(eq(contestSponsorships.id, String(req.params.id))).limit(1);
+      if (!row) return res.status(404).json({ error: 'Sponsor record not found.' });
+      const updates: any = { updatedAt: new Date() };
+      if (req.body?.remove === true) updates.status = 'removed';
+      if (req.body?.link !== undefined) {
+        const sponsorLink = normalizeTelegramSponsorLink(req.body.link);
+        if (!sponsorLink) return res.status(400).json({ error: 'Enter a valid public Telegram link.' });
+        updates.sponsorLink = sponsorLink;
+      }
+      if (req.body?.sponsorExpiresAt !== undefined) {
+        const endAt = new Date(req.body.sponsorExpiresAt);
+        if (!Number.isFinite(endAt.getTime())) return res.status(400).json({ error: 'Enter a valid sponsorship end date.' });
+        if (row.status === 'active' && endAt.getTime() <= Date.now()) updates.status = 'expired';
+        else if (row.status === 'expired' && endAt.getTime() > Date.now()) updates.status = 'active';
+        updates.sponsorExpiresAt = endAt;
+      }
+      const [updated] = await db.update(contestSponsorships).set(updates).where(eq(contestSponsorships.id, row.id)).returning();
+      res.json({ success: true, sponsor: updated });
+    } catch (error) {
+      console.error('Error updating contest sponsor:', error);
+      res.status(500).json({ error: 'Failed to update sponsor.' });
+    }
+  });
+
   // ── Leaderboard: Monthly Stars Contest ───────────────────────────────────────
   app.get('/api/leaderboard/weekly', async (req: any, res) => {
     try {
@@ -13770,9 +13997,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const startDate = getSetting('monthly_contest_start_date', '');
       // Both weekly contests use the same fixed rank rewards.
       const prizes = CONTEST_PRIZE_AMOUNTS.map((amount) => `${amount.toLocaleString()} Gold`);
+      const sponsorship = await getPublicSponsorInfo('weekly');
 
       if (!contestEnabled) {
-        return res.json({ leaderboard: [], userRank: null, userStars: 0, contestActive: false, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes });
+        return res.json({ leaderboard: [], userRank: null, userStars: 0, contestActive: false, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
       }
 
       // Get top N users by weeklyStars
@@ -13811,7 +14039,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      res.json({ leaderboard, userRank, userStars, contestActive: true, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes });
+      res.json({ leaderboard, userRank, userStars, contestActive: true, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
     } catch (error) {
       console.error('Error fetching monthly leaderboard:', error);
       res.status(500).json({ error: 'Failed to fetch leaderboard' });
@@ -13833,9 +14061,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const startDate = getSetting('weekly_referral_start_date', '');
       // Both weekly contests use the same fixed rank rewards.
       const prizes = CONTEST_PRIZE_AMOUNTS.map((amount) => `${amount.toLocaleString()} Gold`);
+      const sponsorship = await getPublicSponsorInfo('referral');
 
       if (!contestEnabled) {
-        return res.json({ leaderboard: [], userRank: null, contestActive: false, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes });
+        return res.json({ leaderboard: [], userRank: null, contestActive: false, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
       }
 
       // Only completed/active referrals count toward final contest placement.
@@ -13898,7 +14127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      res.json({ leaderboard, userRank, contestActive: true, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes });
+      res.json({ leaderboard, userRank, contestActive: true, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
     } catch (error) {
       console.error('Error fetching referral leaderboard:', error);
       res.status(500).json({ error: 'Failed to fetch referral leaderboard' });
@@ -13923,6 +14152,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         monthlyContestPrizes: getSetting('monthly_contest_prizes', ''),
         monthlyContestTopUsers: parseInt(getSetting('monthly_contest_top_users', '10')),
         starsPerAd: parseInt(getSetting('stars_per_ad', '1')),
+        weeklySponsorEnabled: getSetting('weekly_sponsor_enabled', 'false') === 'true',
+        weeklySponsorPriceTon: getSetting('weekly_sponsor_price_ton', '0'),
+        weeklySponsorDurationDays: Math.max(1, Math.min(365, parseInt(getSetting('weekly_sponsor_duration_days', '7')) || 7)),
+        referralSponsorEnabled: getSetting('referral_sponsor_enabled', 'false') === 'true',
+        referralSponsorPriceTon: getSetting('referral_sponsor_price_ton', '0'),
+        referralSponsorDurationDays: Math.max(1, Math.min(365, parseInt(getSetting('referral_sponsor_duration_days', '7')) || 7)),
       });
     } catch (error) {
       console.error('Error fetching contest settings:', error);
@@ -13933,6 +14168,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ── Admin: Update contest settings ───────────────────────────────────────────
   app.post('/api/admin/contest-settings', authenticateAdmin, async (req: any, res) => {
     try {
+      const sponsorPrice = (value: unknown) => {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) && parsed >= 0.000000001 ? Math.min(Math.round(parsed * 1_000_000_000) / 1_000_000_000, 1000).toFixed(9).replace(/0+$/, '').replace(/\.$/, '') : '0';
+      };
+      const sponsorDays = (value: unknown) => String(Math.max(1, Math.min(365, Number.parseInt(String(value ?? '7'), 10) || 7)));
       const settings: Record<string, string> = {
         weekly_referral_contest_enabled: req.body.weeklyReferralContestEnabled ? 'true' : 'false',
         weekly_referral_start_date: req.body.weeklyReferralStartDate || '',
@@ -13944,6 +14184,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         monthly_contest_prizes: req.body.monthlyContestPrizes || '',
         monthly_contest_top_users: String(Math.max(1, Math.min(1000, parseInt(req.body.monthlyContestTopUsers) || 10))),
         stars_per_ad: String(req.body.starsPerAd || 1),
+        weekly_sponsor_enabled: req.body.weeklySponsorEnabled ? 'true' : 'false',
+        weekly_sponsor_price_ton: sponsorPrice(req.body.weeklySponsorPriceTon),
+        weekly_sponsor_duration_days: sponsorDays(req.body.weeklySponsorDurationDays),
+        referral_sponsor_enabled: req.body.referralSponsorEnabled ? 'true' : 'false',
+        referral_sponsor_price_ton: sponsorPrice(req.body.referralSponsorPriceTon),
+        referral_sponsor_duration_days: sponsorDays(req.body.referralSponsorDurationDays),
       };
 
       for (const [key, value] of Object.entries(settings)) {

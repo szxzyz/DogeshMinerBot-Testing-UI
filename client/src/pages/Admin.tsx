@@ -4669,12 +4669,24 @@ function ContestSection() {
     monthlyContestPrizes: '',
     monthlyContestTopUsers: 10,
     starsPerAd: 1,
+    weeklySponsorEnabled: false,
+    weeklySponsorPriceTon: '0',
+    weeklySponsorDurationDays: '7',
+    referralSponsorEnabled: false,
+    referralSponsorPriceTon: '0',
+    referralSponsorDurationDays: '7',
   });
 
   const { data, isLoading } = useQuery({
     queryKey: ['/api/admin/contest-settings'],
     queryFn: () => apiRequest('GET', '/api/admin/contest-settings').then(r => r.json()),
     staleTime: 0,
+  });
+  const { data: sponsorData, isLoading: sponsorsLoading } = useQuery<any>({
+    queryKey: ['/api/admin/contest-sponsorships'],
+    queryFn: () => apiRequest('GET', '/api/admin/contest-sponsorships').then(r => r.json()),
+    staleTime: 0,
+    refetchInterval: 30_000,
   });
 
   useEffect(() => {
@@ -4694,6 +4706,12 @@ function ContestSection() {
         monthlyContestPrizes: data.monthlyContestPrizes ?? '',
         monthlyContestTopUsers: monthly,
         starsPerAd: data.starsPerAd ?? 1,
+        weeklySponsorEnabled: data.weeklySponsorEnabled ?? false,
+        weeklySponsorPriceTon: String(data.weeklySponsorPriceTon ?? '0'),
+        weeklySponsorDurationDays: String(data.weeklySponsorDurationDays ?? 7),
+        referralSponsorEnabled: data.referralSponsorEnabled ?? false,
+        referralSponsorPriceTon: String(data.referralSponsorPriceTon ?? '0'),
+        referralSponsorDurationDays: String(data.referralSponsorDurationDays ?? 7),
       });
     }
   }, [data]);
@@ -4718,6 +4736,18 @@ function ContestSection() {
     }
   };
 
+  const updateSponsor = async (id: string, payload: Record<string, unknown>) => {
+    try {
+      await apiRequest('PATCH', `/api/admin/contest-sponsorships/${encodeURIComponent(id)}`, payload);
+      showNotification('Sponsor updated');
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/contest-sponsorships'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/weekly', 'current'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/referral'] });
+    } catch (error: any) {
+      showNotification(error?.error || 'Failed to update sponsor');
+    }
+  };
+
   const resetStars = async () => {
     if (!confirm('Reset ALL users\' weekly stars to 0? This cannot be undone.')) return;
     setResetting(true);
@@ -4730,6 +4760,15 @@ function ContestSection() {
     } finally {
       setResetting(false);
     }
+  };
+
+  const sponsors: any[] = sponsorData?.sponsors || [];
+  const localDateTime = (value: string | Date | null) => {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+    return local.toISOString().slice(0, 16);
   };
 
   if (isLoading) {
@@ -4855,9 +4894,80 @@ function ContestSection() {
         </CardContent>
       </Card>
 
+      {/* Weekly sponsorship pricing and availability */}
+      <Card className="bg-[#121212] border-white/10">
+        <CardHeader className="pb-2 pt-3 px-4">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Handshake size={14} className="text-yellow-300" /> Weekly Contest Sponsorship</CardTitle>
+        </CardHeader>
+        <CardContent className="px-4 pb-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-xs">Allow users to sponsor</Label>
+            <button type="button" aria-label="Toggle Weekly sponsorship" onClick={() => setForm(f => ({ ...f, weeklySponsorEnabled: !f.weeklySponsorEnabled }))} className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.weeklySponsorEnabled ? 'bg-green-500' : 'bg-white/20'}`}>
+              <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${form.weeklySponsorEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div><Label className="text-xs text-muted-foreground">Price (TON)</Label><Input type="number" min="0" step="0.000000001" value={form.weeklySponsorPriceTon} onChange={e => setForm(f => ({ ...f, weeklySponsorPriceTon: e.target.value }))} className="h-8 text-xs mt-1" /></div>
+            <div><Label className="text-xs text-muted-foreground">Duration (days)</Label><Input type="number" min="1" max="365" step="1" value={form.weeklySponsorDurationDays} onChange={e => setForm(f => ({ ...f, weeklySponsorDurationDays: e.target.value }))} className="h-8 text-xs mt-1" /></div>
+          </div>
+          <p className="text-[10px] text-muted-foreground">Price must be greater than 0 TON before the public sponsor button is enabled. Default duration is 7 days.</p>
+        </CardContent>
+      </Card>
+
+      {/* Referral sponsorship pricing and availability */}
+      <Card className="bg-[#121212] border-white/10">
+        <CardHeader className="pb-2 pt-3 px-4">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Handshake size={14} className="text-blue-300" /> Referral Contest Sponsorship</CardTitle>
+        </CardHeader>
+        <CardContent className="px-4 pb-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-xs">Allow users to sponsor</Label>
+            <button type="button" aria-label="Toggle Referral sponsorship" onClick={() => setForm(f => ({ ...f, referralSponsorEnabled: !f.referralSponsorEnabled }))} className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.referralSponsorEnabled ? 'bg-green-500' : 'bg-white/20'}`}>
+              <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${form.referralSponsorEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div><Label className="text-xs text-muted-foreground">Price (TON)</Label><Input type="number" min="0" step="0.000000001" value={form.referralSponsorPriceTon} onChange={e => setForm(f => ({ ...f, referralSponsorPriceTon: e.target.value }))} className="h-8 text-xs mt-1" /></div>
+            <div><Label className="text-xs text-muted-foreground">Duration (days)</Label><Input type="number" min="1" max="365" step="1" value={form.referralSponsorDurationDays} onChange={e => setForm(f => ({ ...f, referralSponsorDurationDays: e.target.value }))} className="h-8 text-xs mt-1" /></div>
+          </div>
+          <p className="text-[10px] text-muted-foreground">This price and duration are independent from the Weekly contest.</p>
+        </CardContent>
+      </Card>
+
       <Button onClick={save} disabled={saving} className="w-full h-9 text-sm font-semibold">
         {saving ? 'Saving...' : '💾 Save Contest Settings'}
       </Button>
+
+      <Card className="bg-[#121212] border-white/10">
+        <CardHeader className="pb-2 pt-3 px-4">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Users size={14} className="text-yellow-300" /> Sponsor Management</CardTitle>
+        </CardHeader>
+        <CardContent className="px-4 pb-4 space-y-2">
+          <p className="text-[10px] text-muted-foreground">Review active and pending sponsors, edit sponsor links or end time, and remove a sponsor. Links go live automatically only after chain verification.</p>
+          {sponsorsLoading ? <div className="text-center py-4 text-xs text-muted-foreground">Loading sponsors…</div>
+            : sponsors.length === 0 ? <div className="text-center py-4 text-xs text-muted-foreground">No sponsorship records yet.</div>
+              : <div className="max-h-[420px] overflow-y-auto space-y-2 pr-1">
+                {sponsors.slice(0, 50).map((sponsor) => (
+                  <div key={sponsor.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white">{sponsor.contestType === 'weekly' ? 'Weekly' : 'Referral'} · {sponsor.firstName || sponsor.username || sponsor.userId?.slice(0, 8)}</div>
+                        <div className="text-[10px] text-muted-foreground mt-0.5">{sponsor.amountTon} TON · {sponsor.createdAt ? new Date(sponsor.createdAt).toLocaleString() : '—'}</div>
+                      </div>
+                      <Badge variant={sponsor.status === 'active' ? 'default' : sponsor.status === 'pending' ? 'secondary' : 'outline'} className="text-[9px] capitalize">{sponsor.status}</Badge>
+                    </div>
+                    <Input defaultValue={sponsor.sponsorLink} aria-label="Sponsor Telegram link" className="h-8 text-[10px]" onBlur={e => { if (e.target.value !== sponsor.sponsorLink) updateSponsor(sponsor.id, { link: e.target.value }); }} />
+                    {(sponsor.status === 'active' || sponsor.status === 'expired') && <div>
+                      <Label className="text-[10px] text-muted-foreground">Sponsor ends</Label>
+                      <Input type="datetime-local" defaultValue={localDateTime(sponsor.sponsorExpiresAt)} className="h-8 text-xs mt-1" onBlur={e => { if (e.target.value) updateSponsor(sponsor.id, { sponsorExpiresAt: new Date(e.target.value).toISOString() }); }} />
+                    </div>}
+                    {sponsor.paymentHash && <div className="text-[9px] text-muted-foreground font-mono break-all">Tx: {sponsor.paymentHash}</div>}
+                    {sponsor.status !== 'removed' && sponsor.status !== 'cancelled' && <Button size="sm" variant="destructive" className="h-7 w-full text-[10px]" onClick={() => updateSponsor(sponsor.id, { remove: true })}>Remove sponsor</Button>}
+                  </div>
+                ))}
+              </div>}
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Award, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import ContestSponsorshipCard, { type ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
 
 interface ReferralEntry {
   userId: string;
@@ -20,6 +21,7 @@ interface ReferralContestData {
   prizes: string[];
   startDate: string | null;
   endDate: string | null;
+  sponsorship?: ContestSponsorInfo;
 }
 
 const SURFACE = 'var(--giveaway-card-surface)';
@@ -146,6 +148,8 @@ export default function ReferralContestSection({ highlighted = false }: { highli
                 ].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
               </div>}
       </section>
+
+      <ContestSponsorshipCard contestType="referral" sponsorship={data?.sponsorship} />
 
       {showPlayerList && <><ReferralPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Referral contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
         {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <ReferralParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}

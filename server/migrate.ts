@@ -311,6 +311,30 @@ export async function ensureDatabaseSchema(): Promise<void> {
       )
     `);
 
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS contest_sponsorships (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        contest_type VARCHAR NOT NULL CHECK (contest_type IN ('weekly', 'referral')),
+        sponsor_link TEXT NOT NULL,
+        amount_ton DECIMAL(20, 9) NOT NULL,
+        status VARCHAR NOT NULL DEFAULT 'pending',
+        payment_hash VARCHAR UNIQUE,
+        reservation_expires_at TIMESTAMP NOT NULL,
+        sponsor_expires_at TIMESTAMP,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      )
+    `);
+    await db.execute(sql`
+      CREATE UNIQUE INDEX IF NOT EXISTS contest_sponsorships_one_open_slot
+      ON contest_sponsorships (contest_type) WHERE status IN ('pending', 'active')
+    `);
+    await db.execute(sql`
+      CREATE INDEX IF NOT EXISTS contest_sponsorships_type_status_idx
+      ON contest_sponsorships (contest_type, status)
+    `);
+
     // Advertiser tasks table — ALL columns included to avoid ALTER TABLE on new DBs
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS advertiser_tasks (

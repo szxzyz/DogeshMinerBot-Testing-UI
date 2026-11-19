@@ -12,6 +12,7 @@ import {
   text,
   serial,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
@@ -296,6 +297,27 @@ export const adminSettings = pgTable("admin_settings", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+// Paid sponsor slots for the Weekly Ad Watch and Referral contests.
+// A pending payment reserves its contest slot briefly; an active sponsorship
+// reserves it until sponsorExpiresAt. Historical rows remain for auditability.
+export const contestSponsorships = pgTable("contest_sponsorships", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  contestType: varchar("contest_type").notNull(), // weekly | referral
+  sponsorLink: text("sponsor_link").notNull(),
+  amountTon: decimal("amount_ton", { precision: 20, scale: 9 }).notNull(),
+  status: varchar("status").notNull().default("pending"), // pending | active | expired | removed | cancelled
+  paymentHash: varchar("payment_hash").unique(),
+  reservationExpiresAt: timestamp("reservation_expires_at").notNull(),
+  sponsorExpiresAt: timestamp("sponsor_expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  uniqueIndex("contest_sponsorships_one_open_slot").on(table.contestType)
+    .where(sql`${table.status} in ('pending', 'active')`),
+  index("contest_sponsorships_type_status_idx").on(table.contestType, table.status),
+]);
 
 // Advertiser tasks table
 // Status values: under_review (pending admin approval), running (active/approved), paused, completed, rejected
