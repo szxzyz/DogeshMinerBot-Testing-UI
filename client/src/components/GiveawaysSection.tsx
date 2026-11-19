@@ -1,4 +1,3 @@
-import { Sparkles, Users } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { TonIcon } from '@/components/TonIcon';
 
@@ -13,11 +12,11 @@ export default function GiveawaysSection() {
     flexDirection: 'column' as const,
     alignItems: 'flex-start',
     width: '100%',
-    minHeight: 250,
+    minHeight: 210,
     minWidth: 0,
     boxSizing: 'border-box' as const,
     overflow: 'hidden',
-    padding: '16px 14px',
+    padding: '16px 14px 8px',
     border: '1px solid rgba(255,255,255,0.035)',
     borderRadius: 24,
     background: SURFACE,
@@ -64,9 +63,6 @@ export default function GiveawaysSection() {
           <span aria-hidden="true" style={{ position: 'relative', zIndex: 1, width: 62, height: 62, marginBottom: 8, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'linear-gradient(145deg,#51c7ff,#0785d0 65%,#0665ac)', border: '4px solid #159fe4', boxShadow: '0 8px 18px rgba(0,0,0,0.32), inset 0 0 0 3px rgba(255,255,255,0.12)' }}>
             <TonIcon size={46} />
           </span>
-          <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: 4, marginBottom: 6, padding: '4px 9px', borderRadius: 999, background: 'rgba(43,111,185,0.2)', color: '#61bdf2', fontSize: 12, lineHeight: 1, fontWeight: 800, whiteSpace: 'nowrap' }}>
-            <Sparkles size={12} aria-hidden="true" />Every week
-          </span>
           <span style={titleStyle}>TON GIVEAWAY</span>
           <span style={subtitleStyle}>
             Up to <b style={{ color: '#f3ca59', fontWeight: 800 }}>10 TON</b> for 10 winners. Get tickets for tasks.
@@ -80,11 +76,8 @@ export default function GiveawaysSection() {
           style={cardStyle}
         >
           <span aria-hidden="true" style={{ position: 'absolute', width: 128, height: 128, right: -35, top: 18, borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,181,54,0.18) 0%, rgba(245,181,54,0.04) 58%, transparent 72%)' }} />
-          <span aria-hidden="true" style={{ position: 'relative', zIndex: 1, width: 62, height: 62, marginBottom: 8, display: 'grid', placeItems: 'center' }}>
-            <img src="/assets/hero-contest-mini.svg" alt="" width={62} height={62} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
-          </span>
-          <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: 4, marginBottom: 6, padding: '4px 9px', borderRadius: 999, background: 'rgba(245,181,54,0.12)', color: '#f4c860', fontSize: 12, lineHeight: 1, fontWeight: 800, whiteSpace: 'nowrap' }}>
-            <Users size={12} aria-hidden="true" />REFERRAL CONTEST
+          <span aria-hidden="true" style={{ position: 'relative', zIndex: 1, width: 88, height: 88, marginBottom: 8, display: 'grid', placeItems: 'center' }}>
+            <img src="/assets/hero-contest-mini.svg" alt="" width={88} height={88} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
           </span>
           <span style={titleStyle}>INVITE &amp; WIN</span>
           <span style={subtitleStyle}>
