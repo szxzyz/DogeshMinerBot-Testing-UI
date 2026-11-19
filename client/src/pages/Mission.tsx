@@ -52,7 +52,7 @@ export default function Mission() {
       <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white">
         <header style={{ marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <h1 style={{ margin: 0, color: '#fff', fontSize: 27, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.025em' }}>TASKS</h1>
+            <h1 style={{ margin: 0, color: '#fff', fontSize: 27, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>TASKS</h1>
             <button
               type="button"
               aria-label="Add Task"

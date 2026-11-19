@@ -24,7 +24,6 @@ import Leaderboard from "@/pages/Leaderboard";
 import CreateTask from "@/pages/CreateTask";
 import Affiliates from "@/pages/Affiliates";
 import Account from "@/pages/Account";
-import Spin from "@/pages/Spin";
 
 // Lazy-load heavy/rare pages only
 const Admin = lazy(() => import("@/pages/Admin"));
@@ -45,7 +44,6 @@ function Router() {
         <Route path="/tasks/create" component={CreateTask} />
         {/* Primary navigation destinations */}
         <Route path="/account" component={Account} />
-        <Route path="/spin" component={Spin} />
         <Route path="/affiliates" component={Affiliates} />
         <Route path="/machine" component={Mission} />
         <Route component={NotFound} />
