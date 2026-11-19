@@ -116,7 +116,7 @@ export default function Account() {
             <div className="min-w-0 flex-1">
               <p className="m-0 mb-2 text-[14px] font-semibold text-white/65">Gold balance</p>
               <div className="flex items-center gap-2 min-w-0">
-                <img src="/assets/gold-icon.png" alt="Gold" className="w-9 h-9 shrink-0 rounded-full object-contain" />
+                <img src="/assets/gem-icon.png" alt="Gold" className="w-9 h-9 shrink-0 rounded-full object-contain" />
                 <span className="min-w-0 truncate text-white font-black leading-none tracking-[-0.05em] tabular-nums" style={{ fontSize: 'clamp(30px, 8vw, 40px)' }}>
                   {goldBalance.toLocaleString()}
                 </span>

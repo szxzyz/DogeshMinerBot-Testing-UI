@@ -79,7 +79,7 @@ function ReferralParticipant({ rank, entry, prize, currentUserId }: {
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 12px 11px' }}>
         <span style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Rank {rankLabel(rank)}</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><img src="/assets/gold-icon.png" alt="Gold" style={{ width: 15, height: 15, objectFit: 'contain' }} /><span style={{ fontSize: 13, fontWeight: 900, color: '#fff' }}>{entry ? prize : '—'}</span></span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><img src="/assets/gem-icon.png" alt="Gold" style={{ width: 15, height: 15, objectFit: 'contain' }} /><span style={{ fontSize: 13, fontWeight: 900, color: '#fff' }}>{entry ? prize : '—'}</span></span>
       </div>
     </article>
   );
@@ -96,7 +96,7 @@ function ReferralPodium({ entriesByRank, prizeAt }: { entriesByRank: Map<number,
         <div style={{ color: isWinner ? '#f5d77a' : 'rgba(255,255,255,0.55)', fontSize: 18 }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</div>
         <div className="angular-contest-avatar" style={{ width: isWinner ? 52 : 44, height: isWinner ? 52 : 44, borderRadius: '50%', overflow: 'hidden', background: 'rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 14, fontWeight: 900 }}>{entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (entry ? name.slice(0, 2).toUpperCase() : '—')}</div>
         <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `${entry.referralCount.toLocaleString()} Referrals` : '—'}</div></div>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#f5d77a' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? <><img src="/assets/gold-icon.png" alt="Gold" style={{ width: 12, height: 12, objectFit: 'contain' }} />{prizeAt(rank)}</> : '—'}</div>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#f5d77a' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? <><img src="/assets/gem-icon.png" alt="Gold" style={{ width: 12, height: 12, objectFit: 'contain' }} />{prizeAt(rank)}</> : '—'}</div>
       </div>;
     })}
   </div>;

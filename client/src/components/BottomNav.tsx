@@ -27,10 +27,12 @@ const FriendsIcon = ({ active, c }: { active: boolean; c: string }) => (
   </svg>
 );
 
-const AccountIcon = ({ active, c }: { active: boolean; c: string }) => (
-  <svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <circle cx="12" cy="7.5" r="3.2" fill={active ? c : "none"} opacity={active ? 0.16 : 1} stroke={c} strokeWidth="1.7" />
-    <path d="M5.1 20c.45-4.05 2.73-6.2 6.9-6.2s6.45 2.15 6.9 6.2" fill={active ? c : "none"} opacity={active ? 0.16 : 1} stroke={c} strokeWidth="1.7" strokeLinecap="round" />
+const GameIcon = ({ active, c }: { active: boolean; c: string }) => (
+  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M7.1 7.2h9.8a3.2 3.2 0 0 1 3.1 2.5l1 5a2.5 2.5 0 0 1-4.2 2.3l-2-1.8H9.2l-2 1.8A2.5 2.5 0 0 1 3 14.7l1-5a3.2 3.2 0 0 1 3.1-2.5Z" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M8 10v4M6 12h4" stroke={c} strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="16" cy="11" r=".9" fill={c} />
+    <circle cx="18" cy="13" r=".9" fill={c} />
   </svg>
 );
 
@@ -53,7 +55,7 @@ const TABS = [
 export default function BottomNav() {
   const [location, setLocation] = useLocation();
   const { t } = useLanguage();
-  const labels = TABS.map((tab) => ({ ...tab, label: tab.id === "home" ? "Home" : tab.id === "mission" ? "Mission" : tab.id === "account" ? "Account" : t(tab.key) }));
+  const labels = TABS.map((tab) => ({ ...tab, label: tab.id === "home" ? "Home" : tab.id === "mission" ? "Mission" : tab.id === "account" ? "Explore" : t(tab.key) }));
 
   return (
     <nav
@@ -115,7 +117,7 @@ export default function BottomNav() {
               {tab.id === "home" ? <HomeIcon active={active} c={color} />
                 : tab.id === "mission" ? <TasksIcon active={active} c={color} />
                 : tab.id === "friends" ? <FriendsIcon active={active} c={color} />
-                : tab.id === "account" ? <AccountIcon active={active} c={color} />
+                : tab.id === "account" ? <GameIcon active={active} c={color} />
                 : null}
             </div>
             <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 700 : 500, letterSpacing: 0, color, lineHeight: 1, whiteSpace: "nowrap" }}>

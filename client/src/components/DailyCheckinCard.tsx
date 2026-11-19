@@ -40,7 +40,7 @@ export default function DailyCheckinCard() {
           <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 5 }}>
             <span style={{ color: "#fff", fontSize: 18, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.035em" }}>DAILY BONUS</span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#f4ce48", fontSize: 18, lineHeight: 1, fontWeight: 950, fontVariantNumeric: "tabular-nums" }}>
-              <img src="/assets/gold-icon.png" alt="" aria-hidden="true" style={{ width: 22, height: 22, objectFit: "contain" }} />{todayReward.toLocaleString()}
+              <img src="/assets/gem-icon.png" alt="" aria-hidden="true" style={{ width: 22, height: 22, objectFit: "contain" }} />{todayReward.toLocaleString()}
             </span>
           </span>
           <span style={{

@@ -38,7 +38,7 @@ export default function EarnGoldSection() {
       <span aria-hidden="true" style={{ position: 'absolute', top: -96, right: -55, width: 235, height: 235, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,152,234,0.17), transparent 70%)' }} />
 
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 9, marginBottom: 18 }}>
-        <img src="/assets/gold-icon.png" alt="Gold" style={{ width: 54, height: 54, objectFit: 'contain', filter: 'drop-shadow(0 7px 8px rgba(0,0,0,0.3))' }} />
+        <img src="/assets/gem-icon.png" alt="Gold" style={{ width: 54, height: 54, objectFit: 'contain', filter: 'drop-shadow(0 7px 8px rgba(0,0,0,0.3))' }} />
         <ArrowRight size={25} strokeWidth={2.5} color="#f3cd43" aria-hidden="true" />
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 20, background: 'rgba(12,13,20,0.44)' }} aria-label="Available exchange options: TON, USDT, stars and Telegram gifts">
           <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(0,152,234,0.2)' }}><TonIcon size={29} /></span>
