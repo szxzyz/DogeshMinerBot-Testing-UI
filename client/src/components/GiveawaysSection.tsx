@@ -1,4 +1,4 @@
-import { Sparkles, Trophy, Users } from 'lucide-react';
+import { Sparkles, Users } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { TonIcon } from '@/components/TonIcon';
 
@@ -80,8 +80,8 @@ export default function GiveawaysSection() {
           style={cardStyle}
         >
           <span aria-hidden="true" style={{ position: 'absolute', width: 128, height: 128, right: -35, top: 18, borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,181,54,0.18) 0%, rgba(245,181,54,0.04) 58%, transparent 72%)' }} />
-          <span aria-hidden="true" style={{ position: 'relative', zIndex: 1, width: 62, height: 62, marginBottom: 8, borderRadius: 20, display: 'grid', placeItems: 'center', background: 'radial-gradient(circle at 50% 35%, rgba(249,190,62,0.24), rgba(249,190,62,0.04) 72%)', color: '#f2b93e', filter: 'drop-shadow(0 5px 14px rgba(238,165,35,0.22))' }}>
-            <Trophy size={56} strokeWidth={1.8} fill="rgba(250,187,55,0.16)" />
+          <span aria-hidden="true" style={{ position: 'relative', zIndex: 1, width: 62, height: 62, marginBottom: 8, display: 'grid', placeItems: 'center' }}>
+            <img src="/assets/hero-contest-mini.svg" alt="" width={62} height={62} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
           </span>
           <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: 4, marginBottom: 6, padding: '4px 9px', borderRadius: 999, background: 'rgba(245,181,54,0.12)', color: '#f4c860', fontSize: 12, lineHeight: 1, fontWeight: 800, whiteSpace: 'nowrap' }}>
             <Users size={12} aria-hidden="true" />REFERRAL CONTEST
