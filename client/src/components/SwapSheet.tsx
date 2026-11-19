@@ -58,7 +58,7 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
             <section style={{ padding: '12px 13px', marginBottom: 10, borderRadius: 21, background: 'linear-gradient(145deg, rgba(255,197,83,0.12), rgba(255,255,255,0.045) 72%)', border }}>
               <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.54)', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>YOU GIVE, COINS</div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, margin: '7px 0 10px' }}>
-                <img src="/assets/gem-icon.png" alt="Gold" style={{ width: 27, height: 27, objectFit: 'contain', flexShrink: 0 }} />
+                <img src="/assets/gold-icon.png" alt="Gold" style={{ width: 27, height: 27, objectFit: 'contain', flexShrink: 0 }} />
                 <input className="exchange-amount-input" aria-label="Gold amount to exchange" inputMode="numeric" type="number" min={0} max={balanceGold} step={1} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Enter coin amount" style={{ width: 'min(70%, 300px)', minWidth: 0, padding: 0, border: 0, outline: 0, background: 'transparent', color: '#fff', fontSize: 'clamp(27px, 8vw, 38px)', fontWeight: 950, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>

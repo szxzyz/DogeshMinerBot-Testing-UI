@@ -40,7 +40,7 @@ export default function BalanceSection() {
           <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '0.02em', marginBottom: 8 }}>Coin balance</div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 42 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
-              <img src="/assets/gem-icon.png" alt="Gold" style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }} />
+              <img src="/assets/gold-icon.png" alt="Gold" style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }} />
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, minWidth: 0 }}>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#f6f7fb', fontSize: 25, fontWeight: 900, lineHeight: 1.12, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums' }}>{goldBalance.toLocaleString()}</span>
                 <span style={{ color: 'rgba(228,231,238,0.55)', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>Gold</span>

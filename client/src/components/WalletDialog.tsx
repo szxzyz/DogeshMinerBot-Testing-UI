@@ -18,11 +18,12 @@ interface WalletDetails {
 interface WalletDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialPaymentType?: 'ton' | 'stars';
 }
 
-export default function WalletDialog({ open, onOpenChange }: WalletDialogProps) {
+export default function WalletDialog({ open, onOpenChange, initialPaymentType = 'ton' }: WalletDialogProps) {
   const queryClient = useQueryClient();
-  const [paymentType, setPaymentType] = useState<'ton' | 'stars'>('ton');
+  const [paymentType, setPaymentType] = useState<'ton' | 'stars'>(initialPaymentType);
   const [tonAddress, setTonAddress] = useState('');
   const [tonComment, setTonComment] = useState('');
   const [telegramUsername, setTelegramUsername] = useState('');
@@ -38,6 +39,10 @@ export default function WalletDialog({ open, onOpenChange }: WalletDialogProps) 
   });
 
   const walletDetails = walletDetailsData?.walletDetails;
+
+  useEffect(() => {
+    if (open) setPaymentType(initialPaymentType);
+  }, [open, initialPaymentType]);
 
   useEffect(() => {
     if (walletDetails) {
@@ -84,10 +89,10 @@ export default function WalletDialog({ open, onOpenChange }: WalletDialogProps) 
         <DialogHeader>
           <DialogTitle className="text-white flex items-center gap-2">
             <img src="/paid-adz-logo.png" alt="Paid Adz TON wallet" className="w-7 h-7 rounded-full object-cover" />
-            Paid Adz Wallet Setup
+            {initialPaymentType === 'stars' ? 'Gifts & Stars Wallet Setup' : 'Paid Adz Wallet Setup'}
           </DialogTitle>
           <DialogDescription className="text-gray-400">
-            Enter your payment details to withdraw earned funds
+            {initialPaymentType === 'stars' ? 'Set your Telegram Stars payout username for gift rewards' : 'Enter your payment details to withdraw earned funds'}
           </DialogDescription>
         </DialogHeader>
 

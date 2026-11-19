@@ -132,7 +132,7 @@ function StatCard({ icon, label, value, iconColor }: {
   return (
     <div className="bg-[#121212] border border-white/10 rounded-xl p-4 hover:border-[#6b21a8]/40 transition-all">
       <div className={`w-9 h-9 rounded-lg bg-[#1a1a1a] flex items-center justify-center mb-3`}>
-        {icon === 'gold' ? <img src="/assets/gem-icon.png" alt="" aria-hidden="true" className="w-6 h-6 object-contain" /> : <i className={`fas fa-${icon} ${iconColor}`}></i>}
+        {icon === 'gold' ? <img src="/assets/gold-icon.png" alt="" aria-hidden="true" className="w-6 h-6 object-contain" /> : <i className={`fas fa-${icon} ${iconColor}`}></i>}
       </div>
       <p className="text-xs uppercase text-gray-500 tracking-wide mb-1">{label}</p>
       <p className="text-xl font-semibold text-white">{value}</p>
@@ -1649,7 +1649,8 @@ function PromoCreatorSection() {
       });
       const result = await response.json();
       if (result.success) {
-        showNotification(`${rewardAmount} ${formData.rewardType} code created`);
+        const rewardTypeLabel = ['GEM', 'GEMS'].includes(String(formData.rewardType).toUpperCase()) ? 'Gold' : formData.rewardType;
+        showNotification(`${rewardAmount} ${rewardTypeLabel} code created`);
         setFormData({ code: '', rewardAmount: '', rewardType: 'GEMS', usageLimit: '', perUserLimit: '1', expiresAt: '' });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/promo-codes"] });
         setActiveTab('manage');
@@ -1758,7 +1759,7 @@ function PromoCreatorSection() {
             </DialogHeader>
             <div className="space-y-3 pt-1">
               <div>
-                <label className="text-xs text-muted-foreground block mb-1">Reward Amount ({editingPromo?.rewardType || 'SWAG'})</label>
+                <label className="text-xs text-muted-foreground block mb-1">Reward Amount ({['GEM', 'GEMS'].includes(String(editingPromo?.rewardType || '').toUpperCase()) ? 'Gold' : editingPromo?.rewardType || 'SWAG'})</label>
                 <Input
                   type="number"
                   value={editForm.rewardAmount}
@@ -1826,7 +1827,8 @@ function PromoCreatorSection() {
           ) : (
             promoCodes.map((promo: any) => {
               const status = getPromoStatus(promo);
-              const rewardDisplay = `${Math.round(parseFloat(promo.rewardAmount)).toLocaleString()} ${promo.rewardType === 'GEMS' ? 'Gold' : promo.rewardType}`;
+              const rewardTypeLabel = ['GEM', 'GEMS'].includes(String(promo.rewardType || '').toUpperCase()) ? 'Gold' : promo.rewardType;
+              const rewardDisplay = `${Math.round(parseFloat(promo.rewardAmount)).toLocaleString()} ${rewardTypeLabel}`;
               const totalDistributed = parseFloat(promo.rewardAmount || '0') * (promo.usageCount || 0);
               return (
                 <div key={promo.id} className="border border-white/10 rounded p-2 hover:bg-white/5">

@@ -1,6 +1,9 @@
 import { createRoot } from "react-dom/client";
-import App from "./App";
+import { Buffer } from "buffer";
 import "./index.css";
+
+const browserGlobal = globalThis as typeof globalThis & { Buffer?: typeof Buffer };
+browserGlobal.Buffer ??= Buffer;
 
 // Telegram environment check — allow if Telegram WebApp SDK is present
 // (initData can be empty on proxy/older clients — don't block on that alone)
@@ -114,7 +117,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }).observe(document.body, { childList: true, subtree: true });
 });
 
-createRoot(document.getElementById("root")!).render(
-  <App />,
-);
+void import("./App")
+  .then(({ default: App }) => {
+    createRoot(document.getElementById("root")!).render(<App />);
+  })
+  .catch((error) => {
+    console.error("App bootstrap failed:", error);
+    const root = document.getElementById("root");
+    if (root) root.textContent = "Unable to load the app. Please reopen it from Telegram.";
+  });
 }
