@@ -35,9 +35,8 @@ export default function BalanceSection() {
 
   return (
     <>
-      <section aria-label="Coin balance" style={{ marginBottom: 0 }}>
-        <div style={{ position: 'relative', width: '100%', boxSizing: 'border-box', overflow: 'hidden', padding: '14px 14px 6px', color: '#f7f7f9', background: balanceCardBackground, borderRadius: 18, boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '0.02em', marginBottom: 8 }}>Coin balance</div>
+      <section aria-label="Gold balance and withdrawal controls" style={{ marginBottom: 0 }}>
+        <div style={{ position: 'relative', width: '100%', boxSizing: 'border-box', overflow: 'hidden', padding: '10px 12px 4px', color: '#f7f7f9', background: balanceCardBackground, borderRadius: 18, boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 42 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
               <img src="/assets/gold.svg" alt="Gold" style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }} />
@@ -50,8 +49,8 @@ export default function BalanceSection() {
               <ArrowUpFromLine size={18} strokeWidth={2.2} aria-hidden="true" />Withdraw
             </button>
           </div>
-          <p style={{ margin: '8px 0 0', color: 'rgba(236,239,246,0.72)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>≈ {tonEquivalent.toFixed(4)} TON</p>
-          <div style={{ height: 1, margin: '12px 0 2px', background: 'rgba(255,255,255,0.08)' }} />
+          <p style={{ margin: '6px 0 0', color: 'rgba(236,239,246,0.72)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>≈ {tonEquivalent.toFixed(4)} TON</p>
+          <div style={{ height: 1, margin: '10px 0 2px', background: 'rgba(255,255,255,0.08)' }} />
           <button type="button" onClick={() => setTransactionsOpen(true)} aria-label="Open transactions" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minHeight: 30, padding: '0 2px', border: 0, background: 'transparent', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 14, fontWeight: 800 }}><Receipt size={18} color="#facc15" />Transactions</span>
             <ChevronRight size={18} color="rgba(255,255,255,0.48)" />

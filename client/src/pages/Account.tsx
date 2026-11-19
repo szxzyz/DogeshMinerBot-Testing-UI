@@ -1,6 +1,7 @@
 import { ChevronRight, Sparkles } from 'lucide-react';
 import { useLocation } from 'wouter';
 import Layout from '@/components/Layout';
+import PromoCodeInput from '@/components/PromoCodeInput';
 
 export default function Account() {
   const [, setLocation] = useLocation();
@@ -40,6 +41,12 @@ export default function Account() {
           </span>
           <ChevronRight size={21} className="relative shrink-0 text-[#edcb68] transition-transform group-hover:translate-x-1" />
         </button>
+        <section className="mt-5" style={{ marginBottom: 14 }} aria-label="Promo code">
+          <h2 style={{ margin: "0 0 12px 4px", color: "#fff", fontSize: 27, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em" }}>
+            PROMO CODE
+          </h2>
+          <PromoCodeInput />
+        </section>
       </main>
     </Layout>
   );
