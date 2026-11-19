@@ -36,7 +36,7 @@ export default function DailyCheckinCard() {
             boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", textAlign: "left", cursor: claimed ? "not-allowed" : "pointer",
           }}
         >
-          <img src="/assets/daily-checkin.png" alt="" aria-hidden="true" style={{ width: 56, height: 56, objectFit: "contain", flexShrink: 0, filter: "drop-shadow(0 5px 8px rgba(0,0,0,0.2))" }} />
+          <img src="/assets/gift.svg" alt="" aria-hidden="true" style={{ width: 56, height: 56, objectFit: "contain", flexShrink: 0, filter: "drop-shadow(0 5px 8px rgba(0,0,0,0.2))" }} />
           <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 5 }}>
             <span style={{ color: "#fff", fontSize: 18, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.035em" }}>DAILY BONUS</span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#f4ce48", fontSize: 18, lineHeight: 1, fontWeight: 950, fontVariantNumeric: "tabular-nums" }}>

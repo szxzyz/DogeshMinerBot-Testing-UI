@@ -171,7 +171,7 @@ export default function DailyCheckinSheet({
         </button>
 
         <div style={{ position: "relative", zIndex: 1, textAlign: "center", padding: "2px 20px 0" }}>
-          <img src="/assets/daily-checkin.png" alt="" aria-hidden="true" draggable={false} style={{ display: "block", width: 66, height: 66, margin: "0 auto 5px", objectFit: "contain", filter: "drop-shadow(0 7px 12px rgba(0,0,0,0.32))" }} />
+          <img src="/assets/gift.svg" alt="" aria-hidden="true" draggable={false} style={{ display: "block", width: 66, height: 66, margin: "0 auto 5px", objectFit: "contain", filter: "drop-shadow(0 7px 12px rgba(0,0,0,0.32))" }} />
           <h2 style={{ margin: 0, color: "#fff", fontSize: 25, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</h2>
           <p style={{ margin: "8px 0 0", color: "rgba(255,255,255,0.72)", fontSize: 12, lineHeight: 1.4 }}>
             Come back every day — the reward grows. Miss a day and the series starts over.
