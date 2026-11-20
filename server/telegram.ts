@@ -1331,18 +1331,20 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
     text += seg;
   };
 
-  addSegment('👋 Welcome to Paid Adz!\n\n', { bold: true });
-  addSegment('💎 Turn your time into ');
-  addSegment('GRAM rewards!', { bold: true });
+  addSegment('🚀', { emojiId: '5429440296867886716' });
+  addSegment(' Ready to turn your free time into USDT? Dive into Ad2Cash now!', { bold: true });
   addSegment('\n\n');
-  addSegment('Earn GRAM by', { bold: true });
-  addSegment(':\n\n');
-  addSegment('🎯 Completing simple Tasks\n');
-  addSegment('📺 Watching Ads\n');
-  addSegment('👥 Inviting Friends\n');
-  addSegment('🏆 Joining exciting Contests\n\n');
-  addSegment('😀 Complete activities, collect GRAM, and keep growing your rewards!\n\n');
-  addSegment('Ready to start? 👇', { bold: true });
+  addSegment('🎯', { emojiId: '5310278924616356636' });
+  addSegment(' How it works: Complete simple tasks like launching apps, subscribing to channels, browsing websites, and watching ads.');
+  addSegment('\n\n');
+  addSegment('🤝', { emojiId: '5253700530152165989' });
+  addSegment(' Invite friends — grab 5% of their earnings as a bonus!');
+  addSegment('\n\n');
+  addSegment('🏦', { emojiId: '6323269716114671126' });
+  addSegment(' Withdraw from $0.05 USDT to your TON wallet.');
+  addSegment('\n\n');
+  addSegment('🔥', { emojiId: '6098039178686109775' });
+  addSegment(" Don't wait — start earning TODAY!", { bold: true });
 
   const botUsername = await getBotUsername();
   // Keep the welcome button available even when a deployment only defines
@@ -1361,11 +1363,11 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
   // Telegram rejects inline buttons whose URL is empty, so only include
   // buttons backed by configured, valid HTTPS links.
   if (/^https?:\/\//i.test(appUrl)) {
-    buttonRows.push([{ text: '💎 Start Earning Gram', url: appUrl }]);
+    buttonRows.push([{ text: 'Start Earnings', icon_custom_emoji_id: '6098159343281121498', url: appUrl }]);
   }
   const discussUpdateRow = [
-    ...( /^https?:\/\//i.test(config.bot.updateUrl) ? [{ text: '🆕 UPDATE', url: config.bot.updateUrl }] : [] ),
-    ...( /^https?:\/\//i.test(config.bot.discussUrl) ? [{ text: '💬 DISCUSS', url: config.bot.discussUrl }] : [] ),
+    ...( /^https?:\/\//i.test(config.bot.updateUrl) ? [{ text: 'Update', icon_custom_emoji_id: '5282843764451195532', url: config.bot.updateUrl }] : [] ),
+    ...( /^https?:\/\//i.test(config.bot.discussUrl) ? [{ text: 'Discuss', icon_custom_emoji_id: '5443038326535759644', url: config.bot.discussUrl }] : [] ),
   ];
   if (discussUpdateRow.length > 0) buttonRows.push(discussUpdateRow);
 
