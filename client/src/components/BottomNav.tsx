@@ -1,4 +1,5 @@
 import { useLocation } from "wouter";
+import { Trophy } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 
 const ACTIVE = "#ffffff";
@@ -27,15 +28,6 @@ const FriendsIcon = ({ active, c }: { active: boolean; c: string }) => (
   </svg>
 );
 
-const GameIcon = ({ active, c }: { active: boolean; c: string }) => (
-  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M7.1 7.2h9.8a3.2 3.2 0 0 1 3.1 2.5l1 5a2.5 2.5 0 0 1-4.2 2.3l-2-1.8H9.2l-2 1.8A2.5 2.5 0 0 1 3 14.7l1-5a3.2 3.2 0 0 1 3.1-2.5Z" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
-    <path d="M8 10v4M6 12h4" stroke={c} strokeWidth="1.6" strokeLinecap="round" />
-    <circle cx="16" cy="11" r=".9" fill={c} />
-    <circle cx="18" cy="13" r=".9" fill={c} />
-  </svg>
-);
-
 export const AdsIcon = ({ active, c }: { active: boolean; c: string }) => (
   <svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <rect x="2.8" y="5" width="16.2" height="14" rx="4" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" />
@@ -49,13 +41,13 @@ const TABS = [
   { id: "home", key: "nav_home", path: "/" },
   { id: "mission", key: "nav_mission", path: "/mission" },
   { id: "friends", key: "nav_friends", path: "/affiliates" },
-  { id: "account", key: "nav_account", path: "/account" },
+  { id: "contest", key: "nav_contest", path: "/leaderboard" },
 ] as const;
 
 export default function BottomNav() {
   const [location, setLocation] = useLocation();
   const { t } = useLanguage();
-  const labels = TABS.map((tab) => ({ ...tab, label: tab.id === "home" ? "Home" : tab.id === "mission" ? "Mission" : tab.id === "account" ? "Explore" : t(tab.key) }));
+  const labels = TABS.map((tab) => ({ ...tab, label: tab.id === "home" ? "Home" : tab.id === "mission" ? "Mission" : tab.id === "contest" ? "Contest" : t(tab.key) }));
 
   return (
     <nav
@@ -75,7 +67,8 @@ export default function BottomNav() {
     >
       {labels.map((tab) => {
         const active = location === tab.path
-          || (tab.id === "mission" && ["/ads", "/game", "/machine"].includes(location));
+          || (tab.id === "mission" && ["/ads", "/game", "/machine"].includes(location))
+          || (tab.id === "contest" && location.startsWith("/leaderboard"));
         const color = active ? ACTIVE : DIM;
 
         return (
@@ -117,7 +110,7 @@ export default function BottomNav() {
               {tab.id === "home" ? <HomeIcon active={active} c={color} />
                 : tab.id === "mission" ? <TasksIcon active={active} c={color} />
                 : tab.id === "friends" ? <FriendsIcon active={active} c={color} />
-                : tab.id === "account" ? <GameIcon active={active} c={color} />
+                : tab.id === "contest" ? <Trophy size={29} strokeWidth={1.8} color={color} aria-hidden="true" />
                 : null}
             </div>
             <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 700 : 500, letterSpacing: 0, color, lineHeight: 1, whiteSpace: "nowrap" }}>

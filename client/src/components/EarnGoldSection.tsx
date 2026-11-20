@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, ArrowRight, Gift, Star } from 'lucide-react';
-import { useLocation } from 'wouter';
 import { TonIcon } from '@/components/TonIcon';
+import GoldExchangePopup from '@/components/GoldExchangePopup';
 import { GEMS_PER_TON } from '@/lib/tonPriceService';
 
 function readBalance(user: any) {
@@ -15,7 +16,7 @@ function readBalance(user: any) {
 }
 
 export default function EarnGoldSection() {
-  const [, setLocation] = useLocation();
+  const [exchangeOpen, setExchangeOpen] = useState(false);
   const { data: user } = useQuery<any>({
     queryKey: ['/api/auth/user'],
     retry: false,
@@ -64,13 +65,14 @@ export default function EarnGoldSection() {
         </div>
         <button
           type="button"
-          onClick={() => setLocation('/account')}
-          aria-label="Exchange. Open Account page"
+          onClick={() => setExchangeOpen(true)}
+          aria-label="Exchange Gold"
           style={{ flexShrink: 0, minWidth: 132, height: 54, padding: '0 13px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, borderRadius: 18, background: '#f4d044', color: '#17171a', fontSize: 16, fontWeight: 950, letterSpacing: '-0.02em', cursor: 'pointer', boxShadow: '0 6px 15px rgba(244,208,68,0.16)' }}
         >
           <ArrowLeftRight size={21} strokeWidth={2.6} aria-hidden="true" />EXCHANGE
         </button>
       </div>
+      <GoldExchangePopup open={exchangeOpen} onClose={() => setExchangeOpen(false)} />
     </section>
   );
 }
