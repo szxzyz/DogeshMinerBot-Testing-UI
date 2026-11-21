@@ -372,9 +372,7 @@ function App() {
     );
   }
 
-  const manifestUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/tonconnect-manifest.json`
-    : 'https://paidadz.xyz/tonconnect-manifest.json';
+  const manifestUrl = `${window.location.origin}/tonconnect-manifest.json`;
 
   // Detect if running inside Telegram Mini App
   const isTelegramEnv = typeof window !== 'undefined' && !!(window as any).Telegram?.WebApp?.initData;

@@ -29,7 +29,7 @@ function FriendCard({ friend }: { friend: ReferralFriend }) {
   const isActive = friend.status === 'active';
   const name = friend.displayName || friend.username || 'Unknown';
   return (
-    <article style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.04)' }}>
+    <article className="angular-page-card" style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.04)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px' }}>
         <div style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, overflow: 'hidden', background: '#2b2b2b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {friend.avatarUrl ? <img src={friend.avatarUrl} alt={name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span style={{ fontSize: 14, fontWeight: 900, color: 'rgba(255,255,255,0.7)' }}>{name.slice(0, 2).toUpperCase()}</span>}
@@ -110,7 +110,7 @@ export default function Affiliates() {
           <p style={{ margin: '7px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 15, lineHeight: 1.25 }}>Invited: {totalFriends.toLocaleString()}</p>
         </header>
 
-        <section aria-label="Your commission" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%', minHeight: 172, boxSizing: 'border-box', overflow: 'hidden', marginBottom: 14, padding: '18px 18px 18px 20px', border: '1px solid rgba(255,255,255,0.035)', borderRadius: 27, background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 10px 26px rgba(0,0,0,0.24)', color: '#fff', textAlign: 'left' }}>
+        <section aria-label="Your commission" className="angular-page-card" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%', minHeight: 172, boxSizing: 'border-box', overflow: 'hidden', marginBottom: 14, padding: '18px 18px 18px 20px', border: '1px solid rgba(255,255,255,0.035)', borderRadius: 27, background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 10px 26px rgba(0,0,0,0.24)', color: '#fff', textAlign: 'left' }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -24, bottom: -65, width: 210, height: 210, borderRadius: '50%', background: 'radial-gradient(circle, rgba(238,104,39,0.2), rgba(238,104,39,0.035) 60%, transparent 72%)' }} />
           <div style={{ position: 'relative', zIndex: 1, flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
             <div style={{ marginBottom: 8, color: '#fff', fontSize: 24, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em' }}>YOUR COMMISSION</div>
@@ -143,7 +143,7 @@ export default function Affiliates() {
               { key: 'active', amount: `+${formatReward(activeRewardGems)}`, label: 'ON ACTIVE', isCommission: false },
               { key: 'commission', amount: `${commissionPercent}%`, label: 'COMMISSION', isCommission: true },
             ] as const).map(({ key, amount, label, isCommission }) => (
-              <div key={key} style={{ minWidth: 0, minHeight: 88, boxSizing: 'border-box', padding: '8px 5px 7px', borderRadius: 18, background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.035)', textAlign: 'center' }}>
+              <div key={key} className="angular-page-card angular-page-card--compact" style={{ minWidth: 0, minHeight: 88, boxSizing: 'border-box', padding: '8px 5px 7px', borderRadius: 18, background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.035)', textAlign: 'center' }}>
                 <div style={{ height: 28, display: 'grid', placeItems: 'center' }}>
                   {isCommission ? <Percent size={22} strokeWidth={2.5} color="#56d5a1" /> : <img src="/assets/gold.svg" alt="Gold" style={{ width: 23, height: 23, objectFit: 'contain' }} />}
                 </div>

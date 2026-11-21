@@ -93,7 +93,7 @@ function TaskCard({
     <div
       onClick={() => onGo(task)}
       style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", cursor: "pointer" }}
-      className="active:scale-[0.98] transition-transform"
+      className="angular-page-card active:scale-[0.98] transition-transform"
     >
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <TaskAvatar link={task.link} isBot={isBot} />

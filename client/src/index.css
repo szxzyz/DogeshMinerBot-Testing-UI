@@ -319,6 +319,23 @@
   );
 }
 
+.angular-page-card {
+  --section-cut: 12px;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    var(--section-cut) 0,
+    100% 0,
+    100% calc(100% - var(--section-cut)),
+    calc(100% - var(--section-cut)) 100%,
+    0 100%,
+    0 var(--section-cut)
+  );
+}
+
+.angular-page-card--compact {
+  --section-cut: 8px;
+}
+
 .friends-page .angular-nested-card {
   --section-cut: 8px;
   border-radius: 0 !important;

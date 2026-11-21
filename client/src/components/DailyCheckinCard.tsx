@@ -29,6 +29,7 @@ export default function DailyCheckinCard() {
           onClick={() => setOpen(true)}
           disabled={claimed}
           aria-label={claimed ? "Daily Bonus completed" : "Open Daily Bonus"}
+          className="angular-page-card"
           style={{
             display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 86,
             boxSizing: "border-box", padding: "12px 13px", border: 0, borderRadius: 20,

@@ -88,8 +88,8 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
       <DialogContent className="sm:max-w-md rounded-[20px] bg-black/95">
         <DialogHeader>
           <DialogTitle className="text-white flex items-center gap-2">
-            <img src="/paid-adz-logo.png" alt="Paid Adz TON wallet" className="w-7 h-7 rounded-full object-cover" />
-            {initialPaymentType === 'stars' ? 'Gifts & Stars Wallet Setup' : 'Paid Adz Wallet Setup'}
+            <img src="/ad2cash-logo.png" alt="Ad2Cash TON wallet" className="w-7 h-7 rounded-full object-cover" />
+            Ad2Cash Wallet Connect
           </DialogTitle>
           <DialogDescription className="text-gray-400">
             {initialPaymentType === 'stars' ? 'Set your Telegram Stars payout username for gift rewards' : 'Enter your payment details to withdraw earned funds'}

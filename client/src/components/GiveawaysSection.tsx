@@ -57,6 +57,7 @@ export default function GiveawaysSection() {
           type="button"
           onClick={() => setLocation('/leaderboard')}
           aria-label="TON Giveaway. Up to 10 TON every week for 10 winners. Get tickets for tasks."
+          className="angular-page-card"
           style={cardStyle}
         >
           <span aria-hidden="true" style={{ position: 'absolute', width: 132, height: 132, right: -34, top: 17, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,152,234,0.22) 0%, rgba(0,152,234,0.05) 55%, transparent 72%)' }} />
@@ -73,6 +74,7 @@ export default function GiveawaysSection() {
           type="button"
           onClick={() => setLocation('/leaderboard?contest=ref')}
           aria-label="Open Referral Contest"
+          className="angular-page-card"
           style={cardStyle}
         >
           <span aria-hidden="true" style={{ position: 'absolute', width: 128, height: 128, right: -35, top: 18, borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,181,54,0.18) 0%, rgba(245,181,54,0.04) 58%, transparent 72%)' }} />

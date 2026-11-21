@@ -9,6 +9,7 @@ export default function AutumnEventCard() {
       type="button"
       onClick={() => showNotification('Autumn Event is coming soon', 'info')}
       aria-label="Autumn Event — Coming Soon"
+      className="angular-page-card"
       style={{
         position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
         width: '100%', minHeight: 172, boxSizing: 'border-box', overflow: 'hidden', marginBottom: 14,
