@@ -124,9 +124,10 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>(({ hideWalletSummary 
             style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, padding: "7px 6px", minWidth: 92, maxWidth: 112, height: 36, boxSizing: "border-box", background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: "none", borderRadius: 10, flexShrink: 0, boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}
           >
             <img src="/assets/gold.svg" alt="" style={{ width: 18, height: 18, objectFit: "contain", flexShrink: 0 }} />
-            <span style={{ flex: "1 1 auto", minWidth: 0, color: "#fff", fontSize: 12, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <span style={{ flex: "1 1 auto", minWidth: 0, color: "#fff", fontSize: 12, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "center" }}>
               {goldBalance.toLocaleString()}
             </span>
+            <span aria-hidden="true" style={{ width: 18, height: 18, flexShrink: 0 }} />
           </div>
         </div>
       </div>

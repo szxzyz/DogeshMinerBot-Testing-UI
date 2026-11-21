@@ -147,6 +147,7 @@ export default function PromoCodeInput() {
       <form onSubmit={(event) => { event.preventDefault(); if (!isDisabled) handleSubmit(); }} style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Ticket size={24} color="rgba(255,255,255,0.7)" strokeWidth={2} style={{ flexShrink: 0 }} />
         <input
+          className="angular-cut-control"
           value={promoCode}
           onChange={e => { setPromoCode(e.target.value.toUpperCase()); setInlineError(null); setChannelRequired(null); }}
           onPaste={() => { setInlineError(null); setChannelRequired(null); }}
@@ -162,7 +163,7 @@ export default function PromoCodeInput() {
           type="submit"
           disabled={isDisabled}
           style={{ width: 76, height: 38, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: isDisabled ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #3d1580, #6b21a8)", color: isDisabled ? "rgba(255,255,255,0.3)" : "#fff", fontSize: 12, fontWeight: 800, letterSpacing: "0.03em", cursor: isDisabled ? "not-allowed" : "pointer", boxShadow: isDisabled ? "none" : "0 2px 12px rgba(61,21,128,0.4)" }}
-          className={isDisabled ? "" : "active:scale-95 transition-transform"}
+          className={`angular-cut-control ${isDisabled ? "" : "active:scale-95 transition-transform"}`}
         >
           {isLoading ? <span style={{ width: 12, height: 12, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.2)", borderTopColor: "#fff", display: "inline-block", animation: "spin 0.7s linear infinite" }} /> : "APPLY"}
         </button>

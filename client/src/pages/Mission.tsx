@@ -57,6 +57,7 @@ export default function Mission() {
               type="button"
               aria-label="Add Task"
               onClick={() => setCreateTaskOpen(true)}
+              className="angular-cut-control"
               style={{ minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexShrink: 0, padding: '0 12px', borderRadius: 12, color: '#fff', background: 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)', border: '1px solid rgba(255,255,255,0.08)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}
             >
               <Plus size={15} strokeWidth={3} aria-hidden="true" />Add Task
@@ -74,6 +75,7 @@ export default function Mission() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(item.id)}
+                className="angular-cut-control"
                 style={{ flex: '0 0 auto', minHeight: 42, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 18, color: active ? '#fff' : 'rgba(255,255,255,0.68)', background: active ? '#353540' : '#1E1E26', border: 'none', fontSize: 13, fontWeight: active ? 750 : 600, whiteSpace: 'nowrap' }}
               >
                 <span>{item.label}</span>

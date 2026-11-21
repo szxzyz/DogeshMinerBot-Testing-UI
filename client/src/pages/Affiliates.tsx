@@ -129,10 +129,10 @@ export default function Affiliates() {
         </section>
 
         <div style={{ display: 'flex', alignItems: 'stretch', gap: 8, marginBottom: 18 }}>
-          <button type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} className="active:scale-[0.99] transition-transform disabled:opacity-50" style={{ flex: 1, height: 52, border: 0, borderRadius: 20, background: '#f0eff6', color: '#171820', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+          <button type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" style={{ flex: 1, height: 52, border: 0, borderRadius: 20, background: '#f0eff6', color: '#171820', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
             <UserRoundPlus size={20} strokeWidth={2.3} /><span style={{ fontSize: 18, fontWeight: 950, letterSpacing: '-0.025em' }}>{isSharing ? 'OPENING…' : 'INVITE A FRIEND'}</span>
           </button>
-          <button type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" className="active:scale-95 transition-transform disabled:opacity-50" style={{ width: 54, height: 52, flexShrink: 0, border: '2px solid rgba(255,255,255,0.55)', borderRadius: 19, background: '#111216', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}><Copy size={20} /></button>
+          <button type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" className="angular-cut-control active:scale-95 transition-transform disabled:opacity-50" style={{ width: 54, height: 52, flexShrink: 0, border: '2px solid rgba(255,255,255,0.55)', borderRadius: 19, background: '#111216', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}><Copy size={20} /></button>
         </div>
 
         <section aria-label="Per-invite rewards" style={{ marginBottom: 18 }}>

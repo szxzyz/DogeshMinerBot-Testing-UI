@@ -19,6 +19,7 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
   const connectedAddress = useTonAddress();
   const [tonConnectUI] = useTonConnectUI();
   const [walletAddress, setWalletAddress] = useState('');
+  const [walletAddressDirty, setWalletAddressDirty] = useState(false);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], enabled: open, retry: false });
   const { data: settings } = useQuery<any>({ queryKey: ['/api/app-settings'], enabled: open, retry: false, staleTime: 60000 });
   const { data: eligibility, isLoading: eligibilityLoading } = useQuery<any>({
@@ -26,10 +27,17 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
   });
 
   useEffect(() => {
-    if (!open) return;
-    setWalletAddress(connectedAddress || user?.payoutWalletAddress || '');
+    if (!open) {
+      setWalletAddressDirty(false);
+      return;
+    }
     setAmountGold('');
-  }, [open, connectedAddress, user?.payoutWalletAddress]);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || walletAddressDirty) return;
+    setWalletAddress(user?.payoutWalletAddress || connectedAddress || '');
+  }, [open, connectedAddress, user?.payoutWalletAddress, walletAddressDirty]);
 
   const savedAddress = user?.payoutWalletAddress || '';
   const minimumGold = Math.max(1, Number(settings?.minimumCashoutGold || 1000));
@@ -40,13 +48,22 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
   const requestedGold = Math.floor(Number(amountGold) || 0);
   const requestedTon = requestedGold / GEMS_PER_TON;
   const netTon = requestedTon * (1 - feePercent / 100);
+  const persistPayoutAddress = async (address: string) => {
+    const response = await apiRequest('PATCH', '/api/wallet/payout', { currency: 'TON', address });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.message || 'Could not save TON wallet address');
+    queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+    return result;
+  };
+  const saveWallet = useMutation({
+    mutationFn: () => persistPayoutAddress(walletAddress.trim()),
+    onSuccess: () => showNotification('TON wallet address saved successfully', 'success'),
+    onError: (error: any) => showNotification(error.message || 'Could not save TON wallet address', 'error'),
+  });
   const withdrawal = useMutation({
     mutationFn: async () => {
       const normalizedAddress = walletAddress.trim();
-      if (normalizedAddress !== savedAddress) {
-        const saved = await apiRequest('PATCH', '/api/wallet/payout', { currency: 'TON', address: normalizedAddress }).then(response => response.json());
-        if (!saved.success) throw new Error(saved.message || 'Could not save TON wallet address');
-      }
+      if (normalizedAddress !== savedAddress) await persistPayoutAddress(normalizedAddress);
       return apiRequest('POST', '/api/payouts', { goldAmount: requestedGold }).then(response => response.json());
     },
     onSuccess: (data) => {
@@ -59,7 +76,9 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
     },
     onError: (error: any) => showNotification(error.message || 'Could not create withdrawal request', 'error'),
   });
-  const canSubmit = !secondaryAccountBlocked && walletAddress.trim().length >= 8 && Number.isFinite(requestedTon) && requestedGold >= minimumGold && requestedGold <= availableGold && !withdrawal.isPending;
+  const normalizedWalletAddress = walletAddress.trim();
+  const canSaveWallet = normalizedWalletAddress.length >= 8 && normalizedWalletAddress.length <= 180 && normalizedWalletAddress !== savedAddress && !saveWallet.isPending && !withdrawal.isPending;
+  const canSubmit = !secondaryAccountBlocked && normalizedWalletAddress.length >= 8 && Number.isFinite(requestedTon) && requestedGold >= minimumGold && requestedGold <= availableGold && !withdrawal.isPending && !saveWallet.isPending;
 
   const fillPercent = (percent: number) => setAmountGold(String(Math.floor(availableGold * percent / 100)));
   const takeFromWallet = async () => {
@@ -88,9 +107,10 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
             {secondaryAccountBlocked && <div role="alert" style={{ padding: '9px 11px', marginBottom: 10, borderRadius: 12, border: '1px solid rgba(248,113,113,0.3)', background: 'rgba(248,113,113,0.1)', color: '#fee2e2', fontSize: 11, lineHeight: 1.4 }}>This is not your active account. Your original account is <b>{user?.primaryAccountName || 'the first account created on this device'}</b>. Withdrawals are disabled here.</div>}
 
             <label htmlFor="withdraw-wallet-address" style={{ display: 'block', margin: '0 4px 6px', color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 750 }}>Wallet address</label>
-            <input id="withdraw-wallet-address" className="withdraw-input" type="text" autoComplete="off" spellCheck={false} value={walletAddress} onChange={event => setWalletAddress(event.target.value)} placeholder="Enter TON wallet address" style={{ width: '100%', height: 40, boxSizing: 'border-box', padding: '0 14px', borderRadius: 18, border, outline: 'none', background: 'rgba(0,0,0,0.22)', color: '#fff', fontSize: 14 }} />
+            <input id="withdraw-wallet-address" className="withdraw-input" type="text" autoComplete="off" spellCheck={false} value={walletAddress} onChange={event => { setWalletAddress(event.target.value); setWalletAddressDirty(true); }} placeholder="Enter TON wallet address" style={{ width: '100%', height: 40, boxSizing: 'border-box', padding: '0 14px', borderRadius: 18, border, outline: 'none', background: 'rgba(0,0,0,0.22)', color: '#fff', fontSize: 14 }} />
+            <button type="button" onClick={() => saveWallet.mutate()} disabled={!canSaveWallet} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, width: '100%', height: 38, margin: '7px 0 4px', border: 0, borderRadius: 12, background: canSaveWallet ? '#20a878' : 'rgba(255,255,255,0.08)', color: canSaveWallet ? '#fff' : 'rgba(255,255,255,0.42)', fontSize: 12, fontWeight: 850, cursor: canSaveWallet ? 'pointer' : 'not-allowed' }}>{saveWallet.isPending ? <Loader2 size={15} style={{ animation: 'withdraw-spin 1s linear infinite' }} /> : normalizedWalletAddress === savedAddress && savedAddress ? 'TON wallet saved' : savedAddress ? 'Save new TON wallet address' : 'Save TON wallet address'}</button>
             <button type="button" onClick={takeFromWallet} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 34, padding: '0 11px', margin: '7px 0 12px', borderRadius: 999, border, background: 'rgba(255,255,255,0.06)', color: '#f5f6fa', fontSize: 12, fontWeight: 800 }}><Wallet size={15} />{connectedAddress ? 'Use connected wallet' : 'Take from my wallet'}</button>
-            {connectedAddress && <button type="button" onClick={() => setWalletAddress(connectedAddress)} style={{ display: 'block', margin: '-8px 0 12px 4px', padding: 0, border: 0, background: 'transparent', color: '#64c5ff', fontSize: 11, fontWeight: 700 }}>Use connected address: {connectedAddress.slice(0, 8)}…{connectedAddress.slice(-6)}</button>}
+            {connectedAddress && <button type="button" onClick={() => { setWalletAddress(connectedAddress); setWalletAddressDirty(true); }} style={{ display: 'block', margin: '-8px 0 12px 4px', padding: 0, border: 0, background: 'transparent', color: '#64c5ff', fontSize: 11, fontWeight: 700 }}>Use connected address: {connectedAddress.slice(0, 8)}…{connectedAddress.slice(-6)}</button>}
 
             <label htmlFor="withdraw-amount-gold" style={{ display: 'block', margin: '0 4px 6px', color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 750 }}>Amount, coins</label>
             <input id="withdraw-amount-gold" className="withdraw-input" type="number" inputMode="numeric" min={minimumGold} max={availableGold} step="1" value={amountGold} onChange={event => setAmountGold(event.target.value.replace(/[^0-9]/g, ''))} placeholder="Enter coin amount" style={{ width: '100%', height: 40, boxSizing: 'border-box', padding: '0 14px', borderRadius: 18, border, outline: 'none', background: 'rgba(0,0,0,0.22)', color: '#fff', fontSize: 14, fontVariantNumeric: 'tabular-nums' }} />

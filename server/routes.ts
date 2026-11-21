@@ -12659,8 +12659,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null) ||
                     'https://vuuug.onrender.com';
 
-      const shareImageUrl = `${appUrl}/images/paid-adz-invite-banner.png?v=paidadz`;
-      const shareCaption = '🚀 Join Paid Adz and earn GRAM by watching ads! Sign up with my referral link 👇';
+      const shareImageUrl = `${appUrl}/images/ad2cash-invite-banner.jpg?v=ad2cash`;
+      const shareCaption = '🚀 Ad2Cash - Earn USD right in telegram!\n\n✅ Earn USDT by Complete simple task & watching ads!\n\n👇🏻Sign up with my referral link!';
       const webAppUrl = referralLink;
 
       console.log(`📤 Preparing share message for user ${userId}`);
@@ -12676,7 +12676,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: `share_${user.referralCode}_${Date.now()}`,
         photo_url: shareImageUrl,
         thumbnail_url: shareImageUrl,
-        title: 'Join Paid Adz and earn GRAM!',
+        title: 'Ad2Cash - Earn USD in Telegram',
         description: shareCaption,
         caption: shareCaption,
         parse_mode: 'HTML',

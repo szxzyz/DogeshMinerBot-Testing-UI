@@ -324,7 +324,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <div style={{
+                  <div className="angular-cut-control" style={{
                     width: 44, height: 44, borderRadius: 15, flexShrink: 0,
                     overflow: "hidden", background: `${card.accentColor}18`,
                     display: "flex", alignItems: "center", justifyContent: "center",
@@ -353,6 +353,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       handleStartEarning(card.id);
                     }}
                     disabled={isLoading || limitReached || !isProviderConfigured(card.adType)}
+                    className="angular-cut-control"
                     style={{
                       height: 36, boxSizing: "border-box", padding: "0 8px", borderRadius: 20, minWidth: isProviderConfigured(card.adType) ? 74 : 92,
                       fontSize: 11, fontWeight: 850, border: "none", cursor: "pointer",

@@ -49,7 +49,7 @@ function TaskAvatar({ link, isBot }: { link: string | null; isBot: boolean }) {
   const src = link ? `/api/advertiser-tasks/avatar?link=${encodeURIComponent(link)}` : "";
 
   return (
-    <div style={{
+    <div className="angular-cut-control" style={{
       width: 44, height: 44, borderRadius: 15, flexShrink: 0,
       overflow: "hidden", background: "rgba(37,99,235,0.12)",
       display: "flex", alignItems: "center", justifyContent: "center",
@@ -115,6 +115,7 @@ function TaskCard({
             else if (!directPending) onGo(task);
           }}
           disabled={limitReached || directPending}
+          className="angular-cut-control"
           style={{
             height: 36, boxSizing: "border-box", padding: "0 10px", borderRadius: 20, minWidth: 74,
             fontSize: 12, fontWeight: 850, border: "none", cursor: limitReached || directPending ? "default" : "pointer",
