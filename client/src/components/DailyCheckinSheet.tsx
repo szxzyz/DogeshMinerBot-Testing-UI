@@ -165,8 +165,8 @@ export default function DailyCheckinSheet({
 
   return (
     <PopupShell onClose={onClose} maxWidth={390}>
-      <div style={{ position: "relative", margin: "-22px -18px -20px", padding: "15px 14px 16px", borderRadius: 24, border: "1px solid rgba(255,255,255,0.035)", background: "var(--giveaway-card-surface)", color: "#fff", boxShadow: "0 9px 24px rgba(0,0,0,0.23)" }}>
-        <button type="button" onClick={onClose} aria-label="Close Daily Bonus" style={{ position: "absolute", zIndex: 2, top: 10, right: 10, width: 30, height: 30, display: "grid", placeItems: "center", border: 0, borderRadius: 9, background: "transparent", color: "rgba(255,255,255,0.6)" }}>
+      <div className="angular-page-card" style={{ position: "relative", margin: "-22px -18px -20px", padding: "15px 14px 16px", borderRadius: 24, border: "1px solid rgba(255,255,255,0.035)", background: "var(--giveaway-card-surface)", color: "#fff", boxShadow: "0 9px 24px rgba(0,0,0,0.23)" }}>
+        <button type="button" onClick={onClose} aria-label="Close Daily Bonus" className="angular-cut-control" style={{ position: "absolute", zIndex: 2, top: 10, right: 10, width: 30, height: 30, display: "grid", placeItems: "center", border: 0, borderRadius: 9, background: "transparent", color: "rgba(255,255,255,0.6)" }}>
           <X size={22} />
         </button>
 
@@ -231,7 +231,7 @@ export default function DailyCheckinSheet({
               cursor: isPending || alreadyClaimedToday ? "not-allowed" : "pointer",
               boxShadow: alreadyClaimedToday ? "none" : "0 4px 12px rgba(244,208,68,0.14)",
             }}
-            className="active:scale-[0.98] transition-transform"
+            className="angular-cut-control active:scale-[0.98] transition-transform"
           >
             {isPending ? (
               <span style={{ width: 15, height: 15, borderRadius: "50%", border: "2px solid rgba(23,23,26,0.25)", borderTopColor: "#17171a", animation: "spin-hdc 0.7s linear infinite" }} />
@@ -244,8 +244,7 @@ export default function DailyCheckinSheet({
           <button
             type="button"
             onClick={onClose}
-            style={{ width: "100%", height: 42, boxSizing: "border-box", border: "1px solid rgba(255,255,255,0.32)", borderRadius: 12, background: "transparent", color: "#fff", fontSize: 13, fontWeight: 850, letterSpacing: "0.02em" }}
-            className="active:scale-[0.98] transition-transform"
+            className="angular-cut-control active:scale-[0.98] transition-transform" style={{ width: "100%", height: 42, boxSizing: "border-box", border: "1px solid rgba(255,255,255,0.32)", borderRadius: 12, background: "transparent", color: "#fff", fontSize: 13, fontWeight: 850, letterSpacing: "0.02em" }}
           >
             LATER
           </button>

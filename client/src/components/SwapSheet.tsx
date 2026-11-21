@@ -47,6 +47,7 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
             aria-labelledby="exchange-heading"
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 320 }}
+            className="angular-page-card"
             style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 1401, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1b1e27', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }}
           >
             <div style={{ width: 42, height: 4, borderRadius: 8, background: 'rgba(255,255,255,0.22)', margin: '10px auto 14px' }} />
@@ -65,7 +66,7 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
                 {[...goldAmountPresets, Math.floor(balanceGold)].map((preset, index) => {
                   const label = index === 3 ? 'All' : `${preset / 1000}K`.replace('1000K', '1M');
                   const selected = preset > 0 && amount === preset;
-                  return <button key={`${index}-${preset}`} type="button" onClick={() => setInput(String(preset))} style={{ height: 40, padding: '0 4px', borderRadius: 12, border: selected ? '1px solid #f0bf4c' : border, background: selected ? 'rgba(240,191,76,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#f4c85d' : '#fff', fontSize: 12, fontWeight: 850 }}>{label}</button>;
+                  return <button className="angular-cut-control" key={`${index}-${preset}`} type="button" onClick={() => setInput(String(preset))} style={{ height: 40, padding: '0 4px', borderRadius: 12, border: selected ? '1px solid #f0bf4c' : border, background: selected ? 'rgba(240,191,76,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#f4c85d' : '#fff', fontSize: 12, fontWeight: 850 }}>{label}</button>;
                 })}
               </div>
               <div style={{ height: 1, margin: '12px 0 9px', borderTop: '1px dashed rgba(255,255,255,0.15)' }} />
@@ -83,11 +84,11 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Daily limit</span><b>{exchangesRemaining} of 10 left</b></div>
             </section>
 
-            <button type="button" disabled={!canExchange} onClick={() => onSwap('TON', amount)} style={{ width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canExchange ? '#fff' : 'rgba(255,255,255,0.18)', color: canExchange ? '#15161b' : 'rgba(255,255,255,0.4)', fontSize: 16, fontWeight: 950, cursor: canExchange ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <button className="angular-cut-control" type="button" disabled={!canExchange} onClick={() => onSwap('TON', amount)} style={{ width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canExchange ? '#fff' : 'rgba(255,255,255,0.18)', color: canExchange ? '#15161b' : 'rgba(255,255,255,0.4)', fontSize: 16, fontWeight: 950, cursor: canExchange ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               {isPending && <Loader2 size={19} style={{ animation: 'spin 1s linear infinite' }} />}
               {exchangesRemaining <= 0 ? 'Daily limit reached' : 'Exchange'}
             </button>
-            <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 16, fontWeight: 850 }}>Close</button>
+            <button className="angular-cut-control" type="button" onClick={onClose} style={{ width: '100%', height: 50, border: border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 16, fontWeight: 850 }}>Close</button>
             <style>{`@keyframes spin { to { transform: rotate(360deg) } } .exchange-amount-input::placeholder{color:#6ee7b7 !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
           </motion.div>
         </>

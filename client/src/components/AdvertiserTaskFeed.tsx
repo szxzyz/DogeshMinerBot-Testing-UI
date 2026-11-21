@@ -101,9 +101,6 @@ function TaskCard({
           <p className="text-white font-bold" style={{ fontSize: 15, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {task.title}
           </p>
-          <p style={{ fontSize: 11, color: "rgba(255,255,255,0.48)", lineHeight: 1.3, marginTop: 3 }}>
-            Sponsored task
-          </p>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1, marginTop: 5 }}>
             <img src="/assets/gold.svg" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{reward.toLocaleString()}
           </span>

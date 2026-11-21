@@ -29,7 +29,7 @@ export default function DailyCheckinCard() {
           onClick={() => setOpen(true)}
           disabled={claimed}
           aria-label={claimed ? "Daily Bonus completed" : "Open Daily Bonus"}
-          className="angular-page-card"
+          className="angular-page-card active:scale-[0.99] transition-transform"
           style={{
             display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 86,
             boxSizing: "border-box", padding: "12px 13px", border: 0, borderRadius: 20,
@@ -44,7 +44,7 @@ export default function DailyCheckinCard() {
               <img src="/assets/gold.svg" alt="" aria-hidden="true" style={{ width: 22, height: 22, objectFit: "contain" }} />{todayReward.toLocaleString()}
             </span>
           </span>
-          <span style={{
+          <span className="angular-cut-control" style={{
             background: claimed ? "rgba(255,255,255,0.08)" : "#f4d044",
             color: claimed ? "rgba(255,255,255,0.35)" : "#17171a",
             border: "none", width: 72, height: 42, borderRadius: 13, padding: 0, fontSize: 14, fontWeight: 950,
