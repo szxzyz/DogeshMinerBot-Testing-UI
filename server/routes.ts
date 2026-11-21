@@ -884,90 +884,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Mandatory app access verification. When configured, users must join the
-  // official channel, community group, and payout-proof channel.
-
-  // Telegram can briefly omit initData while a Mini App is being restored after
-  // the user returns from a channel/group. Reuse the already-authenticated
-  // session in that case, while retaining initData authentication for fresh
-  // launches.
-  const authenticateTelegramOrSession = (req: any, res: any, next: any) => {
-    if (req.session?.user?.user) {
-      req.user = req.session.user;
-      return next();
-    }
-    return authenticateTelegram(req, res, next);
-  };
-
-  app.get('/api/telegram/join-status', authenticateTelegramOrSession, async (req: any, res) => {
+  // App access no longer requires membership in configured Telegram channels/groups.
+  app.get('/api/telegram/join-status', (_req: any, res) => {
     res.set('Cache-Control', 'no-store');
-    const required = process.env.REQUIRE_CHANNEL_JOIN !== 'false';
-    const configuredResources = [
-      { key: 'channel' as const, title: config.telegram.channelName || 'Official Channel', link: config.telegram.channelUrl, id: config.telegram.channelId },
-      { key: 'group' as const, title: config.telegram.groupName || 'Community group', link: config.telegram.groupUrl, id: config.telegram.groupId },
-    ].map((resource) => {
-      // Some deployments configure only TELEGRAM_*_LINK. Convert public t.me
-      // links into a Telegram username so membership verification still works.
-      // Numeric IDs remain preferred, especially for private groups/channels.
-      let id = resource.id?.trim() || '';
-      if (!id && resource.link?.trim()) {
-        const match = resource.link.trim().match(/^https?:\/\/t\.me\/([^/?#]+)/i);
-        if (match && !match[1].startsWith('+') && !match[1].startsWith('joinchat')) {
-          id = `@${match[1].replace(/^@/, '')}`;
-        }
-      }
-      return { ...resource, id };
-    }).filter((resource) => Boolean(resource.id || resource.link?.trim()));
-
-    // A missing optional resource must not be reported as "not joined" forever.
-    // Only resources with a Telegram chat ID can be checked by getChatMember.
-    if (!required || configuredResources.length === 0) {
-      return res.json({
-        required: false,
-        verified: true,
-        resources: configuredResources.map(({ key, title, link }) => ({ key, title, link, joined: true })),
-      });
-    }
-
-    try {
-      // authenticateTelegram can populate either the verified Telegram payload or
-      // the database user, depending on whether the request used initData or a
-      // previously-created session. Support both shapes so launch-time checks do
-      // not depend on one authentication path.
-      const telegramId = Number(
-        req.user?.telegramUser?.id ||
-        req.user?.user?.telegram_id ||
-        req.session?.user?.telegramUser?.id ||
-        req.session?.user?.user?.telegram_id,
-      );
-      const botToken = config.bot.token || process.env.TELEGRAM_BOT_TOKEN;
-      if (!Number.isFinite(telegramId) || !botToken) {
-        return res.json({
-          required: true,
-          verified: false,
-          resources: configuredResources.map(({ key, title, link }) => ({ key, title, link, joined: false })),
-        });
-      }
-
-      const results = await Promise.all(configuredResources.map(async (resource) => {
-        // Private invite links cannot be resolved to a chat ID from the URL.
-        // Keep them visible in the gate, but report them as unverified until a
-        // numeric TELEGRAM_*_ID is configured for server-side verification.
-        const joined = resource.id
-          ? await verifyChannelMembership(telegramId, resource.id, botToken)
-          : false;
-        return { key: resource.key, title: resource.title, link: resource.link, joined };
-      }));
-
-      return res.json({ required: true, verified: results.every((resource) => resource.joined), resources: results });
-    } catch (error) {
-      console.error('Error checking mandatory Telegram resources:', error);
-      return res.json({
-        required: true,
-        verified: false,
-        resources: configuredResources.map(({ key, title, link }) => ({ key, title, link, joined: false })),
-      });
-    }
+    res.json({ required: false, verified: true, resources: [] });
   });
 
   // Secure check-membership endpoint for initial app load
