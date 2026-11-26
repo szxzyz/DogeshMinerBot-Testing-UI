@@ -12,15 +12,13 @@ import SeasonEndOverlay from "@/components/SeasonEndOverlay";
 import { SeasonEndContext } from "@/lib/SeasonEndContext";
 import { useAdmin } from "@/hooks/useAdmin";
 import BottomNav from "@/components/BottomNav";
-import DailyCheckinAutoPrompt from "@/components/DailyCheckinAutoPrompt";
 
 import { LanguageProvider } from "@/hooks/useLanguage";
-import Home from "@/pages/Home";
 
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
+import Home from "@/pages/Home";
 import Mission from "@/pages/Mission";
-import Leaderboard from "@/pages/Leaderboard";
-import CreateTask from "@/pages/CreateTask";
+import Ad2Cash from "@/pages/Ad2Cash";
 import Affiliates from "@/pages/Affiliates";
 
 // Lazy-load heavy/rare pages only
@@ -34,19 +32,28 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/mission" component={Mission} />
-        <Route path="/ads" component={Mission} />
-        <Route path="/game" component={Mission} />
+        <Route path="/ad2cash" component={Ad2Cash} />
+        <Route path="/ads" component={LegacyTaskRedirect} />
+        <Route path="/game" component={LegacyTaskRedirect} />
         <Route path="/admin" component={Admin} />
         <Route path="/admin/country-controls" component={CountryControls} />
-        <Route path="/leaderboard" component={Leaderboard} />
-        <Route path="/tasks/create" component={CreateTask} />
         {/* Primary navigation destinations */}
         <Route path="/affiliates" component={Affiliates} />
-        <Route path="/machine" component={Mission} />
+        <Route path="/machine" component={LegacyTaskRedirect} />
         <Route component={NotFound} />
       </Switch>
     </Suspense>
   );
+}
+
+function LegacyTaskRedirect() {
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    setLocation("/");
+  }, [setLocation]);
+
+  return null;
 }
 
 function DeepLinkRedirector() {
@@ -56,7 +63,7 @@ function DeepLinkRedirector() {
     if (!param) return;
     if (param === "page_withdraw") {
       localStorage.removeItem("tg_start_param");
-      setLocation("/ads");
+      setLocation("/");
     } else if (param === "page_referral") {
       localStorage.removeItem("tg_start_param");
       setLocation("/affiliates");
@@ -73,8 +80,6 @@ function AppContent() {
   const [seasonLockActive, setSeasonLockActive] = useState(false);
   const { isAdmin } = useAdmin();
   const adsgramOpenShown = useRef(false);
-  const [dailyBonusPromptOpen, setDailyBonusPromptOpen] = useState(false);
-  const [dailyBonusStatusReady, setDailyBonusStatusReady] = useState(false);
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
 
   // Keep the environment-configured AdsGram startup placement available for
@@ -85,7 +90,7 @@ function AppContent() {
   });
 
   useEffect(() => {
-    if (isDevMode || adsgramOpenShown.current || dailyBonusPromptOpen || !dailyBonusStatusReady) return;
+    if (isDevMode || adsgramOpenShown.current) return;
     const blockId = appConfig?.adsgramPopupBlockId || import.meta.env.VITE_ADSGRAM_POPUP_BLOCK_ID || '';
     if (!blockId) return;
 
@@ -96,7 +101,7 @@ function AppContent() {
       }
     }, 3000);
     return () => clearTimeout(t);
-  }, [isDevMode, appConfig?.adsgramPopupBlockId, dailyBonusPromptOpen, dailyBonusStatusReady]);
+  }, [isDevMode, appConfig?.adsgramPopupBlockId]);
 
   // Use React Query so app-settings is deduplicated with every other component
   // fetching the same key, and the 10 s interval is replaced by a 30 s refetch
@@ -132,11 +137,6 @@ function AppContent() {
       <AppNotification />
       <DeepLinkRedirector />
       {shouldShowSeasonEnd && <SeasonEndOverlay onClose={handleCloseSeasonEnd} isLocked={seasonLockActive} />}
-      <DailyCheckinAutoPrompt
-        adsgramBlockId={appConfig?.adsgramCheckinBlockId || ''}
-        onOpenChange={setDailyBonusPromptOpen}
-        onStatusReady={() => setDailyBonusStatusReady(true)}
-      />
       <Router />
     </SeasonEndContext.Provider>
   );

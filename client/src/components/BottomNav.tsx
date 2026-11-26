@@ -1,124 +1,44 @@
 import { useLocation } from "wouter";
-import { Trophy } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 
 const ACTIVE = "#ffffff";
-const DIM = "rgba(255,255,255,0.38)";
+const DIM = "rgba(255,255,255,0.48)";
 
-const HomeIcon = ({ active, c }: { active: boolean; c: string }) => (
-  <svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="m3.5 10.8 8.5-7 8.5 7v9.4a1 1 0 0 1-1 1h-5.1v-5.6h-4.8v5.6H4.5a1 1 0 0 1-1-1v-9.4Z" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
-    <path d="m12 7.2.7 1.5 1.7.3-1.2 1.1.3 1.6-1.5-.8-1.5.8.3-1.6-1.2-1.1 1.7-.3L12 7.2Z" fill={c} stroke={c} strokeWidth="0.7" strokeLinejoin="round" />
-  </svg>
-);
+type TabKind = "mission" | "cash" | "friends";
 
-const TasksIcon = ({ active, c }: { active: boolean; c: string }) => (
-  <svg width="29" height="29" viewBox="0 0 24 24" fill="none">
-    <rect x="3" y="4" width="18" height="16" rx="3" fill={active ? c : "none"} opacity={active ? 0.15 : 1} stroke={c} strokeWidth="1.8" />
-    <path d="M8 9h8M8 13h5M8 17h3" stroke={c} strokeWidth="1.8" strokeLinecap="round" />
-  </svg>
-);
+function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; color: string }) {
+  if (kind === "mission") {
+    return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill={active ? color : "none"} opacity={active ? 0.15 : 1} stroke={color} strokeWidth="1.8"/><path d="M8 9h8M8 13h5M8 17h3" stroke={color} strokeWidth="1.8" strokeLinecap="round"/></svg>;
+  }
+  if (kind === "friends") {
+    return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2 14.1 8l5.2.55-3.9 3.5 1.1 5.1L12 14.5l-4.5 2.65 1.1-5.1-3.9-3.5L9.9 8 12 3.2Z" fill={active ? color : "none"} opacity={active ? 0.16 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M4 19.5c1.1-1.5 2.6-2.25 4.5-2.25M20 19.5c-1.1-1.5-2.6-2.25-4.5-2.25" stroke={color} strokeWidth="1.7" strokeLinecap="round"/><circle cx="4" cy="19.5" r="1.2" fill={color}/><circle cx="20" cy="19.5" r="1.2" fill={color}/></svg>;
+  }
+  return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.8" y="5" width="16.2" height="14" rx="4" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7"/><path d="M9.2 9.1 14 12l-4.8 2.9V9.1Z" fill={color} stroke={color} strokeWidth="1.1" strokeLinejoin="round"/><path d="m19 9 2.2-1.5v9L19 15" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
 
-const FriendsIcon = ({ active, c }: { active: boolean; c: string }) => (
-  <svg width="29" height="29" viewBox="0 0 24 24" fill="none">
-    <path d="M12 3.2 14.1 8l5.2.55-3.9 3.5 1.1 5.1L12 14.5l-4.5 2.65 1.1-5.1-3.9-3.5L9.9 8 12 3.2Z" fill={active ? c : "none"} opacity={active ? 0.16 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
-    <path d="M4 19.5c1.1-1.5 2.6-2.25 4.5-2.25M20 19.5c-1.1-1.5-2.6-2.25-4.5-2.25" stroke={c} strokeWidth="1.7" strokeLinecap="round" />
-    <circle cx="4" cy="19.5" r="1.2" fill={c} />
-    <circle cx="20" cy="19.5" r="1.2" fill={c} />
-  </svg>
-);
+const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
+  { id: "mission", label: "Earnings", path: "/", kind: "mission" },
+  { id: "cash", label: "Surfing", path: "/mission", kind: "cash" },
+  { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
+];
 
-export const AdsIcon = ({ active, c }: { active: boolean; c: string }) => (
-  <svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <rect x="2.8" y="5" width="16.2" height="14" rx="4" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" />
-    <path d="M9.2 9.1 14 12l-4.8 2.9V9.1Z" fill={c} stroke={c} strokeWidth="1.1" strokeLinejoin="round" />
-    <path d="m19 9 2.2-1.5v9L19 15" stroke={c} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M7 2.7v2.2M5.9 3.8h2.2" stroke={c} strokeWidth="1.4" strokeLinecap="round" />
-  </svg>
-);
+export const TasksIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="mission" active={active} color={c} />;
+export const FriendsIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="friends" active={active} color={c} />;
+export const AdsIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="cash" active={active} color={c} />;
 
-const TABS = [
-  { id: "home", key: "nav_home", path: "/" },
-  { id: "mission", key: "nav_mission", path: "/mission" },
-  { id: "friends", key: "nav_friends", path: "/affiliates" },
-  { id: "contest", key: "nav_contest", path: "/leaderboard" },
-] as const;
-
-export default function BottomNav() {
+export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const [location, setLocation] = useLocation();
   const { t } = useLanguage();
-  const labels = TABS.map((tab) => ({ ...tab, label: tab.id === "home" ? "Home" : tab.id === "mission" ? "Mission" : tab.id === "contest" ? "Contest" : t(tab.key) }));
 
-  return (
-    <nav
-      style={{
-        position: "fixed",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        zIndex: 600,
-        display: "flex",
-        alignItems: "stretch",
-        height: 76,
-        paddingBottom: "max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px)",
-        background: "#0a0a0a",
-      }}
-      aria-label="Main navigation"
-    >
-      {labels.map((tab) => {
-        const active = location === tab.path
-          || (tab.id === "mission" && ["/ads", "/game", "/machine"].includes(location))
-          || (tab.id === "contest" && location.startsWith("/leaderboard"));
-        const color = active ? ACTIVE : DIM;
-
-        return (
-          <button
-            key={tab.id}
-            onClick={() => setLocation(tab.path)}
-            aria-label={tab.label}
-            aria-current={active ? "page" : undefined}
-            style={{
-              flex: "1 1 0",
-              minWidth: 0,
-              height: "100%",
-              border: "none",
-              background: "transparent",
-              cursor: "pointer",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 4,
-              position: "relative",
-              padding: "6px 0 4px",
-            }}
-          >
-            {active && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: "25%",
-                  right: "25%",
-                  height: 2,
-                  borderRadius: "0 0 3px 3px",
-                  background: ACTIVE,
-                }}
-              />
-            )}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 34 }}>
-              {tab.id === "home" ? <HomeIcon active={active} c={color} />
-                : tab.id === "mission" ? <TasksIcon active={active} c={color} />
-                : tab.id === "friends" ? <FriendsIcon active={active} c={color} />
-                : tab.id === "contest" ? <Trophy size={29} strokeWidth={1.8} color={color} aria-hidden="true" />
-                : null}
-            </div>
-            <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 700 : 500, letterSpacing: 0, color, lineHeight: 1, whiteSpace: "nowrap" }}>
-              {tab.label}
-            </span>
-          </button>
-        );
-      })}
-    </nav>
-  );
+  return <nav aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(310px, calc(100% - 32px))", height: 58, boxSizing: "border-box", padding: 5, zIndex: 600, display: "flex", alignItems: "stretch", borderRadius: 0, clipPath: "polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px)", background: "linear-gradient(180deg, rgba(31,32,39,0.98), rgba(17,18,23,0.98))", border: "1px solid rgba(255,255,255,0.13)", boxShadow: "0 12px 30px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.05)", backdropFilter: "blur(18px) saturate(150%)", WebkitBackdropFilter: "blur(18px) saturate(150%)", transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
+    {TABS.map((tab) => {
+      const active = location === tab.path;
+      const color = active ? ACTIVE : DIM;
+      const label = tab.id === "friends" ? t("nav_friends") : tab.label;
+      return <button key={tab.id} type="button" onClick={() => setLocation(tab.path)} aria-label={label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 0, clipPath: "polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px)", background: active ? "linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(255,255,255,0.08)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0" }}>
+        <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 28 }}><TabIcon kind={tab.kind} active={active} color={color} /></span>
+        <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 750 : 550, color, lineHeight: 1, whiteSpace: "nowrap" }}>{label}</span>
+      </button>;
+    })}
+  </nav>;
 }
