@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import {
-  Bot, Megaphone, Loader2, AlertCircle, X,
+  Bot, Check, Megaphone, Loader2, AlertCircle, ExternalLink, X,
 } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -75,6 +76,8 @@ interface Task {
   link: string;
   verificationRequired?: boolean;
   channelVerified?: boolean;
+  currentClicks?: number;
+  totalClicksRequired?: number;
 }
 
 interface AdvertiserTaskSheetProps {
@@ -202,18 +205,28 @@ export default function AdvertiserTaskSheet({
   const [botStep, setBotStep]           = useState(0);
   const [referralPasted, setReferralPasted] = useState("");
   const [opened, setOpened]             = useState(false);
+  const [startedAt, setStartedAt]       = useState<Date | null>(null);
   const [canClaim, setCanClaim]         = useState(false);
   const [verifying, setVerifying]       = useState(false);
   const [verifyError, setVerifyError]   = useState("");
 
   const reset = () => {
-    setBotStep(0); setReferralPasted(""); setOpened(false);
+    setBotStep(0); setReferralPasted(""); setOpened(false); setStartedAt(null);
     setCanClaim(false); setVerifying(false); setVerifyError("");
   };
 
   const handleClose = () => { onClose(); setTimeout(reset, 380); };
 
   if (!task) return null;
+
+  const { data: user } = useQuery<any>({ queryKey: ["/api/auth/user"], retry: false });
+  const accountName = user?.username ? `@${String(user.username).replace(/^@+/, "")}` : "Telegram account";
+  const taskHandle = task.link?.match(/t\.me\/([^/?]+)/i)?.[1]
+    ? `@${task.link.match(/t\.me\/([^/?]+)/i)?.[1]}`
+    : task.link;
+  const placesLeft = task.totalClicksRequired && task.totalClicksRequired > 0
+    ? Math.max(0, task.totalClicksRequired - (task.currentClicks ?? 0))
+    : null;
 
   const isPartner = task.taskType === "partner";
   // For partner tasks: channelVerified === true means it's a channel partner task;
@@ -225,6 +238,7 @@ export default function AdvertiserTaskSheet({
 
   const handleOpen = () => {
     openLink(task.link);
+    if (!startedAt) setStartedAt(new Date());
     setOpened(true);
     if (!withVerif) setCanClaim(true);
   };
@@ -319,7 +333,7 @@ export default function AdvertiserTaskSheet({
   const BotVerifiedFooter = () => (
     <div className="flex flex-col gap-2">
       <ActionBtn color="blue" onClick={handleOpen}>
-        {t("open_bot")}
+        {opened ? "Open" : "Start"}
       </ActionBtn>
       <ActionBtn
         color="green"
@@ -335,7 +349,7 @@ export default function AdvertiserTaskSheet({
       >
         {verifying || claiming
           ? <Loader2 style={{ width: "15px", height: "15px", animation: "spin 1s linear infinite" }} />
-          : <>Verify &amp; Claim</>}
+          : <>Check my follow</>}
       </ActionBtn>
     </div>
   );
@@ -344,10 +358,12 @@ export default function AdvertiserTaskSheet({
   const ChannelVerifiedBody = () => (
     <div className="flex flex-col gap-3">
       <ChannelPenaltyWarning />
-      <div>
-        <p style={{ color: TEXT, fontWeight: 600, fontSize: "14px" }}>{t("join_the_channel_task")}</p>
-        <p style={{ color: TEXT_DIM, fontSize: "12.5px", marginTop: "3px", lineHeight: 1.45 }}>{t("join_channel_task_body")}</p>
-      </div>
+      <StepRow num={1} Icon={ExternalLink} accent={BLUE_ACCENT}
+        title="Open the profile and follow it"
+        body="The link opens after you start." />
+      <StepRow num={2} Icon={Check} accent="#22c55e"
+        title="Confirm your follow"
+        body="We check it by ourselves. No screenshot is needed." />
       {opened && verifyError && (
         <div className="flex items-center gap-2">
           <AlertCircle style={{ width: "13px", height: "13px", color: "#f87171", flexShrink: 0 }} />
@@ -361,12 +377,12 @@ export default function AdvertiserTaskSheet({
   const ChannelVerifiedFooter = () => (
     <div className="flex flex-col gap-2">
       <ActionBtn color="blue" onClick={handleOpen}>
-        {t("open_channel")}
+        {opened ? "Open" : "Start"}
       </ActionBtn>
       <ActionBtn color="green" onClick={handleCheckMembership} disabled={!opened || verifying || claiming}>
         {verifying || claiming
           ? <Loader2 style={{ width: "15px", height: "15px", animation: "spin 1s linear infinite" }} />
-          : <>Verify &amp; Claim</>}
+          : <>Check my follow</>}
       </ActionBtn>
     </div>
   );
@@ -425,11 +441,22 @@ export default function AdvertiserTaskSheet({
                       lineHeight: 1.25, overflow: "hidden", textOverflow: "ellipsis",
                       display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
                     }}>
-                      {task.title}
+                      {isChannel ? "Follow on Telegram" : task.title}
                     </h2>
+                    {startedAt && (
+                      <p style={{ color: "#60a5fa", fontSize: "12px", fontWeight: 700, marginTop: "4px" }}>
+                        In progress
+                      </p>
+                    )}
                     <p style={{ color: TEXT_DIM, fontSize: "12.5px", marginTop: "3px" }}>
-                      {isBot ? t("looking_for_referrals") : t("looking_for_subscribers")}
+                      {taskHandle || (isBot ? t("looking_for_referrals") : t("looking_for_subscribers"))}
                     </p>
+                    <div style={{ display: "grid", gap: 4, marginTop: 10, color: TEXT_DIM, fontSize: 12 }}>
+                      <div><span style={{ color: TEXT_FAINT }}>Reward</span><strong style={{ color: "#f4ce48", marginLeft: 8 }}>+{reward.toLocaleString()} Gold</strong></div>
+                      <div><span style={{ color: TEXT_FAINT }}>Account</span><strong style={{ color: TEXT, marginLeft: 8 }}>{accountName}</strong></div>
+                      {placesLeft !== null && <div><span style={{ color: TEXT_FAINT }}>Places left</span><strong style={{ color: TEXT, marginLeft: 8 }}>{placesLeft.toLocaleString()}</strong></div>}
+                      {startedAt && <div><span style={{ color: TEXT_FAINT }}>Started</span><strong style={{ color: TEXT, marginLeft: 8 }}>Today · {startedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong></div>}
+                    </div>
                   </div>
                 </div>
 

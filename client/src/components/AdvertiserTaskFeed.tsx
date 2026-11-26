@@ -29,19 +29,11 @@ interface UnifiedTask {
 
 interface AdvertiserTaskFeedProps {
   kind: AdvertiserTaskKind;
+  taskType?: string;
   title: string;
   subtitle?: string;
   allowCreate?: boolean;
   hideTitle?: boolean;
-}
-
-function openTaskLink(link: string | null) {
-  if (!link) return;
-  const url = link.trim().startsWith("http") ? link.trim() : `https://${link.trim()}`;
-  const tg = (window as any).Telegram?.WebApp;
-  if (tg?.openTelegramLink && url.includes("t.me/")) tg.openTelegramLink(url);
-  else if (tg?.openLink) tg.openLink(url, { try_instant_view: false });
-  else window.open(url, "_blank", "noopener,noreferrer");
 }
 
 function TaskAvatar({ link, isBot }: { link: string | null; isBot: boolean }) {
@@ -128,7 +120,7 @@ function TaskCard({
   );
 }
 
-export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate = false, hideTitle = false }: AdvertiserTaskFeedProps) {
+export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, title, subtitle, allowCreate = false, hideTitle = false }: AdvertiserTaskFeedProps) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const [activeTask, setActiveTask] = React.useState<UnifiedTask | null>(null);
@@ -136,7 +128,7 @@ export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate 
   const [directClaimReady, setDirectClaimReady] = React.useState(false);
   const [claimedTaskIds, setClaimedTaskIds] = React.useState<Set<string>>(new Set());
   const directTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const taskType = kind === "social" ? "channel" : kind === "game" ? "bot" : "partner";
+  const taskType = requestedTaskType ?? (kind === "social" ? "channel" : kind === "game" ? "bot" : "partner");
 
   const { data, isLoading } = useQuery<{ success: boolean; tasks: UnifiedTask[] }>({
     queryKey: ["/api/tasks/home/unified"],
@@ -188,13 +180,9 @@ export default function AdvertiserTaskFeed({ kind, title, subtitle, allowCreate 
   }, []);
 
   const handleTaskSelect = (task: UnifiedTask) => {
-    // All mission links open directly. Verification-required tasks use the
-    // same inline claim flow as regular tasks; no instruction sheet/popup is
-    // shown before opening the user's Telegram task.
-    openTaskLink(task.link);
-    if (directTimerRef.current) clearTimeout(directTimerRef.current);
-    setDirectTaskId(task.id);
-    setDirectClaimReady(true);
+    // Open the instruction sheet first. The sheet owns the start/open/check
+    // sequence so a task is not counted until the user confirms completion.
+    setActiveTask(task);
   };
 
   const handleDirectClaim = (taskId: string) => {

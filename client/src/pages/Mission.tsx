@@ -7,14 +7,16 @@ import { StarterTasksSection } from '@/components/DailyMissionTasks';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import CreatePanel from '@/components/CreatePanel';
 
-type MissionFilter = 'all' | 'ads' | 'social' | 'games';
+type MissionFilter = 'all' | 'channel' | 'group' | 'view' | 'bot' | 'reaction';
 type TaskRecord = { taskType?: string; claimed?: boolean };
 
-const FILTERS: { id: MissionFilter; label: string }[] = [
+const FILTERS: { id: MissionFilter; label: string; taskType?: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'ads', label: 'Ads' },
-  { id: 'social', label: 'Social' },
-  { id: 'games', label: 'Game' },
+  { id: 'channel', label: 'Channel', taskType: 'channel' },
+  { id: 'group', label: 'Group', taskType: 'partner' },
+  { id: 'view', label: 'View', taskType: 'partner' },
+  { id: 'bot', label: 'Bot', taskType: 'bot' },
+  { id: 'reaction', label: 'Reaction', taskType: 'channel' },
 ];
 
 export default function Mission() {
@@ -22,12 +24,10 @@ export default function Mission() {
   const [createTaskOpen, setCreateTaskOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'create');
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: taskData } = useQuery<{ tasks?: TaskRecord[] }>({ queryKey: ['/api/tasks/home/unified'], retry: false });
-  const { data: starterData } = useQuery<{ tasks?: TaskRecord[] }>({ queryKey: ['/api/starter-tasks'], retry: false });
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], retry: false });
   const { data: appConfig } = useQuery<any>({ queryKey: ['/api/config/app'], retry: false });
 
   const tasks = taskData?.tasks ?? [];
-  const starterTasks = starterData?.tasks ?? [];
   const adProviderCount = useMemo(() => {
     if (!appSettings || !appConfig) return 0;
     return [
@@ -39,12 +39,15 @@ export default function Mission() {
   }, [appSettings, appConfig]);
 
   const counts: Record<MissionFilter, number> = {
-    all: adProviderCount + tasks.length + starterTasks.length,
-    ads: adProviderCount,
-    social: tasks.filter(task => task.taskType === 'channel').length,
-    games: tasks.filter(task => task.taskType === 'bot').length,
+    all: adProviderCount + tasks.length,
+    channel: tasks.filter(task => task.taskType === 'channel').length,
+    group: tasks.filter(task => task.taskType === 'partner').length,
+    view: tasks.filter(task => task.taskType === 'partner').length,
+    bot: tasks.filter(task => task.taskType === 'bot').length,
+    reaction: tasks.filter(task => task.taskType === 'channel').length,
   };
 
+  const selected = FILTERS.find(item => item.id === filter);
   const showAll = filter === 'all';
 
   return (
@@ -52,7 +55,7 @@ export default function Mission() {
       <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white">
         <header style={{ marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <h1 style={{ margin: 0, color: '#fff', fontSize: 27, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>TASKS</h1>
+            <h1 style={{ margin: 0, color: '#fff', fontSize: 27, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>Tasks</h1>
             <button
               type="button"
               aria-label="Add Task"
@@ -86,10 +89,13 @@ export default function Mission() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {(showAll || filter === 'ads') && <AdWatchingSection user={user} hideTitle sectionTitle="Ad Watch" />}
-          {(showAll || filter === 'social') && <AdvertiserTaskFeed kind="social" title="Social Tasks" hideTitle />}
-          {(showAll || filter === 'games') && <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />}
+          {showAll && <AdWatchingSection user={user} hideTitle sectionTitle="Ad Watch" />}
+          {showAll && <AdvertiserTaskFeed kind="social" title="Channel Tasks" hideTitle />}
+          {showAll && <AdvertiserTaskFeed kind="game" title="Bot Tasks" hideTitle />}
           {showAll && <StarterTasksSection hideTitle />}
+          {!showAll && selected?.taskType && (
+            <AdvertiserTaskFeed kind={selected.taskType === 'bot' ? 'game' : 'social'} taskType={selected.taskType} title={`${selected.label} Tasks`} hideTitle />
+          )}
         </div>
 
         <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
