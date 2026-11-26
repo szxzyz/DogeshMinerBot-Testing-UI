@@ -1226,6 +1226,28 @@ export async function ensureDatabaseSchema(): Promise<void> {
       console.error('⚠️ [MIGRATION] Could not upgrade referral precision:', err);
     }
 
+    // USD-only earnings migration: reset legacy token balances exactly once.
+    try {
+      await db.execute(sql`
+        INSERT INTO admin_settings (setting_key, setting_value, description)
+        VALUES ('usd_only_earnings_v1', 'pending', 'One-time reset of legacy token balances')
+        ON CONFLICT (setting_key) DO NOTHING
+      `);
+      await db.execute(sql`
+        DO $$
+        BEGIN
+          IF EXISTS (SELECT 1 FROM admin_settings WHERE setting_key = 'usd_only_earnings_v1' AND setting_value = 'pending') THEN
+            UPDATE users SET balance = 0, withdraw_balance = 0, pending_referral_bonus = 0, total_claimed_referral_bonus = 0, mining_accrued_gold = 0, updated_at = NOW();
+            UPDATE user_balances SET balance = 0, updated_at = NOW();
+            UPDATE admin_settings SET setting_value = 'complete', updated_at = NOW() WHERE setting_key = 'usd_only_earnings_v1';
+          END IF;
+        END $$
+      `);
+      console.log('✅ [MIGRATION] USD-only legacy balance reset applied once');
+    } catch (err) {
+      console.error('⚠️ [MIGRATION] Could not apply USD-only reset:', err);
+    }
+
     console.log('✅ [MIGRATION] Anti-fraud tables and columns ready');
 
   } catch (error) {

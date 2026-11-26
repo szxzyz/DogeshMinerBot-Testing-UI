@@ -452,7 +452,7 @@ export default function AdvertiserTaskSheet({
                       {taskHandle || (isBot ? t("looking_for_referrals") : t("looking_for_subscribers"))}
                     </p>
                     <div style={{ display: "grid", gap: 4, marginTop: 10, color: TEXT_DIM, fontSize: 12 }}>
-                      <div><span style={{ color: TEXT_FAINT }}>Reward</span><strong style={{ color: "#f4ce48", marginLeft: 8 }}>+{reward.toLocaleString()} Gold</strong></div>
+                      <div><span style={{ color: TEXT_FAINT }}>Reward</span><strong style={{ color: "#f4ce48", marginLeft: 8 }}>+{reward.toLocaleString()} USD</strong></div>
                       <div><span style={{ color: TEXT_FAINT }}>Account</span><strong style={{ color: TEXT, marginLeft: 8 }}>{accountName}</strong></div>
                       {placesLeft !== null && <div><span style={{ color: TEXT_FAINT }}>Places left</span><strong style={{ color: TEXT, marginLeft: 8 }}>{placesLeft.toLocaleString()}</strong></div>}
                       {startedAt && <div><span style={{ color: TEXT_FAINT }}>Started</span><strong style={{ color: TEXT, marginLeft: 8 }}>Today · {startedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong></div>}

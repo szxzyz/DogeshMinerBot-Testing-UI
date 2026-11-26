@@ -8,8 +8,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
 import { showAdgramAd } from "@/lib/showAd";
 
-// 7-day streak rewards (Gold) — mirrors server CHECKIN_REWARDS
-export const CHECKIN_REWARDS = [20, 30, 40, 50, 60, 70, 80];
+// 7-day streak rewards (USD) — mirrors server CHECKIN_REWARDS
+export const CHECKIN_REWARDS = [0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007, 0.0008];
 
 interface DailyCheckinSheetProps {
   open: boolean;
@@ -24,11 +24,10 @@ interface DailyCheckinSheetProps {
 }
 
 function GemCoin({ size = 20, circle = false }: { size?: number; circle?: boolean }) {
-  // Same circular style as the Gold balance icon in the app header
   return (
     <img
       src="/assets/gold.svg"
-      alt="Gold"
+      alt="USD"
       draggable={false}
       style={{
         width: size,
@@ -66,7 +65,7 @@ export default function DailyCheckinSheet({
       );
     },
     onSuccess: (data) => {
-      showNotification(`${data.reward} Gold claimed`, "success");
+      showNotification(`$${Number(data.reward).toFixed(4)} USD claimed`, "success");
       playClaimSuccessEffects();
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/daily-checkin/status"] });
@@ -212,7 +211,7 @@ export default function DailyCheckinSheet({
               >
                 <span style={{ color: isCurrentDay ? "#f4ce48" : "rgba(255,255,255,0.5)", fontSize: 10, fontWeight: 750 }}>Day {idx + 1}</span>
                 <GemCoin size={24} circle />
-                <span style={{ color: isPast ? "#f4ce48" : "#fff", fontSize: 14, lineHeight: 1, fontWeight: 900 }}>{reward.toLocaleString()}</span>
+                <span style={{ color: isPast ? "#f4ce48" : "#fff", fontSize: 14, lineHeight: 1, fontWeight: 900 }}>${reward.toFixed(4)}</span>
               </div>
             );
           })}

@@ -158,35 +158,19 @@ export default function WalletSection({ padBalance, usdBalance, uid, isAdmin, on
     <Card className="minimal-card mb-3">
       <CardContent className="pt-3 pb-3">
         <div className="flex items-center justify-between gap-3">
-          {/* Gold Balance */}
+          {/* USD Balance */}
           <div className="flex items-center gap-2">
-            <img src="/assets/gold.svg" alt="Gold" style={{ width: 18, height: 18, objectFit: "contain" }} />
-            <div className="text-white font-bold text-xl">{Math.floor(padBalance).toLocaleString()} Gold</div>
+            <span className="text-emerald-400 text-xl font-black">$</span>
+            <div className="text-white font-bold text-xl">${Number(usdBalance || 0).toFixed(4)} USD</div>
           </div>
 
-          {/* Convert Button - Same size as Streak Claim button */}
+          {/* USD withdrawals are handled from the wallet flow. */}
           <Button
-            onClick={handleConvert}
-            disabled={isShowingAds || convertMutation.isPending}
+            onClick={onWithdraw}
             className="h-10 w-[120px] btn-primary"
           >
             <div className="flex items-center justify-center gap-2 w-full">
-              {isShowingAds ? (
-                <>
-                  <Clock className="w-4 h-4 flex-shrink-0 animate-spin" />
-                  <span className="text-center">Ad...</span>
-                </>
-              ) : convertMutation.isPending ? (
-                <>
-                  <RefreshCw className="w-4 h-4 flex-shrink-0 animate-spin" />
-                  <span className="text-center">Converting...</span>
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="w-4 h-4 flex-shrink-0" />
-                  <span className="text-center">Convert</span>
-                </>
-              )}
+              <span className="text-center">Withdraw USD</span>
             </div>
           </Button>
         </div>

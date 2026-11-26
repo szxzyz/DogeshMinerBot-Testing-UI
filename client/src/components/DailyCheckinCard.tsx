@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
 import { apiRequest } from "@/lib/queryClient";
 
-const CHECKIN_REWARDS = [20, 30, 40, 50, 60, 70, 80];
+const CHECKIN_REWARDS = [0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007, 0.0008];
 
 export default function DailyCheckinCard() {
   const queryClient = useQueryClient();
@@ -22,7 +22,7 @@ export default function DailyCheckinCard() {
       return response.json();
     },
     onSuccess: (data) => {
-      showNotification(data.message || `${data.reward} Gold claimed`, "success");
+      showNotification(data.message || `$${Number(data.reward).toFixed(4)} USD claimed`, "success");
       try {
         const telegram = window.Telegram?.WebApp as any;
         telegram?.HapticFeedback?.notificationOccurred?.("success");
@@ -63,7 +63,7 @@ export default function DailyCheckinCard() {
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 16, lineHeight: 1, fontWeight: 950, fontVariantNumeric: "tabular-nums" }}>
-            <img src="/assets/gold.svg" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />{todayReward.toLocaleString()}
+            <span>$</span>{todayReward.toFixed(4)} USD
           </span>
         </span>
         <span className="angular-cut-control" style={{

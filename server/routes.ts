@@ -108,7 +108,7 @@ export async function settleExpiredAdContest(): Promise<void> {
       const userId = String(winner.id);
       const description = `Ad Watch Contest prize — rank ${index + 1}`;
       const [earning] = await db.insert(earnings).values({
-        userId, amount: String(amount), source: 'ad_contest', description, currency: 'GEM',
+        userId, amount: String(amount), source: 'ad_contest', description, currency: 'USD',
       }).returning({ id: earnings.id });
       await db.insert(transactions).values({
         userId, amount: String(amount), type: 'addition', source: 'ad_contest', description,
@@ -1429,10 +1429,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return setting?.settingValue || defaultValue;
       };
 
-      // Parse all settings with NEW defaults
+      const getUsdSetting = (usdKey: string, legacyKey: string, defaultValue: string): number => {
+        const value = Number(getSetting(usdKey, getSetting(legacyKey, defaultValue)));
+        if (!Number.isFinite(value) || value < 0) return Number(defaultValue);
+        return value > 1 ? value / 100000 : value;
+      };
+
+      // Parse all settings with USD defaults
       const dailyAdLimit = parseInt(getSetting('daily_ad_limit', '510'));
       const hourlyAdLimit = parseInt(getSetting('hourly_ad_limit', '63'));
-      const rewardPerAd = parseInt(getSetting('reward_per_ad', '3000')); // Default 3000 Gold per ad
+      const rewardPerAd = getUsdSetting('reward_per_ad_usd', 'reward_per_ad', '0.00003');
       const seasonBroadcastActive = getSetting('season_broadcast_active', 'false') === 'true';
       const affiliateCommission = parseFloat(getSetting('affiliate_commission', '10'));
       const walletChangeFeeGems = parseInt(getSetting('wallet_change_fee', '100')); // Default 100 Gold
@@ -1466,18 +1472,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const withdrawalCurrency = getSetting('withdrawal_currency', 'TON');
 
       // Referral reward settings
-      const referralJoinRewardGold = Math.max(0, parseInt(getSetting('referral_reward_join_gold', '500')) || 0);
-      const referralActiveRewardGold = Math.max(0, parseInt(getSetting('referral_reward_pad', getSetting('referral_reward_swag', '2000'))) || 0);
+      const referralJoinRewardGold = getUsdSetting('referral_reward_join_usd', 'referral_reward_join_gold', '0.0005');
+      const referralActiveRewardGold = getUsdSetting('referral_reward_active_usd', 'referral_reward_pad', '0.002');
       const referralAdsRequired = Math.max(0, parseInt(getSetting('referral_ads_required', '15')) || 0);
       const l1CommissionPercent = Math.min(100, Math.max(0, parseFloat(getSetting('l1_commission_percent', '5')) || 0));
 
       // Daily task rewards (for TaskSection.tsx)
-      const streakReward = parseInt(getSetting('streak_reward', '100')); // Daily streak claim reward in Gold
-      const shareTaskReward = parseInt(getSetting('share_task_reward', '100')); // Share with friends reward in Gold
-      const communityTaskReward = parseInt(getSetting('community_task_reward', '1000')); // Join community reward in Gold
+      const streakReward = getUsdSetting('streak_reward_usd', 'streak_reward', '0.0001');
+      const shareTaskReward = getUsdSetting('share_task_reward_usd', 'share_task_reward', '0.0001');
+      const communityTaskReward = getUsdSetting('community_task_reward_usd', 'community_task_reward', '0.0001');
 
       // Partner task reward (highest tier, always verified)
-      const partnerTaskReward = parseInt(getSetting('partner_task_reward', '200')); // Partner task reward in Gold
+      const partnerTaskReward = getUsdSetting('partner_task_reward_usd', 'partner_task_reward', '0.0002');
 
       // Withdrawal requirement settings
       const withdrawalAdRequirementEnabled = getSetting('withdrawal_ad_requirement_enabled', 'true') === 'true';
@@ -2921,7 +2927,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return consumed.length > 0;
   };
 
-  // POST /api/daily-checkin — once per UTC day, credits TON. Requires a
+  // POST /api/daily-checkin — once per UTC day, credits USD. Requires a
   // server-verified ad session (registered via /api/ads/register-session
   // with context 'daily_checkin' before the ad was shown).
   app.post('/api/daily-checkin', authenticateTelegram, async (req: any, res) => {
@@ -3983,12 +3989,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await db.transaction(async (tx) => {
         const updated = await tx.update(users).set({ ...claimUpdate, updatedAt: new Date() }).where(and(eq(users.id, userId), eq(claimedColumn, false))).returning({ id: users.id });
         if (updated.length === 0) return false;
-        await tx.update(users).set({ balance: sql`${users.balance} + ${GIGAPUB_SHORT_LINK_REWARD}::numeric` }).where(eq(users.id, userId));
-        await tx.insert(earnings).values({ userId, amount: GIGAPUB_SHORT_LINK_REWARD, source: 'gigapub_short_link', description: `Gigapub short-link task ${taskId} completed`, currency: 'GOLD' });
+        const usdReward = (Number(GIGAPUB_SHORT_LINK_REWARD) > 1 ? Number(GIGAPUB_SHORT_LINK_REWARD) / 100000 : Number(GIGAPUB_SHORT_LINK_REWARD)).toFixed(8);
+        await tx.update(users).set({ usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${usdReward}`, totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${usdReward}`, totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${usdReward}` }).where(eq(users.id, userId));
+        await tx.insert(earnings).values({ userId, amount: usdReward, source: 'gigapub_short_link', description: `Gigapub short-link task ${taskId} completed`, currency: 'USD' });
         return true;
       });
       if (!result) return res.status(400).json({ success: false, message: 'Task already completed' });
-      res.json({ success: true, reward: Number(GIGAPUB_SHORT_LINK_REWARD), message: 'Gigapub task completed' });
+      res.json({ success: true, reward: Number(GIGAPUB_SHORT_LINK_REWARD) > 1 ? Number(GIGAPUB_SHORT_LINK_REWARD) / 100000 : Number(GIGAPUB_SHORT_LINK_REWARD), currency: 'USD', message: 'Gigapub task completed' });
     } catch (error) {
       console.error('Error claiming Gigapub short-link task:', error);
       res.status(500).json({ success: false, message: 'Failed to claim task' });
@@ -4083,11 +4090,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ success: false, message: 'Authentication required' });
       }
 
-      // Gold balances are stored as whole numbers. Match the configured amount
-      // shown to users; do not write a fractional TON value into a Gold balance.
-      const configuredReward = parseInt(String(await storage.getAppSetting('share_task_reward', '100')), 10);
-      const rewardGems = Number.isSafeInteger(configuredReward) && configuredReward > 0 ? configuredReward : 100;
-      const rewardAmount = String(rewardGems);
+      const configuredReward = Number(await storage.getAppSetting('share_task_reward_usd', await storage.getAppSetting('share_task_reward', '0.0001')));
+      const rewardAmount = String(configuredReward > 1 ? configuredReward / 100000 : (configuredReward > 0 ? configuredReward : 0.0001));
       const description = 'Share with Friends task completed';
 
       const result = await db.transaction(async (tx) => {
@@ -4105,7 +4109,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: rewardAmount,
           source: 'task_share',
           description,
-          currency: 'GOLD',
+          currency: 'USD',
         }).returning({ id: earnings.id });
 
         await tx.insert(transactions).values({
@@ -4114,25 +4118,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           type: 'addition',
           source: 'task_share',
           description,
-          metadata: { earningId: earning.id, currency: 'GEM' },
+          metadata: { earningId: earning.id, currency: 'USD' },
         });
 
         const now = new Date();
-        await tx.insert(userBalances).values({
-          userId,
-          balance: rewardAmount,
-          updatedAt: now,
-        }).onConflictDoUpdate({
-          target: userBalances.userId,
-          set: {
-            balance: sql`COALESCE(${userBalances.balance}, 0) + ${rewardAmount}`,
-            updatedAt: now,
-          },
-        });
-
         await tx.update(users).set({
-          balance: sql`COALESCE(${users.balance}, 0) + ${rewardAmount}`,
-          withdrawBalance: sql`COALESCE(${users.withdrawBalance}, 0) + ${rewardAmount}`,
+          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${rewardAmount}`,
           totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${rewardAmount}`,
           totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${rewardAmount}`,
           taskShareCompletedToday: true,
@@ -4152,9 +4143,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         success: true,
         message: 'Task completed!',
-        reward: rewardGems,
+        reward: Number(rewardAmount),
         rewardAmount,
-        currency: 'GEM',
+        currency: 'USD',
       });
 
     } catch (error) {
@@ -4301,13 +4292,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Reward: 0.0001 TON = 1,000 Gold
+      // USD reward credited through the canonical earning pipeline.
       const rewardAmount = '0.0001';
 
       await db.transaction(async (tx) => {
         await tx.execute(sql`
           UPDATE users SET
-            balance                      = balance + ${rewardAmount}::numeric,
             task_channel_completed_today = true,
             updated_at                   = NOW()
           WHERE id = ${userId}
@@ -4527,13 +4517,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Reward: 0.0001 TON = 1,000 Gold
+      // USD reward credited through the canonical earning pipeline.
       const rewardAmount = '0.0001';
 
       await db.transaction(async (tx) => {
         await tx.execute(sql`
           UPDATE users SET
-            balance                        = balance + ${rewardAmount}::numeric,
             task_community_completed_today = true,
             updated_at                     = NOW()
           WHERE id = ${userId}
@@ -6495,14 +6484,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await db.transaction(async (tx) => {
         const inserted = await tx.insert(starterTaskClaims).values({ starterTaskId: task.id, userId, rewardAmount: task.rewardAmount }).onConflictDoNothing().returning({ id: starterTaskClaims.id });
         if (!inserted.length) return { already: true };
-        await tx.update(users).set({ balance: sql`COALESCE(${users.balance}, 0) + ${task.rewardAmount}`, updatedAt: new Date() }).where(eq(users.id, userId));
-        await tx.update(userBalances).set({ balance: sql`COALESCE(${userBalances.balance}, 0) + ${task.rewardAmount}`, updatedAt: new Date() });
-        await tx.insert(earnings).values({ userId, amount: String(task.rewardAmount), source: 'starter_task', description: task.title, currency: 'GOLD' });
+        const usdReward = (Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount)).toFixed(8);
+        await tx.update(users).set({ usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${usdReward}`, totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${usdReward}`, totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${usdReward}`, updatedAt: new Date() }).where(eq(users.id, userId));
+        await tx.insert(earnings).values({ userId, amount: usdReward, source: 'starter_task', description: task.title, currency: 'USD' });
         await tx.insert(transactions).values({ userId, amount: String(task.rewardAmount), type: 'addition', source: 'starter_task', description: task.title });
         return { already: false };
       });
       if (result.already) return res.status(400).json({ error: 'Starter task already claimed' });
-      res.json({ success: true, reward: task.rewardAmount, message: `You earned ${task.rewardAmount} Gold!` });
+      res.json({ success: true, reward: Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount), currency: 'USD', message: `You earned $${(Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount)).toFixed(4)} USD!` });
     } catch (error) { console.error('Starter task claim error:', error); res.status(500).json({ error: 'Failed to claim starter task' }); }
   });
 
@@ -9555,7 +9544,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: String(reward),
           source: 'farming',
           description: `One-hour Farming cycle at ${multiplier}x boost`,
-          currency: 'GOLD',
+          currency: 'USD',
         });
         return true;
       });
@@ -10952,7 +10941,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             eq(dailyTasks.resetDate, currentDate)
           ));
 
-        // Add earning record through the canonical pipeline. It updates Gold
+        // Add earning record through the canonical USD pipeline.
 
         await storage.addEarning({
           userId,
@@ -10969,7 +10958,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         success: true,
         message: 'Task reward claimed successfully',
         rewardAmount: parseFloat(task.rewardAmount).toFixed(7),
-        newBalance: user?.balance || '0'
+        currency: 'USD',
+        newUsdBalance: user?.usdBalance || '0'
       });
     } catch (error) {
       console.error("Error claiming task reward:", error);
@@ -11068,7 +11058,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const cleanCode = code.trim().toUpperCase();
 
       // STEP 0: Resolve ambassador ownership before redemption. This makes the
-      // current admin-configured Gold reward authoritative even for old codes.
+      // current admin-configured USD reward authoritative even for old codes.
       const ambassadorForCode = await resolveAmbassadorForPromoCode(cleanCode);
       const channelStatus = await checkAmbassadorPromoChannel(userId, ambassadorForCode);
       if (channelStatus.unavailable) {
@@ -11108,9 +11098,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Pull validated values from result (no second DB fetch needed)
-      const rewardAmount  = ambassadorForCode
+      const configuredRewardAmount = ambassadorForCode
         ? await storage.getAppSetting('ambassador_promo_reward', '10000')
         : (result.reward || '0');
+      const rewardAmount = (Number(configuredRewardAmount) > 1
+        ? Number(configuredRewardAmount) / 100000
+        : Number(configuredRewardAmount || 0)).toFixed(8);
       const promoCodeId   = result.promoCodeId!;
       const usageId       = result.usageId!;
       if (ambassadorForCode) {
@@ -11118,17 +11111,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       promoCodeIdForRollback = promoCodeId;
       usageIdForRollback = usageId;
-      let   rewardType    = (result.rewardType || 'Gems').toUpperCase();
-      // Normalize aliases
-      if (rewardType === 'PDZ')  rewardType = 'TON';
-      if (rewardType === 'Gems')  rewardType = 'Gems';
+      // USD-only mode: legacy promo reward types are compatibility metadata only.
+      const rewardType = 'USD';
 
       // STEP 2: Give the reward. Usage was already reserved atomically inside
       // usePromoCode() above — if giving the reward throws, the outer catch
       // block below releases that reservation so the user/code aren't
       // penalized for a failed attempt.
-      if (rewardType === 'Gems') {
-        const rewardPow = parseInt(rewardAmount);
+      if (rewardType === 'USD') {
         await storage.addEarning({
           userId,
           amount: rewardAmount,
@@ -11144,34 +11134,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         return res.json({
           success: true,
-          message: `${rewardPow.toLocaleString()} Gold added to your balance!`,
+          message: `$${Number(rewardAmount).toFixed(4)} USD added to your balance!`,
           reward: rewardAmount,
-          rewardType: 'Gems',
+          rewardType: 'USD',
         });
-
-      } else if (rewardType === 'TON') {
-        // FIX: atomic increment (was read-then-write, which could lose an update
-        // if the same user redeemed two different TON-reward codes concurrently)
-        await db.update(users).set({
-          tonBalance: sql`COALESCE(${users.tonBalance}, 0) + ${rewardAmount}`,
-          updatedAt: new Date(),
-        }).where(eq(users.id, userId));
-        await storage.logTransaction({ userId, amount: rewardAmount, type: 'credit', source: 'promo_code', description: `Redeemed promo code: ${cleanCode}`, metadata: { code: cleanCode, rewardType: 'TON' } });
-
-        await storage.confirmPromoCodeUsage(promoCodeId, userId, rewardAmount);
-
-        await creditAmbassadorCommission(cleanCode, promoCodeId, userId);
-
-        return res.json({
-          success: true,
-          message: `${rewardAmount} TON added to your balance!`,
-          reward: rewardAmount,
-          rewardType: 'TON',
-        });
-
       } else {
-        // Default fallback: Gold
-        const rewardPow = parseInt(rewardAmount);
+        // Unreachable compatibility branch retained for type-safe control flow.
         await storage.addEarning({
           userId,
           amount: rewardAmount,
@@ -11185,9 +11153,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         return res.json({
           success: true,
-          message: `${rewardPow.toLocaleString()} Gold added to your balance!`,
+          message: `$${Number(rewardAmount).toFixed(4)} USD added to your balance!`,
           reward: rewardAmount,
-          rewardType: 'Gems',
+          rewardType: 'USD',
         });
       }
 
@@ -11225,15 +11193,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       if (!ambassador || ambassador.status !== 'active') return;
 
-      // Get the ambassador's Gold commission from admin settings. Fall back to
-      // the legacy USD setting for installations that have not saved the new
-      // Gold setting yet (100,000 Gold = $1).
+      // Get the ambassador's USD commission. Legacy settings are normalized only
+      // for compatibility with existing admin data.
       const commissionGemsSetting = await storage.getAppSetting('ambassador_commission_gems', '');
       const legacyCommissionUsd = await storage.getAppSetting('ambassador_commission_usd', '0.0005');
-      const commissionGems = commissionGemsSetting
-        ? Math.max(0, Math.floor(Number(commissionGemsSetting) || 0))
-        : Math.max(0, Math.round((Number(legacyCommissionUsd) || 0.0005) * 100000));
-      const commissionUsd = (commissionGems / 100000).toFixed(8);
+      const commissionUsd = commissionGemsSetting
+        ? (Number(commissionGemsSetting) > 1 ? Number(commissionGemsSetting) / 100000 : Number(commissionGemsSetting)).toFixed(8)
+        : Math.max(0, Number(legacyCommissionUsd) || 0.0005).toFixed(8);
 
       // Insert ambassador earning (unique constraint prevents duplicates)
       const [insertedEarning] = await db.insert(ambassadorEarnings).values({
@@ -11260,11 +11226,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updatedAt: new Date(),
       }).where(eq(ambassadors.id, ambassador.id));
 
-      // Credit Gold to the ambassador's normal balance.
-      if (commissionGems > 0) {
+      // Credit USD to the ambassador's normal balance.
+      if (Number(commissionUsd) > 0) {
         await storage.addEarning({
           userId: ambassador.userId,
-          amount: String(commissionGems),
+          amount: commissionUsd,
           source: 'ambassador_commission',
           description: `Ambassador commission: ${code} claimed`,
         });
@@ -11277,7 +11243,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const { sendTelegramMessage } = await import('./telegram');
           await sendTelegramMessage(
             `🎉 Your promo code <b>${code}</b> was just claimed!\n` +
-            `💰 You earned <b>${commissionGems.toLocaleString()} Gold</b>\n` +
+            `💰 You earned <b>$${Number(commissionUsd).toFixed(4)} USD</b>\n` +
             `📊 Total claims: <b>${(ambassador.totalClaims || 0) + 1}</b>`,
             { parse_mode: 'HTML', chat_id: ambUser.telegram_id }
           );
@@ -12138,9 +12104,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/missions/daily-checkin/claim - Claim daily check-in reward
-  // Daily Bonus Gold. Once Day 7 is reached, keep granting the Day 7 reward
+  // Daily Bonus USD. Once Day 7 is reached, keep granting the Day 7 reward
   // until a calendar day is missed and the streak restarts at Day 1.
-  const CHECKIN_REWARDS = [20, 30, 40, 50, 60, 70, 80];
+  const CHECKIN_REWARDS = [0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007, 0.0008];
   // Daily Check-In is once per IST calendar day. Older releases stored the
   // 12-hour AM/PM reset key, so normalize both formats when reading history.
   const getCheckinDayKey = (date = new Date()): string => {
@@ -12239,8 +12205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           dailyCheckinStreak: streak + 1,
           dailyCheckinLastClaimDate: new Date(),
           lastResetPeriod: today,
-          balance: sql`COALESCE(${users.balance}, 0) + ${reward.toString()}`,
-          withdrawBalance: sql`COALESCE(${users.withdrawBalance}, 0) + ${reward.toString()}`,
+          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${reward.toString()}`,
           totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${reward.toString()}`,
           totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${reward.toString()}`,
           updatedAt: new Date(),
@@ -12260,17 +12225,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           target: [dailyMissions.userId, dailyMissions.missionType, dailyMissions.resetDate],
           set: { completed: true, claimedAt: new Date() },
         });
-        await tx.insert(userBalances).values({ userId, balance: reward.toString() })
-          .onConflictDoUpdate({
-            target: userBalances.userId,
-            set: { balance: sql`COALESCE(${userBalances.balance}, 0) + ${reward.toString()}`, updatedAt: new Date() },
-          });
         const [earning] = await tx.insert(earnings).values({
           userId,
           amount: reward.toString(),
           source: 'mission_daily_checkin',
           description: claimDescription,
-          currency: 'GOLD',
+          currency: 'USD',
         }).returning({ id: earnings.id });
         await tx.insert(transactions).values({
           userId,
@@ -12519,20 +12479,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userId) return res.status(401).json({ error: 'User not authenticated' });
       const today = getResetPeriodKey();
       const settingsRows = await db.select().from(adminSettings);
-      const reward = parseInt(settingsRows.find((x: any) => x.settingKey === 'referral_bio_reward')?.settingValue || '500');
+      const configuredReward = Number(settingsRows.find((x: any) => x.settingKey === 'referral_bio_reward_usd' || x.settingKey === 'referral_bio_reward')?.settingValue || '0.0005');
+      const reward = configuredReward > 1 ? configuredReward / 100000 : configuredReward;
       const result = await db.transaction(async (tx) => {
         const existing = await tx.query.dailyMissions.findFirst({ where: and(eq(dailyMissions.userId, userId), eq(dailyMissions.missionType, 'referral_bio'), eq(dailyMissions.resetDate, today)) });
         if (existing?.claimedAt) return { already: true };
         if (existing) await tx.update(dailyMissions).set({ completed: true, claimedAt: new Date() }).where(eq(dailyMissions.id, existing.id));
         else await tx.insert(dailyMissions).values({ userId, missionType: 'referral_bio', completed: true, claimedAt: new Date(), resetDate: today });
-        await tx.update(users).set({ balance: sql`COALESCE(${users.balance}, 0) + ${reward}`, updatedAt: new Date() }).where(eq(users.id, userId));
-        await tx.update(userBalances).set({ balance: sql`COALESCE(${userBalances.balance}, 0) + ${reward}`, updatedAt: new Date() }).where(eq(userBalances.userId, userId));
-        await tx.insert(earnings).values({ userId, amount: String(reward), source: 'mission_referral_bio', description: 'Telegram bio referral link mission', currency: 'GOLD' });
+        await tx.update(users).set({ usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${reward}`, totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${reward}`, totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${reward}`, updatedAt: new Date() }).where(eq(users.id, userId));
+        await tx.insert(earnings).values({ userId, amount: String(reward), source: 'mission_referral_bio', description: 'Telegram bio referral link mission', currency: 'USD' });
         await tx.insert(transactions).values({ userId, amount: String(reward), type: 'addition', source: 'mission_referral_bio', description: 'Telegram bio referral link mission' });
         return { already: false };
       });
       if (result.already) return res.status(400).json({ error: 'Already claimed today' });
-      return res.json({ success: true, reward, message: `You earned ${reward} Gold!` });
+      return res.json({ success: true, reward, currency: 'USD', message: `You earned $${reward.toFixed(4)} USD!` });
     } catch (error) { console.error('Referral bio claim error:', error); return res.status(500).json({ error: 'Failed to claim reward' }); }
   });
 

@@ -14,7 +14,7 @@ interface UnifiedTask {
   taskType: string;
   title: string;
   link: string | null;
-  rewardGold?: number;
+  rewardUSD?: number;
   rewardGems?: number;
   rewardBUG?: number;
   rewardType: string;
@@ -76,7 +76,7 @@ function TaskCard({
   onClaimDirect?: () => void;
 }) {
   const isBot = task.taskType === "bot";
-  const reward = task.rewardGold ?? task.rewardGems ?? 0;
+  const reward = task.rewardUSD ?? task.rewardGems ?? 0;
   const currentClicks = Math.max(0, task.currentClicks ?? 0);
   const totalClicks = Math.max(0, task.totalClicksRequired ?? 0);
   const limitReached = totalClicks > 0 && currentClicks >= totalClicks;
@@ -94,7 +94,7 @@ function TaskCard({
             {task.title}
           </p>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1, marginTop: 5 }}>
-            <img src="/assets/gold.svg" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{reward.toLocaleString()}
+            <img src="/assets/usd.svg" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{reward.toLocaleString()}
           </span>
         </div>
         <button
@@ -159,7 +159,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       queryClient.invalidateQueries({ queryKey: ["/api/advertiser-tasks/completions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/tasks/home/unified"] });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      const reward = Number(data?.rewardGold ?? data?.rewardGems ?? data?.reward ?? data?.amount ?? variables.reward ?? 0);
+      const reward = Number(data?.rewardUSD ?? data?.rewardGems ?? data?.reward ?? data?.amount ?? variables.reward ?? 0);
       showNotification("Task claimed", "success", reward > 0 ? reward : undefined);
       setActiveTask(null);
     },
@@ -188,7 +188,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   const handleDirectClaim = (taskId: string) => {
     if (!directClaimReady || directTaskId !== taskId || clickTaskMutation.isPending) return;
     const task = tasks.find((item) => item.id === taskId);
-    const reward = Number(task?.rewardGold ?? task?.rewardGems ?? 0);
+    const reward = Number(task?.rewardUSD ?? task?.rewardGems ?? 0);
     setClaimedTaskIds((previous) => new Set(previous).add(taskId));
     setDirectTaskId(null);
     setDirectClaimReady(false);
@@ -237,9 +237,9 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       <AdvertiserTaskSheet
         open={!!activeTask}
         task={activeTask as any}
-        reward={activeTask?.rewardGold ?? activeTask?.rewardGems ?? 0}
+        reward={activeTask?.rewardUSD ?? activeTask?.rewardGems ?? 0}
         onClose={() => setActiveTask(null)}
-        onClaim={(id) => clickTaskMutation.mutate({ taskId: id, reward: Number(activeTask?.rewardGold ?? activeTask?.rewardGems ?? 0) })}
+        onClaim={(id) => clickTaskMutation.mutate({ taskId: id, reward: Number(activeTask?.rewardUSD ?? activeTask?.rewardGems ?? 0) })}
         claiming={clickTaskMutation.isPending}
       />
     </section>

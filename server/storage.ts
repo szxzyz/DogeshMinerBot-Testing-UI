@@ -443,6 +443,7 @@ export class DatabaseStorage implements IStorage {
         amount: earning.amount,
         source: earning.source,
         description: earning.description,
+        currency: 'USD',
       })
       .returning();
     
@@ -456,69 +457,23 @@ export class DatabaseStorage implements IStorage {
       metadata: { earningId: newEarning.id }
     });
     
-    // Update canonical user_balances table and keep users table in sync
-    // All earnings contribute to available balance
+    // USD-only mode: all new earnings credit the USD wallet. The old token
+    // ledgers are intentionally left untouched after the one-time reset.
     if (parseFloat(earning.amount) !== 0) {
       try {
-        // Ensure user has a balance record first with improved error handling
-        await this.createOrUpdateUserBalance(earning.userId);
-        
-        // Update canonical user_balances table
-        await db
-          .update(userBalances)
-          .set({
-            balance: sql`COALESCE(${userBalances.balance}, 0) + ${earning.amount}`,
-            updatedAt: new Date(),
-          })
-          .where(eq(userBalances.userId, earning.userId));
-      } catch (balanceError) {
-        console.error('Error updating user balance in addEarning:', balanceError);
-        // Auto-create the record if it doesn't exist instead of throwing error
-        try {
-          console.log('🔄 Attempting to auto-create missing balance record...');
-          await this.createOrUpdateUserBalance(earning.userId, '0');
-          // Retry the balance update
-          await db
-            .update(userBalances)
-            .set({
-              balance: sql`COALESCE(${userBalances.balance}, 0) + ${earning.amount}`,
-              updatedAt: new Date(),
-            })
-            .where(eq(userBalances.userId, earning.userId));
-          console.log('✅ Successfully recovered from balance error');
-        } catch (recoveryError) {
-          console.error('❌ Failed to recover from balance error:', recoveryError);
-          // Continue with the function - don't let balance errors block earnings
-        }
-      }
-      
-      try {
-        // Keep users table in sync for compatibility
         await db
           .update(users)
           .set({
-            balance: sql`COALESCE(${users.balance}, 0) + ${earning.amount}`,
-            withdrawBalance: sql`COALESCE(${users.withdrawBalance}, 0) + ${earning.amount}`,
+            usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${earning.amount}`,
             totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${earning.amount}`,
             totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${earning.amount}`,
             updatedAt: new Date(),
           })
           .where(eq(users.id, earning.userId));
       } catch (userUpdateError) {
-        console.error('Error updating users table in addEarning:', userUpdateError);
+        console.error('Error updating USD balance in addEarning:', userUpdateError);
         // Don't throw - the earning was already recorded
       }
-
-      // NOTE: The former "balance integrity guard" that synced users.balance FROM
-      // user_balances has been intentionally removed. That check treated user_balances
-      // as the canonical source, which caused it to silently revert legitimate admin
-      // balance adjustments the next time a user watched an ad:
-      //   1. Admin sets users.balance = 50 000 and user_balances.balance = 50 000.
-      //   2. If user_balances had no row yet, the admin UPDATE hit 0 rows.
-      //   3. addEarning created a fresh user_balances row at 0, then += reward.
-      //   4. Drift check: |reward − 50 000| > 1  →  overwrote users.balance with reward.
-      // Both tables are updated additively above, so they stay in sync naturally.
-      // users.balance is the authoritative value; user_balances is a shadow copy.
     }
     
     // NOTE: Referral bonus activation is handled by the /api/ads/watch route handler
@@ -1592,6 +1547,7 @@ export class DatabaseStorage implements IStorage {
           amount: commissionAmount,
           source: 'referral_commission',
           description,
+          currency: 'USD',
         }).returning({ id: earnings.id });
 
         await tx.insert(transactions).values({
@@ -1609,21 +1565,8 @@ export class DatabaseStorage implements IStorage {
         });
 
         const now = new Date();
-        await tx.insert(userBalances).values({
-          userId: referralInfo.referrerId,
-          balance: commissionAmount,
-          updatedAt: now,
-        }).onConflictDoUpdate({
-          target: userBalances.userId,
-          set: {
-            balance: sql`COALESCE(${userBalances.balance}, 0) + ${commissionAmount}`,
-            updatedAt: now,
-          },
-        });
-
         await tx.update(users).set({
-          balance: sql`COALESCE(${users.balance}, 0) + ${commissionAmount}`,
-          withdrawBalance: sql`COALESCE(${users.withdrawBalance}, 0) + ${commissionAmount}`,
+          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${commissionAmount}`,
           totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${commissionAmount}`,
           totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${commissionAmount}`,
           updatedAt: now,

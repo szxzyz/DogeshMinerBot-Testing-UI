@@ -1,11 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { forwardRef, useImperativeHandle } from "react";
-import { Plus, Clock, Bell } from "lucide-react";
-import DepositPopup from "@/components/DepositPopup";
-import { TonIcon } from "@/components/TonIcon";
+import { Clock, Bell } from "lucide-react";
 import { useLocation } from "wouter";
-import { getTONPrice } from "@/lib/tonPriceService";
 
 interface HeaderProps {
   onInviteOpen?: () => void;
@@ -25,10 +22,8 @@ function statusColor(status: string) {
 const Header = forwardRef<HTMLDivElement, HeaderProps>(
   (_props, ref) => {
     const [overlayTop, setOverlayTop] = useState(0);
-    const [depositOpen, setDepositOpen] = useState(false);
     const [notificationOpen, setNotificationOpen] = useState(false);
     const [unreadCount, setUnreadCount] = useState(0);
-    const [tonPrice, setTonPrice] = useState<number | null>(null);
     const [location] = useLocation();
     const innerRef = useRef<HTMLDivElement>(null);
 
@@ -36,7 +31,7 @@ const Header = forwardRef<HTMLDivElement, HeaderProps>(
 
   // Read the shared auth snapshot without starting a second mount-time
   // request. useAuth owns refresh/authentication for this query.
-  const { data: user, isLoading, isFetching } = useQuery<any>({
+  const { data: user } = useQuery<any>({
     queryKey: ["/api/auth/user"],
     retry: false,
     staleTime: 30000,
@@ -46,9 +41,6 @@ const Header = forwardRef<HTMLDivElement, HeaderProps>(
   });
   const { data: withdrawalsData } = useQuery<any>({ queryKey: ['/api/withdrawals'], staleTime: 30000 });
     const withdrawals = withdrawalsData?.withdrawals ?? [];
-    useEffect(() => {
-      getTONPrice().then(price => { if (Number.isFinite(price) && price > 0) setTonPrice(price); }).catch(() => {});
-    }, []);
   useEffect(() => {
     if (withdrawals.length === 0) return;
     try {
@@ -59,15 +51,9 @@ const Header = forwardRef<HTMLDivElement, HeaderProps>(
     }
   }, [withdrawalsData]);
 
-  const hasConfirmedGoldBalance = user?.balance !== undefined && user?.balance !== null;
-  const rawGoldBalance = hasConfirmedGoldBalance ? parseFloat(String(user.balance)) : null;
-  const goldBalance = rawGoldBalance === null ? null : rawGoldBalance < 1
-    ? Math.round(rawGoldBalance * 1_000_000)
-    : Math.round(rawGoldBalance);
-
-    const tonBalance = user?.tonBalance === undefined || user?.tonBalance === null
+    const usdBalance = user?.usdBalance === undefined || user?.usdBalance === null
       ? null
-      : parseFloat(String(user.tonBalance));
+      : parseFloat(String(user.usdBalance));
 
     useEffect(() => {
       const tg = (window as any).Telegram?.WebApp;
@@ -122,28 +108,14 @@ const Header = forwardRef<HTMLDivElement, HeaderProps>(
           gap: 10,
         }}>
 
-          {/* Gold balance and TON balance */}
+          {/* USD balance */}
           <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
             <div className="angular-header-control" style={{ flex: '1 1 0%', minWidth: 0, maxWidth: 140, height: 36, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 8, padding: '6px 10px', background: 'rgba(255,255,255,0.04)', borderRadius: 11 }}>
-              <img src="/assets/gold.svg" alt="Gold" style={{ width: 24, height: 24, objectFit: 'contain', display: 'block', flexShrink: 0 }} />
+              <span aria-hidden="true" style={{ color: '#4ade80', fontSize: 20, fontWeight: 950 }}>$</span>
               <span style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#fff', fontSize: 14, fontWeight: 900, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
-                {goldBalance === null || !Number.isFinite(goldBalance) ? '—' : goldBalance.toLocaleString()}
+                {usdBalance === null || !Number.isFinite(usdBalance) ? '—' : `$${usdBalance.toFixed(4)}`}
               </span>
             </div>
-            <button
-              onClick={() => setDepositOpen(true)}
-              aria-label="Top up TON balance"
-              style={{ flex: '1 1 0%', minWidth: 0, maxWidth: 140, height: 36, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '6px 9px', background: 'rgba(255,255,255,0.04)', border: 'none', borderRadius: 11, cursor: 'pointer' }}
-              className="angular-header-control active:scale-95 transition-transform"
-            >
-              <TonIcon size={22} />
-              <span style={{ color: '#fff', fontSize: 14, fontWeight: 900, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
-                {tonBalance === null || !Number.isFinite(tonBalance) ? '—' : tonBalance.toLocaleString(undefined, { maximumFractionDigits: 4 })}
-              </span>
-              <span style={{ width: 17, height: 17, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: 'rgba(255,255,255,0.16)', color: '#fff' }}>
-                <Plus size={12} strokeWidth={3} />
-              </span>
-            </button>
           </div>
 
           <div style={{ position: 'relative', flexShrink: 0 }}>
@@ -159,7 +131,7 @@ const Header = forwardRef<HTMLDivElement, HeaderProps>(
                   <div style={{ width: 32, height: 3, borderRadius: 2, background: 'rgba(255,255,255,.1)', margin: '12px auto 20px' }} />
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20, color: '#fff', fontSize: 18, fontWeight: 800 }}>Transactions</div>
                   <div style={{ background: 'rgba(255,255,255,.07)', borderRadius: 14, overflow: 'hidden' }}>
-                    {withdrawals.length === 0 ? <div style={{ padding: 26, textAlign: 'center', color: 'rgba(255,255,255,.3)', fontSize: 12 }}>No transactions yet</div> : withdrawals.slice(0, 5).map((item: any) => { const color = statusColor(String(item.status || '').toLowerCase()); const details = item.details || {}; const gold = Number(item.goldAmount ?? details.goldAmount ?? item.amount ?? 0); const ton = Number(details.tonAmount ?? item.cryptoAmount ?? details.cryptoAmount ?? (tonPrice ? Number(item.usdValue ?? details.usdValue ?? item.amount ?? 0) / tonPrice : NaN)); const date = new Date(item.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); return <div key={item.id} style={{ padding: '13px 16px', borderBottom: '1px solid rgba(255,255,255,.05)' }}><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}><img src="/assets/gold.svg" alt="Gold" style={{ width: 22, height: 22, objectFit: 'contain' }} /><span style={{ color: '#fff', fontSize: 13, fontWeight: 800 }}>{gold.toLocaleString()} Gold</span></div><div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}><TonIcon size={20} /><span style={{ color: '#fff', fontSize: 13, fontWeight: 800 }}>{Number.isFinite(ton) && ton > 0 ? ton.toFixed(6) : '—'} TON</span></div></div><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 7, color: 'rgba(255,255,255,.35)', fontSize: 10 }}><span>{date}</span><span style={{ fontSize: 9, fontWeight: 800, padding: '3px 9px', borderRadius: 50, background: `${color}18`, border: `1px solid ${color}40`, color, textTransform: 'uppercase', letterSpacing: '.04em' }}>{item.status || 'pending'}</span></div></div>; })}
+                    {withdrawals.length === 0 ? <div style={{ padding: 26, textAlign: 'center', color: 'rgba(255,255,255,.3)', fontSize: 12 }}>No transactions yet</div> : withdrawals.slice(0, 5).map((item: any) => { const color = statusColor(String(item.status || '').toLowerCase()); const details = item.details || {}; const usd = Number(item.usdValue ?? details.usdValue ?? item.amount ?? 0); const date = new Date(item.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); return <div key={item.id} style={{ padding: '13px 16px', borderBottom: '1px solid rgba(255,255,255,.05)' }}><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><span style={{ color: '#fff', fontSize: 13, fontWeight: 800 }}>${usd.toFixed(4)} USD</span><span style={{ fontSize: 9, fontWeight: 800, padding: '3px 9px', borderRadius: 50, background: `${color}18`, border: `1px solid ${color}40`, color, textTransform: 'uppercase', letterSpacing: '.04em' }}>{item.status || 'pending'}</span></div><div style={{ marginTop: 7, color: 'rgba(255,255,255,.35)', fontSize: 10 }}>{date}</div></div>; })}
                   </div>
                 </section>
               </div>
@@ -167,7 +139,6 @@ const Header = forwardRef<HTMLDivElement, HeaderProps>(
           </div>
 
         </div>
-        <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
       </div>
     );
   }
