@@ -11,7 +11,7 @@ const APP_BLUE = "#2563eb";
 
 /** Returns true only for public t.me/username links the avatar proxy can resolve. */
 function hasTelegramAvatar(link: string | null | undefined): boolean {
-  if (!link) return false;
+  if (typeof link !== "string" || !link) return false;
   const m = link.match(/t\.me\/([^/?]+)/);
   if (!m) return false;
   const seg = m[1];
@@ -220,9 +220,11 @@ export default function AdvertiserTaskSheet({
 
   const handleClose = () => { onClose(); setTimeout(reset, 380); };
 
+  const { data: user } = useQuery<any>({ queryKey: ["/api/auth/user"], retry: false });
+  // Keep hooks unconditional. The sheet is mounted even while closed, and
+  // returning before this query caused a hook-order crash when a task opened.
   if (!task) return null;
 
-  const { data: user } = useQuery<any>({ queryKey: ["/api/auth/user"], retry: false });
   const accountName = user?.username ? `@${String(user.username).replace(/^@+/, "")}` : "Telegram account";
   const taskHandle = task.link?.match(/t\.me\/([^/?]+)/i)?.[1]
     ? `@${task.link.match(/t\.me\/([^/?]+)/i)?.[1]}`
