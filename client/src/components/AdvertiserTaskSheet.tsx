@@ -10,7 +10,7 @@ const BLUE_ACCENT = "#3b82f6";
 const APP_BLUE = "#2563eb";
 
 /** Returns true only for public t.me/username links the avatar proxy can resolve. */
-function hasTelegramAvatar(link: string): boolean {
+function hasTelegramAvatar(link: string | null | undefined): boolean {
   if (!link) return false;
   const m = link.match(/t\.me\/([^/?]+)/);
   if (!m) return false;
@@ -23,7 +23,7 @@ function TaskAvatar({ task, isBot }: { task: Task; isBot: boolean }) {
   const canFetch = hasTelegramAvatar(task.link);
   const [imgOk, setImgOk] = useState(canFetch);
   const [loaded, setLoaded] = useState(false);
-  const src = canFetch ? `/api/advertiser-tasks/avatar?link=${encodeURIComponent(task.link)}` : '';
+  const src = canFetch ? `/api/advertiser-tasks/avatar?link=${encodeURIComponent(task.link || '')}` : '';
 
   // Reset load state whenever the underlying task/link changes — otherwise a
   // failed load for one task permanently hides the image for every task after it.
@@ -73,7 +73,7 @@ interface Task {
   id: string;
   taskType: string;
   title: string;
-  link: string;
+  link: string | null;
   verificationRequired?: boolean;
   channelVerified?: boolean;
   currentClicks?: number;
@@ -96,8 +96,10 @@ const TEXT     = "#ffffff";
 const TEXT_DIM = "rgba(255,255,255,0.45)";
 const TEXT_FAINT = "rgba(255,255,255,0.25)";
 
-function openLink(link: string) {
-  let url = link.trim();
+function openLink(link: string | null | undefined): boolean {
+  const rawLink = typeof link === "string" ? link.trim() : "";
+  if (!rawLink) return false;
+  let url = rawLink;
   if (!url.startsWith("http")) url = "https://" + url;
   const tg = (window as any).Telegram?.WebApp;
   if (tg) {
@@ -107,6 +109,7 @@ function openLink(link: string) {
   } else {
     window.open(url, "_blank");
   }
+  return true;
 }
 
 function StepDots({ total, current }: { total: number; current: number }) {
@@ -237,7 +240,10 @@ export default function AdvertiserTaskSheet({
   const withVerif = task.verificationRequired === true || isPartner;
 
   const handleOpen = () => {
-    openLink(task.link);
+    if (!openLink(task.link)) {
+      setVerifyError("This task link is unavailable. Please try another task.");
+      return;
+    }
     if (!startedAt) setStartedAt(new Date());
     setOpened(true);
     if (!withVerif) setCanClaim(true);

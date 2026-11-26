@@ -8610,7 +8610,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           message: "You have already claimed the reward for this task"
         });
       }
-      const rewardGems = parseInt(taskClick[0].rewardAmount || '0');
+      const configuredReward = Number(taskClick[0].rewardAmount || '0');
+      const rewardUsd = (configuredReward > 1 ? configuredReward / 100000 : configuredReward).toFixed(8);
       const task = await storage.getTaskById(taskId);
       if (!task) {
         return res.status(404).json({ success: false, message: "Task not found" });
@@ -8632,11 +8633,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       const taskEarning = await storage.addEarning({
         userId,
-        amount: String(rewardGems),
+        amount: rewardUsd,
         source: 'task_completion',
         description: `Completed ${task.taskType} task: ${task.title}`,
       });
-      await storage.processReferralCommission(userId, taskEarning.id, String(rewardGems));
+      await storage.processReferralCommission(userId, taskEarning.id, rewardUsd);
 
       // Only a successful claim counts against the advertiser's paid click
       // limit. A user opening a task without claiming must not hide/complete it.
@@ -8655,11 +8656,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         WHERE id = ${taskId}
       `);
 
-      console.log(`✅ Task reward claimed: ${taskId} by ${userId} - Reward: ${rewardGems} Gold`);
+      console.log(`✅ Task reward claimed: ${taskId} by ${userId} - Reward: $${rewardUsd} USD`);
       res.json({
         success: true,
-        message: `Reward claimed! +${rewardGems} Gold`,
-        reward: rewardGems,
+        message: `Reward claimed! +$${Number(rewardUsd).toFixed(4)} USD`,
+        reward: Number(rewardUsd),
+        currency: 'USD',
       });
     } catch (error) {
       console.error("Error claiming task reward:", error);
