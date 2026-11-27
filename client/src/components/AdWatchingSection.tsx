@@ -304,7 +304,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
           </div>
         )}
 
-        <div className="select-none" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="select-none" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {visibleCards.map((card, index) => {
             const watched      = getCardWatched(card.adType);
             const limit        = getCardLimit(card.adType);
@@ -315,7 +315,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             return (
               <div key={card.id}
                 className="angular-page-card"
-                style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "none", cursor: "pointer", boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}
+                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", background: "#1E1E26", border: "none", cursor: "pointer", boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -323,9 +323,9 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   handleStartEarning(card.id);
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px" }}>
                   <div className="angular-cut-control" style={{
-                    width: 44, height: 44, borderRadius: 15, flexShrink: 0,
+                    width: 40, height: 40, borderRadius: 10, flexShrink: 0,
                     overflow: "hidden", background: `${card.accentColor}18`,
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
@@ -333,13 +333,30 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   </div>
 
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p className="text-white font-bold" style={{ fontSize: 15, lineHeight: 1.2 }}>
+                    <p style={{ fontSize: 10, color: "rgba(255,255,255,0.42)", lineHeight: 1.3, marginBottom: 2 }}>
+                      Sponsored by
+                    </p>
+                    <p className="text-white font-bold" style={{ fontSize: 13, lineHeight: 1.2 }}>
                       {card.title}
                     </p>
-                    <p style={{ fontSize: 11, color: "rgba(255,255,255,0.48)", lineHeight: 1.3, marginTop: 3 }}>
-                      Daily limit · {watched}/{limit}
+                  </div>
+
+                  <div style={{ textAlign: "right", flexShrink: 0 }}>
+                    <p style={{ fontSize: 9, color: "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 2 }}>
+                      Ad Limit
                     </p>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1, marginTop: 5 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: limitReached ? "rgba(239,68,68,0.85)" : "rgba(255,255,255,0.75)" }}>
+                      {watched}<span style={{ fontSize: 10, color: "rgba(255,255,255,0.38)", fontWeight: 500 }}>/{limit}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ padding: "0 12px 12px", display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ fontSize: 9, color: "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>
+                      Reward
+                    </p>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 16, fontWeight: 900, lineHeight: 1 }}>
                       +${reward.toFixed(5)} USD
                     </span>
                   </div>
@@ -355,11 +372,11 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     disabled={isLoading || limitReached || !isProviderConfigured(card.adType)}
                     className="angular-cut-control"
                     style={{
-                      height: 36, boxSizing: "border-box", padding: "0 8px", borderRadius: 20, minWidth: isProviderConfigured(card.adType) ? 74 : 92,
-                      fontSize: 11, fontWeight: 850, border: "none", cursor: "pointer",
+                      height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
+                      fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
                       letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "#f4f3f8",
-                      color:      limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.48)" : "#18181d",
+                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "linear-gradient(135deg, #2563eb, #3b82f6)",
+                      color:      limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.48)" : "#fff",
                       transition: "opacity 0.2s",
                     }}
                   >
@@ -372,7 +389,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             );
           })}
           {visibleCards.length === 0 && (
-            <div className="angular-page-card" style={{ boxSizing: "border-box", borderRadius: 18, background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", padding: "11px 12px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 12, fontWeight: 600 }}>
+            <div className="angular-page-card" style={{ boxSizing: "border-box", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
               Ads are temporarily unavailable. Please try again shortly.
             </div>
           )}
