@@ -1604,7 +1604,7 @@ function PromoCreatorSection() {
   const [formData, setFormData] = useState({
     code: '',
     rewardAmount: '',
-    rewardType: 'USD' as 'USD',
+    rewardType: 'USD' as 'USD' | 'TON',
     usageLimit: '',
     perUserLimit: '1',
     expiresAt: ''
@@ -1649,7 +1649,7 @@ function PromoCreatorSection() {
       });
       const result = await response.json();
       if (result.success) {
-        const rewardTypeLabel = 'USD';
+        const rewardTypeLabel = formData.rewardType;
         showNotification(`${rewardAmount} ${rewardTypeLabel} code created`);
         setFormData({ code: '', rewardAmount: '', rewardType: 'USD', usageLimit: '', perUserLimit: '1', expiresAt: '' });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/promo-codes"] });
@@ -1667,7 +1667,7 @@ function PromoCreatorSection() {
   const openEdit = (promo: any) => {
     setEditingPromo(promo);
     setEditForm({
-      rewardAmount: promo.rewardAmount ? Math.round(parseFloat(promo.rewardAmount)).toString() : '',
+      rewardAmount: promo.rewardAmount ? String(Number(promo.rewardAmount)) : '',
       usageLimit: promo.usageLimit ? String(promo.usageLimit) : '',
       expiresAt: promo.expiresAt ? new Date(promo.expiresAt).toISOString().slice(0, 10) : '',
       isActive: promo.isActive ?? true,
@@ -1732,10 +1732,10 @@ function PromoCreatorSection() {
             <Input placeholder="PROMO CODE" value={formData.code} onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })} maxLength={20} className="flex-1 h-8 text-sm" />
             <Button type="button" variant="outline" onClick={handleGenerateCode} size="sm" className="h-8"><i className="fas fa-random"></i></Button>
           </div>
-          <div className="grid grid-cols-2 gap-1">
-            <span className="text-sm font-semibold">Reward currency: USD</span>
+          <div className="flex gap-2" aria-label="Promo reward currency">
+            {(['USD', 'TON'] as const).map(type => <Button key={type} type="button" variant={formData.rewardType === type ? 'default' : 'outline'} onClick={() => setFormData({ ...formData, rewardType: type })} className="h-8 text-xs">{type}</Button>)}
           </div>
-          <Input type="number" placeholder="Amount (USD)" value={formData.rewardAmount} onChange={(e) => setFormData({ ...formData, rewardAmount: e.target.value })} min="0" className="h-8 text-sm" />
+          <Input type="number" step={formData.rewardType === 'TON' ? '0.000001' : '0.0001'} placeholder={`Amount (${formData.rewardType})`} value={formData.rewardAmount} onChange={(e) => setFormData({ ...formData, rewardAmount: e.target.value })} min="0" className="h-8 text-sm" />
           <div className="grid grid-cols-2 gap-2">
             <Input type="number" placeholder="Max Claims" value={formData.usageLimit} onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value })} min="1" className="h-8 text-sm" />
             <Input type="date" value={formData.expiresAt} onChange={(e) => setFormData({ ...formData, expiresAt: e.target.value })} className="h-8 text-sm" />
@@ -1757,12 +1757,12 @@ function PromoCreatorSection() {
             </DialogHeader>
             <div className="space-y-3 pt-1">
               <div>
-                <label className="text-xs text-muted-foreground block mb-1">Reward Amount (USD)</label>
+                <label className="text-xs text-muted-foreground block mb-1">Reward Amount ({editingPromo?.rewardCurrency || editingPromo?.rewardType || 'USD'})</label>
                 <Input
                   type="number"
                   value={editForm.rewardAmount}
                   onChange={(e) => setEditForm({ ...editForm, rewardAmount: e.target.value })}
-                  placeholder="e.g. 2000"
+                  placeholder="Enter reward amount" step={editingPromo?.rewardCurrency === 'TON' || editingPromo?.rewardType === 'TON' ? '0.000001' : '0.0001'}
                   min="0"
                   className="h-8 text-sm"
                 />
@@ -1825,8 +1825,9 @@ function PromoCreatorSection() {
           ) : (
             promoCodes.map((promo: any) => {
               const status = getPromoStatus(promo);
-              const rewardTypeLabel = /^USD$/i.test(String(promo.rewardCurrency || promo.rewardType || '')) ? 'USD' : 'Retired reward';
-              const rewardDisplay = rewardTypeLabel === 'USD' ? `$${Number(promo.rewardAmount || 0).toFixed(4)} USD` : 'Retired reward';
+              const rawCurrency = String(promo.rewardCurrency || promo.rewardType || '').toUpperCase();
+              const rewardTypeLabel = rawCurrency === 'USD' || rawCurrency === 'TON' ? rawCurrency : 'RETIRED';
+              const rewardDisplay = rewardTypeLabel === 'USD' ? `$${Number(promo.rewardAmount || 0).toFixed(4)} USD` : rewardTypeLabel === 'TON' ? `${Number(promo.rewardAmount || 0).toFixed(6)} TON` : 'Retired reward';
               const totalDistributed = parseFloat(promo.rewardAmount || '0') * (promo.usageCount || 0);
               return (
                 <div key={promo.id} className="border border-white/10 rounded p-2 hover:bg-white/5">

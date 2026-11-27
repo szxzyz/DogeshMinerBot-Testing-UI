@@ -11045,71 +11045,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ success: false, message: result.message });
       }
 
-      // Legacy coin promo records have no safe USD equivalent; refuse them instead of silently converting.
-      if (!/^USD$/i.test(String(result.rewardCurrency || result.rewardType || ''))) {
+      // Retire only legacy coin denominations; TON promo rewards use their own wallet.
+      const rewardCurrency = ambassadorForCode ? 'USD' : String(result.rewardCurrency || result.rewardType || '').toUpperCase();
+      if (rewardCurrency !== 'USD' && rewardCurrency !== 'TON') {
         await storage.releasePromoCodeUsage(result.usageId!, result.promoCodeId!);
-        return res.status(400).json({ success: false, message: 'This promo code uses a retired reward type. Please ask an admin for a USD promo code.' });
+        return res.status(400).json({ success: false, message: 'This promo code uses a retired reward type. Please ask an admin for a USD or TON promo code.' });
       }
-      // Pull validated values from result (no second DB fetch needed)
       const configuredRewardAmount = ambassadorForCode
         ? await storage.getAppSetting('ambassador_promo_reward', '10000')
         : (result.reward || '0');
       const rewardAmount = Number(configuredRewardAmount || 0).toFixed(8);
-      const promoCodeId   = result.promoCodeId!;
-      const usageId       = result.usageId!;
-      if (ambassadorForCode) {
-        await db.update(promoCodeUsage).set({ rewardAmount }).where(eq(promoCodeUsage.id, usageId));
-      }
+      const promoCodeId = result.promoCodeId!;
+      const usageId = result.usageId!;
+      if (ambassadorForCode) await db.update(promoCodeUsage).set({ rewardAmount }).where(eq(promoCodeUsage.id, usageId));
       promoCodeIdForRollback = promoCodeId;
       usageIdForRollback = usageId;
-      // USD-only mode: legacy promo reward types are compatibility metadata only.
-      const rewardType = 'USD';
-
-      // STEP 2: Give the reward. Usage was already reserved atomically inside
-      // usePromoCode() above — if giving the reward throws, the outer catch
-      // block below releases that reservation so the user/code aren't
-      // penalized for a failed attempt.
-      if (rewardType === 'USD') {
-        await storage.addEarning({
-          userId,
-          amount: rewardAmount,
-          source: 'promo_code',
-          description: `Redeemed promo code: ${cleanCode}`,
-        });
-
-        // STEP 3: Only record usage after reward is successfully given
+      if (rewardCurrency === 'USD') {
+        await storage.addEarning({ userId, amount: rewardAmount, source: 'promo_code', description: `Redeemed promo code: ${cleanCode}` });
         await storage.confirmPromoCodeUsage(promoCodeId, userId, rewardAmount);
-
-        // STEP 4: Ambassador commission
         await creditAmbassadorCommission(cleanCode, promoCodeId, userId);
-
-        return res.json({
-          success: true,
-          message: `$${Number(rewardAmount).toFixed(4)} USD added to your balance!`,
-          reward: rewardAmount,
-          rewardType: 'USD',
-        });
-      } else {
-        // Unreachable compatibility branch retained for type-safe control flow.
-        await storage.addEarning({
-          userId,
-          amount: rewardAmount,
-          source: 'promo_code',
-          description: `Redeemed promo code: ${cleanCode}`,
-        });
-
-        await storage.confirmPromoCodeUsage(promoCodeId, userId, rewardAmount);
-
-        await creditAmbassadorCommission(cleanCode, promoCodeId, userId);
-
-        return res.json({
-          success: true,
-          message: `$${Number(rewardAmount).toFixed(4)} USD added to your balance!`,
-          reward: rewardAmount,
-          rewardType: 'USD',
-        });
+        return res.json({ success: true, message: `$${Number(rewardAmount).toFixed(4)} USD added to your balance!`, reward: rewardAmount, rewardType: 'USD' });
       }
-
+      const [creditedUser] = await db.transaction(async (tx) => {
+        const [credited] = await tx.update(users).set({
+          tonBalance: sql`COALESCE(${users.tonBalance}, 0) + ${rewardAmount}`,
+          updatedAt: new Date(),
+        }).where(eq(users.id, userId)).returning({ tonBalance: users.tonBalance });
+        if (!credited) throw new Error('User not found while crediting TON promo reward');
+        await tx.insert(transactions).values({
+          userId, amount: rewardAmount, type: 'addition', source: 'promo_code',
+          description: `Redeemed TON promo code: ${cleanCode}`,
+          metadata: { currency: 'TON', promoCodeId },
+        });
+        return [credited];
+      });
+      await storage.confirmPromoCodeUsage(promoCodeId, userId, rewardAmount);
+      await creditAmbassadorCommission(cleanCode, promoCodeId, userId);
+      return res.json({ success: true, message: `${Number(rewardAmount).toFixed(6)} TON added to your TON balance!`, reward: rewardAmount, rewardType: 'TON', tonBalance: creditedUser.tonBalance });
     } catch (error) {
       console.error("Error redeeming promo code:", error);
       // If a usage slot was already reserved (validation succeeded) but crediting
@@ -11233,10 +11205,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const amount = Number(rewardAmount);
-      if (!Number.isFinite(amount) || amount <= 0 || !/^USD$/i.test(String(rewardType || 'USD'))) {
-        return res.status(400).json({ message: 'Enter a positive USD reward amount.' });
+      const finalRewardType = String(rewardType || 'USD').toUpperCase();
+      if (!Number.isFinite(amount) || amount <= 0 || !['USD', 'TON'].includes(finalRewardType)) {
+        return res.status(400).json({ message: 'Enter a positive USD or TON reward amount.' });
       }
-      const finalRewardType = 'USD';
 
       const promoCode = await storage.createPromoCode({
         code: finalCode.toUpperCase(),
@@ -11271,7 +11243,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const usageLimit = promo.usageLimit || 0;
         const remainingCount = usageLimit > 0 ? Math.max(0, usageLimit - usageCount) : Infinity;
         const totalDistributed = parseFloat(promo.rewardAmount) * usageCount;
-        const rewardType = /^USD$/i.test(String(promo.rewardCurrency || promo.rewardType || '')) ? 'USD' : 'RETIRED';
+        const rawType = String(promo.rewardCurrency || promo.rewardType || '').toUpperCase();
+        const rewardType = rawType === 'USD' || rawType === 'TON' ? rawType : 'RETIRED';
 
         return {
           ...promo,
