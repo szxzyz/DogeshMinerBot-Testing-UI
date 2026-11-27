@@ -42,6 +42,13 @@ export default function Home() {
     refetchOnMount: true,
     refetchInterval: 30_000,
   });
+  const { data: withdrawalHistory } = useQuery<{ withdrawals?: Array<{ amount?: string; usdValue?: string; payoutCurrency?: string; method?: string; status?: string; details?: Record<string, unknown> }> }>({
+    queryKey: ['/api/withdrawals'],
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchInterval: 30_000,
+  });
   const { data: appSettings } = useQuery<any>({
     queryKey: ['/api/app-settings'],
     staleTime: 15_000,
@@ -50,6 +57,17 @@ export default function Home() {
   const balance = Math.max(0, Number(user?.usdBalance ?? user?.earningBalance ?? 0) || 0);
   const periodEarned = (earnings ?? []).reduce((total, item) => total + (Number(item.amount) || 0), 0);
   const todayEarned = Number(userStats?.todayEarnings || 0);
+  const onReview = (withdrawalHistory?.withdrawals ?? []).reduce((total, withdrawal) => {
+    const status = String(withdrawal.status || '').trim().toLowerCase();
+    const isUnapproved = ['pending', 'processing', 'under_review'].includes(status);
+    const isUsd = String(withdrawal.payoutCurrency || '').toUpperCase() === 'USD'
+      || String(withdrawal.method || '').toUpperCase() === 'USD'
+      || withdrawal.details?.manualUsdWithdrawal === true;
+    if (!isUnapproved || !isUsd) return total;
+    const details = withdrawal.details || {};
+    const heldAmount = Number(details.totalDeducted ?? withdrawal.usdValue ?? withdrawal.amount);
+    return total + (Number.isFinite(heldAmount) ? heldAmount : 0);
+  }, 0);
   const withdrawalMinimum = Math.max(0, Number(appSettings?.minimumWithdrawalUSD ?? 0.1) || 0.1);
   const progress = withdrawalMinimum > 0 ? Math.min(100, (balance / withdrawalMinimum) * 100) : 0;
 
@@ -77,7 +95,7 @@ export default function Home() {
 
           <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Today</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(todayEarned)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>actual earnings</div></div>
-            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>On review</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>0.0000</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>pending</div></div>
+            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>On review</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(onReview)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>withdrawal pending</div></div>
             <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Paid out</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>0.0000</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>payouts</div></div>
           </div>
 
