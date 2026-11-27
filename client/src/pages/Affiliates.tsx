@@ -30,24 +30,20 @@ function FriendCard({ friend }: { friend: ReferralFriend }) {
   const name = friend.displayName || friend.username || 'Unknown';
   return (
     <article className="angular-page-card" style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.04)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 11px' }}>
-        <div style={{ width: 36, height: 36, borderRadius: 10, flexShrink: 0, overflow: 'hidden', background: '#2b2b2b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px' }}>
+        <div style={{ width: 38, height: 38, borderRadius: 999, flexShrink: 0, overflow: 'hidden', background: 'linear-gradient(145deg, #2bc5bd, #2b8fcb)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {friend.avatarUrl ? <img src={friend.avatarUrl} alt={name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span style={{ fontSize: 14, fontWeight: 900, color: 'rgba(255,255,255,0.7)' }}>{name.slice(0, 2).toUpperCase()}</span>}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.2, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</p>
-          <p style={{ margin: '3px 0 0', fontSize: 10, lineHeight: 1.2, color: 'rgba(255,255,255,0.4)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{friend.username ? `@${friend.username.replace(/^@/, '')}` : 'Telegram user'}</p>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.2, fontWeight: 850, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</p>
+          <p style={{ margin: '4px 0 0', fontSize: 10, lineHeight: 1.2, color: 'rgba(255,255,255,0.48)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>joined {formatJoinDate(friend.createdAt)}</p>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(48px, auto))', gap: 10, flexShrink: 0 }}>
-          <div style={{ textAlign: 'right' }}><p style={{ margin: 0, fontSize: 9, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Total Ads</p><p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{friend.totalAdsWatched.toLocaleString()}</p></div>
-          <div style={{ textAlign: 'right' }}><p style={{ margin: 0, fontSize: 9, color: '#fbbf24', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>AdsGram</p><p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{friend.adsgramAdsWatched.toLocaleString()}</p></div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5, flexShrink: 0 }}>
+          <strong style={{ fontSize: 15, lineHeight: 1, fontWeight: 900, color: '#fff' }}>{formatReward(0)}</strong>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999, padding: '5px 9px', fontSize: 10, fontWeight: 800, color: isActive ? '#86efac' : 'rgba(255,255,255,0.72)', background: isActive ? 'rgba(16,185,129,0.15)' : 'rgba(112,112,140,0.2)' }}>
+            {isActive ? <CheckCircle2 size={12} /> : <Clock3 size={12} />}{isActive ? 'Working' : 'Not started'}
+          </span>
         </div>
-      </div>
-      <div style={{ padding: '0 12px 12px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
-        <div><p style={{ margin: '0 0 3px', fontSize: 9, color: 'rgba(255,255,255,0.3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Joined</p><p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: 'rgba(255,255,255,0.78)' }}>{formatJoinDate(friend.createdAt)}</p></div>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999, padding: '5px 9px', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: isActive ? '#86efac' : '#fcd34d', background: isActive ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)' }}>
-          {isActive ? <CheckCircle2 size={12} /> : <Clock3 size={12} />}{isActive ? 'Working' : 'Pending'}
-        </span>
       </div>
     </article>
   );
@@ -143,7 +139,7 @@ export default function Affiliates() {
               { key: 'active', amount: `+${formatReward(activeRewardGems)}`, label: 'ON ACTIVE' },
               { key: 'commission', amount: `${commissionPercent}%`, label: 'COMMISSION' },
             ] as const).map(({ key, amount, label }) => (
-              <div key={key} className="angular-page-card" style={{ flex: '1 1 0', minWidth: 0, padding: '8px 7px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))' }}>
+              <div key={key} className="angular-page-card" style={{ flex: '1 1 0', minWidth: 0, padding: '8px 7px', background: 'linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.065))', border: '1px solid rgba(255,255,255,0.1)' }}>
                 <div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>{label}</div>
                 <div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900, whiteSpace: 'nowrap' }}>{amount}</div>
                 <div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>{key === 'join' ? 'join reward' : key === 'active' ? 'active reward' : 'from friends'}</div>
