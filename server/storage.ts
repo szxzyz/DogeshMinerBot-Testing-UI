@@ -1941,6 +1941,22 @@ export class DatabaseStorage implements IStorage {
         return { success: false, message: 'User not found' };
       }
 
+      if (withdrawal.payoutCurrency === 'USD' && withdrawal.deducted && !withdrawal.refunded) {
+        const refundAmount = Number((withdrawal.details as any)?.totalDeducted ?? withdrawal.usdValue ?? withdrawal.amount);
+        if (!Number.isFinite(refundAmount) || refundAmount <= 0) return { success: false, message: 'Invalid USD refund amount' };
+        const [updatedWithdrawal] = await db.transaction(async (tx) => {
+          const [claimed] = await tx.update(withdrawals).set({
+            status: 'rejected', refunded: true, deducted: false,
+            ...(adminNotes ? { adminNotes } : {}), updatedAt: new Date(),
+          }).where(and(eq(withdrawals.id, withdrawalId), eq(withdrawals.status, 'pending'), eq(withdrawals.refunded, false))).returning();
+          if (!claimed) return [];
+          await tx.update(users).set({ usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${refundAmount}`, updatedAt: new Date() }).where(eq(users.id, withdrawal.userId));
+          return [claimed];
+        });
+        if (!updatedWithdrawal) return { success: false, message: 'Withdrawal is no longer pending or has already been refunded' };
+        return { success: true, message: 'Withdrawal rejected and USD refunded', withdrawal: updatedWithdrawal };
+      }
+
       // New manual TON withdrawals deduct GEM at request time.
       // Rejection must atomically restore that exact GEM amount and transition
       // the request, so repeated admin actions cannot refund twice.

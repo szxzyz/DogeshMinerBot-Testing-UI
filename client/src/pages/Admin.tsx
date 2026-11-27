@@ -1604,7 +1604,7 @@ function PromoCreatorSection() {
   const [formData, setFormData] = useState({
     code: '',
     rewardAmount: '',
-    rewardType: 'GEMS' as 'GEMS' | 'TON',
+    rewardType: 'USD' as 'USD',
     usageLimit: '',
     perUserLimit: '1',
     expiresAt: ''
@@ -1649,9 +1649,9 @@ function PromoCreatorSection() {
       });
       const result = await response.json();
       if (result.success) {
-        const rewardTypeLabel = ['GEM', 'GEMS'].includes(String(formData.rewardType).toUpperCase()) ? 'Gold' : formData.rewardType;
+        const rewardTypeLabel = 'USD';
         showNotification(`${rewardAmount} ${rewardTypeLabel} code created`);
-        setFormData({ code: '', rewardAmount: '', rewardType: 'GEMS', usageLimit: '', perUserLimit: '1', expiresAt: '' });
+        setFormData({ code: '', rewardAmount: '', rewardType: 'USD', usageLimit: '', perUserLimit: '1', expiresAt: '' });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/promo-codes"] });
         setActiveTab('manage');
       } else {
@@ -1733,11 +1733,9 @@ function PromoCreatorSection() {
             <Button type="button" variant="outline" onClick={handleGenerateCode} size="sm" className="h-8"><i className="fas fa-random"></i></Button>
           </div>
           <div className="grid grid-cols-2 gap-1">
-            {(['GEMS', 'TON'] as const).map(type => (
-              <Button key={type} type="button" variant={formData.rewardType === type ? 'default' : 'outline'} onClick={() => setFormData({ ...formData, rewardType: type })} className="h-8 text-xs">{type === 'GEMS' ? 'Gold' : type}</Button>
-            ))}
+            <span className="text-sm font-semibold">Reward currency: USD</span>
           </div>
-          <Input type="number" placeholder={`Amount (${formData.rewardType === 'GEMS' ? 'Gold' : formData.rewardType})`} value={formData.rewardAmount} onChange={(e) => setFormData({ ...formData, rewardAmount: e.target.value })} min="0" className="h-8 text-sm" />
+          <Input type="number" placeholder="Amount (USD)" value={formData.rewardAmount} onChange={(e) => setFormData({ ...formData, rewardAmount: e.target.value })} min="0" className="h-8 text-sm" />
           <div className="grid grid-cols-2 gap-2">
             <Input type="number" placeholder="Max Claims" value={formData.usageLimit} onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value })} min="1" className="h-8 text-sm" />
             <Input type="date" value={formData.expiresAt} onChange={(e) => setFormData({ ...formData, expiresAt: e.target.value })} className="h-8 text-sm" />
@@ -1759,7 +1757,7 @@ function PromoCreatorSection() {
             </DialogHeader>
             <div className="space-y-3 pt-1">
               <div>
-                <label className="text-xs text-muted-foreground block mb-1">Reward Amount ({['GEM', 'GEMS'].includes(String(editingPromo?.rewardType || '').toUpperCase()) ? 'Gold' : editingPromo?.rewardType || 'SWAG'})</label>
+                <label className="text-xs text-muted-foreground block mb-1">Reward Amount (USD)</label>
                 <Input
                   type="number"
                   value={editForm.rewardAmount}
@@ -1827,8 +1825,8 @@ function PromoCreatorSection() {
           ) : (
             promoCodes.map((promo: any) => {
               const status = getPromoStatus(promo);
-              const rewardTypeLabel = ['GEM', 'GEMS'].includes(String(promo.rewardType || '').toUpperCase()) ? 'Gold' : promo.rewardType;
-              const rewardDisplay = `${Math.round(parseFloat(promo.rewardAmount)).toLocaleString()} ${rewardTypeLabel}`;
+              const rewardTypeLabel = /^USD$/i.test(String(promo.rewardCurrency || promo.rewardType || '')) ? 'USD' : 'Retired reward';
+              const rewardDisplay = rewardTypeLabel === 'USD' ? `$${Number(promo.rewardAmount || 0).toFixed(4)} USD` : 'Retired reward';
               const totalDistributed = parseFloat(promo.rewardAmount || '0') * (promo.usageCount || 0);
               return (
                 <div key={promo.id} className="border border-white/10 rounded p-2 hover:bg-white/5">
@@ -2519,9 +2517,9 @@ function SettingsSection() {
     hourlyAdLimit: '63',
     rewardPerAd: '2',
     l1CommissionPercent: '5',
-    minimumCashoutGold: '1000',
+    minimumWithdrawalUSD: '1.00',
     maxWithdrawalsPerDay: '1',
-    withdrawalFeeTON: '9',
+    withdrawalFeeUSD: '3',
     withdrawalGroupChatId: '-1002480439556',
     channelTaskCost: '0.003',
     botTaskCost: '0.003',
@@ -2578,9 +2576,9 @@ function SettingsSection() {
         hourlyAdLimit: settingsData.hourlyAdLimit?.toString() || '63',
         rewardPerAd: settingsData.rewardPerAd?.toString() || '2',
         l1CommissionPercent: settingsData.l1CommissionPercent?.toString() ?? '5',
-        minimumCashoutGold: settingsData.minimumCashoutGold?.toString() || '1000',
+        minimumWithdrawalUSD: settingsData.minimumWithdrawalUSD?.toString() || '1.00',
         maxWithdrawalsPerDay: settingsData.maxWithdrawalsPerDay?.toString() || '1',
-        withdrawalFeeTON: settingsData.withdrawalFeeTON?.toString() || '9',
+        withdrawalFeeUSD: settingsData.withdrawalFeeUSD?.toString() || '3',
         withdrawalGroupChatId: settingsData.withdrawalGroupChatId?.toString() || '-1002480439556',
         channelTaskCost: settingsData.channelTaskCost?.toString() || '0.003',
         botTaskCost: settingsData.botTaskCost?.toString() || '0.003',
@@ -2687,8 +2685,8 @@ function SettingsSection() {
     const adLimit = parseInt(settings.dailyAdLimit);
     const reward = parseInt(settings.rewardPerAd);
     const maxWithdrawalsPerDay = parseInt(settings.maxWithdrawalsPerDay) || 1;
-    const withdrawalFeeTON = parseFloat(settings.withdrawalFeeTON);
-    if (!Number.isFinite(withdrawalFeeTON) || withdrawalFeeTON < 0 || withdrawalFeeTON > 100) {
+    const withdrawalFeeUSD = parseFloat((settings as any).withdrawalFeeUSD);
+    if (!Number.isFinite(withdrawalFeeUSD) || withdrawalFeeUSD < 0 || withdrawalFeeUSD > 100) {
       showNotification("Withdrawal fee must be between 0 and 100%", "error");
       return;
     }
@@ -2744,9 +2742,9 @@ function SettingsSection() {
         hourlyAdLimit: parseInt(settings.hourlyAdLimit) || 63,
         rewardPerAd: reward,
         l1CommissionPercent,
-        minimumCashoutGold: Math.max(1, parseInt((settings as any).minimumCashoutGold) || 1000),
+        minimumWithdrawalUSD: Math.max(0.0001, parseFloat((settings as any).minimumWithdrawalUSD) || 1),
         maxWithdrawalsPerDay: maxWithdrawalsPerDay,
-        withdrawalFeeTON: withdrawalFeeTON,
+        withdrawalFeeUSD: withdrawalFeeUSD,
         withdrawalGroupChatId: settings.withdrawalGroupChatId,
         channelTaskCost: channelCost,
         botTaskCost: botCost,
@@ -3128,21 +3126,21 @@ function SettingsSection() {
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="minimum-cashout-gold" className="text-sm font-semibold">
+              <Label htmlFor="minimum-withdrawal-usd" className="text-sm font-semibold">
                 <i className="fas fa-coins mr-2 text-yellow-400"></i>
-                Minimum Cash Out (Gold)
+                Minimum Withdrawal (USD)
               </Label>
               <Input
-                id="minimum-cashout-gold"
+                id="minimum-withdrawal-usd"
                 type="number"
-                value={(settings as any).minimumCashoutGold}
-                onChange={(e) => setSettings({ ...settings, minimumCashoutGold: e.target.value })}
-                placeholder="100000"
-                min="1"
-                step="1"
+                value={(settings as any).minimumWithdrawalUSD}
+                onChange={(e) => setSettings({ ...settings, minimumWithdrawalUSD: e.target.value })}
+                placeholder="1.00"
+                min="0.0001"
+                step="0.0001"
               />
               <p className="text-xs text-muted-foreground">
-                Users must have at least this many Gold. 1,000 Gold = $0.01 USD. Current: {settingsData?.minimumCashoutGold || 1000} Gold
+                Minimum withdrawal amount in USD. Current: ${settingsData?.minimumWithdrawalUSD ?? 1.00} USD
               </p>
             </div>
 
@@ -3166,22 +3164,22 @@ function SettingsSection() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="withdrawal-fee-ton" className="text-sm font-semibold">
+              <Label htmlFor="withdrawal-fee-usd" className="text-sm font-semibold">
                 <i className="fas fa-percent mr-2 text-blue-500"></i>
-                Withdrawal Fee (TON Gold payouts, %)
+                Withdrawal Fee (USD, %)
               </Label>
               <Input
-                id="withdrawal-fee-ton"
+                id="withdrawal-fee-usd"
                 type="number"
-                value={settings.withdrawalFeeTON}
-                onChange={(e) => setSettings({ ...settings, withdrawalFeeTON: e.target.value })}
-                placeholder="9"
+                value={settings.withdrawalFeeUSD}
+                onChange={(e) => setSettings({ ...settings, withdrawalFeeUSD: e.target.value })}
+                placeholder="3"
                 min="0"
                 max="100"
                 step="0.1"
               />
               <p className="text-xs text-muted-foreground">
-                Current Fee: {settingsData?.withdrawalFeeTON ?? 9}%
+                Current Fee: {settingsData?.withdrawalFeeUSD ?? 3}%
               </p>
             </div>
 

@@ -7145,11 +7145,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       const userId = req.session?.user?.user?.id || req.user?.user?.id;
       if (!userId) return res.status(401).json({ success: false, message: 'Authentication required' });
-      const requestedGold = req.body?.goldAmount === undefined || req.body?.goldAmount === '' ? NaN : Number(req.body.goldAmount);
-      const gold = Math.trunc(requestedGold);
-      if (!Number.isFinite(requestedGold) || !Number.isInteger(requestedGold) || gold <= 0) {
-        return res.status(400).json({ success: false, message: 'Enter a whole Gold amount to withdraw' });
-      }
+      const requestedUsd = req.body?.usdAmount === undefined || req.body?.usdAmount === '' ? NaN : Number(req.body.usdAmount);
+      const usdAmount = Number.isFinite(requestedUsd) ? Number(requestedUsd.toFixed(8)) : NaN;
+      if (!Number.isFinite(usdAmount) || usdAmount <= 0) return res.status(400).json({ success: false, message: 'Enter a valid USD amount to withdraw' });
 
       const settingsRows = await db.select().from(adminSettings);
       const setting = (key: string, alias: string, fallback: string) =>
@@ -7162,29 +7160,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       const enabled = (key: string) => setting(key, key, 'true') === 'true';
       const maxWithdrawalsPerDay = Math.max(1, safeInt('max_withdrawals_per_day', 'maxWithdrawalsPerDay', 1));
-      const minimumCashoutGold = Math.max(1, safeInt('minimum_cashout_gold', 'minimumCashoutGold', 1000));
+      const minimumCashoutUsd = Math.max(0.0001, Number.parseFloat(setting('minimum_withdrawal_usd', 'minimumWithdrawalUSD', '1.00')) || 1.00);
       const minimumAds = safeInt('minimum_ads_for_withdrawal', 'minimumAdsForWithdrawal', 100);
       const minimumTasks = safeInt('minimum_tasks_for_withdrawal', 'minimumTasksForWithdrawal', 10);
       const minimumInvites = safeInt('minimum_invites_for_withdrawal', 'minimumInvitesForWithdrawal', 3);
       const adRequirementEnabled = enabled('withdrawal_ad_requirement_enabled');
       const taskRequirementEnabled = enabled('withdrawal_task_requirement_enabled');
       const inviteRequirementEnabled = enabled('withdrawal_invite_requirement_enabled');
-      const parsedFeePercent = Number.parseFloat(setting('withdrawal_fee_ton', 'withdrawalFeeTON', '9'));
-      const feePercent = Number.isFinite(parsedFeePercent) ? Math.max(0, Math.min(100, parsedFeePercent)) : 9;
+      const parsedFeePercent = Number.parseFloat(setting('withdrawal_fee_usd', 'withdrawalFeeUSD', '3'));
+      const feePercent = Number.isFinite(parsedFeePercent) ? Math.max(0, Math.min(100, parsedFeePercent)) : 3;
 
-      const { getLiveTonPriceUSD, GEMS_PER_TON } = await import('./tonPriceService');
-      const { price: withdrawalTonPrice, source: withdrawalPriceSource } = await getLiveTonPriceUSD();
-      if (withdrawalPriceSource.includes('(stale)') || !Number.isFinite(withdrawalTonPrice) || withdrawalTonPrice <= 0) {
-        throw new Error('Live TON price is temporarily unavailable. Please try again in a few seconds.');
-      }
 
       const outcome = await db.transaction(async (tx) => {
-        // Lock the user's row so concurrent submissions cannot pass the daily
-        // limit or spend the same Gold balance twice.
+        // Lock the user's row so concurrent submissions cannot pass the daily limit or spend the same USD balance twice.
         const [user] = await tx.select().from(users).where(eq(users.id, userId)).for('update');
         if (!user) throw new Error('User not found');
         if (user.banned) throw new Error('Account is banned and cannot withdraw');
-        if (!user.payoutWalletAddress) throw new Error('Save your TON address first');
 
         const todayStart = new Date();
         todayStart.setUTCHours(0, 0, 0, 0);
@@ -7206,11 +7197,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         )).limit(1);
         if (pending) throw new Error('A payout is already awaiting admin approval or processing');
 
-        const currentBalance = Math.floor(Number(user.balance || 0));
-        if (gold < minimumCashoutGold) {
-          throw new Error(`Minimum withdrawal is ${minimumCashoutGold.toLocaleString()} Gold`);
-        }
-        if (gold > currentBalance) throw new Error('Insufficient Gold balance');
+        const currentBalance = Number(user.usdBalance || 0);
+        if (usdAmount < minimumCashoutUsd) throw new Error(`Minimum withdrawal is $${minimumCashoutUsd.toFixed(4)}`);
+        if (usdAmount > currentBalance) throw new Error('Insufficient USD balance');
 
         // Ads reset after each submitted (non-rejected) withdrawal request.
         const [lastWithdrawal] = await tx.select({ createdAt: withdrawals.createdAt }).from(withdrawals)
@@ -7251,56 +7240,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Withdrawals follow the app's fixed Gold → TON rate. Use the live TON
         // quote only to populate the existing USD accounting fields.
-        const usdValue = (gold / GEMS_PER_TON) * withdrawalTonPrice;
-        const fee = usdValue * (feePercent / 100);
-        const netAmount = usdValue - fee;
-        const tonAmount = netAmount / withdrawalTonPrice;
-        const [debited] = await tx.update(users)
-          .set({ balance: sql`${users.balance} - ${gold}`, updatedAt: new Date() })
-          .where(and(eq(users.id, userId), sql`CAST(${users.balance} AS NUMERIC) >= ${gold}`))
-          .returning({ id: users.id });
+        const fee = usdAmount * (feePercent / 100);
+        const netAmount = usdAmount - fee;
+        const [debited] = await tx.update(users).set({ usdBalance: sql`${users.usdBalance} - ${usdAmount}`, updatedAt: new Date() })
+          .where(and(eq(users.id, userId), sql`CAST(${users.usdBalance} AS NUMERIC) >= ${usdAmount}`)).returning({ id: users.id });
         if (!debited) throw new Error('Balance changed; please try again');
-
-        const withdrawalDetails = {
-          walletAddress: user.payoutWalletAddress,
-          goldAmount: gold,
-          axnAmount: gold,
-          usdValue,
-          fee,
-          feePercent,
-          netAmount,
-          tonAmount,
-          marketRateUsd: withdrawalTonPrice,
-          totalDeducted: gold,
-          manualTonWithdrawal: true,
-        };
         const [withdrawal] = await tx.insert(withdrawals).values({
-          userId,
-          amount: netAmount.toFixed(10),
-          method: 'TON',
-          status: 'pending',
-          details: withdrawalDetails,
-          goldAmount: String(gold),
-          usdValue: netAmount.toFixed(10),
-          payoutCurrency: 'TON',
-          cryptoAmount: tonAmount.toFixed(18),
-          marketRateUsd: withdrawalTonPrice.toFixed(18),
-          walletAddress: user.payoutWalletAddress,
-          deducted: true,
-          refunded: false,
+          userId, amount: netAmount.toFixed(8), method: 'USD', status: 'pending',
+          details: { usdValue: netAmount, fee, feePercent, netAmount, totalDeducted: usdAmount, manualUsdWithdrawal: true },
+          usdValue: netAmount.toFixed(8), payoutCurrency: 'USD', deducted: true, refunded: false,
         }).returning();
-
-        return {
-          withdrawal,
-          user,
-          usdValue,
-          fee,
-          netAmount,
-          feePercent,
-          tonAmount,
-          tonPrice: withdrawalTonPrice,
-          gold,
-        };
+        return { withdrawal, user, usdValue: netAmount, fee, netAmount, feePercent };
       });
 
       const user = outcome.user;
@@ -7309,30 +7259,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userTelegramId: String(user.telegram_id || user.id),
         userName: user.firstName || user.username || user.id,
         userTelegramUsername: user.username ? `@${String(user.username).replace(/^@+/, '')}` : 'N/A',
-        walletAddress: String(user.payoutWalletAddress),
+        walletAddress: 'USD payout',
         amount: outcome.netAmount,
         usdAmount: outcome.netAmount,
         fee: outcome.fee,
         feePercent: outcome.feePercent,
-        axnAmount: outcome.gold,
-        tonAmount: outcome.tonAmount,
-        tonPrice: outcome.tonPrice,
       });
       if (!notificationSent) console.error(`❌ Withdrawal ${outcome.withdrawal.id} created but private admin delivery failed`);
       res.json({
         success: true,
         status: 'pending',
         withdrawalId: outcome.withdrawal.id,
-        goldAmount: outcome.gold,
         usdValue: outcome.netAmount,
         fee: outcome.fee,
         feePercent: outcome.feePercent,
-        currency: 'TON',
+        currency: 'USD',
       });
     } catch (error) {
-      console.error('Gold withdrawal request failed:', error);
+      console.error('USD withdrawal request failed:', error);
       const message = error instanceof Error ? error.message : 'Could not create withdrawal request. Please try again.';
-      const isExpectedValidation = /^(User not found|Account is banned|Save your TON address first|Daily withdrawal limit reached|A payout is already|Minimum withdrawal is|Insufficient Gold balance|Watch \d+ more ads?|Complete \d+ more tasks?|Invite \d+ more friends?|Balance changed;|Enter a whole Gold amount)/.test(message);
+      const isExpectedValidation = /^(User not found|Account is banned|Daily withdrawal limit reached|A payout is already|Minimum withdrawal is|Insufficient USD balance|Watch \d+ more ads?|Complete \d+ more tasks?|Invite \d+ more friends?|Balance changed;|Enter a valid USD amount to withdraw)/.test(message);
       const isPriceUnavailable = message.startsWith('Live TON price is temporarily unavailable');
       res.status(isExpectedValidation ? 400 : isPriceUnavailable ? 503 : 500).json({
         success: false,
@@ -11099,13 +11045,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ success: false, message: result.message });
       }
 
+      // Legacy coin promo records have no safe USD equivalent; refuse them instead of silently converting.
+      if (!/^USD$/i.test(String(result.rewardCurrency || result.rewardType || ''))) {
+        await storage.releasePromoCodeUsage(result.usageId!, result.promoCodeId!);
+        return res.status(400).json({ success: false, message: 'This promo code uses a retired reward type. Please ask an admin for a USD promo code.' });
+      }
       // Pull validated values from result (no second DB fetch needed)
       const configuredRewardAmount = ambassadorForCode
         ? await storage.getAppSetting('ambassador_promo_reward', '10000')
         : (result.reward || '0');
-      const rewardAmount = (Number(configuredRewardAmount) > 1
-        ? Number(configuredRewardAmount) / 100000
-        : Number(configuredRewardAmount || 0)).toFixed(8);
+      const rewardAmount = Number(configuredRewardAmount || 0).toFixed(8);
       const promoCodeId   = result.promoCodeId!;
       const usageId       = result.usageId!;
       if (ambassadorForCode) {
@@ -11283,18 +11232,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('🎲 Auto-generated promo code:', finalCode);
       }
 
-      // Validate reward type - Gold, TON supported (USD/BUG/STAR are removed)
-      let finalRewardType = rewardType || 'GEMS';
-      // Normalize aliases
-      if (finalRewardType === 'PDZ') finalRewardType = 'TON';
-      if (finalRewardType === 'Gems' || finalRewardType === 'SWAG') finalRewardType = 'GEMS';
-      if (finalRewardType !== 'GEMS' && finalRewardType !== 'TON') {
-        return res.status(400).json({ message: 'Reward type must be Gold or TON' });
+      const amount = Number(rewardAmount);
+      if (!Number.isFinite(amount) || amount <= 0 || !/^USD$/i.test(String(rewardType || 'USD'))) {
+        return res.status(400).json({ message: 'Enter a positive USD reward amount.' });
       }
+      const finalRewardType = 'USD';
 
       const promoCode = await storage.createPromoCode({
         code: finalCode.toUpperCase(),
-        rewardAmount: rewardAmount.toString(),
+        rewardAmount: amount.toFixed(8),
         rewardType: finalRewardType,
         rewardCurrency: finalRewardType,
         usageLimit: usageLimit || null,
@@ -11325,7 +11271,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const usageLimit = promo.usageLimit || 0;
         const remainingCount = usageLimit > 0 ? Math.max(0, usageLimit - usageCount) : Infinity;
         const totalDistributed = parseFloat(promo.rewardAmount) * usageCount;
-        const rewardType = promo.rewardType || 'Gems';
+        const rewardType = /^USD$/i.test(String(promo.rewardCurrency || promo.rewardType || '')) ? 'USD' : 'RETIRED';
 
         return {
           ...promo,
