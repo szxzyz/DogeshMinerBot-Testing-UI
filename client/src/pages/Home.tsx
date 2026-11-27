@@ -4,10 +4,9 @@ import AutumnEventCard from '@/components/AutumnEventCard';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import PromoCodeInput from '@/components/PromoCodeInput';
-import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
+import AdWatchingSection from '@/components/AdWatchingSection';
 import {
   ArrowRight,
-  CheckSquare,
   Flame,
   Lock,
   Star,
@@ -128,21 +127,11 @@ export default function Home() {
           <PromoCodeInput />
         </div>
 
-        <section className="angular-page-card" id="available-tasks" aria-label="Available tasks" style={{ overflow: 'hidden', background: 'linear-gradient(145deg, #111218, #0d0e14)', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
-          <div style={{ padding: '10px 9px 9px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 9 }}>
-              <div className="angular-cut-control" style={{ width: 40, height: 40, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#e8ffff', background: 'linear-gradient(145deg, #20c6bd, #09a5c8)', boxShadow: '0 5px 14px rgba(0,191,202,0.2)' }}><CheckSquare size={22} strokeWidth={2.4} /></div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 16, lineHeight: 1.2, fontWeight: 900, color: '#f8f8fb' }}>Available now</div>
-                <div style={{ marginTop: 2, fontSize: 12, lineHeight: 1.2, color: 'rgba(230,232,240,0.57)' }}>Social and game tasks</div>
-              </div>
-            </div>
-            <div style={{ display: 'grid', gap: 8 }}>
-              <AdvertiserTaskFeed kind="social" taskType="channel" title="Social tasks" hideTitle />
-              <AdvertiserTaskFeed kind="game" taskType="bot" title="Game tasks" hideTitle />
-            </div>
-          </div>
+        <section id="available-tasks" aria-label="Ad Watch" style={{ marginBottom: 10 }}>
+          <AdWatchingSection user={user} sectionTitle="Ad Watch" />
+        </section>
 
+        <section className="angular-page-card" aria-label="Premium tasks" style={{ overflow: 'hidden', background: 'linear-gradient(145deg, #111218, #0d0e14)', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
           <div style={{ borderTop: '1px solid rgba(255,255,255,0.09)', padding: '10px 9px', background: 'linear-gradient(100deg, rgba(107,54,176,0.24), rgba(67,35,110,0.12) 58%, rgba(255,255,255,0.015))', display: 'flex', alignItems: 'center', gap: 8 }}>
             <div className="angular-cut-control" style={{ width: 40, height: 40, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'linear-gradient(145deg, #a855f7, #c026d3)', boxShadow: '0 4px 12px rgba(168,85,247,0.22)' }}><Star size={22} strokeWidth={2.3} /></div>
             <div style={{ flex: 1, minWidth: 0 }}>

@@ -1,50 +1,31 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import Layout from '@/components/Layout';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import { StarterTasksSection } from '@/components/DailyMissionTasks';
-import AdWatchingSection from '@/components/AdWatchingSection';
 import CreatePanel from '@/components/CreatePanel';
 
-type MissionFilter = 'all' | 'channel' | 'group' | 'view' | 'bot' | 'reaction';
+type MissionFilter = 'all' | 'social' | 'game' | 'surfing';
 type TaskRecord = { taskType?: string; claimed?: boolean };
 
 const FILTERS: { id: MissionFilter; label: string; taskType?: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'channel', label: 'Channel', taskType: 'channel' },
-  { id: 'group', label: 'Group', taskType: 'partner' },
-  { id: 'view', label: 'View', taskType: 'partner' },
-  { id: 'bot', label: 'Bot', taskType: 'bot' },
-  { id: 'reaction', label: 'Reaction', taskType: 'channel' },
+  { id: 'social', label: 'Social', taskType: 'channel' },
+  { id: 'game', label: 'Game', taskType: 'bot' },
+  { id: 'surfing', label: 'Surfing', taskType: 'partner' },
 ];
 
 export default function Mission() {
   const [filter, setFilter] = useState<MissionFilter>('all');
   const [createTaskOpen, setCreateTaskOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'create');
-  const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: taskData } = useQuery<{ tasks?: TaskRecord[] }>({ queryKey: ['/api/tasks/home/unified'], retry: false });
-  const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], retry: false });
-  const { data: appConfig } = useQuery<any>({ queryKey: ['/api/config/app'], retry: false });
-
   const tasks = taskData?.tasks ?? [];
-  const adProviderCount = useMemo(() => {
-    if (!appSettings || !appConfig) return 0;
-    return [
-      appSettings.adsgramEnabled !== false && Boolean(appConfig.adsgramRewardBlockId || import.meta.env.VITE_ADSGRAM_BLOCK_ID),
-      appSettings.monetagEnabled !== false && Boolean(appConfig.monetagZoneId || import.meta.env.VITE_MONETAG_ZONE_ID || import.meta.env.MONETAG_ZONE_ID),
-      appSettings.gigapubEnabled !== false,
-      appSettings.usladsEnabled !== false,
-    ].filter(Boolean).length;
-  }, [appSettings, appConfig]);
-
   const counts: Record<MissionFilter, number> = {
-    all: adProviderCount + tasks.length,
-    channel: tasks.filter(task => task.taskType === 'channel').length,
-    group: tasks.filter(task => task.taskType === 'partner').length,
-    view: tasks.filter(task => task.taskType === 'partner').length,
-    bot: tasks.filter(task => task.taskType === 'bot').length,
-    reaction: tasks.filter(task => task.taskType === 'channel').length,
+    all: tasks.length,
+    social: tasks.filter(task => task.taskType === 'channel').length,
+    game: tasks.filter(task => task.taskType === 'bot').length,
+    surfing: tasks.filter(task => task.taskType === 'partner').length,
   };
 
   const selected = FILTERS.find(item => item.id === filter);
@@ -89,12 +70,17 @@ export default function Mission() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {showAll && <AdWatchingSection user={user} hideTitle sectionTitle="Ad Watch" />}
           {showAll && <AdvertiserTaskFeed kind="social" title="Channel Tasks" hideTitle />}
           {showAll && <AdvertiserTaskFeed kind="game" title="Bot Tasks" hideTitle />}
+          {showAll && <AdvertiserTaskFeed kind="partner" title="Surfing Tasks" hideTitle />}
           {showAll && <StarterTasksSection hideTitle />}
           {!showAll && selected?.taskType && (
-            <AdvertiserTaskFeed kind={selected.taskType === 'bot' ? 'game' : 'social'} taskType={selected.taskType} title={`${selected.label} Tasks`} hideTitle />
+            <AdvertiserTaskFeed
+              kind={selected.taskType === 'bot' ? 'game' : selected.taskType === 'partner' ? 'partner' : 'social'}
+              taskType={selected.taskType}
+              title={`${selected.label} Tasks`}
+              hideTitle
+            />
           )}
         </div>
 
