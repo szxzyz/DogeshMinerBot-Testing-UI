@@ -118,11 +118,11 @@ export default function Affiliates() {
 
         <section aria-label="Your friends" style={{ marginTop: 4, padding: '14px 0 0', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 4px 11px' }}><div style={{ width: 40, height: 40, borderRadius: 13, display: 'grid', placeItems: 'center', background: 'linear-gradient(145deg, #ea55c2, #8949ef)', color: '#fff' }}><Users size={22} /></div><div><h2 style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 950 }}>Your friends</h2><p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,0.45)', fontSize: 11 }}>Who joined and what they brought</p></div></div>
-          <div role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 0, overflow: 'hidden', margin: '0 0 10px', padding: 4, borderRadius: 17, background: '#20212d' }}>
+          <div role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 8, overflow: 'hidden', margin: '0 0 10px' }}>
             {([['all', 'All', friends.length], ['working', 'Working', activeFriends]] as const).map(([id, label, count]) => {
               const selected = friendTab === id;
               return (
-                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0 12px', borderRadius: 13, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? '#111217' : 'transparent', border: 'none', fontSize: 13, fontWeight: selected ? 800 : 600, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0 12px', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? '#353540' : '#1E1E26', border: 'none', fontSize: 13, fontWeight: selected ? 800 : 600, whiteSpace: 'nowrap', cursor: 'pointer' }}>
                   <span>{label}</span>
                   <span style={{ minWidth: 23, height: 21, padding: '0 5px', display: 'inline-grid', placeItems: 'center', borderRadius: 999, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.07)', fontSize: 10, fontWeight: 800, lineHeight: 1 }}>{count}</span>
                 </button>
