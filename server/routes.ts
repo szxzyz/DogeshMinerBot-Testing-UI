@@ -1455,10 +1455,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const channelTaskCostTON = parseFloat(getSetting('channel_task_cost_ton', '0.0003')); // Default 0.0003 TON per click
       const botTaskCostTON = parseFloat(getSetting('bot_task_cost_ton', '0.0003')); // Default 0.0003 TON per click
 
-      // Separate channel and bot task rewards (in Gold) — tiered by verification
-      const channelTaskRewardGems = parseInt(getSetting('task_reward_no_verify', '100')); // Default 2000 Gold (no verify)
-      const botTaskRewardGems = parseInt(getSetting('task_reward_no_verify', '100')); // Default 2000 Gold (no verify)
-      const taskRewardWithVerify = parseInt(getSetting('task_reward_with_verify', '500')); // Default 500 Gold (with verify)
+      // Task reward settings are USD decimals; legacy values are normalized once.
+      const channelTaskRewardGems = getUsdSetting('task_reward_no_verify_usd', 'task_reward_no_verify', '0.001');
+      const botTaskRewardGems = getUsdSetting('task_reward_no_verify_usd', 'task_reward_no_verify', '0.001');
+      const taskRewardWithVerify = getUsdSetting('task_reward_with_verify_usd', 'task_reward_with_verify', '0.005');
 
       // Currency conversion: 100,000 Gold = 1 USDT
       const configuredPadPerUsd = parseInt(getSetting('pad_per_usd', '100000'));
@@ -1500,16 +1500,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Per-provider ad limits and rewards
       const adsgramAdLimit        = parseInt(getSetting('adsgram_ad_limit',        '40'));
-      const adsgramRewardPerAd    = parseInt(getSetting('adsgram_reward_per_ad',    '50'));
+      const adsgramRewardPerAd = getUsdSetting('adsgram_reward_per_ad_usd', 'adsgram_reward_per_ad', '0.0005');
       const adsgramEnabled        = getSetting('adsgram_enabled', 'true') === 'true';
       const monetagAdLimit        = parseInt(getSetting('monetag_ad_limit',         '30'));
-      const monetagRewardPerAd    = parseInt(getSetting('monetag_reward_per_ad',    '30'));
+      const monetagRewardPerAd = getUsdSetting('monetag_reward_per_ad_usd', 'monetag_reward_per_ad', '0.0003');
       const monetagEnabled        = getSetting('monetag_enabled', 'true') === 'true' && hasTrustedRewardCallback('monetag');
       const gigapubAdLimit        = parseInt(getSetting('gigapub_ad_limit',         '30'));
-      const gigapubRewardPerAd    = parseInt(getSetting('gigapub_reward_per_ad',    '30'));
+      const gigapubRewardPerAd = getUsdSetting('gigapub_reward_per_ad_usd', 'gigapub_reward_per_ad', '0.0003');
       const gigapubEnabled        = getSetting('gigapub_enabled', 'true') === 'true' && hasTrustedRewardCallback('gigapub');
       const usladsAdLimit         = parseInt(getSetting('uslads_ad_limit',          '20'));
-      const usladsRewardPerAd     = parseInt(getSetting('uslads_reward_per_ad',     '30'));
+      const usladsRewardPerAd = getUsdSetting('uslads_reward_per_ad_usd', 'uslads_reward_per_ad', '0.0003');
       const usladsEnabled         = getSetting('uslads_enabled', 'true') === 'true' && hasTrustedRewardCallback('uslads');
 
       // Legacy compatibility - keep old values for backwards compatibility
@@ -2237,7 +2237,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const defaultLimit = normalizedAdType === 'adsgram' ? '40' : normalizedAdType === 'monetag' || normalizedAdType === 'gigapub' ? '30' : '20';
       const DAILY_AD_LIMIT = parseInt(getAdSetting(`${normalizedAdType}_ad_limit`, defaultLimit));
       const defaultReward = normalizedAdType === 'adsgram' ? '50' : normalizedAdType === 'monetag' || normalizedAdType === 'gigapub' ? '30' : '20';
-      const rewardPerAdUnits = parseInt(getAdSetting(`${normalizedAdType}_reward_per_ad`, defaultReward));
+      const explicitUsdReward = allAdminSettings.find((s: any) => s.settingKey === `${normalizedAdType}_reward_per_ad_usd`)?.settingValue;
+      const legacyReward = Number(getAdSetting(`${normalizedAdType}_reward_per_ad`, defaultReward));
+      const rewardPerAdUsd = explicitUsdReward !== undefined
+        ? Number(explicitUsdReward)
+        : (Number.isFinite(legacyReward) ? (legacyReward > 1 ? legacyReward / 100_000 : legacyReward) : 0);
       const providerEnabled = getAdSetting(`${normalizedAdType}_enabled`, 'true') === 'true';
 
       if (!providerEnabled) {
@@ -2279,8 +2283,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Legacy provider settings use 100,000 units per USD.
-      adRewardUsd = rewardPerAdUnits / 100_000;
+      // New admin settings are stored as decimal USD; legacy Gold-unit values
+      // are converted by the compatibility fallback above.
+      adRewardUsd = rewardPerAdUsd;
 
       try {
         // Process reward with error handling to ensure success response
@@ -2872,6 +2877,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return defaultValue;
     }
   };
+  const getUsdAdminReward = async (usdKey: string, legacyKey: string, fallbackUsd: number): Promise<number> => {
+    const explicit = await getAdminSetting(usdKey, '');
+    if (explicit !== '') {
+      const amount = Number(explicit);
+      return Number.isFinite(amount) && amount >= 0 ? amount : fallbackUsd;
+    }
+    const legacy = Number(await getAdminSetting(legacyKey, ''));
+    return Number.isFinite(legacy) && legacy >= 0 ? (legacy > 1 ? legacy / 100000 : legacy) : fallbackUsd;
+  };
 
   // Atomically consume a pre-registered ad session for a reward claim (inside
   // the caller's transaction). The session must be registered before the ad,
@@ -3009,7 +3023,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // POST /api/mystery-box — one open per reset period, with a random 10–100 Gold reward.
+  // POST /api/mystery-box — one USD reward per reset period.
   // Requires a server-verified ad session (context 'mystery_box').
   app.post('/api/mystery-box', authenticateTelegram, async (req: any, res) => {
     try {
@@ -3026,10 +3040,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Mystery Gift limit reached for this period", claimsToday });
       }
 
-      const minReward = Math.max(10, parseInt(await getAdminSetting('mystery_box_min_reward', '10')) || 10);
-      const maxReward = Math.min(100, Math.max(minReward, parseInt(await getAdminSetting('mystery_box_max_reward', '100')) || 100));
-      // Uniform random reward: every integer from 10 through 100 is possible.
-      const reward = Math.floor(Math.random() * (maxReward - minReward + 1)) + minReward;
+      const usdSetting = async (usdKey: string, legacyKey: string, fallbackUsd: number) => {
+        const explicit = await getAdminSetting(usdKey, '');
+        if (explicit !== '') return Math.max(0, Number(explicit) || 0);
+        const legacy = Number(await getAdminSetting(legacyKey, ''));
+        return Number.isFinite(legacy) && legacy > 0 ? legacy / 100000 : fallbackUsd;
+      };
+      const minRewardUSD = await usdSetting('mystery_box_min_reward_usd', 'mystery_box_min_reward', 0.0001);
+      const maxRewardUSD = Math.max(minRewardUSD, await usdSetting('mystery_box_max_reward_usd', 'mystery_box_max_reward', 0.001));
+      const rewardUSD = Math.round((minRewardUSD + Math.random() * (maxRewardUSD - minRewardUSD)) * 100000000) / 100000000;
 
       const outcome = await db.transaction(async (tx) => {
         const adVerified = await consumeRewardAdSession(tx, userId, req.body, 'mystery_box');
@@ -3044,41 +3063,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
             mysteryBoxDate: new Date(),
             mysteryBoxPeriod: periodKey,
             mysteryBoxCount: 1,
-            balance: sql`COALESCE(balance, 0) + ${reward}`,
-            withdrawBalance: sql`COALESCE(withdraw_balance, 0) + ${reward}`,
-            totalEarned: sql`COALESCE(total_earned, 0) + ${reward}`,
-            totalEarnings: sql`COALESCE(total_earnings, 0) + ${reward}`,
+            usdBalance: sql`COALESCE(usd_balance, 0) + ${rewardUSD}`,
+            totalEarned: sql`COALESCE(total_earned, 0) + ${rewardUSD}`,
+            totalEarnings: sql`COALESCE(total_earnings, 0) + ${rewardUSD}`,
             updatedAt: new Date(),
           })
           .where(and(
             eq(users.id, userId),
             sql`(mystery_box_period IS NULL AND NOT (last_reset_period = ${periodKey} AND COALESCE(mystery_box_count, 0) > 0) OR mystery_box_period != ${periodKey})`,
           ))
-          .returning({ mysteryBoxCount: users.mysteryBoxCount, balance: users.balance });
+          .returning({ mysteryBoxCount: users.mysteryBoxCount, usdBalance: users.usdBalance });
         if (updated.length === 0) return { error: 'limit_reached' as const };
 
         await tx.insert(earnings).values({
           userId,
-          amount: String(reward),
+          amount: rewardUSD.toFixed(8),
           source: 'mystery_box',
           description: 'Mystery Gift reward',
+          currency: 'USD',
         });
         await tx.insert(transactions).values({
           userId,
-          amount: String(reward),
+          amount: rewardUSD.toFixed(8),
           type: 'addition',
           source: 'mystery_box',
           description: 'Mystery Gift reward',
         });
-        // Keep shadow user_balances table in sync within the same transaction
-        await tx.execute(sql`
-          INSERT INTO user_balances (user_id, balance)
-          VALUES (${userId}, ${reward})
-          ON CONFLICT (user_id) DO UPDATE
-          SET balance = COALESCE(user_balances.balance, 0) + ${reward}, updated_at = NOW()
-        `);
-
-        return { claimsToday: updated[0].mysteryBoxCount, newBalance: updated[0].balance };
+        return { claimsToday: updated[0].mysteryBoxCount, newBalance: updated[0].usdBalance };
       });
 
       if ('error' in outcome) {
@@ -3096,7 +3107,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         success: true,
-        reward,
+        reward: rewardUSD,
+        rewardUSD,
+        currency: 'USD',
         claimsToday: outcome.claimsToday,
         newBalance: outcome.newBalance || '0',
       });
@@ -4045,22 +4058,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // verificationRequired → task_reward_with_verify, else → task_reward_no_verify.
       // (The old code read channel_task_reward / bot_task_reward which are legacy keys
       //  not updated by the admin panel, causing a display/payout mismatch.)
-      const partnerTaskReward    = await storage.getAppSetting('partner_task_reward',    '200');
-      const taskRewardWithVerify = await storage.getAppSetting('task_reward_with_verify','500');
-      const taskRewardNoVerify   = await storage.getAppSetting('task_reward_no_verify',  '100');
+      const taskRewardSettingUsd = async (usdKey: string, legacyKey: string, fallback: string) => {
+        const explicit = await storage.getAppSetting(usdKey, '');
+        if (explicit !== '') return Number(explicit) || 0;
+        const legacy = Number(await storage.getAppSetting(legacyKey, fallback));
+        return Number.isFinite(legacy) ? (legacy > 1 ? legacy / 100_000 : legacy) : Number(fallback);
+      };
+      const partnerTaskReward = await taskRewardSettingUsd('partner_task_reward_usd', 'partner_task_reward', '0.002');
+      const taskRewardWithVerify = await taskRewardSettingUsd('task_reward_with_verify_usd', 'task_reward_with_verify', '0.005');
+      const taskRewardNoVerify = await taskRewardSettingUsd('task_reward_no_verify_usd', 'task_reward_no_verify', '0.001');
       // Get ALL approved public tasks (admin-created AND user-created after admin approval)
       // Task eligibility: status = 'running' (approved/active), user hasn't completed, not their own task
       const advertiserTasks = await storage.getActiveTasksForUser(userId);
 
       // Format advertiser tasks — reward calculation mirrors recordTaskClick exactly
       const formattedTasks = advertiserTasks.map(task => {
-        let rewardGems = 0;
+        let rewardUSD = 0;
         if (task.taskType === 'partner') {
-          rewardGems = parseInt(partnerTaskReward);
+          rewardUSD = partnerTaskReward;
         } else if (task.verificationRequired) {
-          rewardGems = parseInt(taskRewardWithVerify);
+          rewardUSD = taskRewardWithVerify;
         } else {
-          rewardGems = parseInt(taskRewardNoVerify);
+          rewardUSD = taskRewardNoVerify;
         }
 
         return {
@@ -4070,8 +4089,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           title: task.title,
           link: task.link,
           verificationRequired: task.verificationRequired,
-          rewardGold: rewardGems,
-          rewardGems,
+          rewardUSD,
+          currency: 'USD',
           rewardSTAR: 0,
           rewardType: 'GEM',
           currentClicks: task.currentClicks ?? 0,
@@ -5268,11 +5287,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const setting = settings.find(s => s.settingKey === key);
         return setting?.settingValue || defaultValue;
       };
+      const getUsdReward = (usdKey: string, legacyKey: string, fallback: string) => {
+        const usdSetting = settings.find(s => s.settingKey === usdKey)?.settingValue;
+        const raw = Number(usdSetting ?? getSetting(legacyKey, fallback));
+        return Number.isFinite(raw) && raw >= 0 ? (usdSetting !== undefined ? raw : raw > 1 ? raw / 100_000 : raw) : Number(fallback);
+      };
 
       // Return all settings in format expected by frontend with NEW defaults
       res.json({
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
-        rewardPerAd: parseInt(getSetting('reward_per_ad', '2')), // Default 2 Gold
+        rewardPerAd: getUsdReward('reward_per_ad_usd', 'reward_per_ad', '0.00002'),
         affiliateCommission: parseFloat(getSetting('affiliate_commission', '10')),
         l1CommissionPercent: Math.min(100, Math.max(0, parseFloat(getSetting('l1_commission_percent', '5')) || 0)),
         walletChangeFee: parseInt(getSetting('wallet_change_fee', '100')), // Return as Gold, default 100
@@ -5285,24 +5309,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         botTaskCost: parseFloat(getSetting('bot_task_cost_usd', '0.003')), // NEW: Bot cost in USD (admin only)
         channelTaskCostTON: parseFloat(getSetting('channel_task_cost_ton', '0.0003')), // TON cost for regular users
         botTaskCostTON: parseFloat(getSetting('bot_task_cost_ton', '0.0003')), // TON cost for regular users
-        channelTaskReward: parseInt(getSetting('channel_task_reward', '100')), // Channel reward (legacy)
-        botTaskReward: parseInt(getSetting('bot_task_reward', '100')), // Bot reward (legacy)
-        partnerTaskReward: parseInt(getSetting('partner_task_reward', '200')), // Partner task reward in Gold
-        taskRewardNoVerify: parseInt(getSetting('task_reward_no_verify', '100')), // Task without verification
-        taskRewardWithVerify: parseInt(getSetting('task_reward_with_verify', '500')), // Task with verification
+        channelTaskReward: getUsdReward('task_reward_no_verify_usd', 'channel_task_reward', '0.001'),
+        botTaskReward: getUsdReward('task_reward_no_verify_usd', 'bot_task_reward', '0.001'),
+        partnerTaskReward: getUsdReward('partner_task_reward_usd', 'partner_task_reward', '0.002'),
+        taskRewardNoVerify: getUsdReward('task_reward_no_verify_usd', 'task_reward_no_verify', '0.001'),
+        taskRewardWithVerify: getUsdReward('task_reward_with_verify_usd', 'task_reward_with_verify', '0.005'),
+        mysteryBoxMinRewardUSD: getUsdReward('mystery_box_min_reward_usd', 'mystery_box_min_reward', '0.0001'),
+        mysteryBoxMaxRewardUSD: getUsdReward('mystery_box_max_reward_usd', 'mystery_box_max_reward', '0.001'),
         minimumConvertGems: parseInt(getSetting('minimum_convert_pad', '100')), // NEW: Min convert in Gold (100 Gold = $0.01)
         minimumConvertUSD: parseInt(getSetting('minimum_convert_pad', '100')) / 10000, // Convert to USD
         minimumClicks: parseInt(getSetting('minimum_clicks', '500')), // NEW: Min clicks for task creation
         seasonBroadcastActive: getSetting('season_broadcast_active', 'false') === 'true',
         autumnEventEnabled: getSetting('autumn_event_enabled', 'false') === 'true',
         hourlyAdLimit: parseInt(getSetting('hourly_ad_limit', '63')),
-        referralJoinRewardGold: Math.max(0, parseInt(getSetting('referral_reward_join_gold', '500')) || 0),
-        referralActiveRewardGold: Math.max(0, parseInt(getSetting('referral_reward_pad', getSetting('referral_reward_swag', '2000'))) || 0),
+        referralJoinRewardUSD: getUsdReward('referral_reward_join_usd', 'referral_reward_join_gold', '0.005'),
+        referralActiveRewardUSD: getUsdReward('referral_reward_active_usd', 'referral_reward_pad', '0.02'),
         referralAdsRequired: Math.max(0, parseInt(getSetting('referral_ads_required', '15')) || 0),
         // Daily task rewards
-        streakReward: parseInt(getSetting('streak_reward', '100')),
-        shareTaskReward: parseInt(getSetting('share_task_reward', '100')),
-        communityTaskReward: parseInt(getSetting('community_task_reward', '1000')),
+        streakReward: getUsdReward('streak_reward_usd', 'streak_reward', '0.001'),
+        shareTaskReward: getUsdReward('share_task_reward_usd', 'share_task_reward', '0.001'),
+        communityTaskReward: getUsdReward('community_task_reward_usd', 'community_task_reward', '0.001'),
         // Withdrawal requirements
         withdrawalAdRequirementEnabled: getSetting('withdrawal_ad_requirement_enabled', 'true') === 'true',
         minimumAdsForWithdrawal: parseInt(getSetting('minimum_ads_for_withdrawal', '100')),
@@ -5330,25 +5356,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         maximumWithdrawAmount: parseFloat(getSetting('maximumWithdrawAmount', '0.50')),
         maxWithdrawalsPerDay: Math.max(1, parseInt(getSetting('max_withdrawals_per_day', getSetting('maxWithdrawalsPerDay', '1')), 10) || 1),
         // Daily mission rewards
-        shareReferralReward: parseInt(getSetting('share_referral_reward', '1000')),
-        checkAnnouncementReward: parseInt(getSetting('check_announcement_reward', '1000')),
-        adsgramCheckinReward: parseInt(getSetting('adsgram_checkin_reward', '1000')),
-        firstActiveReferralReward: parseInt(getSetting('first_active_referral_reward', '2500')),
-        referralBioReward: parseInt(getSetting('referral_bio_reward', '500')),
-        ads10Reward: parseInt(getSetting('ads_10_reward', '100')),
-        ads30Reward: Math.max(0, parseInt(getSetting('ads_30_reward', getSetting('ads30_reward', '0')), 10) || 0),
+        shareReferralReward: getUsdReward('share_referral_reward_usd', 'share_referral_reward', '0.01'),
+        checkAnnouncementReward: getUsdReward('check_announcement_reward_usd', 'check_announcement_reward', '0.01'),
+        adsgramCheckinReward: getUsdReward('adsgram_checkin_reward_usd', 'adsgram_checkin_reward', '0.01'),
+        firstActiveReferralReward: getUsdReward('first_active_referral_reward_usd', 'first_active_referral_reward', '0.025'),
+        referralBioReward: getUsdReward('referral_bio_reward_usd', 'referral_bio_reward', '0.005'),
+        ads10Reward: getUsdReward('ads_10_reward_usd', 'ads_10_reward', '0.001'),
+        ads30Reward: getUsdReward('ads_30_reward_usd', 'ads_30_reward', '0'),
         // Per-provider ad card settings (with enabled/disabled status)
         adsgramAdLimit: parseInt(getSetting('adsgram_ad_limit', '40')),
-        adsgramRewardPerAd: parseInt(getSetting('adsgram_reward_per_ad', '50')),
+        adsgramRewardPerAd: getUsdReward('adsgram_reward_per_ad_usd', 'adsgram_reward_per_ad', '0.0005'),
         adsgramEnabled: getSetting('adsgram_enabled', 'true') === 'true',
         monetagAdLimit: parseInt(getSetting('monetag_ad_limit', '30')),
-        monetagRewardPerAd: parseInt(getSetting('monetag_reward_per_ad', '30')),
+        monetagRewardPerAd: getUsdReward('monetag_reward_per_ad_usd', 'monetag_reward_per_ad', '0.0003'),
         monetagEnabled: getSetting('monetag_enabled', 'true') === 'true',
         gigapubAdLimit: parseInt(getSetting('gigapub_ad_limit', '30')),
-        gigapubRewardPerAd: parseInt(getSetting('gigapub_reward_per_ad', '30')),
+        gigapubRewardPerAd: getUsdReward('gigapub_reward_per_ad_usd', 'gigapub_reward_per_ad', '0.0003'),
         gigapubEnabled: getSetting('gigapub_enabled', 'true') === 'true',
         usladsAdLimit: parseInt(getSetting('uslads_ad_limit', '20')),
-        usladsRewardPerAd: parseInt(getSetting('uslads_reward_per_ad', '30')),
+        usladsRewardPerAd: getUsdReward('uslads_reward_per_ad_usd', 'uslads_reward_per_ad', '0.0003'),
         usladsEnabled: getSetting('uslads_enabled', 'true') === 'true',
       });
     } catch (error) {
@@ -6502,7 +6528,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const usdReward = (Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount)).toFixed(8);
         await tx.update(users).set({ usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${usdReward}`, totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${usdReward}`, totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${usdReward}`, updatedAt: new Date() }).where(eq(users.id, userId));
         await tx.insert(earnings).values({ userId, amount: usdReward, source: 'starter_task', description: task.title, currency: 'USD' });
-        await tx.insert(transactions).values({ userId, amount: String(task.rewardAmount), type: 'addition', source: 'starter_task', description: task.title });
+        await tx.insert(transactions).values({ userId, amount: usdReward, type: 'addition', source: 'starter_task', description: task.title, metadata: { currency: 'USD' } });
         return { already: false };
       });
       if (result.already) return res.status(400).json({ error: 'Starter task already claimed' });
@@ -6512,9 +6538,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/admin/starter-tasks', authenticateAdmin, async (_req: any, res) => { try { res.json({ success: true, tasks: await db.select().from(starterTasks).orderBy(starterTasks.sortOrder, starterTasks.createdAt) }); } catch { res.status(500).json({ error: 'Failed to load starter tasks' }); } });
   app.post('/api/admin/starter-tasks', authenticateAdmin, async (req: any, res) => {
-    try { const { title, subtitle = '', link = '', rewardAmount = 100, sortOrder = 0, isActive = true } = req.body; const reward = Math.max(0, Math.floor(Number(rewardAmount))); if (!title?.trim() || !Number.isFinite(reward)) return res.status(400).json({ error: 'Title and valid reward are required' }); const [task] = await db.insert(starterTasks).values({ title: title.trim(), subtitle: String(subtitle || '').trim(), link: String(link || '').trim(), rewardAmount: String(reward), sortOrder: Number(sortOrder) || 0, isActive: Boolean(isActive), updatedAt: new Date() }).returning(); res.json({ success: true, task }); } catch (error) { console.error('Starter task create error:', error); res.status(500).json({ error: 'Failed to create starter task' }); }
+    try { const { title, subtitle = '', link = '', rewardAmount = 0.001, sortOrder = 0, isActive = true } = req.body; const reward = Number(rewardAmount); if (!title?.trim() || !Number.isFinite(reward) || reward < 0) return res.status(400).json({ error: 'Title and valid reward are required' }); const [task] = await db.insert(starterTasks).values({ title: title.trim(), subtitle: String(subtitle || '').trim(), link: String(link || '').trim(), rewardAmount: String(reward), sortOrder: Number(sortOrder) || 0, isActive: Boolean(isActive), updatedAt: new Date() }).returning(); res.json({ success: true, task }); } catch (error) { console.error('Starter task create error:', error); res.status(500).json({ error: 'Failed to create starter task' }); }
   });
-  app.patch('/api/admin/starter-tasks/:taskId', authenticateAdmin, async (req: any, res) => { try { const data: any = {}; for (const k of ['title','subtitle','link','isActive']) if (req.body[k] !== undefined) data[k] = k === 'isActive' ? Boolean(req.body[k]) : String(req.body[k]); if (req.body.rewardAmount !== undefined) data.rewardAmount = String(Math.max(0, Math.floor(Number(req.body.rewardAmount)))); if (req.body.sortOrder !== undefined) data.sortOrder = Number(req.body.sortOrder) || 0; data.updatedAt = new Date(); const [task] = await db.update(starterTasks).set(data).where(eq(starterTasks.id, req.params.taskId)).returning(); if (!task) return res.status(404).json({ error: 'Starter task not found' }); res.json({ success: true, task }); } catch { res.status(500).json({ error: 'Failed to update starter task' }); } });
+  app.patch('/api/admin/starter-tasks/:taskId', authenticateAdmin, async (req: any, res) => { try { const data: any = {}; for (const k of ['title','subtitle','link','isActive']) if (req.body[k] !== undefined) data[k] = k === 'isActive' ? Boolean(req.body[k]) : String(req.body[k]); if (req.body.rewardAmount !== undefined) { const reward = Number(req.body.rewardAmount); if (!Number.isFinite(reward) || reward < 0) return res.status(400).json({ error: 'Reward must be a non-negative USD amount' }); data.rewardAmount = String(reward); } if (req.body.sortOrder !== undefined) data.sortOrder = Number(req.body.sortOrder) || 0; data.updatedAt = new Date(); const [task] = await db.update(starterTasks).set(data).where(eq(starterTasks.id, req.params.taskId)).returning(); if (!task) return res.status(404).json({ error: 'Starter task not found' }); res.json({ success: true, task }); } catch { res.status(500).json({ error: 'Failed to update starter task' }); } });
   app.delete('/api/admin/starter-tasks/:taskId', authenticateAdmin, async (req: any, res) => { try { await db.delete(starterTaskClaims).where(eq(starterTaskClaims.starterTaskId, req.params.taskId)); await db.delete(starterTasks).where(eq(starterTasks.id, req.params.taskId)); res.json({ success: true }); } catch { res.status(500).json({ error: 'Failed to delete starter task' }); } });
 
   // ============ Admin Task Management Endpoints ============
@@ -8572,7 +8598,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       const configuredReward = Number(taskClick[0].rewardAmount || '0');
-      const rewardUsd = (configuredReward > 1 ? configuredReward / 100000 : configuredReward).toFixed(8);
+      // Existing unclaimed clicks may still store legacy Gold units; new rows already store USD decimals.
+      const rewardUsd = (configuredReward > 1 ? configuredReward / 100_000 : configuredReward).toFixed(8);
       const task = await storage.getTaskById(taskId);
       if (!task) {
         return res.status(404).json({ success: false, message: "Task not found" });
@@ -11978,7 +12005,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const today = getResetPeriodKey();
-      const rewardUSD = 0.001; // Legacy reward value: 100 Gold units = $0.001 USD
+      const rewardUSD = await getUsdAdminReward('share_task_reward_usd', 'share_task_reward', 0.001);
 
       // Check if already claimed
       const existingMission = await db.query.dailyMissions.findFirst({
@@ -12216,7 +12243,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const today = getResetPeriodKey();
-      const rewardUSD = 0.002; // Legacy reward value: 200 Gold units = $0.002 USD
+      const rewardUSD = await getUsdAdminReward('adsgram_checkin_reward_usd', 'adsgram_checkin_reward', 0.002);
       const claimed = await db.transaction(async (tx) => {
         const [mission] = await tx.insert(dailyMissions).values({
           userId,
@@ -12261,7 +12288,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const today = getResetPeriodKey();
-      const rewardUSD = 0.002; // Legacy reward value: 200 Gold units = $0.002 USD
+      const rewardUSD = await getUsdAdminReward('check_announcement_reward_usd', 'check_announcement_reward', 0.002);
 
       // Check if already claimed
       const existingMission = await db.query.dailyMissions.findFirst({
@@ -12314,7 +12341,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userId) return res.status(401).json({ error: 'User not authenticated' });
 
       const today = getResetPeriodKey();
-      const rewardUSD = 0.002; // Legacy reward value: 200 Gold units = $0.002 USD
+      const rewardUSD = await getUsdAdminReward('share_referral_reward_usd', 'share_referral_reward', 0.002);
 
       // Check if already claimed
       const existingMission = await db.query.dailyMissions.findFirst({
@@ -12395,17 +12422,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const today = getResetPeriodKey();
       const adsWatched = user.adsWatchedToday || 0;
       const requiredAds = goalType === 'ads_10' ? 10 : goalType === 'ads_30' ? 30 : 50;
-      const settingsForAdsGoal = await db.select().from(adminSettings);
-      const rewardSetting = settingsForAdsGoal.find((x: any) => x.settingKey === `${goalType}_reward`)
-        || (goalType === 'ads_30' ? settingsForAdsGoal.find((x: any) => x.settingKey === 'ads30_reward') : undefined);
-      if (goalType === 'ads_30' && !rewardSetting) {
-        return res.status(400).json({ error: 'The 30-ad reward has not been configured by Admin yet.' });
-      }
-      const rewardUnits = Number.parseInt(rewardSetting?.settingValue ?? '100', 10);
-      if (!Number.isInteger(rewardUnits) || rewardUnits < 0) {
-        return res.status(400).json({ error: 'The configured ad goal reward is invalid.' });
-      }
-      const rewardUSD = rewardUnits / 100_000;
+      const configuredReward = await getUsdAdminReward(`ads${requiredAds}_reward_usd`, `ads${requiredAds}_reward`, goalType === 'ads_30' ? 0 : 0.001);
+      const rewardUSD = goalType === 'ads_50' ? 0 : configuredReward;
 
       if (adsWatched < requiredAds) {
         return res.status(400).json({ error: `You need to watch ${requiredAds} ads first. Currently: ${adsWatched}` });

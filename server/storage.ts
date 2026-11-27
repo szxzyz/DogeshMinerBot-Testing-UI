@@ -832,7 +832,9 @@ export class DatabaseStorage implements IStorage {
     }
     
     if (!referrer.referralCode) throw new Error('Referrer does not have a referral code');
-    const joinRewardGold = Math.max(0, parseInt(await this.getAppSetting('referral_reward_join_gold', '500')) || 0);
+    const joinExplicit = await this.getAppSetting('referral_reward_join_usd', '');
+    const joinLegacy = Number(await this.getAppSetting('referral_reward_join_gold', ''));
+    const joinRewardUSD = Math.max(0, joinExplicit !== '' ? Number(joinExplicit) || 0 : (Number.isFinite(joinLegacy) && joinLegacy > 0 ? joinLegacy / 100000 : 0.005));
 
     // Serialize referral creation per referee so simultaneous requests cannot
     // create duplicate relationships or award the on-join GEM more than once.
@@ -869,16 +871,16 @@ export class DatabaseStorage implements IStorage {
         .set({ referredBy: referrer.referralCode, updatedAt: new Date() })
         .where(eq(users.id, referredId));
 
-      if (joinRewardGold > 0) {
+      if (joinRewardUSD > 0) {
         await tx.update(users).set({
-          pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${joinRewardGold}`,
+          pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${joinRewardUSD}`,
           updatedAt: new Date(),
         }).where(eq(users.id, referrerId));
       }
       return createdReferral;
     });
 
-    console.log(`✅ Referral relationship created (pending): ${referrerId} referred ${referredId}; join reward=${joinRewardGold} GEM`);
+    console.log(`✅ Referral relationship created (pending): ${referrerId} referred ${referredId}; join reward=$${joinRewardUSD} USD`);
 
     // Immediate activation: if the referee has already watched enough ads, activate right now.
     // This handles the race condition where a referral is created after the friend's first ad.
@@ -975,11 +977,12 @@ export class DatabaseStorage implements IStorage {
 
       if (adsgramAdsWatched < referralAdsRequired) return activatedReferrerIds;
 
-      // Read the admin-configured GEM reward. The amount is queued atomically
-      // with activation and swept into the referrer's balance immediately after.
+      // Read the explicit USD setting; legacy Gold values are converted only as a fallback.
+      const explicitReward = await this.getAppSetting('referral_reward_active_usd', '');
       const canonicalReward = await this.getAppSetting('referral_reward_pad', '');
       const legacyReward = canonicalReward ? '' : await this.getAppSetting('referral_reward_swag', '');
-      const referralRewardGold = Math.max(0, parseInt(canonicalReward || legacyReward || '2000') || 0);
+      const legacyUnits = Number(canonicalReward || legacyReward || '');
+      const referralRewardUSD = Math.max(0, explicitReward !== '' ? Number(explicitReward) || 0 : (Number.isFinite(legacyUnits) && legacyUnits > 0 ? legacyUnits / 100000 : 0.002));
 
       // Activate each pending referral — use atomic conditional update to prevent race-condition
       // double-payments. Its temporary GEM queue is written with the status change.
@@ -989,16 +992,16 @@ export class DatabaseStorage implements IStorage {
             .update(referrals)
             .set({
               status: 'completed',
-              rewardAmount: String(referralRewardGold),
-              bugRewardAmount: '0'
+              rewardAmount: '0',
+              usdRewardAmount: referralRewardUSD.toFixed(8)
             })
             .where(and(eq(referrals.id, referral.id), eq(referrals.status, 'pending')))
             .returning({ id: referrals.id });
           if (atomicUpdate.length === 0) return false;
 
-          if (referralRewardGold > 0) {
+          if (referralRewardUSD > 0) {
             await tx.update(users).set({
-              pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${referralRewardGold}`,
+              pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${referralRewardUSD}`,
               updatedAt: new Date(),
             }).where(eq(users.id, referral.referrerId));
           }
@@ -1019,21 +1022,21 @@ export class DatabaseStorage implements IStorage {
         const referrer = await this.getUser(referral.referrerId);
         const referee = await this.getUser(userId);
 
-        if (referralRewardGold > 0 && referrer?.telegram_id && referee) {
+        if (referralRewardUSD > 0 && referrer?.telegram_id && referee) {
           const refereeName = referee.firstName || referee.username || 'A friend';
           try {
             const { sendReferralRewardNotification } = await import('./telegram');
             await sendReferralRewardNotification(
               referrer.telegram_id,
               refereeName,
-              String(referralRewardGold)
+              referralRewardUSD.toFixed(8)
             );
           } catch (notifyErr) {
             console.warn('⚠️ Referral notification failed (non-critical):', notifyErr);
           }
         }
 
-        console.log(`✅ Referral bonus activated: GEM=${referralRewardGold} → referrer ${referral.referrerId}`);
+        console.log(`✅ Referral bonus activated: USD=${referralRewardUSD} → referrer ${referral.referrerId}`);
       }
     } catch (error) {
       console.error('❌ Error activating referral bonus:', error);
@@ -1055,8 +1058,9 @@ export class DatabaseStorage implements IStorage {
 
         if (!user) return '0';
 
-        const amount = String(user.pendingReferralBonus || '0');
-        const numericAmount = Number(amount);
+        const queuedAmount = Number(user.pendingReferralBonus || 0);
+        const numericAmount = queuedAmount > 1 ? queuedAmount / 100000 : queuedAmount;
+        const amount = numericAmount.toFixed(8);
         if (!Number.isFinite(numericAmount) || numericAmount <= 0) return '0';
 
         const [earning] = await tx.insert(earnings).values({
@@ -1076,25 +1080,12 @@ export class DatabaseStorage implements IStorage {
         });
 
         const now = new Date();
-        await tx.insert(userBalances).values({
-          userId,
-          balance: amount,
-          updatedAt: now,
-        }).onConflictDoUpdate({
-          target: userBalances.userId,
-          set: {
-            balance: sql`COALESCE(${userBalances.balance}, 0) + ${amount}`,
-            updatedAt: now,
-          },
-        });
-
         await tx
           .update(users)
           .set({
             pendingReferralBonus: '0',
             totalClaimedReferralBonus: sql`COALESCE(${users.totalClaimedReferralBonus}, 0) + ${amount}`,
-            balance: sql`COALESCE(${users.balance}, 0) + ${amount}`,
-            withdrawBalance: sql`COALESCE(${users.withdrawBalance}, 0) + ${amount}`,
+            usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${amount}`,
             totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${amount}`,
             totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${amount}`,
             updatedAt: now,
@@ -1105,7 +1096,7 @@ export class DatabaseStorage implements IStorage {
       });
 
       if (Number(creditedAmount) > 0) {
-        console.log(`✅ Referral rewards automatically credited: ${creditedAmount} GEM for user ${userId}`);
+        console.log(`✅ Referral rewards automatically credited: $${creditedAmount} USD for user ${userId}`);
       }
       return creditedAmount;
     } catch (error) {
@@ -3617,23 +3608,24 @@ export class DatabaseStorage implements IStorage {
         return { success: false, message: "You have already completed this task" };
       }
 
-      // Get reward amount from admin settings based on task type and verification tier
-      let rewardSWAG: number;
+      // Get the task payout from admin USD settings; older settings are
+      // converted from their historical 100,000-units-per-dollar scale.
+      let rewardUSD: number;
       if (task.taskType === 'partner') {
-        // Partner tasks: always use partner_task_reward setting (default 5000 SWAG)
-        const partnerSetting = await db.select().from(adminSettings)
-          .where(eq(adminSettings.settingKey, 'partner_task_reward')).limit(1);
-        rewardSWAG = parseInt(partnerSetting[0]?.settingValue || '5000');
+        const explicit = await db.select().from(adminSettings).where(eq(adminSettings.settingKey, 'partner_task_reward_usd')).limit(1);
+        const legacy = await db.select().from(adminSettings).where(eq(adminSettings.settingKey, 'partner_task_reward')).limit(1);
+        const raw = Number(explicit[0]?.settingValue ?? legacy[0]?.settingValue ?? '200');
+        rewardUSD = explicit.length ? raw : raw > 1 ? raw / 100_000 : raw;
       } else if (task.verificationRequired) {
-        // Tasks with verification: use task_reward_with_verify setting (default 3000 SWAG)
-        const verifySetting = await db.select().from(adminSettings)
-          .where(eq(adminSettings.settingKey, 'task_reward_with_verify')).limit(1);
-        rewardSWAG = parseInt(verifySetting[0]?.settingValue || '3000');
+        const explicit = await db.select().from(adminSettings).where(eq(adminSettings.settingKey, 'task_reward_with_verify_usd')).limit(1);
+        const legacy = await db.select().from(adminSettings).where(eq(adminSettings.settingKey, 'task_reward_with_verify')).limit(1);
+        const raw = Number(explicit[0]?.settingValue ?? legacy[0]?.settingValue ?? '500');
+        rewardUSD = explicit.length ? raw : raw > 1 ? raw / 100_000 : raw;
       } else {
-        // Tasks without verification: use task_reward_no_verify setting (default 2000 SWAG)
-        const noVerifySetting = await db.select().from(adminSettings)
-          .where(eq(adminSettings.settingKey, 'task_reward_no_verify')).limit(1);
-        rewardSWAG = parseInt(noVerifySetting[0]?.settingValue || '2000');
+        const explicit = await db.select().from(adminSettings).where(eq(adminSettings.settingKey, 'task_reward_no_verify_usd')).limit(1);
+        const legacy = await db.select().from(adminSettings).where(eq(adminSettings.settingKey, 'task_reward_no_verify')).limit(1);
+        const raw = Number(explicit[0]?.settingValue ?? legacy[0]?.settingValue ?? '100');
+        rewardUSD = explicit.length ? raw : raw > 1 ? raw / 100_000 : raw;
       }
 
       // FIX: previously "check if already clicked" and "check click limit" were
@@ -3684,7 +3676,7 @@ export class DatabaseStorage implements IStorage {
         await tx.insert(taskClicks).values({
           taskId,
           publisherId,
-          rewardAmount: rewardSWAG.toString(),
+          rewardAmount: rewardUSD.toFixed(8),
         });
 
         return { success: true as const, currentClicks: lockedTask.currentClicks, isCompleted: false };

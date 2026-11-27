@@ -308,7 +308,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
           {visibleCards.map((card, index) => {
             const watched      = getCardWatched(card.adType);
             const limit        = getCardLimit(card.adType);
-            const reward       = getCardReward(card.adType) / 100_000;
+            const reward       = getCardReward(card.adType);
             const limitReached = isCardLimitReached(card.adType);
             const isLoading    = loadingAdType === card.adType;
 

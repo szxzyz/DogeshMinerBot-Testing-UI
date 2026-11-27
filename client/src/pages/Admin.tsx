@@ -2516,7 +2516,7 @@ function SettingsSection() {
   const [settings, setSettings] = useState({
     dailyAdLimit: '50',
     hourlyAdLimit: '63',
-    rewardPerAd: '2',
+    rewardPerAd: '0.00002',
     l1CommissionPercent: '5',
     minimumWithdrawalUSD: '1.00',
     maxWithdrawalsPerDay: '1',
@@ -2524,18 +2524,18 @@ function SettingsSection() {
     withdrawalGroupChatId: '-1002480439556',
     channelTaskCost: '0.003',
     botTaskCost: '0.003',
-    channelTaskReward: '100',
-    botTaskReward: '100',
-    partnerTaskReward: '5000',
-    taskRewardNoVerify: '100',
-    taskRewardWithVerify: '500',
-    mysteryBoxMinReward: '10',
-    mysteryBoxMaxReward: '100',
+    channelTaskReward: '0.001',
+    botTaskReward: '0.001',
+    partnerTaskReward: '0.002',
+    taskRewardNoVerify: '0.001',
+    taskRewardWithVerify: '0.005',
+    mysteryBoxMinReward: '0.0001',
+    mysteryBoxMaxReward: '0.001',
     minimumClicks: '500',
     seasonBroadcastActive: false,
     autumnEventEnabled: false,
-    referralJoinRewardGold: '500',
-    referralActiveRewardGold: '2000',
+    referralJoinRewardUSD: '0.005',
+    referralActiveRewardUSD: '0.02',
     referralAdsRequired: '15',
     // Withdrawal requirements
     withdrawalAdRequirementEnabled: true,
@@ -2545,28 +2545,28 @@ function SettingsSection() {
     withdrawalTaskRequirementEnabled: true,
     minimumTasksForWithdrawal: '10',
     // Daily task rewards
-    streakReward: '100',
-    shareTaskReward: '100',
-    communityTaskReward: '1000',
-    shareReferralReward: '1000',
-    checkAnnouncementReward: '1000',
-    adsgramCheckinReward: '1000',
-    firstActiveReferralReward: '2500',
-    referralBioReward: '500',
-    ads10Reward: '100',
+    streakReward: '0.001',
+    shareTaskReward: '0.001',
+    communityTaskReward: '0.001',
+    shareReferralReward: '0.01',
+    checkAnnouncementReward: '0.01',
+    adsgramCheckinReward: '0.01',
+    firstActiveReferralReward: '0.025',
+    referralBioReward: '0.005',
+    ads10Reward: '0.001',
     ads30Reward: '0',
     // Per-provider ad card settings
     adsgramAdLimit: '40',
-    adsgramRewardPerAd: '50',
+    adsgramRewardPerAd: '0.0005',
     adsgramEnabled: true,
     monetagAdLimit: '30',
-    monetagRewardPerAd: '30',
+    monetagRewardPerAd: '0.0003',
     monetagEnabled: true,
     gigapubAdLimit: '30',
-    gigapubRewardPerAd: '30',
+    gigapubRewardPerAd: '0.0003',
     gigapubEnabled: true,
     usladsAdLimit: '20',
-    usladsRewardPerAd: '30',
+    usladsRewardPerAd: '0.0003',
     usladsEnabled: true,
   });
 
@@ -2575,7 +2575,7 @@ function SettingsSection() {
       setSettings({
         dailyAdLimit: settingsData.dailyAdLimit?.toString() || '50',
         hourlyAdLimit: settingsData.hourlyAdLimit?.toString() || '63',
-        rewardPerAd: settingsData.rewardPerAd?.toString() || '2',
+        rewardPerAd: settingsData.rewardPerAd?.toString() || '0.00002',
         l1CommissionPercent: settingsData.l1CommissionPercent?.toString() ?? '5',
         minimumWithdrawalUSD: settingsData.minimumWithdrawalUSD?.toString() || '1.00',
         maxWithdrawalsPerDay: settingsData.maxWithdrawalsPerDay?.toString() || '1',
@@ -2583,18 +2583,18 @@ function SettingsSection() {
         withdrawalGroupChatId: settingsData.withdrawalGroupChatId?.toString() || '-1002480439556',
         channelTaskCost: settingsData.channelTaskCost?.toString() || '0.003',
         botTaskCost: settingsData.botTaskCost?.toString() || '0.003',
-        channelTaskReward: (settingsData as any).taskRewardNoVerify?.toString() || settingsData.channelTaskReward?.toString() || '100',
-        botTaskReward: (settingsData as any).taskRewardNoVerify?.toString() || settingsData.botTaskReward?.toString() || '100',
-        partnerTaskReward: settingsData.partnerTaskReward?.toString() || '200',
-        taskRewardNoVerify: (settingsData as any).taskRewardNoVerify?.toString() || settingsData.channelTaskReward?.toString() || '100',
-        taskRewardWithVerify: (settingsData as any).taskRewardWithVerify?.toString() || '500',
-        mysteryBoxMinReward: (settingsData as any).mysteryBoxMinReward?.toString() || '10',
-        mysteryBoxMaxReward: (settingsData as any).mysteryBoxMaxReward?.toString() || '100',
+        channelTaskReward: settingsData.taskRewardNoVerify?.toString() || '0.001',
+        botTaskReward: settingsData.taskRewardNoVerify?.toString() || '0.001',
+        partnerTaskReward: settingsData.partnerTaskReward?.toString() || '0.002',
+        taskRewardNoVerify: settingsData.taskRewardNoVerify?.toString() || '0.001',
+        taskRewardWithVerify: settingsData.taskRewardWithVerify?.toString() || '0.005',
+        mysteryBoxMinReward: (settingsData as any).mysteryBoxMinRewardUSD?.toString() || '0.0001',
+        mysteryBoxMaxReward: (settingsData as any).mysteryBoxMaxRewardUSD?.toString() || '0.001',
         minimumClicks: settingsData.minimumClicks?.toString() || '500',
         seasonBroadcastActive: settingsData.seasonBroadcastActive || false,
         autumnEventEnabled: settingsData.autumnEventEnabled === true,
-        referralJoinRewardGold: settingsData.referralJoinRewardGold?.toString() ?? '500',
-        referralActiveRewardGold: settingsData.referralActiveRewardGold?.toString() ?? '2000',
+        referralJoinRewardUSD: settingsData.referralJoinRewardUSD?.toString() ?? '0.005',
+        referralActiveRewardUSD: settingsData.referralActiveRewardUSD?.toString() ?? '0.02',
         referralAdsRequired: settingsData.referralAdsRequired?.toString() ?? '15',
         // Withdrawal requirements
         withdrawalAdRequirementEnabled: settingsData.withdrawalAdRequirementEnabled !== false,
@@ -2604,28 +2604,28 @@ function SettingsSection() {
         withdrawalTaskRequirementEnabled: settingsData.withdrawalTaskRequirementEnabled !== false,
         minimumTasksForWithdrawal: settingsData.minimumTasksForWithdrawal?.toString() ?? '10',
         // Daily task rewards
-        streakReward: settingsData.streakReward?.toString() || '100',
-        shareTaskReward: settingsData.shareTaskReward?.toString() || '100',
-        communityTaskReward: settingsData.communityTaskReward?.toString() || '1000',
-        shareReferralReward: settingsData.shareReferralReward?.toString() || '1000',
-        checkAnnouncementReward: settingsData.checkAnnouncementReward?.toString() || '1000',
-        adsgramCheckinReward: settingsData.adsgramCheckinReward?.toString() || '1000',
-        firstActiveReferralReward: settingsData.firstActiveReferralReward?.toString() || '2500',
-        referralBioReward: settingsData.referralBioReward?.toString() || '500',
-        ads10Reward: settingsData.ads10Reward?.toString() || '100',
+        streakReward: settingsData.streakReward?.toString() || '0.001',
+        shareTaskReward: settingsData.shareTaskReward?.toString() || '0.001',
+        communityTaskReward: settingsData.communityTaskReward?.toString() || '0.001',
+        shareReferralReward: settingsData.shareReferralReward?.toString() || '0.01',
+        checkAnnouncementReward: settingsData.checkAnnouncementReward?.toString() || '0.01',
+        adsgramCheckinReward: settingsData.adsgramCheckinReward?.toString() || '0.01',
+        firstActiveReferralReward: settingsData.firstActiveReferralReward?.toString() || '0.025',
+        referralBioReward: settingsData.referralBioReward?.toString() || '0.005',
+        ads10Reward: settingsData.ads10Reward?.toString() || '0.001',
         ads30Reward: settingsData.ads30Reward?.toString() ?? '0',
         // Per-provider ad card settings
         adsgramAdLimit: settingsData.adsgramAdLimit?.toString() || '40',
-        adsgramRewardPerAd: settingsData.adsgramRewardPerAd?.toString() || '50',
+        adsgramRewardPerAd: settingsData.adsgramRewardPerAd?.toString() || '0.0005',
         adsgramEnabled: settingsData.adsgramEnabled !== false,
         monetagAdLimit: settingsData.monetagAdLimit?.toString() || '30',
-        monetagRewardPerAd: settingsData.monetagRewardPerAd?.toString() || '30',
+        monetagRewardPerAd: settingsData.monetagRewardPerAd?.toString() || '0.0003',
         monetagEnabled: settingsData.monetagEnabled !== false,
         gigapubAdLimit: settingsData.gigapubAdLimit?.toString() || '30',
-        gigapubRewardPerAd: settingsData.gigapubRewardPerAd?.toString() || '30',
+        gigapubRewardPerAd: settingsData.gigapubRewardPerAd?.toString() || '0.0003',
         gigapubEnabled: settingsData.gigapubEnabled !== false,
         usladsAdLimit: settingsData.usladsAdLimit?.toString() || '20',
-        usladsRewardPerAd: settingsData.usladsRewardPerAd?.toString() || '30',
+        usladsRewardPerAd: settingsData.usladsRewardPerAd?.toString() || '0.0003',
         usladsEnabled: settingsData.usladsEnabled !== false,
       });
     }
@@ -2642,20 +2642,26 @@ function SettingsSection() {
   ];
 
   const handleSaveAdSettings = async () => {
+    const adRewards = ['adsgramRewardPerAd', 'monetagRewardPerAd', 'gigapubRewardPerAd', 'usladsRewardPerAd'].map((key) => Number((settings as any)[key]));
+    if (!adRewards.every((amount) => Number.isFinite(amount) && amount > 0)) return showNotification('Each ad platform needs a positive USD reward', 'error');
     setIsSaving(true);
     try {
       const payload = {
         adsgramAdLimit: parseInt((settings as any).adsgramAdLimit) || 40,
-        adsgramRewardPerAd: parseInt((settings as any).adsgramRewardPerAd) || 50,
+        adsgramRewardPerAd: Number((settings as any).adsgramRewardPerAd),
+        adsgramRewardPerAdUsd: Number((settings as any).adsgramRewardPerAd),
         adsgramEnabled: (settings as any).adsgramEnabled !== false,
         monetagAdLimit: parseInt((settings as any).monetagAdLimit) || 30,
-        monetagRewardPerAd: parseInt((settings as any).monetagRewardPerAd) || 30,
+        monetagRewardPerAd: Number((settings as any).monetagRewardPerAd),
+        monetagRewardPerAdUsd: Number((settings as any).monetagRewardPerAd),
         monetagEnabled: (settings as any).monetagEnabled !== false,
         gigapubAdLimit: parseInt((settings as any).gigapubAdLimit) || 30,
-        gigapubRewardPerAd: parseInt((settings as any).gigapubRewardPerAd) || 30,
+        gigapubRewardPerAd: Number((settings as any).gigapubRewardPerAd),
+        gigapubRewardPerAdUsd: Number((settings as any).gigapubRewardPerAd),
         gigapubEnabled: (settings as any).gigapubEnabled !== false,
         usladsAdLimit: parseInt((settings as any).usladsAdLimit) || 20,
-        usladsRewardPerAd: parseInt((settings as any).usladsRewardPerAd) || 30,
+        usladsRewardPerAd: Number((settings as any).usladsRewardPerAd),
+        usladsRewardPerAdUsd: Number((settings as any).usladsRewardPerAd),
         usladsEnabled: (settings as any).usladsEnabled !== false,
       };
       const response = await apiRequest('PUT', '/api/admin/settings', payload);
@@ -2683,125 +2689,97 @@ function SettingsSection() {
   };
 
   const handleSaveSettings = async () => {
-    const adLimit = parseInt(settings.dailyAdLimit);
-    const reward = parseInt(settings.rewardPerAd);
-    const maxWithdrawalsPerDay = parseInt(settings.maxWithdrawalsPerDay) || 1;
-    const withdrawalFeeUSD = parseFloat((settings as any).withdrawalFeeUSD);
-    if (!Number.isFinite(withdrawalFeeUSD) || withdrawalFeeUSD < 0 || withdrawalFeeUSD > 100) {
-      showNotification("Withdrawal fee must be between 0 and 100%", "error");
-      return;
-    }
-    const channelCost = parseFloat(settings.channelTaskCost);
-    const botCost = parseFloat(settings.botTaskCost);
-    const channelReward = parseInt(settings.channelTaskReward);
-    const botReward = parseInt(settings.botTaskReward);
-    const partnerReward = parseInt(settings.partnerTaskReward);
-    const minClicks = parseInt(settings.minimumClicks);
+    const adLimit = Number.parseInt(settings.dailyAdLimit, 10);
+    const maxWithdrawalsPerDay = Number.parseInt(settings.maxWithdrawalsPerDay, 10) || 1;
+    const withdrawalFeeUSD = Number(settings.withdrawalFeeUSD);
     const l1CommissionPercent = Number(settings.l1CommissionPercent);
-    const referralJoinRewardGold = Number.parseInt(settings.referralJoinRewardGold, 10);
-    const referralActiveRewardGold = Number.parseInt(settings.referralActiveRewardGold, 10);
     const referralAdsRequired = Number.parseInt(settings.referralAdsRequired, 10);
-    const mysteryBoxMinReward = Math.max(10, parseInt((settings as any).mysteryBoxMinReward) || 10);
-    const mysteryBoxMaxReward = Math.min(100, Math.max(mysteryBoxMinReward, parseInt((settings as any).mysteryBoxMaxReward) || 100));
-    const nonNegativeSetting = (raw: string, fallback: number) => {
-      const value = Number.parseInt(raw, 10);
-      return Number.isFinite(value) ? Math.max(0, value) : fallback;
+    const minClicks = Number.parseInt(settings.minimumClicks, 10);
+    const money = (raw: string) => Number(raw);
+    const adsgramRewardPerAdUsd = money((settings as any).adsgramRewardPerAd);
+    const monetagRewardPerAdUsd = money((settings as any).monetagRewardPerAd);
+    const gigapubRewardPerAdUsd = money((settings as any).gigapubRewardPerAd);
+    const usladsRewardPerAdUsd = money((settings as any).usladsRewardPerAd);
+    const taskRewardNoVerifyUsd = money((settings as any).taskRewardNoVerify);
+    const taskRewardWithVerifyUsd = money((settings as any).taskRewardWithVerify);
+    const partnerTaskRewardUsd = money(settings.partnerTaskReward);
+    const referralRewardJoinUsd = money((settings as any).referralJoinRewardUSD);
+    const referralRewardActiveUsd = money((settings as any).referralActiveRewardUSD);
+    const mysteryBoxMinRewardUsd = money((settings as any).mysteryBoxMinReward);
+    const mysteryBoxMaxRewardUsd = money((settings as any).mysteryBoxMaxReward);
+    const dailyRewards = {
+      streakRewardUsd: money(settings.streakReward),
+      shareTaskRewardUsd: money(settings.shareTaskReward),
+      communityTaskRewardUsd: money(settings.communityTaskReward),
+      shareReferralRewardUsd: money((settings as any).shareReferralReward),
+      checkAnnouncementRewardUsd: money((settings as any).checkAnnouncementReward),
+      adsgramCheckinRewardUsd: money((settings as any).adsgramCheckinReward),
+      firstActiveReferralRewardUsd: money((settings as any).firstActiveReferralReward),
+      referralBioRewardUsd: money((settings as any).referralBioReward),
+      ads10RewardUsd: money((settings as any).ads10Reward),
+      ads30RewardUsd: money((settings as any).ads30Reward),
     };
-    const ads30Reward = Number.parseInt((settings as any).ads30Reward, 10);
+    const allRewards = [adsgramRewardPerAdUsd, monetagRewardPerAdUsd, gigapubRewardPerAdUsd, usladsRewardPerAdUsd,
+      taskRewardNoVerifyUsd, taskRewardWithVerifyUsd, partnerTaskRewardUsd, referralRewardJoinUsd, referralRewardActiveUsd,
+      mysteryBoxMinRewardUsd, mysteryBoxMaxRewardUsd, ...Object.values(dailyRewards)];
 
-    if (isNaN(adLimit) || adLimit <= 0) {
-      showNotification("Daily ad limit must be a positive number", "error");
-      return;
-    }
-
-    if (isNaN(reward) || reward <= 0) {
-      showNotification("Reward per ad must be a positive number", "error");
-      return;
-    }
-
-    if (!Number.isFinite(l1CommissionPercent) || l1CommissionPercent < 0 || l1CommissionPercent > 100) {
-      showNotification("Referral commission must be between 0 and 100%", "error");
-      return;
-    }
-    if (!Number.isInteger(ads30Reward) || ads30Reward < 0) {
-      showNotification("30-ad reward must be a whole number of 0 or more", "error");
-      return;
-    }
-    if (!Number.isInteger(referralJoinRewardGold) || referralJoinRewardGold < 0 || !Number.isInteger(referralActiveRewardGold) || referralActiveRewardGold < 0) {
-      showNotification("Referral Gold rewards must be whole numbers of 0 or more", "error");
-      return;
-    }
-    if (!Number.isInteger(referralAdsRequired) || referralAdsRequired < 0) {
-      showNotification("Ads required must be a whole number of 0 or more", "error");
-      return;
-    }
+    if (!Number.isInteger(adLimit) || adLimit <= 0) return showNotification("Daily ad limit must be a positive whole number", "error");
+    if (!allRewards.every(value => Number.isFinite(value) && value >= 0)) return showNotification("Enter valid non-negative USD reward amounts", "error");
+    if ([adsgramRewardPerAdUsd, monetagRewardPerAdUsd, gigapubRewardPerAdUsd, usladsRewardPerAdUsd].some(value => value <= 0)) return showNotification("Each enabled ad provider needs a positive USD reward", "error");
+    if (mysteryBoxMaxRewardUsd < mysteryBoxMinRewardUsd) return showNotification("Mystery Box maximum USD reward must be at least the minimum", "error");
+    if (!Number.isFinite(withdrawalFeeUSD) || withdrawalFeeUSD < 0 || withdrawalFeeUSD > 100) return showNotification("Withdrawal fee must be between 0 and 100%", "error");
+    if (!Number.isFinite(l1CommissionPercent) || l1CommissionPercent < 0 || l1CommissionPercent > 100) return showNotification("Referral commission must be between 0 and 100%", "error");
+    if (!Number.isInteger(referralAdsRequired) || referralAdsRequired < 0) return showNotification("Ads required must be a whole number of 0 or more", "error");
 
     setIsSaving(true);
     try {
       const response = await apiRequest('PUT', '/api/admin/settings', {
         dailyAdLimit: adLimit,
-        hourlyAdLimit: parseInt(settings.hourlyAdLimit) || 63,
-        rewardPerAd: reward,
+        hourlyAdLimit: Number.parseInt(settings.hourlyAdLimit, 10) || 63,
+        rewardPerAdUsd: money(settings.rewardPerAd),
         l1CommissionPercent,
-        minimumWithdrawalUSD: Math.max(0.0001, parseFloat((settings as any).minimumWithdrawalUSD) || 1),
-        maxWithdrawalsPerDay: maxWithdrawalsPerDay,
-        withdrawalFeeUSD: withdrawalFeeUSD,
+        minimumWithdrawalUSD: Math.max(0.0001, Number(settings.minimumWithdrawalUSD) || 1),
+        maxWithdrawalsPerDay,
+        withdrawalFeeUSD,
         withdrawalGroupChatId: settings.withdrawalGroupChatId,
-        channelTaskCost: channelCost,
-        botTaskCost: botCost,
-        channelTaskReward: channelReward,
-        botTaskReward: botReward,
-        partnerTaskReward: partnerReward,
-        taskRewardNoVerify: parseInt((settings as any).taskRewardNoVerify) || channelReward || 100,
-        taskRewardWithVerify: parseInt((settings as any).taskRewardWithVerify) || 500,
-        mysteryBoxMinReward,
-        mysteryBoxMaxReward,
+        channelTaskCostUSD: money(settings.channelTaskCost),
+        botTaskCostUSD: money(settings.botTaskCost),
+        taskRewardNoVerifyUsd,
+        taskRewardWithVerifyUsd,
+        partnerTaskRewardUsd,
+        mysteryBoxMinRewardUsd,
+        mysteryBoxMaxRewardUsd,
         minimumClicks: minClicks,
         seasonBroadcastActive: settings.seasonBroadcastActive,
         autumnEventEnabled: settings.autumnEventEnabled,
-        referral_reward_join_gold: referralJoinRewardGold,
-        referral_reward_pad: referralActiveRewardGold,
+        referralRewardJoinUsd,
+        referralRewardActiveUsd,
         referralAdsRequired,
         withdrawalAdRequirementEnabled: settings.withdrawalAdRequirementEnabled,
-        minimumAdsForWithdrawal: nonNegativeSetting(settings.minimumAdsForWithdrawal, 100),
+        minimumAdsForWithdrawal: Math.max(0, Number(settings.minimumAdsForWithdrawal) || 0),
         withdrawalInviteRequirementEnabled: settings.withdrawalInviteRequirementEnabled,
-        minimumInvitesForWithdrawal: nonNegativeSetting(settings.minimumInvitesForWithdrawal, 3),
+        minimumInvitesForWithdrawal: Math.max(0, Number(settings.minimumInvitesForWithdrawal) || 0),
         withdrawalTaskRequirementEnabled: settings.withdrawalTaskRequirementEnabled,
-        minimumTasksForWithdrawal: nonNegativeSetting(settings.minimumTasksForWithdrawal, 10),
-        streakReward: parseInt(settings.streakReward) || 100,
-        shareTaskReward: parseInt(settings.shareTaskReward) || 100,
-        communityTaskReward: parseInt(settings.communityTaskReward) || 1000,
-        shareReferralReward: parseInt((settings as any).shareReferralReward) || 1000,
-        checkAnnouncementReward: parseInt((settings as any).checkAnnouncementReward) || 1000,
-        adsgramCheckinReward: parseInt((settings as any).adsgramCheckinReward) || 1000,
-        firstActiveReferralReward: parseInt((settings as any).firstActiveReferralReward) || 2500,
-        referralBioReward: parseInt((settings as any).referralBioReward) || 500,
-        ads10Reward: parseInt((settings as any).ads10Reward) || 100,
-        ads_30_reward: ads30Reward,
-        // Per-provider ad card settings
-        adsgramAdLimit: parseInt((settings as any).adsgramAdLimit) || 40,
-        adsgramRewardPerAd: parseInt((settings as any).adsgramRewardPerAd) || 50,
+        minimumTasksForWithdrawal: Math.max(0, Number(settings.minimumTasksForWithdrawal) || 0),
+        ...dailyRewards,
+        adsgramAdLimit: Number.parseInt((settings as any).adsgramAdLimit, 10) || 40,
+        adsgramRewardPerAdUsd,
         adsgramEnabled: (settings as any).adsgramEnabled !== false,
-        monetagAdLimit: parseInt((settings as any).monetagAdLimit) || 30,
-        monetagRewardPerAd: parseInt((settings as any).monetagRewardPerAd) || 30,
+        monetagAdLimit: Number.parseInt((settings as any).monetagAdLimit, 10) || 30,
+        monetagRewardPerAdUsd,
         monetagEnabled: (settings as any).monetagEnabled !== false,
-        gigapubAdLimit: parseInt((settings as any).gigapubAdLimit) || 30,
-        gigapubRewardPerAd: parseInt((settings as any).gigapubRewardPerAd) || 30,
+        gigapubAdLimit: Number.parseInt((settings as any).gigapubAdLimit, 10) || 30,
+        gigapubRewardPerAdUsd,
         gigapubEnabled: (settings as any).gigapubEnabled !== false,
-        usladsAdLimit: parseInt((settings as any).usladsAdLimit) || 20,
-        usladsRewardPerAd: parseInt((settings as any).usladsRewardPerAd) || 30,
+        usladsAdLimit: Number.parseInt((settings as any).usladsAdLimit, 10) || 20,
+        usladsRewardPerAdUsd,
         usladsEnabled: (settings as any).usladsEnabled !== false,
       });
-
       const result = await response.json();
-
-      if (result.success) {
-        showNotification("Settings updated successfully", "success");
-        queryClient.invalidateQueries({ queryKey: ["/api/admin/settings"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/app-settings"] });
-      } else {
-        throw new Error(result.message || 'Failed to update settings');
-      }
+      if (!result.success) throw new Error(result.message || 'Failed to update settings');
+      showNotification("Settings updated successfully", "success");
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/settings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/app-settings"] });
     } catch (error: any) {
       showNotification(error.message || "Failed to update settings", "error");
     } finally {
@@ -2857,12 +2835,12 @@ function SettingsSection() {
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-Gold mr-1 text-purple-500"></i> Reward Per Ad (Gold)
+                    Reward Per Ad (USD)
                   </Label>
-                  <Input type="number" min="1" placeholder="125"
+                  <Input type="number" min="0" step="0.00001" placeholder="0.0005"
                     value={(settings as any).adsgramRewardPerAd}
                     onChange={(e) => setSettings({ ...settings, adsgramRewardPerAd: e.target.value } as any)} />
-                  <p className="text-xs text-muted-foreground">Current: {settingsData?.adsgramRewardPerAd ?? 50} Gold</p>
+                  <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.adsgramRewardPerAd ?? 0.0005).toFixed(5)} USD</p>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
@@ -2898,12 +2876,12 @@ function SettingsSection() {
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-Gold mr-1 text-purple-500"></i> Reward Per Ad (Gold)
+                    Reward Per Ad (USD)
                   </Label>
-                  <Input type="number" min="1" placeholder="125"
+                  <Input type="number" min="0" step="0.00001" placeholder="0.0003"
                     value={(settings as any).monetagRewardPerAd}
                     onChange={(e) => setSettings({ ...settings, monetagRewardPerAd: e.target.value } as any)} />
-                  <p className="text-xs text-muted-foreground">Current: {settingsData?.monetagRewardPerAd ?? 30} Gold</p>
+                  <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.monetagRewardPerAd ?? 0.0003).toFixed(5)} USD</p>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
@@ -2939,12 +2917,12 @@ function SettingsSection() {
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-Gold mr-1 text-purple-500"></i> Reward Per Ad (Gold)
+                    Reward Per Ad (USD)
                   </Label>
-                  <Input type="number" min="1" placeholder="125"
+                  <Input type="number" min="0" step="0.00001" placeholder="0.0003"
                     value={(settings as any).gigapubRewardPerAd}
                     onChange={(e) => setSettings({ ...settings, gigapubRewardPerAd: e.target.value } as any)} />
-                  <p className="text-xs text-muted-foreground">Current: {settingsData?.gigapubRewardPerAd ?? 30} Gold</p>
+                  <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.gigapubRewardPerAd ?? 0.0003).toFixed(5)} USD</p>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
@@ -2980,12 +2958,12 @@ function SettingsSection() {
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-Gold mr-1 text-purple-500"></i> Reward Per Ad (Gold)
+                    Reward Per Ad (USD)
                   </Label>
-                  <Input type="number" min="1" placeholder="125"
+                  <Input type="number" min="0" step="0.00001" placeholder="0.0003"
                     value={(settings as any).usladsRewardPerAd}
                     onChange={(e) => setSettings({ ...settings, usladsRewardPerAd: e.target.value } as any)} />
-                  <p className="text-xs text-muted-foreground">Current: {settingsData?.usladsRewardPerAd ?? 30} Gold</p>
+                  <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.usladsRewardPerAd ?? 0.0003).toFixed(5)} USD</p>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
@@ -3044,29 +3022,29 @@ function SettingsSection() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="referral-join-gold" className="text-sm font-semibold">Gold reward when a friend joins</Label>
+              <Label htmlFor="referral-join-usd" className="text-sm font-semibold">USD reward when a friend joins</Label>
               <Input
-                id="referral-join-gold"
+                id="referral-join-usd"
                 type="number"
-                value={settings.referralJoinRewardGold}
-                onChange={(e) => setSettings({ ...settings, referralJoinRewardGold: e.target.value })}
+                value={settings.referralJoinRewardUSD}
+                onChange={(e) => setSettings({ ...settings, referralJoinRewardUSD: e.target.value })}
                 min="0"
-                step="1"
+                step="0.00001"
               />
-              <p className="text-xs text-muted-foreground">Added to the referrer’s pending Gold balance once the referral is linked. Set to 0 to disable.</p>
+              <p className="text-xs text-muted-foreground">Added to the referrer’s pending USD balance once the referral is linked. Set to 0 to disable.</p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="referral-active-gold" className="text-sm font-semibold">Gold reward when a friend becomes active</Label>
+              <Label htmlFor="referral-active-usd" className="text-sm font-semibold">USD reward when a friend becomes active</Label>
               <Input
-                id="referral-active-gold"
+                id="referral-active-usd"
                 type="number"
-                value={settings.referralActiveRewardGold}
-                onChange={(e) => setSettings({ ...settings, referralActiveRewardGold: e.target.value })}
+                value={settings.referralActiveRewardUSD}
+                onChange={(e) => setSettings({ ...settings, referralActiveRewardUSD: e.target.value })}
                 min="0"
-                step="1"
+                step="0.00001"
               />
-              <p className="text-xs text-muted-foreground">Added to pending Gold after the friend watches the required number of AdsGram ads. Set to 0 to disable.</p>
+              <p className="text-xs text-muted-foreground">Added to pending USD after the friend watches the required number of AdsGram ads. Set to 0 to disable.</p>
             </div>
 
             <div className="space-y-2">
@@ -3324,66 +3302,69 @@ function SettingsSection() {
             {/* Reward tiers info */}
             <div className="md:col-span-2 p-3 border rounded-lg bg-[#6b21a8]/5 border-[#6b21a8]/20">
               <p className="text-xs text-blue-400 font-semibold mb-1">🎯 Task Reward Tiers</p>
-              <p className="text-xs text-muted-foreground">Configure independent Gold rewards for each task type. Partner tasks always pay more than user tasks.</p>
+              <p className="text-xs text-muted-foreground">Configure independent USD rewards for each task type. Partner tasks can have a different USD reward.</p>
             </div>
 
             <div className="space-y-2 p-3 border rounded-lg border-gray-500/20">
               <Label className="text-xs font-semibold text-gray-300">
                 <i className="fas fa-bullhorn mr-2 text-cyan-400"></i>
-                Without Verification (Channel / Bot)
+                Without Verification Reward (USD)
               </Label>
               <Input
                 type="number"
                 value={(settings as any).taskRewardNoVerify ?? ''}
                 onChange={(e) => setSettings({ ...settings, taskRewardNoVerify: e.target.value } as any)}
-                placeholder="100"
-                min="1"
+                placeholder="0.00100"
+                min="0"
+                step="0.00001"
                 className="h-8"
               />
-              <p className="text-xs text-muted-foreground">Current: {(settingsData as any)?.taskRewardNoVerify || settingsData?.channelTaskReward || 100} Gold</p>
+              <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.taskRewardNoVerify ?? 0.001).toFixed(5)} USD</p>
             </div>
 
             <div className="space-y-2 p-3 border rounded-lg border-yellow-500/20 bg-yellow-500/5">
               <Label className="text-xs font-semibold text-yellow-400">
                 <i className="fas fa-shield-alt mr-2"></i>
-                With Verification (Channel / Bot)
+                With Verification Reward (USD)
               </Label>
               <Input
                 type="number"
                 value={(settings as any).taskRewardWithVerify ?? ''}
                 onChange={(e) => setSettings({ ...settings, taskRewardWithVerify: e.target.value } as any)}
-                placeholder="200"
-                min="1"
+                placeholder="0.00500"
+                min="0"
+                step="0.00001"
                 className="h-8"
               />
-              <p className="text-xs text-muted-foreground">Current: {(settingsData as any)?.taskRewardWithVerify || 500} Gold · Requires channel join verification</p>
+              <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.taskRewardWithVerify ?? 0.005).toFixed(5)} USD · Requires channel join verification</p>
             </div>
 
             <div className="space-y-2 p-3 border rounded-lg border-[#6b21a8]/20 bg-[#6b21a8]/5">
-              <Label className="text-xs font-semibold text-blue-400">Mystery Box Reward Range</Label>
+              <Label className="text-xs font-semibold text-blue-400">Mystery Box Reward Range (USD)</Label>
               <div className="grid grid-cols-2 gap-2">
-                <Input type="number" min="10" max="100" value={(settings as any).mysteryBoxMinReward ?? '10'} onChange={(e) => setSettings({ ...settings, mysteryBoxMinReward: e.target.value } as any)} placeholder="10" className="h-8" />
-                <Input type="number" min="10" max="100" value={(settings as any).mysteryBoxMaxReward ?? '100'} onChange={(e) => setSettings({ ...settings, mysteryBoxMaxReward: e.target.value } as any)} placeholder="100" className="h-8" />
+                <Input type="number" min="0" step="0.00001" value={(settings as any).mysteryBoxMinReward ?? '0.0001'} onChange={(e) => setSettings({ ...settings, mysteryBoxMinReward: e.target.value } as any)} placeholder="0.00010" className="h-8" />
+                <Input type="number" min="0" step="0.00001" value={(settings as any).mysteryBoxMaxReward ?? '0.001'} onChange={(e) => setSettings({ ...settings, mysteryBoxMaxReward: e.target.value } as any)} placeholder="0.00100" className="h-8" />
               </div>
-              <p className="text-xs text-muted-foreground">Gold range: 10–100. A random reward is selected for each Mystery Box.</p>
+              <p className="text-xs text-muted-foreground">A random USD reward within this range is selected for each Mystery Box.</p>
             </div>
 
             <div className="space-y-2 p-3 border rounded-lg border-pink-500/20 bg-pink-500/5">
               <Label htmlFor="partner-task-reward" className="text-xs font-semibold text-pink-400">
                 <i className="fas fa-handshake mr-2"></i>
-                Partner Task Reward (always highest)
+                Partner Task Reward (USD)
               </Label>
               <Input
                 id="partner-task-reward"
                 type="number"
                 value={settings.partnerTaskReward}
                 onChange={(e) => setSettings({ ...settings, partnerTaskReward: e.target.value })}
-                placeholder="5000"
-                min="1"
+                placeholder="0.00200"
+                min="0"
+                step="0.00001"
                 className="h-8"
               />
               <p className="text-xs text-muted-foreground">
-                Current: {settingsData?.partnerTaskReward || 5000} Gold · Admin-created verified tasks
+                Current: ${Number(settingsData?.partnerTaskReward ?? 0.002).toFixed(5)} USD · Admin-created verified tasks
               </p>
             </div>
 
@@ -3450,7 +3431,7 @@ function SettingsSection() {
             <div className="md:col-span-2 p-3 border rounded-lg bg-[#6b21a8]/5 border-[#6b21a8]/20 flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs text-[#6b21a8] font-semibold mb-1">📺 Mission Page — Ad Platforms</p>
-                <p className="text-xs text-muted-foreground">Set reward (Gold per ad) and daily ad limit for each platform shown on the Missions page.</p>
+                <p className="text-xs text-muted-foreground">Set decimal USD reward and daily ad limit for each platform shown on the Missions page.</p>
               </div>
               <Button
                 type="button"
@@ -3464,56 +3445,56 @@ function SettingsSection() {
 
             {/* Daily Missions Divider */}
             <div className="md:col-span-2 p-3 border rounded-lg bg-purple-500/5 border-purple-500/20">
-              <p className="text-xs text-purple-400 font-semibold mb-1 flex items-center gap-1"><CheckCircle2 size={12}/>Daily Mission Rewards</p>
+              <p className="text-xs text-purple-400 font-semibold mb-1 flex items-center gap-1"><CheckCircle2 size={12}/>Daily Mission Rewards (USD)</p>
               <p className="text-xs text-muted-foreground">Rewards given when users complete daily missions (once per day).</p>
             </div>
 
             {/* Share Referral Mission */}
             <div className="p-3 border rounded-lg border-[#6b21a8]/20 bg-[#6b21a8]/5">
               <Label className="text-xs font-semibold text-blue-400 block mb-2">🔗 Share Referral (daily)</Label>
-              <Input type="number" value={(settings as any).shareReferralReward || '1000'}
+              <Input type="number" value={(settings as any).shareReferralReward || '0.01'}
                 onChange={(e) => setSettings({ ...settings, shareReferralReward: e.target.value } as any)}
-                placeholder="1000" min="0" className="h-8" />
+                placeholder="0.01000" min="0" step="0.00001" className="h-8" />
             </div>
 
             {/* Check Announcement Mission */}
             <div className="p-3 border rounded-lg border-cyan-500/20 bg-cyan-500/5">
               <Label className="text-xs font-semibold text-cyan-400 block mb-2">📢 Check Announcement (daily)</Label>
-              <Input type="number" value={(settings as any).checkAnnouncementReward || '1000'}
+              <Input type="number" value={(settings as any).checkAnnouncementReward || '0.01'}
                 onChange={(e) => setSettings({ ...settings, checkAnnouncementReward: e.target.value } as any)}
-                placeholder="1000" min="0" className="h-8" />
+                placeholder="0.01000" min="0" step="0.00001" className="h-8" />
             </div>
 
             {/* Adsgram Checkin Mission */}
             <div className="p-3 border rounded-lg border-orange-500/20 bg-orange-500/5">
               <Label className="text-xs font-semibold text-orange-400 flex items-center gap-1 mb-2"><Target size={12}/>Adsgram Check-in (daily)</Label>
-              <Input type="number" value={(settings as any).adsgramCheckinReward || '1000'}
+              <Input type="number" value={(settings as any).adsgramCheckinReward || '0.01'}
                 onChange={(e) => setSettings({ ...settings, adsgramCheckinReward: e.target.value } as any)}
-                placeholder="1000" min="0" className="h-8" />
+                placeholder="0.01000" min="0" step="0.00001" className="h-8" />
             </div>
 
             <div className="p-3 border rounded-lg border-green-500/20 bg-green-500/5">
               <Label className="text-xs font-semibold text-green-400 block mb-2">🔗 Telegram Bio Referral (daily)</Label>
-              <Input type="number" value={(settings as any).referralBioReward || '500'} onChange={(e) => setSettings({ ...settings, referralBioReward: e.target.value } as any)} placeholder="500" min="0" className="h-8" />
+              <Input type="number" value={(settings as any).referralBioReward || '0.005'} onChange={(e) => setSettings({ ...settings, referralBioReward: e.target.value } as any)} placeholder="0.00500" min="0" step="0.00001" className="h-8" />
               <p className="text-xs text-muted-foreground mt-1">Reward for copying the referral link into Telegram bio.</p>
             </div>
             <div className="p-3 border rounded-lg border-blue-500/20 bg-blue-500/5">
               <Label className="text-xs font-semibold text-blue-400 block mb-2">📺 Watch 10 Video Ads (daily)</Label>
-              <Input type="number" value={(settings as any).ads10Reward || '100'} onChange={(e) => setSettings({ ...settings, ads10Reward: e.target.value } as any)} placeholder="100" min="0" className="h-8" />
+              <Input type="number" value={(settings as any).ads10Reward || '0.001'} onChange={(e) => setSettings({ ...settings, ads10Reward: e.target.value } as any)} placeholder="0.00100" min="0" step="0.00001" className="h-8" />
               <p className="text-xs text-muted-foreground mt-1">Reward after the user watches 10 verified ads.</p>
             </div>
             <div className="p-3 border rounded-lg border-amber-500/20 bg-amber-500/5">
               <Label className="text-xs font-semibold text-amber-400 block mb-2">📺 Watch 30 Video Ads (daily)</Label>
-              <Input type="number" value={(settings as any).ads30Reward ?? '0'} onChange={(e) => setSettings({ ...settings, ads30Reward: e.target.value } as any)} placeholder="0" min="0" className="h-8" />
-              <p className="text-xs text-muted-foreground mt-1">Admin-configured Gold reward after 30 verified ad watches.</p>
+              <Input type="number" value={(settings as any).ads30Reward ?? '0'} onChange={(e) => setSettings({ ...settings, ads30Reward: e.target.value } as any)} placeholder="0.00000" min="0" step="0.00001" className="h-8" />
+              <p className="text-xs text-muted-foreground mt-1">Admin-configured USD reward after 30 verified ad watches.</p>
             </div>
 
             {/* First Active Referral Mission */}
             <div className="p-3 border rounded-lg border-yellow-500/20 bg-yellow-500/5">
               <Label className="text-xs font-semibold text-yellow-400 flex items-center gap-1 mb-2"><Star size={12}/>First Active Referral (one-time)</Label>
-              <Input type="number" value={(settings as any).firstActiveReferralReward || '2500'}
+              <Input type="number" value={(settings as any).firstActiveReferralReward || '0.025'}
                 onChange={(e) => setSettings({ ...settings, firstActiveReferralReward: e.target.value } as any)}
-                placeholder="2500" min="0" className="h-8" />
+                placeholder="0.02500" min="0" step="0.00001" className="h-8" />
             </div>
           </div>
         )}
@@ -5599,25 +5580,25 @@ function StarterTasksSection() {
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
   const [link, setLink] = useState('');
-  const [rewardAmount, setRewardAmount] = useState('100');
+  const [rewardAmount, setRewardAmount] = useState('0.00100');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingReward, setEditingReward] = useState('0');
   const { data, isLoading } = useQuery<{ tasks: any[] }>({ queryKey: ['/api/admin/starter-tasks'], queryFn: () => apiRequest('GET', '/api/admin/starter-tasks').then(r => r.json()) });
-  const save = async () => { if (!title.trim()) return showNotification('Title is required', 'error'); try { await apiRequest('POST', '/api/admin/starter-tasks', { title, subtitle, link, rewardAmount: Number(rewardAmount) || 0 }); setTitle(''); setSubtitle(''); setLink(''); setRewardAmount('100'); queryClient.invalidateQueries({ queryKey: ['/api/admin/starter-tasks'] }); showNotification('Starter task added', 'success'); } catch (e: any) { showNotification(e.message || 'Failed to add task', 'error'); } };
+  const save = async () => { if (!title.trim()) return showNotification('Title is required', 'error'); try { await apiRequest('POST', '/api/admin/starter-tasks', { title, subtitle, link, rewardAmount: Number(rewardAmount) || 0 }); setTitle(''); setSubtitle(''); setLink(''); setRewardAmount('0.00100'); queryClient.invalidateQueries({ queryKey: ['/api/admin/starter-tasks'] }); showNotification('Starter task added', 'success'); } catch (e: any) { showNotification(e.message || 'Failed to add task', 'error'); } };
   const remove = async (id: string) => { try { await apiRequest('DELETE', `/api/admin/starter-tasks/${id}`); queryClient.invalidateQueries({ queryKey: ['/api/admin/starter-tasks'] }); showNotification('Starter task deleted', 'success'); } catch (e: any) { showNotification(e.message || 'Failed to delete task', 'error'); } };
-  const updateReward = async (id: string) => { const reward = Math.max(0, Math.floor(Number(editingReward))); if (!Number.isFinite(reward)) return showNotification('Enter a valid reward', 'error'); try { await apiRequest('PATCH', `/api/admin/starter-tasks/${id}`, { rewardAmount: reward }); setEditingId(null); queryClient.invalidateQueries({ queryKey: ['/api/admin/starter-tasks'] }); showNotification('Starter task reward updated', 'success'); } catch (e: any) { showNotification(e.message || 'Failed to update reward', 'error'); } };
+  const updateReward = async (id: string) => { const reward = Math.max(0, Number(editingReward)); if (!Number.isFinite(reward)) return showNotification('Enter a valid reward', 'error'); try { await apiRequest('PATCH', `/api/admin/starter-tasks/${id}`, { rewardAmount: reward }); setEditingId(null); queryClient.invalidateQueries({ queryKey: ['/api/admin/starter-tasks'] }); showNotification('Starter task reward updated', 'success'); } catch (e: any) { showNotification(e.message || 'Failed to update reward', 'error'); } };
   return <div className="space-y-4">
-    <div><h2 className="text-lg font-semibold text-white">Starter Tasks</h2><p className="text-xs text-gray-500 mt-1">Official app tasks shown separately from advertiser and partner tasks. Each task has its own Gold reward and can be claimed once per user.</p></div>
+    <div><h2 className="text-lg font-semibold text-white">Starter Tasks</h2><p className="text-xs text-gray-500 mt-1">Official app tasks shown separately from advertiser and partner tasks. Each task has its own USD reward and can be claimed once per user.</p></div>
     <div className="bg-[#121212] border border-white/10 rounded-xl p-4 space-y-3">
       <h3 className="text-sm font-semibold text-white">Add official task</h3>
       <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Task title" className="bg-[#1a1a1a] border-white/10 text-white" />
       <Input value={subtitle} onChange={e => setSubtitle(e.target.value)} placeholder="Subtitle / instructions" className="bg-[#1a1a1a] border-white/10 text-white" />
       <Input value={link} onChange={e => setLink(e.target.value)} placeholder="Optional Telegram or website link" className="bg-[#1a1a1a] border-white/10 text-white" />
-      <div className="flex gap-2"><Input type="number" min="0" value={rewardAmount} onChange={e => setRewardAmount(e.target.value)} placeholder="Reward Gold" className="bg-[#1a1a1a] border-white/10 text-white" /><Button onClick={save} className="bg-[#6b21a8] text-white"><Plus size={14} className="mr-1"/>Add</Button></div>
+      <div className="flex gap-2"><Input type="number" min="0" step="0.00001" value={rewardAmount} onChange={e => setRewardAmount(e.target.value)} placeholder="Reward USD" className="bg-[#1a1a1a] border-white/10 text-white" /><Button onClick={save} className="bg-[#6b21a8] text-white"><Plus size={14} className="mr-1"/>Add</Button></div>
     </div>
     <div className="bg-[#121212] border border-white/10 rounded-xl divide-y divide-white/5">
       <div className="px-4 py-3 text-sm font-semibold text-white">Published starter tasks</div>
-      {isLoading ? <div className="p-4 text-xs text-gray-400">Loading…</div> : (data?.tasks || []).length === 0 ? <div className="p-4 text-xs text-gray-500">No starter tasks yet.</div> : (data?.tasks || []).map((task: any) => <div key={task.id} className="p-4 flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-white">{task.title}</p><p className="text-xs text-gray-400 mt-1">{task.subtitle || 'No subtitle'}</p>{editingId === task.id ? <div className="flex items-center gap-2 mt-2"><Input type="number" min="0" value={editingReward} onChange={e => setEditingReward(e.target.value)} className="h-7 w-24 bg-[#1a1a1a] border-white/10 text-white text-xs" /><Button size="sm" onClick={() => updateReward(task.id)} className="h-7 text-[10px] bg-green-700">Save</Button><Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-[10px]">Cancel</Button></div> : <p className="text-xs text-[#c084fc] mt-2">{task.rewardAmount} Gold · <button type="button" onClick={() => { setEditingId(task.id); setEditingReward(String(task.rewardAmount)); }} className="underline">Edit reward</button> {task.link ? `· ${task.link}` : ''}</p>}</div><Button size="sm" variant="outline" onClick={() => remove(task.id)} className="h-7 text-[10px] border-red-500/30 text-red-400"><Trash2 size={12}/></Button></div>)}
+      {isLoading ? <div className="p-4 text-xs text-gray-400">Loading…</div> : (data?.tasks || []).length === 0 ? <div className="p-4 text-xs text-gray-500">No starter tasks yet.</div> : (data?.tasks || []).map((task: any) => <div key={task.id} className="p-4 flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-white">{task.title}</p><p className="text-xs text-gray-400 mt-1">{task.subtitle || 'No subtitle'}</p>{editingId === task.id ? <div className="flex items-center gap-2 mt-2"><Input type="number" min="0" step="0.00001" value={editingReward} onChange={e => setEditingReward(e.target.value)} className="h-7 w-24 bg-[#1a1a1a] border-white/10 text-white text-xs" /><Button size="sm" onClick={() => updateReward(task.id)} className="h-7 text-[10px] bg-green-700">Save</Button><Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-[10px]">Cancel</Button></div> : <p className="text-xs text-[#c084fc] mt-2">${(Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount)).toFixed(5)} USD · <button type="button" onClick={() => { setEditingId(task.id); const amount = Number(task.rewardAmount); setEditingReward((amount > 1 ? amount / 100000 : amount).toFixed(5)); }} className="underline">Edit reward</button> {task.link ? `· ${task.link}` : ''}</p>}</div><Button size="sm" variant="outline" onClick={() => remove(task.id)} className="h-7 text-[10px] border-red-500/30 text-red-400"><Trash2 size={12}/></Button></div>)}
     </div>
   </div>;
 }
