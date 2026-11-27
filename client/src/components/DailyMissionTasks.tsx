@@ -13,7 +13,7 @@ function DailyTaskCard({ type, color, title, subtitle, buttonLabel, isClaimed, i
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
         <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>{subtitle}</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, color: "#f4ce48", fontSize: 15, lineHeight: 1, fontWeight: 950 }}>
+        <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, color: "#f4ce48" }}>
           +$0.0020 USD
         </div>
       </div>
@@ -29,7 +29,7 @@ function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isComple
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
         {subtitle && <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>{subtitle}</div>}
-        {usdReward > 0 && <div style={{ display: "flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1, marginTop: 5 }}>+${usdReward.toFixed(4)} USD</div>}
+        {usdReward > 0 && <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 4, color: "#f4ce48", marginTop: 5 }}>+${usdReward.toFixed(4)} USD</div>}
       </div>
       <button type="button" onClick={e => { e.stopPropagation(); isCompleted ? onClaim() : onAction(); }} disabled={isClaimed || isBusy} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 74, height: 36, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : isCompleted ? "CLAIM" : buttonLabel}</button>
     </div>

@@ -356,8 +356,8 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     <p style={{ fontSize: 9, color: "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>
                       Reward
                     </p>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 16, fontWeight: 900, lineHeight: 1 }}>
-                      +${reward.toFixed(5)} USD
+                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48" }}>
+                      ${reward.toFixed(4)}
                     </span>
                   </div>
 

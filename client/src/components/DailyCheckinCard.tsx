@@ -60,7 +60,7 @@ export default function DailyCheckinCard() {
         <img src="/assets/gift.svg" alt="" aria-hidden="true" style={{ width: 42, height: 42, objectFit: "contain", flexShrink: 0, filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.2))" }} />
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 16, lineHeight: 1, fontWeight: 950, fontVariantNumeric: "tabular-nums" }}>
+          <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48" }}>
             <span>$</span>{DAILY_BONUS_USD.toFixed(4)} USD
           </span>
         </span>
