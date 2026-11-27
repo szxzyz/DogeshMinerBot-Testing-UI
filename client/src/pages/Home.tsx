@@ -14,6 +14,13 @@ import { formatUserReward } from '@/lib/rewardFormat';
 
 const noopButtonStyle: React.CSSProperties = { transform: 'none', cursor: 'default' };
 
+const statCardStyle: React.CSSProperties = {
+  flex: '1 1 0',
+  minWidth: 0,
+  padding: '8px 7px',
+  background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))',
+};
+
 export default function Home() {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [period, setPeriod] = useState<7 | 30>(7);
@@ -25,6 +32,20 @@ export default function Home() {
       return response.ok ? response.json() : [];
     }, retry: false, staleTime: 60_000,
   });
+  const { data: userStats } = useQuery<{ todayEarnings: string }>({
+    queryKey: ['/api/user/stats'],
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchInterval: 30_000,
+  });
+  const { data: withdrawalHistory } = useQuery<{ withdrawals?: Array<{ amount?: string; usdValue?: string; payoutCurrency?: string; method?: string; status?: string; details?: Record<string, unknown> }> }>({
+    queryKey: ['/api/withdrawals'],
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchInterval: 30_000,
+  });
   const { data: appSettings } = useQuery<any>({
     queryKey: ['/api/app-settings'],
     staleTime: 15_000,
@@ -32,6 +53,28 @@ export default function Home() {
   });
   const balance = Math.max(0, Number(user?.usdBalance ?? user?.earningBalance ?? 0) || 0);
   const periodEarned = (earnings ?? []).reduce((total, item) => total + (Number(item.amount) || 0), 0);
+  const todayEarned = Number(userStats?.todayEarnings || 0);
+  const onReview = (withdrawalHistory?.withdrawals ?? []).reduce((total, withdrawal) => {
+    const status = String(withdrawal.status || '').trim().toLowerCase();
+    const isUnapproved = ['pending', 'processing', 'under_review'].includes(status);
+    const isUsd = String(withdrawal.payoutCurrency || '').toUpperCase() === 'USD'
+      || String(withdrawal.method || '').toUpperCase() === 'USD'
+      || withdrawal.details?.manualUsdWithdrawal === true;
+    if (!isUnapproved || !isUsd) return total;
+    const details = withdrawal.details || {};
+    const heldAmount = Number(details.totalDeducted ?? withdrawal.usdValue ?? withdrawal.amount);
+    return total + (Number.isFinite(heldAmount) ? heldAmount : 0);
+  }, 0);
+  const paidOut = (withdrawalHistory?.withdrawals ?? []).reduce((total, withdrawal) => {
+    const status = String(withdrawal.status || '').trim().toLowerCase();
+    const isPaid = ['approved', 'completed', 'success', 'paid'].includes(status);
+    const isUsd = String(withdrawal.payoutCurrency || '').toUpperCase() === 'USD'
+      || String(withdrawal.method || '').toUpperCase() === 'USD'
+      || withdrawal.details?.manualUsdWithdrawal === true;
+    if (!isPaid || !isUsd) return total;
+    const paidAmount = Number(withdrawal.usdValue ?? withdrawal.amount);
+    return total + (Number.isFinite(paidAmount) ? paidAmount : 0);
+  }, 0);
   const withdrawalMinimum = Math.max(0, Number(appSettings?.minimumWithdrawalUSD ?? 0.1) || 0.1);
   const progress = withdrawalMinimum > 0 ? Math.min(100, (balance / withdrawalMinimum) * 100) : 0;
 
@@ -55,6 +98,12 @@ export default function Home() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
             <button type="button" onClick={() => document.getElementById('available-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.92)', background: 'linear-gradient(180deg, #fff, #e8e8ec)', color: '#17171b', fontSize: 13, fontWeight: 900, boxShadow: '0 3px 0 rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>Find tasks <ArrowRight size={18} /></button>
             <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.24)', background: 'linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))', color: '#f7f7fa', fontSize: 13, fontWeight: 850 }}>Withdraw</button>
+          </div>
+
+          <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Today</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(todayEarned)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>actual earnings</div></div>
+            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>On review</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(onReview)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>withdrawal pending</div></div>
+            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Paid out</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(paidOut)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>all-time payouts</div></div>
           </div>
 
           <div style={{ margin: '0 -12px -7px', padding: '9px 12px 11px', borderTop: '1px solid rgba(255,145,95,0.3)', background: 'linear-gradient(110deg, rgba(255,139,66,0.2), rgba(255,76,123,0.12) 58%, rgba(255,255,255,0.035))', boxShadow: 'inset 0 1px 10px rgba(255,117,67,0.1)' }}>
