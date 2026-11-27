@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Copy, Users, CheckCircle2, Clock3, UserRoundPlus, Percent, Sparkles } from 'lucide-react';
+import { Copy, Users, CheckCircle2, Clock3, Share2, DollarSign } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { showNotification } from '@/components/AppNotification';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -30,24 +30,20 @@ function FriendCard({ friend }: { friend: ReferralFriend }) {
   const name = friend.displayName || friend.username || 'Unknown';
   return (
     <article className="angular-page-card" style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.04)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 11px' }}>
-        <div style={{ width: 36, height: 36, borderRadius: 10, flexShrink: 0, overflow: 'hidden', background: '#2b2b2b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px' }}>
+        <div style={{ width: 38, height: 38, borderRadius: 999, flexShrink: 0, overflow: 'hidden', background: 'linear-gradient(145deg, #2bc5bd, #2b8fcb)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {friend.avatarUrl ? <img src={friend.avatarUrl} alt={name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span style={{ fontSize: 14, fontWeight: 900, color: 'rgba(255,255,255,0.7)' }}>{name.slice(0, 2).toUpperCase()}</span>}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.2, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</p>
-          <p style={{ margin: '3px 0 0', fontSize: 10, lineHeight: 1.2, color: 'rgba(255,255,255,0.4)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{friend.username ? `@${friend.username.replace(/^@/, '')}` : 'Telegram user'}</p>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.2, fontWeight: 850, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</p>
+          <p style={{ margin: '4px 0 0', fontSize: 10, lineHeight: 1.2, color: 'rgba(255,255,255,0.48)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>joined {formatJoinDate(friend.createdAt)}</p>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(48px, auto))', gap: 10, flexShrink: 0 }}>
-          <div style={{ textAlign: 'right' }}><p style={{ margin: 0, fontSize: 9, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Total Ads</p><p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{friend.totalAdsWatched.toLocaleString()}</p></div>
-          <div style={{ textAlign: 'right' }}><p style={{ margin: 0, fontSize: 9, color: '#fbbf24', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>AdsGram</p><p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{friend.adsgramAdsWatched.toLocaleString()}</p></div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5, flexShrink: 0 }}>
+          <strong style={{ fontSize: 15, lineHeight: 1, fontWeight: 900, color: '#fff' }}>{formatReward(0)}</strong>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999, padding: '5px 9px', fontSize: 10, fontWeight: 800, color: isActive ? '#86efac' : 'rgba(255,255,255,0.72)', background: isActive ? 'rgba(16,185,129,0.15)' : 'rgba(112,112,140,0.2)' }}>
+            {isActive ? <CheckCircle2 size={12} /> : <Clock3 size={12} />}{isActive ? 'Working' : 'Not started'}
+          </span>
         </div>
-      </div>
-      <div style={{ padding: '0 12px 12px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
-        <div><p style={{ margin: '0 0 3px', fontSize: 9, color: 'rgba(255,255,255,0.3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Joined</p><p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: 'rgba(255,255,255,0.78)' }}>{formatJoinDate(friend.createdAt)}</p></div>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999, padding: '5px 9px', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: isActive ? '#86efac' : '#fcd34d', background: isActive ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)' }}>
-          {isActive ? <CheckCircle2 size={12} /> : <Clock3 size={12} />}{isActive ? 'Working' : 'Pending'}
-        </span>
       </div>
     </article>
   );
@@ -61,6 +57,7 @@ export default function Affiliates() {
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: botInfo } = useQuery<{ username: string }>({ queryKey: ['/api/bot-info'], retry: false, staleTime: 5 * 60 * 1000 });
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], retry: false });
+  const { data: referralStats } = useQuery<{ totalReferralBonusEarned?: string | number }>({ queryKey: ['/api/referrals/stats'], retry: false, staleTime: 15000 });
   const { data: referralData, isLoading: referralsLoading } = useQuery<{ referrals: ReferralFriend[]; total?: number }>({
     queryKey: ['/api/referrals/my-referrals'],
     queryFn: async () => { const response = await fetch('/api/referrals/my-referrals', { credentials: 'include' }); if (!response.ok) throw new Error('Could not load referrals'); return response.json(); },
@@ -68,14 +65,12 @@ export default function Affiliates() {
     refetchInterval: 30000,
   });
   const commissionPercent = Math.max(0, Number(appSettings?.l1CommissionPercent ?? 5) || 0);
-  const joinRewardGems = Math.max(0, Number(appSettings?.referralJoinRewardGold ?? 500) || 0);
-  const activeRewardGems = Math.max(0, Number(appSettings?.referralActiveRewardGold ?? 2000) || 0);
   const referralLink = user?.referralCode ? `https://t.me/${botInfo?.username || ''}/MyWAdz?startapp=${encodeURIComponent(user.referralCode)}` : '';
   const friends = referralData?.referrals || [];
   const totalFriends = Number(referralData?.total ?? friends.length);
   const activeFriends = friends.filter((friend) => friend.status === 'active').length;
-  const pendingFriends = friends.filter((friend) => friend.status === 'pending').length;
   const visibleFriends = useMemo(() => friendTab === 'all' ? friends : friends.filter((friend) => friend.status === 'active'), [friendTab, friends]);
+  const earnedFromFriends = formatReward(Number(referralStats?.totalReferralBonusEarned || 0));
 
   const prepareShareMessage = () => {
     if (!referralLink) return Promise.resolve(null);
@@ -105,65 +100,29 @@ export default function Affiliates() {
   return (
     <Layout>
       <main className="friends-page max-w-md mx-auto min-h-full px-4 pt-2 bg-black pb-24 text-white">
-        <header style={{ margin: '0 0 10px' }}>
-          <h1 style={{ margin: 0, color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>FRIENDS</h1>
-          <p style={{ margin: '5px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 12, lineHeight: 1.25 }}>Invited: {totalFriends.toLocaleString()}</p>
+        <header style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 12px' }}>
+          <div style={{ width: 42, height: 42, borderRadius: 13, display: 'grid', placeItems: 'center', background: 'linear-gradient(145deg, #262936, #16171e)', color: '#fff' }}><Users size={22} /></div>
+          <div><h1 style={{ margin: 0, color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>Referrals</h1><p style={{ margin: '5px 0 0', color: 'rgba(255,255,255,0.42)', fontSize: 11, lineHeight: 1.25 }}>Invite friends and earn together</p></div>
         </header>
 
-        <section aria-label="Your commission" className="angular-page-card" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 112, boxSizing: 'border-box', overflow: 'hidden', marginBottom: 10, padding: '12px 13px', border: '1px solid rgba(255,255,255,0.035)', borderRadius: 20, background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 8px 20px rgba(0,0,0,0.22)', color: '#fff', textAlign: 'left' }}>
-          <span aria-hidden="true" style={{ position: 'absolute', right: -24, bottom: -65, width: 160, height: 160, borderRadius: '50%', background: 'radial-gradient(circle, rgba(238,104,39,0.2), rgba(238,104,39,0.035) 60%, transparent 72%)' }} />
-          <div style={{ position: 'relative', zIndex: 1, flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-            <div style={{ marginBottom: 5, color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em' }}>YOUR COMMISSION</div>
-            <p style={{ margin: 0, color: 'rgba(230,232,241,0.58)', fontSize: 11, lineHeight: 1.35, fontWeight: 500 }}>
-              Earn {commissionPercent}% from eligible earnings by active friends.
-            </p>
-          </div>
-          <div aria-hidden="true" style={{ position: 'relative', zIndex: 1, flex: '0 0 auto', width: 'min(82px, 27%)', minWidth: 68, height: 76 }}>
-            <div style={{ position: 'absolute', right: '4%', top: 4, width: '88%', aspectRatio: '1 / 1', display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'linear-gradient(145deg, #f6d65f 0%, #f39b3f 64%, #e9692d 100%)', border: '3px solid rgba(255,255,255,0.14)', boxSizing: 'border-box', boxShadow: '0 6px 14px rgba(0,0,0,0.28), inset 0 0 0 2px rgba(255,255,255,0.12)' }}>
-              <Percent size={38} strokeWidth={3} color="#302318" />
-            </div>
-            <div style={{ position: 'absolute', left: 0, bottom: 3, minWidth: 48, padding: '5px 7px', boxSizing: 'border-box', borderRadius: 11, border: '1px solid rgba(255,255,255,0.12)', background: '#1E1E26', color: '#fff', fontSize: 13, lineHeight: 1, fontWeight: 950, textAlign: 'center', boxShadow: '0 5px 12px rgba(0,0,0,0.3)' }}>{commissionPercent}%</div>
-            <Sparkles size={15} style={{ position: 'absolute', right: 0, top: 0, color: '#fff5d6', filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.25))' }} />
-            <span style={{ position: 'absolute', left: 8, top: 7, width: 7, height: 7, borderRadius: '50%', background: '#ee8c54' }} />
-          </div>
+        <section aria-label="Earned from friends" className="angular-page-card" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '20px 15px 14px', border: '1px solid rgba(238,104,39,0.32)', borderRadius: 22, background: 'radial-gradient(circle at 15% 0%, rgba(238,104,39,0.46), transparent 58%), linear-gradient(155deg, #3b211a, #15151b 68%)', color: '#fff' }}>
+          <div style={{ color: 'rgba(255,255,255,0.68)', fontSize: 12, fontWeight: 800, letterSpacing: '0.12em' }}>EARNED FROM FRIENDS</div>
+          <div style={{ marginTop: 10, fontSize: 48, lineHeight: 0.95, fontWeight: 950, letterSpacing: '-0.06em' }}>{earnedFromFriends}</div>
+          <p style={{ margin: '12px 0 14px', color: 'rgba(255,255,255,0.7)', fontSize: 13, lineHeight: 1.4 }}>Your friend has not started yet. Their first approved task brings you the first cents.</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 48, padding: '0 8px 0 13px', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 14, background: 'rgba(25,25,31,0.76)' }}><span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 13, fontWeight: 800 }}>{referralLink ? referralLink.replace(/^https?:\/\//, '') : 'Referral link unavailable'}</span><button type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy referral link" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 12px', border: 0, borderRadius: 12, background: '#4a4851', color: '#fff', fontSize: 12, fontWeight: 850, cursor: 'pointer' }}><Copy size={15} />Copy</button></div>
         </section>
 
-        <div style={{ display: 'flex', alignItems: 'stretch', gap: 8, marginBottom: 12 }}>
-          <button type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" style={{ flex: 1, height: 52, border: 0, borderRadius: 20, background: '#f0eff6', color: '#171820', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
-            <UserRoundPlus size={17} strokeWidth={2.3} /><span style={{ fontSize: 13, fontWeight: 950, letterSpacing: '-0.025em' }}>{isSharing ? 'OPENING…' : 'INVITE A FRIEND'}</span>
-          </button>
-          <button type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" className="angular-cut-control active:scale-95 transition-transform disabled:opacity-50" style={{ width: 54, height: 52, flexShrink: 0, border: '2px solid rgba(255,255,255,0.55)', borderRadius: 19, background: '#111216', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}><Copy size={20} /></button>
+        <div style={{ marginBottom: 14 }}>
+          <button type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" style={{ width: '100%', height: 52, border: 0, borderRadius: 16, background: '#f0eff6', color: '#171820', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}><Share2 size={17} strokeWidth={2.3} /><span style={{ fontSize: 14, fontWeight: 950 }}>{isSharing ? 'OPENING…' : 'Share your link'}</span></button>
         </div>
 
-        <section aria-label="Per-invite rewards" style={{ marginBottom: 12 }}>
-          <h2 style={{ margin: '0 4px 8px', color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em' }}>PER-INVITE REWARDS</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 7 }}>
-            {([
-              { key: 'join', amount: `+${formatReward(joinRewardGems)}`, label: 'ON JOIN', isCommission: false },
-              { key: 'active', amount: `+${formatReward(activeRewardGems)}`, label: 'ON ACTIVE', isCommission: false },
-              { key: 'commission', amount: `${commissionPercent}%`, label: 'COMMISSION', isCommission: true },
-            ] as const).map(({ key, amount, label, isCommission }) => (
-              <div key={key} className="angular-page-card angular-page-card--compact" style={{ minWidth: 0, minHeight: 88, boxSizing: 'border-box', padding: '8px 5px 7px', borderRadius: 18, background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.035)', textAlign: 'center' }}>
-                <div style={{ height: 28, display: 'grid', placeItems: 'center' }}>
-                  {isCommission ? <Percent size={22} strokeWidth={2.5} color="#56d5a1" /> : <img src="/assets/gold.svg" alt="Gold" style={{ width: 23, height: 23, objectFit: 'contain' }} />}
-                </div>
-                <div style={{ marginTop: 3, color: '#fff', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}>{amount}</div>
-                <div style={{ marginTop: 4, color: 'rgba(255,255,255,0.45)', fontSize: 9, lineHeight: 1.1, fontWeight: 700, whiteSpace: 'nowrap' }}>{label}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section aria-label="Your friends">
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, margin: '0 4px 10px' }}>
-            <h2 style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 950, letterSpacing: '-0.035em' }}>MY FRIENDS</h2>
-            <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: 800 }}>{totalFriends.toLocaleString()} total</span>
-          </div>
-          <div role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 5, margin: '0 -2px 10px', scrollbarWidth: 'none' }}>
+        <section aria-label="Your friends" style={{ marginTop: 4, padding: '14px 0 0', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 4px 11px' }}><div style={{ width: 40, height: 40, borderRadius: 13, display: 'grid', placeItems: 'center', background: 'linear-gradient(145deg, #ea55c2, #8949ef)', color: '#fff' }}><Users size={22} /></div><div><h2 style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 950 }}>Your friends</h2><p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,0.45)', fontSize: 11 }}>Who joined and what they brought</p></div></div>
+          <div role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 0, overflow: 'hidden', margin: '0 0 10px', padding: 4, borderRadius: 17, background: '#20212d' }}>
             {([['all', 'All', friends.length], ['working', 'Working', activeFriends]] as const).map(([id, label, count]) => {
               const selected = friendTab === id;
               return (
-                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: '0 0 auto', minHeight: 42, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 18, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? '#353540' : '#1E1E26', border: 'none', fontSize: 13, fontWeight: selected ? 750 : 600, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0 12px', borderRadius: 13, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? '#111217' : 'transparent', border: 'none', fontSize: 13, fontWeight: selected ? 800 : 600, whiteSpace: 'nowrap', cursor: 'pointer' }}>
                   <span>{label}</span>
                   <span style={{ minWidth: 23, height: 21, padding: '0 5px', display: 'inline-grid', placeItems: 'center', borderRadius: 999, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.07)', fontSize: 10, fontWeight: 800, lineHeight: 1 }}>{count}</span>
                 </button>
