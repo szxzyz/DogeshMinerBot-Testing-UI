@@ -61,14 +61,13 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
       return postWithAdVerification("/api/ads/watch", payload);
     },
     onSuccess: (data: any) => {
-      const rewardGems = data?.rewardGems || 0;
-      const rewardUsd = data?.rewardUSD != null ? Number(data.rewardUSD) : Number(rewardGems) / 100_000;
+      const rewardUsd = Number(data?.rewardUSD ?? 0);
       const adType = currentAdTypeRef.current;
 
       queryClient.setQueryData(["/api/auth/user"], (old: any) => {
         if (!old) return old;
         const updates: any = {
-          balance: data?.newBalance !== undefined ? String(data.newBalance) : old.balance,
+          usdBalance: data?.newUsdBalance !== undefined ? String(data.newUsdBalance) : old.usdBalance,
         };
         if      (adType === "adsgram") updates.adsWatchedToday        = data?.adType === "adsgram" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.adsWatchedToday || 0) + 1;
         else if (adType === "monetag") updates.monetagAdsWatchedToday = data?.adType === "monetag" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.monetagAdsWatchedToday || 0) + 1;
@@ -309,7 +308,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
           {visibleCards.map((card, index) => {
             const watched      = getCardWatched(card.adType);
             const limit        = getCardLimit(card.adType);
-            const reward       = getCardReward(card.adType);
+            const reward       = getCardReward(card.adType) / 100_000;
             const limitReached = isCardLimitReached(card.adType);
             const isLoading    = loadingAdType === card.adType;
 
@@ -341,7 +340,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       Daily limit · {watched}/{limit}
                     </p>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 15, fontWeight: 950, lineHeight: 1, marginTop: 5 }}>
-                      <img src="/assets/gold.svg" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{reward.toLocaleString()}
+                      +${reward.toFixed(5)} USD
                     </span>
                   </div>
 
