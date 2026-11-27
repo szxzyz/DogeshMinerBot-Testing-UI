@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
-import DailyCheckinCard from '@/components/DailyCheckinCard';
 import GameWithdrawPopup from '@/components/GameWithdrawPopup';
-import PromoCodeInput from '@/components/PromoCodeInput';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import {
   ArrowRight,
@@ -122,13 +120,8 @@ export default function Home() {
 
         </section>
 
-        <DailyCheckinCard />
-        <div style={{ marginBottom: 10 }}>
-          <PromoCodeInput />
-        </div>
-
-        <section id="available-tasks" aria-label="Ad Watch" style={{ marginBottom: 10 }}>
-          <AdWatchingSection user={user} sectionTitle="Ad Watch" />
+        <section id="available-tasks" aria-label="Ad Networks" style={{ marginBottom: 10 }}>
+          <AdWatchingSection user={user} sectionTitle="Ad Networks" />
         </section>
 
         <section className="angular-page-card" aria-label="Premium tasks" style={{ overflow: 'hidden', background: 'linear-gradient(145deg, #111218, #0d0e14)', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>

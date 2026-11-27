@@ -296,8 +296,8 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
     <>
       <div data-ad-watching-section className={hideTitle ? "" : "mb-4"}>
         {!hideTitle && (
-          <div className="mb-3 text-left">
-            <h2 className="text-[15px] font-extrabold text-white tracking-widest uppercase mb-0.5">
+          <div className="mb-2 text-left">
+            <h2 style={{ margin: 0, color: "#fff", fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em", textTransform: "uppercase" }}>
               {sectionTitle}
             </h2>
             {subtitle && <p className="m-0 mt-1 text-xs text-white/40">{subtitle}</p>}

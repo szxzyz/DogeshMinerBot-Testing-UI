@@ -4,6 +4,8 @@ import { Plus } from 'lucide-react';
 import Layout from '@/components/Layout';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import { StarterTasksSection } from '@/components/DailyMissionTasks';
+import DailyCheckinCard from '@/components/DailyCheckinCard';
+import PromoCodeInput from '@/components/PromoCodeInput';
 import CreatePanel from '@/components/CreatePanel';
 
 type MissionFilter = 'all' | 'social' | 'game' | 'surfing';
@@ -67,6 +69,11 @@ export default function Mission() {
               </button>
             );
           })}
+        </div>
+
+        <DailyCheckinCard />
+        <div style={{ marginBottom: 10 }}>
+          <PromoCodeInput />
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
