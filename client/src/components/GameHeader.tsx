@@ -53,7 +53,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       className="fixed top-0 left-0 right-0 z-[1200]"
       style={{
         background: "#000000",
-        paddingTop: `${overlayTop + 6}px`,
+        paddingTop: `${overlayTop + 10}px`,
         borderBottomLeftRadius: 28,
         borderBottomRightRadius: 28,
         boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
