@@ -3613,14 +3613,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.user.id;
       const period = req.query.period as string || 'week';
-      const days = period === 'month' ? 31 : period === '2weeks' ? 14 : 7;
+      const days = period === '30days' || period === 'month' ? 30 : period === '2weeks' ? 14 : 7;
 
       const result_raw = await db.execute(sql`
         SELECT
           TO_CHAR(DATE(created_at AT TIME ZONE 'UTC'), 'DD.MM') as date,
-          (COALESCE(SUM(amount), 0) / 100000.0)::float as amount
+          COALESCE(SUM(amount), 0)::float as amount
         FROM earnings
         WHERE user_id = ${userId}
+          AND currency = 'USD'
+          AND source IS DISTINCT FROM 'withdrawal'
           AND created_at >= NOW() - INTERVAL '1 day' * ${days}
         GROUP BY DATE(created_at AT TIME ZONE 'UTC')
         ORDER BY DATE(created_at AT TIME ZONE 'UTC') ASC

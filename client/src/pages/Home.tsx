@@ -35,13 +35,21 @@ export default function Home() {
       return response.ok ? response.json() : [];
     }, retry: false, staleTime: 60_000,
   });
+  const { data: userStats } = useQuery<{ todayEarnings: string }>({
+    queryKey: ['/api/user/stats'],
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchInterval: 30_000,
+  });
   const { data: appSettings } = useQuery<any>({
     queryKey: ['/api/app-settings'],
     staleTime: 15_000,
     refetchInterval: 30_000,
   });
   const balance = Math.max(0, Number(user?.usdBalance ?? user?.earningBalance ?? 0) || 0);
-  const earned = (earnings ?? []).reduce((total, item) => total + (Number(item.amount) || 0), 0);
+  const periodEarned = (earnings ?? []).reduce((total, item) => total + (Number(item.amount) || 0), 0);
+  const todayEarned = Number(userStats?.todayEarnings || 0);
   const withdrawalMinimum = Math.max(0, Number(appSettings?.minimumWithdrawalUSD ?? 0.1) || 0.1);
   const progress = withdrawalMinimum > 0 ? Math.min(100, (balance / withdrawalMinimum) * 100) : 0;
 
@@ -68,7 +76,7 @@ export default function Home() {
           </div>
 
           <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Today</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(earned)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>actual earnings</div></div>
+            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Today</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(todayEarned)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>actual earnings</div></div>
             <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>On review</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>0.0000</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>pending</div></div>
             <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Paid out</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>0.0000</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>payouts</div></div>
           </div>
@@ -77,7 +85,7 @@ export default function Home() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 7 }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ color: 'rgba(255,231,218,0.9)', fontSize: 10, fontWeight: 850, letterSpacing: '0.15em' }}>LAST {period} DAYS</div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}><strong style={{ color: '#fff', fontSize: 21, lineHeight: 1.1, letterSpacing: '-0.045em' }}>+{formatUserReward(earned)}</strong><span style={{ color: 'rgba(255,238,229,0.78)', fontSize: 10 }}>earned</span></div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}><strong style={{ color: '#fff', fontSize: 21, lineHeight: 1.1, letterSpacing: '-0.045em' }}>+{formatUserReward(periodEarned)}</strong><span style={{ color: 'rgba(255,238,229,0.78)', fontSize: 10 }}>earned</span></div>
               </div>
               <div style={{ display: 'flex', padding: 3, gap: 3, background: 'linear-gradient(145deg, rgba(246,119,62,0.3), rgba(173,66,93,0.24))', border: '1px solid rgba(255,145,95,0.35)', boxShadow: 'inset 0 1px 8px rgba(255,117,67,0.12)' }}>
               {([7, 30] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 30, padding: '0 8px', border: period === days ? '1px solid rgba(255,255,255,0.18)' : 0, background: period === days ? 'linear-gradient(180deg, #ff9a54, #e85f55)' : 'transparent', color: period === days ? '#fff' : 'rgba(255,245,240,0.8)', fontSize: 11, fontWeight: 800 }}>{days} days</button>)}
