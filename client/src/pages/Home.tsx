@@ -68,6 +68,16 @@ export default function Home() {
     const heldAmount = Number(details.totalDeducted ?? withdrawal.usdValue ?? withdrawal.amount);
     return total + (Number.isFinite(heldAmount) ? heldAmount : 0);
   }, 0);
+  const paidOut = (withdrawalHistory?.withdrawals ?? []).reduce((total, withdrawal) => {
+    const status = String(withdrawal.status || '').trim().toLowerCase();
+    const isPaid = ['approved', 'completed', 'success', 'paid'].includes(status);
+    const isUsd = String(withdrawal.payoutCurrency || '').toUpperCase() === 'USD'
+      || String(withdrawal.method || '').toUpperCase() === 'USD'
+      || withdrawal.details?.manualUsdWithdrawal === true;
+    if (!isPaid || !isUsd) return total;
+    const paidAmount = Number(withdrawal.usdValue ?? withdrawal.amount);
+    return total + (Number.isFinite(paidAmount) ? paidAmount : 0);
+  }, 0);
   const withdrawalMinimum = Math.max(0, Number(appSettings?.minimumWithdrawalUSD ?? 0.1) || 0.1);
   const progress = withdrawalMinimum > 0 ? Math.min(100, (balance / withdrawalMinimum) * 100) : 0;
 
@@ -96,7 +106,7 @@ export default function Home() {
           <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Today</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(todayEarned)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>actual earnings</div></div>
             <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>On review</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(onReview)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>withdrawal pending</div></div>
-            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Paid out</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>0.0000</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>payouts</div></div>
+            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Paid out</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(paidOut)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>all-time payouts</div></div>
           </div>
 
           <div style={{ margin: '0 -12px -7px', padding: '9px 12px 11px', borderTop: '1px solid rgba(255,145,95,0.3)', background: 'linear-gradient(110deg, rgba(255,139,66,0.2), rgba(255,76,123,0.12) 58%, rgba(255,255,255,0.035))', boxShadow: 'inset 0 1px 10px rgba(255,117,67,0.1)' }}>
