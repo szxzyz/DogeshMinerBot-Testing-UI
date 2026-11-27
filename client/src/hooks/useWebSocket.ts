@@ -123,7 +123,7 @@ export function useWebSocket() {
               break;
               
             case 'referral_bonus':
-              showNotification("Referral bonus!", "success", parseFloat(message.amount || '0'));
+              showNotification("Referral bonus!", "success", parseFloat(message.amount || '0') / 100_000);
               break;
               
             case 'balance_update':

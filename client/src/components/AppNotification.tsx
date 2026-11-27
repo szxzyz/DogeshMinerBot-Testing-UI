@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { formatCurrency } from "@/lib/utils";
+import { formatUserReward } from "@/lib/rewardFormat";
 
 export type NotificationType = "success" | "error" | "info" | "destructive";
 
@@ -64,22 +64,25 @@ export default function AppNotification() {
     const handleNotification = (event: CustomEvent<NotificationData>) => {
       const { message: msg, type: notifType, amount, duration } = event.detail;
       let finalMessage = msg;
-      const parsedReward = typeof msg === "string"
+      const suppliedUsd = amount !== undefined ? Number(amount) : NaN;
+      const messageIncludesUsdAmount = typeof msg === "string" && /\$\s*\d[\d,]*(?:\.\d+)?\s*USD\b/i.test(msg);
+      const isRewardMessage = typeof msg === "string" && /\b(earned|claimed|reward|bonus|received)\b/i.test(msg);
+      const legacyGoldReward = isRewardMessage && typeof msg === "string"
         ? msg.match(/(?:\+\s*)?(\d[\d,]*(?:\.\d+)?)\s*(?:gold|gems?)\b/i)
         : null;
-      const parsedAmount = parsedReward ? Number(parsedReward[1].replace(/,/g, "")) : undefined;
-      const rewardAmount = amount !== undefined ? Number(amount) : parsedAmount;
-      const isReward = notifType === "success" && rewardAmount !== undefined && Number.isFinite(rewardAmount) && rewardAmount > 0;
 
-      if (isReward) {
+      if (notifType === "success" && legacyGoldReward && typeof msg === "string") {
+        const legacyUnits = Number(legacyGoldReward[1].replace(/,/g, ""));
+        if (Number.isFinite(legacyUnits)) {
+          const usdEquivalent = Number.isFinite(suppliedUsd) && suppliedUsd > 0 ? suppliedUsd : legacyUnits / 100_000;
+          finalMessage = msg.replace(legacyGoldReward[0], `$${formatUserReward(usdEquivalent)} USD`);
+        }
+      } else if (notifType === "success" && Number.isFinite(suppliedUsd) && suppliedUsd > 0 && !messageIncludesUsdAmount) {
         finalMessage = (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span>Received {formatCurrency(rewardAmount!, false)}</span>
-            <img src="/assets/gold.svg" alt="Gold" aria-hidden="true" style={{ width: 20, height: 20, objectFit: "contain" }} />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            <span>{msg}</span><span>+${formatUserReward(suppliedUsd)} USD</span>
           </span>
         );
-      } else if (amount !== undefined && Number.isFinite(Number(amount)) && Number(amount) > 0) {
-        finalMessage = `${msg} +${formatCurrency(amount, false)}`;
       }
       
       // Check for duplicate notification
@@ -151,7 +154,7 @@ export default function AppNotification() {
 
   const notificationElement = (
     <div 
-      className="fixed left-1/2 z-[99999] px-4 py-3 rounded-xl text-white font-semibold text-sm flex items-center gap-3 w-[min(92vw,420px)] max-w-[92vw]"
+      className="angular-page-card fixed left-1/2 z-[99999] px-4 py-3 text-white font-semibold text-sm flex items-center gap-3 w-[min(92vw,420px)] max-w-[92vw]"
       style={{
         backgroundColor: '#1E1E26',
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 92px)',

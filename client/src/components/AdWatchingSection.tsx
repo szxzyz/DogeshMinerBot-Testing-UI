@@ -62,6 +62,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
     },
     onSuccess: (data: any) => {
       const rewardGems = data?.rewardGems || 0;
+      const rewardUsd = data?.rewardUSD != null ? Number(data.rewardUSD) : Number(rewardGems) / 100_000;
       const adType = currentAdTypeRef.current;
 
       queryClient.setQueryData(["/api/auth/user"], (old: any) => {
@@ -76,7 +77,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
         return { ...old, ...updates };
       });
 
-      showNotification("Ad complete", "success", Number(rewardGems));
+      showNotification("Ad complete", "success", rewardUsd);
 
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });

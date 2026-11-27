@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { formatCurrency } from "@/lib/utils";
+import { formatUserReward } from "@/lib/rewardFormat";
 
 interface RewardData {
   amount: number;
@@ -29,13 +29,13 @@ export default function RewardNotification() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed top-20 left-4 right-4 max-w-md mx-auto bg-primary text-primary-foreground p-4 rounded-lg shadow-lg animate-slideInUp z-50">
+    <div className="angular-page-card fixed top-20 left-4 right-4 max-w-md mx-auto bg-primary text-primary-foreground p-4 shadow-lg animate-slideInUp z-50">
       <div className="flex items-center gap-3">
         <i className="fas fa-check-circle text-xl"></i>
         <div>
           <div className="font-semibold">Reward Earned!</div>
           <div className="text-primary-foreground/80 text-sm">
-            +{formatCurrency(rewardAmount, false)} added to your balance
+            +${formatUserReward(rewardAmount)} USD added to your balance
           </div>
         </div>
       </div>

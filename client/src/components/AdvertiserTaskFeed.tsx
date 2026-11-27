@@ -159,7 +159,9 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       queryClient.invalidateQueries({ queryKey: ["/api/advertiser-tasks/completions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/tasks/home/unified"] });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      const reward = Number(data?.rewardUSD ?? data?.rewardGems ?? data?.reward ?? data?.amount ?? variables.reward ?? 0);
+      const reward = Number(data?.rewardUSD ?? (data?.currency === "USD" ? data?.reward ?? data?.amount : undefined)
+        ?? (data?.rewardGems != null || data?.rewardGold != null ? Number(data?.rewardGems ?? data?.rewardGold) / 100_000 : undefined)
+        ?? data?.reward ?? data?.amount ?? variables.reward ?? 0);
       showNotification("Task claimed", "success", reward > 0 ? reward : undefined);
       setActiveTask(null);
     },

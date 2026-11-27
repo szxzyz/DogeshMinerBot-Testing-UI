@@ -51,8 +51,10 @@ export default function DailyMissionTasks() {
       return data;
     },
     onSuccess: data => {
-      const reward = Number(data?.rewardGold ?? data?.rewardGems ?? data?.reward ?? data?.amount ?? 0);
-      showNotification(data?.message || "Task claimed", "success", reward > 0 ? reward : undefined);
+      const rewardUsd = Number(data?.rewardUSD ?? data?.usdReward ?? (data?.currency === "USD" ? data?.reward ?? data?.amount : NaN));
+      const legacyReward = Number(data?.rewardGold ?? data?.rewardGems ?? 0);
+      const reward = Number.isFinite(rewardUsd) ? rewardUsd : legacyReward > 0 ? legacyReward / 100_000 : undefined;
+      showNotification(data?.message || "Task claimed", "success", reward && reward > 0 ? reward : undefined);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
     },
@@ -107,7 +109,7 @@ export default function DailyMissionTasks() {
 export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean }) {
   const queryClient = useQueryClient();
   const { data } = useQuery<any>({ queryKey: ["/api/starter-tasks"], retry: false });
-  const starterClaim = useMutation({ mutationFn: async (id: string) => { const response = await fetch(`/api/starter-tasks/${id}/claim`, { method: "POST", credentials: "include" }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Failed to claim"); return data; }, onSuccess: data => { const reward = Number(data?.rewardGold ?? data?.rewardGems ?? data?.reward ?? data?.amount ?? 0); showNotification(data?.message || "Task claimed", "success", reward > 0 ? reward : undefined); queryClient.invalidateQueries({ queryKey: ["/api/starter-tasks"] }); queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] }); }, onError: (error: Error) => showNotification(error.message, "error") });
+  const starterClaim = useMutation({ mutationFn: async (id: string) => { const response = await fetch(`/api/starter-tasks/${id}/claim`, { method: "POST", credentials: "include" }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Failed to claim"); return data; }, onSuccess: data => { const rewardUsd = Number(data?.rewardUSD ?? data?.usdReward ?? (data?.currency === "USD" ? data?.reward ?? data?.amount : NaN)); const legacyReward = Number(data?.rewardGold ?? data?.rewardGems ?? 0); const reward = Number.isFinite(rewardUsd) ? rewardUsd : legacyReward > 0 ? legacyReward / 100_000 : undefined; showNotification(data?.message || "Task claimed", "success", reward && reward > 0 ? reward : undefined); queryClient.invalidateQueries({ queryKey: ["/api/starter-tasks"] }); queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] }); }, onError: (error: Error) => showNotification(error.message, "error") });
   const tasks = data?.tasks || [];
   if (!tasks.length) return null;
   return <section style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
