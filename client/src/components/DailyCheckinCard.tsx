@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
 import { apiRequest } from "@/lib/queryClient";
 
-const CHECKIN_REWARDS = [0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007, 0.0008];
+const DAILY_BONUS_USD = 0.005;
 
 export default function DailyCheckinCard() {
   const queryClient = useQueryClient();
@@ -38,8 +38,6 @@ export default function DailyCheckinCard() {
     },
   });
 
-  const dayIndex = Math.min(6, Math.max(0, Number(status?.dayIndex) || 0));
-  const todayReward = CHECKIN_REWARDS[dayIndex] ?? CHECKIN_REWARDS[0];
   const claimed = Boolean(status?.alreadyClaimedToday);
   const isPending = claimMutation.isPending;
 
@@ -63,7 +61,7 @@ export default function DailyCheckinCard() {
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", fontSize: 16, lineHeight: 1, fontWeight: 950, fontVariantNumeric: "tabular-nums" }}>
-            <span>$</span>{todayReward.toFixed(4)} USD
+            <span>$</span>{DAILY_BONUS_USD.toFixed(4)} USD
           </span>
         </span>
         <span className="angular-cut-control" style={{

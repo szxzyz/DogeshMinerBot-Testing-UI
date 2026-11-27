@@ -8,8 +8,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
 import { showAdgramAd } from "@/lib/showAd";
 
-// 7-day streak rewards (USD) — mirrors server CHECKIN_REWARDS
-export const CHECKIN_REWARDS = [0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007, 0.0008];
+const CHECKIN_DAYS = Array.from({ length: 7 }, (_, index) => index);
+const DAILY_BONUS_USD = 0.005;
 
 interface DailyCheckinSheetProps {
   open: boolean;
@@ -21,26 +21,6 @@ interface DailyCheckinSheetProps {
   onClaimed: (data: { reward: number; newStreak: number }) => void;
   /** AdsGram interstitial block id (env-based, never hardcoded). Optional. */
   adsgramBlockId?: string;
-}
-
-function GemCoin({ size = 20, circle = false }: { size?: number; circle?: boolean }) {
-  return (
-    <img
-      src="/assets/gold.svg"
-      alt="USD"
-      draggable={false}
-      style={{
-        width: size,
-        height: size,
-        maxWidth: size,
-        borderRadius: "50%",
-        objectFit: "cover",
-        display: "block",
-        flexShrink: 0,
-        margin: "0 auto",
-      }}
-    />
-  );
 }
 
 export default function DailyCheckinSheet({
@@ -156,7 +136,7 @@ export default function DailyCheckinSheet({
   const daysRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const current = daysRef.current?.children?.[Math.min(dayIndex, CHECKIN_REWARDS.length - 1)] as HTMLElement | undefined;
+    const current = daysRef.current?.children?.[Math.min(dayIndex, CHECKIN_DAYS.length - 1)] as HTMLElement | undefined;
     current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [open, dayIndex]);
 
@@ -173,17 +153,17 @@ export default function DailyCheckinSheet({
           <img src="/assets/gift.svg" alt="" aria-hidden="true" draggable={false} style={{ display: "block", width: 66, height: 66, margin: "0 auto 5px", objectFit: "contain", filter: "drop-shadow(0 7px 12px rgba(0,0,0,0.32))" }} />
           <h2 style={{ margin: 0, color: "#fff", fontSize: 25, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</h2>
           <p style={{ margin: "8px 0 0", color: "rgba(255,255,255,0.72)", fontSize: 12, lineHeight: 1.4 }}>
-            Come back every day — the reward grows. Miss a day and the series starts over.
+            Claim a fixed ${DAILY_BONUS_USD.toFixed(4)} USD once each day. Miss a day and your streak starts over.
           </p>
         </div>
 
         <div style={{ position: "relative", zIndex: 1, display: "flex", justifyContent: "space-between", alignItems: "center", margin: "18px 2px 8px", color: "rgba(255,255,255,0.58)", fontSize: 11, fontWeight: 800 }}>
           <span>{streak > 0 ? `WEEK 1 · STREAK ${streak}` : "WEEK 1"}</span>
-          <span>Day {Math.min(dayIndex + 1, CHECKIN_REWARDS.length)} of {CHECKIN_REWARDS.length}</span>
+          <span>Day {Math.min(dayIndex + 1, CHECKIN_DAYS.length)} of {CHECKIN_DAYS.length}</span>
         </div>
 
         <div ref={daysRef} style={{ position: "relative", zIndex: 1, display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 7 }}>
-          {CHECKIN_REWARDS.map((reward, idx) => {
+          {CHECKIN_DAYS.map((idx) => {
             const isCurrentDay = idx === dayIndex && !alreadyClaimedToday;
             const isPast = idx < dayIndex || alreadyClaimedToday;
             const isFuture = idx > dayIndex && !alreadyClaimedToday;
@@ -210,8 +190,8 @@ export default function DailyCheckinSheet({
                 }}
               >
                 <span style={{ color: isCurrentDay ? "#f4ce48" : "rgba(255,255,255,0.5)", fontSize: 10, fontWeight: 750 }}>Day {idx + 1}</span>
-                <GemCoin size={24} circle />
-                <span style={{ color: isPast ? "#f4ce48" : "#fff", fontSize: 14, lineHeight: 1, fontWeight: 900 }}>${reward.toFixed(4)}</span>
+                <span aria-label="USD reward" style={{ width: 24, height: 24, display: "grid", placeItems: "center", borderRadius: "50%", background: "rgba(244,206,72,0.16)", color: "#f4ce48", fontSize: 16, lineHeight: 1, fontWeight: 900 }}>$</span>
+                <span style={{ color: isPast ? "#f4ce48" : "#fff", fontSize: 14, lineHeight: 1, fontWeight: 900 }}>${DAILY_BONUS_USD.toFixed(4)}</span>
               </div>
             );
           })}

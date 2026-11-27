@@ -2941,7 +2941,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Daily check-in already claimed for this period" });
       }
 
-      const reward = parseFloat(await getAdminSetting('daily_checkin_ton_reward', '0.001'));
+      const reward = 0.005;
 
       const outcome = await db.transaction(async (tx) => {
         const adVerified = await consumeRewardAdSession(tx, userId, req.body, 'daily_checkin');
@@ -2955,25 +2955,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
             dailyCheckinClaimed: true,
             dailyTasksDate: new Date(),
             lastResetPeriod: periodKey,
-            tonBalance: sql`COALESCE(ton_balance, 0) + ${reward}`,
+            dailyCheckinLastClaimDate: new Date(),
+            usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${reward}`,
+            totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${reward}`,
+            totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${reward}`,
             updatedAt: new Date(),
           })
           .where(and(
             eq(users.id, userId),
             sql`NOT (daily_checkin_claimed = true AND daily_checkin_last_claim_date IS NOT NULL AND DATE(daily_checkin_last_claim_date AT TIME ZONE 'Asia/Kolkata') = ${periodKey})`,
           ))
-          .returning({ tonBalance: users.tonBalance });
+          .returning({ usdBalance: users.usdBalance });
         if (updated.length === 0) return { error: 'already_claimed' as const };
 
         await tx.insert(transactions).values({
           userId,
-          amount: String(reward),
+          amount: reward.toFixed(4),
           type: 'addition',
-          source: 'daily_checkin',
-          description: 'Daily check-in TON reward',
+          source: 'mission_daily_checkin',
+          description: 'Daily check-in USD reward',
         });
 
-        return { tonBalance: updated[0].tonBalance };
+        const [earning] = await tx.insert(earnings).values({
+          userId,
+          amount: reward.toFixed(4),
+          source: 'mission_daily_checkin',
+          description: 'Daily check-in USD reward',
+          currency: 'USD',
+        }).returning({ id: earnings.id });
+
+        return { usdBalance: updated[0].usdBalance, earningId: earning.id };
       });
 
       if ('error' in outcome) {
@@ -2989,7 +3000,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Daily check-in already claimed today" });
       }
 
-      res.json({ success: true, reward, tonBalance: outcome.tonBalance });
+      res.json({ success: true, reward, currency: 'USD', usdBalance: outcome.usdBalance });
     } catch (error) {
       console.error("Error processing daily check-in:", error);
       res.status(500).json({ message: "Failed to process daily check-in" });
@@ -12029,7 +12040,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/missions/daily-checkin/claim - Claim daily check-in reward
   // Daily Bonus USD. Once Day 7 is reached, keep granting the Day 7 reward
   // until a calendar day is missed and the streak restarts at Day 1.
-  const CHECKIN_REWARDS = [0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005];
+  const DAILY_CHECKIN_REWARD_USD = 0.005;
+  const DAILY_CHECKIN_STREAK_DAYS = 7;
   // Daily Check-In is once per IST calendar day. Older releases stored the
   // 12-hour AM/PM reset key, so normalize both formats when reading history.
   const getCheckinDayKey = (date = new Date()): string => {
@@ -12069,13 +12081,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let streak = Number(user.dailyCheckinStreak) || 0;
       if (lastClaimDate !== today && lastClaimDate !== getPreviousCheckinDayKey(today)) streak = 0;
       const dayIndex = alreadyClaimedToday
-        ? Math.min(Math.max(streak - 1, 0), CHECKIN_REWARDS.length - 1)
-        : Math.min(streak, CHECKIN_REWARDS.length - 1);
+        ? Math.min(Math.max(streak - 1, 0), DAILY_CHECKIN_STREAK_DAYS - 1)
+        : Math.min(streak, DAILY_CHECKIN_STREAK_DAYS - 1);
 
       res.json({
         streak,
         dayIndex,
-        reward: CHECKIN_REWARDS[dayIndex],
+        reward: DAILY_CHECKIN_REWARD_USD,
         alreadyClaimedToday,
         today,
       });
@@ -12108,8 +12120,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let streak = Number(user.dailyCheckinStreak) || 0;
       // Continue only if the previous successful check-in was yesterday.
       if (lastClaimDate !== today && lastClaimDate !== getPreviousCheckinDayKey(today)) streak = 0;
-      const dayIndex = Math.min(streak, CHECKIN_REWARDS.length - 1);
-      let reward = CHECKIN_REWARDS[dayIndex];
+      const dayIndex = Math.min(streak, DAILY_CHECKIN_STREAK_DAYS - 1);
+      const reward = DAILY_CHECKIN_REWARD_USD;
 
       // Reward is now always 100% as requested by user
       const isFullReward = true;
