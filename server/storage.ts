@@ -506,7 +506,7 @@ export class DatabaseStorage implements IStorage {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const monthAgo = new Date(today.getFullYear(), today.getMonth() - 1, today.getDate());
+    const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
 
     const [todayResult] = await db
       .select({
@@ -516,6 +516,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(earnings.userId, userId),
+          eq(earnings.currency, 'USD'),
           gte(earnings.createdAt, today),
           sql`${earnings.source} <> 'withdrawal'`
         )
@@ -529,6 +530,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(earnings.userId, userId),
+          eq(earnings.currency, 'USD'),
           gte(earnings.createdAt, weekAgo),
           sql`${earnings.source} <> 'withdrawal'`
         )
@@ -542,6 +544,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(earnings.userId, userId),
+          eq(earnings.currency, 'USD'),
           gte(earnings.createdAt, monthAgo),
           sql`${earnings.source} <> 'withdrawal'`
         )
@@ -555,6 +558,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(earnings.userId, userId),
+          eq(earnings.currency, 'USD'),
           sql`${earnings.source} <> 'withdrawal'`
         )
       );

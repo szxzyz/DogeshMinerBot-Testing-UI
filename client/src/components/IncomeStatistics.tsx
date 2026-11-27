@@ -8,16 +8,10 @@ interface UserStats {
   totalEarnings: string;
 }
 
-const GEMS_TO_USD_RATE = 100_000;
-
-function formatUSD(padAmount: number): string {
-  const usd = padAmount / GEMS_TO_USD_RATE;
-  if (usd === 0) return '$0';
-  if (usd >= 1) return '$' + usd.toFixed(2);
-  if (usd >= 0.0001) return '$' + usd.toFixed(4);
-  return '$' + usd.toFixed(6);
+function formatUSD(usd: number): string {
+  if (!Number.isFinite(usd) || usd === 0) return '$0.0000';
+  return '$' + usd.toFixed(4);
 }
-
 const CARD = '#1C1C1E';
 
 function StatCard({ label, value, isLoading }: { label: string; value: string; isLoading: boolean }) {

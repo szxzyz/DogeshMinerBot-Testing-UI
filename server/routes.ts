@@ -12108,7 +12108,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/missions/daily-checkin/claim - Claim daily check-in reward
   // Daily Bonus USD. Once Day 7 is reached, keep granting the Day 7 reward
   // until a calendar day is missed and the streak restarts at Day 1.
-  const CHECKIN_REWARDS = [0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007, 0.0008];
+  const CHECKIN_REWARDS = [0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005];
   // Daily Check-In is once per IST calendar day. Older releases stored the
   // 12-hour AM/PM reset key, so normalize both formats when reading history.
   const getCheckinDayKey = (date = new Date()): string => {
@@ -12261,7 +12261,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         newBalance: claim.balance || '0',
         dayIndex,
         isFullReward,
-        message: `You earned ${reward} Gold!`,
+        message: `You earned $${Number(reward).toFixed(4)} USD!`,
       });
     } catch (error) {
       console.error('❌ Error claiming daily check-in reward:', error);

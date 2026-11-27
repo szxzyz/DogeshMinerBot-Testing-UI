@@ -29,14 +29,9 @@ const PERIODS: { key: Period; label: string }[] = [
   { key: "month", label: "Month" },
 ];
 
-const USD_TO_GEMS = 100_000;
-
-function formatGold(val: number): string {
-  if (val >= 1_000_000) return (val / 1_000_000).toFixed(1) + "M";
-  if (val >= 1_000) return (val / 1_000).toFixed(0) + "K";
-  return val.toFixed(0);
+function formatUSD(val: number): string {
+  return `$${val.toFixed(4)}`;
 }
-
 function generateDateRange(period: Period): string[] {
   const days = period === "week" ? 7 : period === "2weeks" ? 14 : 31;
   const dates: string[] = [];
@@ -53,8 +48,7 @@ function generateDateRange(period: Period): string[] {
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
-    const powVal = payload[0].value as number;
-    const usdVal = powVal / USD_TO_GEMS;
+    const usdVal = payload[0].value as number;
     return (
       <div
         style={{
@@ -66,10 +60,10 @@ const CustomTooltip = ({ active, payload, label }: any) => {
       >
         <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 10, marginBottom: 2 }}>{label}</p>
         <p style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>
-          {formatGold(powVal)} Gold
+          {formatUSD(usdVal)} USD
         </p>
         <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 10 }}>
-          ≈ ${usdVal.toFixed(5)}
+          Earnings
         </p>
       </div>
     );
@@ -98,12 +92,12 @@ export default function IncomeChart({ title, subtitle, apiEndpoint }: IncomeChar
     const usdAmount = found ? found.amount : 0;
     return {
       date: dateLabel,
-      amount: Math.round(usdAmount * USD_TO_GEMS),
+      amount: usdAmount,
     };
   });
 
-  const maxVal = Math.max(...chartData.map(d => d.amount), 1);
-  const yMax = Math.ceil(maxVal / 1000) * 1000 || 10000;
+  const maxVal = Math.max(...chartData.map(d => d.amount), 0);
+  const yMax = maxVal > 0 ? maxVal * 1.15 : 0.001;
 
   const tickInterval = period === "week" ? 0 : period === "2weeks" ? 1 : 3;
 
@@ -158,7 +152,7 @@ export default function IncomeChart({ title, subtitle, apiEndpoint }: IncomeChar
             tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10, fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v) => formatGold(v)}
+            tickFormatter={(v) => `$${Number(v).toFixed(4)}`}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ stroke: "rgba(255,255,255,0.1)", strokeWidth: 1 }} />
           <Line
