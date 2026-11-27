@@ -17,10 +17,7 @@ const categories: Array<{ id: Category; label: string }> = [
 ];
 const missionSources = new Set(['mission_ad', 'task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'task_claim', 'gigapub_short_link', 'mission_daily_checkin', 'mission_share_story', 'mission_share_referral', 'mission_check_for_updates']);
 
-function currencyName(value?: string | null) {
-  const currency = String(value || 'Gold').toUpperCase();
-  return currency === 'GOLD' || currency === 'GEM' || currency === 'GEMS' ? 'Gold' : currency;
-}
+function currencyName() { return 'USD'; }
 
 export default function AdminUserEarnings({ userId }: { userId: string }) {
   const [category, setCategory] = useState<Category>('all');
@@ -32,6 +29,7 @@ export default function AdminUserEarnings({ userId }: { userId: string }) {
     staleTime: 30000,
   });
   const rows = (data?.earnings || []).filter((earning) => {
+    if (String(earning.currency || '').toUpperCase() !== 'USD') return false;
     if (category === 'all') return true;
     if (category === 'ads') return earning.source === 'ad_watch';
     if (category === 'friends') return earning.source === 'referral' || earning.source === 'referral_commission' || earning.source === 'referral_contest';
@@ -55,7 +53,7 @@ export default function AdminUserEarnings({ userId }: { userId: string }) {
                       <p className="text-sm font-semibold text-white break-words">{item.description?.trim() || item.source.replaceAll('_', ' ')}</p>
                       <p className="text-[10px] text-white/45 mt-1">{new Date(item.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
                     </div>
-                    <p className="shrink-0 text-sm font-bold text-emerald-300 tabular-nums">+{Number(item.amount).toLocaleString(undefined, { maximumFractionDigits: 8 })} {currencyName(item.currency)}</p>
+                    <p className="shrink-0 text-sm font-bold text-emerald-300 tabular-nums">+{Number(item.amount).toLocaleString(undefined, { maximumFractionDigits: 8 })} {currencyName()}</p>
                   </div>
                 </article>)}
               </div>

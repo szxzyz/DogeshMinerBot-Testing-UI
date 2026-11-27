@@ -841,8 +841,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const adminPeriodStart = getAdminPeriodStart().toISOString();
       const results = await Promise.allSettled([
         db.select({ count: sql<number>`count(*)` }).from(users),
-        db.select({ total: sql<string>`COALESCE(SUM(${users.totalEarned}), '0')` }).from(users),
-        db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`),
+        db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), '0')` }).from(earnings).where(and(eq(earnings.currency, 'USD'), sql`CAST(${earnings.amount} AS NUMERIC) > 0`)),
+        db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(and(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`, sql`UPPER(COALESCE(${withdrawals.payoutCurrency}, ${withdrawals.method}, '')) = 'USD'`)),
         db.select({ count: sql<number>`count(distinct ${earnings.userId})` }).from(earnings).where(sql`${earnings.createdAt} >= ${adminPeriodStart}::timestamptz`),
         db.select({ count: sql<number>`count(*)` }).from(advertiserTasks),
         db.select({ count: sql<number>`count(*)` }).from(transactions).where(eq(transactions.source, 'task_creation')),
@@ -871,8 +871,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         totalUsers: Number(totalUsers[0]?.count || 0),
         activeToday: Number(activeToday[0]?.count || 0),
-        goldEarned: totalEarned[0]?.total || '0',
-        totalWithdrawal: totalWithdrawn[0]?.total || '0',
+        usdEarned: totalEarned[0]?.total || '0',
+        totalWithdrawalUsd: totalWithdrawn[0]?.total || '0',
         taskCreated: Math.max(Number(tasksCreated[0]?.count || 0), Number(taskCreationHistory[0]?.count || 0)),
         // Earnings is the canonical all-user completion ledger. The table
         // counts remain as a compatibility fallback for older deployments.
@@ -5230,11 +5230,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Get various statistics for admin dashboard using drizzle
       const totalUsersCount = await db.select({ count: sql<number>`count(*)` }).from(users);
-      const totalEarningsSum = await db.select({ total: sql<string>`COALESCE(SUM(${users.totalEarned}), '0')` }).from(users);
+      const totalEarningsSum = await db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), '0')` }).from(earnings).where(and(eq(earnings.currency, 'USD'), sql`CAST(${earnings.amount} AS NUMERIC) > 0`));
 
       // Fixed status filters to match database values exactly
       const validStatuses = ['completed', 'success', 'paid', 'Approved'];
-      const totalWithdrawalsSum = await db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`);
+      const totalWithdrawalsSum = await db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(and(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`, sql`UPPER(COALESCE(${withdrawals.payoutCurrency}, ${withdrawals.method}, '')) = 'USD'`));
       const pendingWithdrawalsCount = await db.select({ count: sql<number>`count(*)` }).from(withdrawals).where(eq(withdrawals.status, 'pending'));
       const successfulWithdrawalsCount = await db.select({ count: sql<number>`count(*)` }).from(withdrawals).where(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`);
       const rejectedWithdrawalsCount = await db.select({ count: sql<number>`count(*)` }).from(withdrawals).where(sql`LOWER(${withdrawals.status}) = 'rejected'`);
@@ -5250,13 +5250,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Ads watched since 06:30 UTC today (admin day boundary, once-daily reset)
       const todayAdsSum = await db.select({ total: sql<number>`COUNT(*)` }).from(earnings)
         .where(sql`${earnings.createdAt} >= ${adminPeriodStart}::timestamptz AND ${earnings.source} IN ('ad_watch', 'mission_ad')`);
-      const tonWithdrawnSum = await db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`);
+      const usdWithdrawnSum = totalWithdrawalsSum;
 
       const stats = {
         totalUsers: Number(totalUsersCount[0]?.count || 0),
         totalEarnings: totalEarningsSum[0]?.total || '0',
         totalWithdrawals: totalWithdrawalsSum[0]?.total || '0',
-        tonWithdrawn: tonWithdrawnSum[0]?.total || '0',
+        usdWithdrawn: usdWithdrawnSum[0]?.total || '0',
         pendingWithdrawals: Number(pendingWithdrawalsCount[0]?.count || 0),
         successfulWithdrawals: Number(successfulWithdrawalsCount[0]?.count || 0),
         rejectedWithdrawals: Number(rejectedWithdrawalsCount[0]?.count || 0),
@@ -5796,7 +5796,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           hourly_stats AS (
             SELECT date_trunc('hour', e.created_at) as hour,
               COUNT(DISTINCT e.user_id) as active_users,
-              COALESCE(SUM(e.amount), 0) as earnings
+              COALESCE(SUM(CASE WHEN UPPER(e.currency) = 'USD' THEN e.amount ELSE 0 END), 0) as earnings
             FROM ${earnings} e
             WHERE e.created_at >= NOW() - INTERVAL '24 hours'
             GROUP BY date_trunc('hour', e.created_at)
@@ -5807,6 +5807,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             FROM ${withdrawals} w
             WHERE w.created_at >= NOW() - INTERVAL '24 hours'
               AND w.status IN ('completed', 'success', 'paid', 'Approved')
+              AND UPPER(COALESCE(w.payout_currency, w.method, '')) = 'USD'
             GROUP BY date_trunc('hour', w.created_at)
           ),
           hourly_user_count AS (
@@ -5845,7 +5846,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           daily_stats AS (
             SELECT DATE(e.created_at) as date,
               COUNT(DISTINCT e.user_id) as active_users,
-              COALESCE(SUM(e.amount), 0) as earnings
+              COALESCE(SUM(CASE WHEN UPPER(e.currency) = 'USD' THEN e.amount ELSE 0 END), 0) as earnings
             FROM ${earnings} e
             WHERE e.created_at >= CURRENT_DATE - ${sql.raw(`INTERVAL '${daysBack} days'`)}
             GROUP BY DATE(e.created_at)
@@ -5856,6 +5857,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             FROM ${withdrawals} w
             WHERE w.created_at >= CURRENT_DATE - ${sql.raw(`INTERVAL '${daysBack} days'`)}
               AND w.status IN ('completed', 'success', 'paid', 'Approved')
+              AND UPPER(COALESCE(w.payout_currency, w.method, '')) = 'USD'
             GROUP BY DATE(w.created_at)
           ),
           daily_user_count AS (
@@ -7279,8 +7281,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
 
-        // Withdrawals follow the app's fixed Gold → TON rate. Use the live TON
-        // quote only to populate the existing USD accounting fields.
+        // Payout requests are denominated and recorded directly in USD.
         const fee = usdAmount * (feePercent / 100);
         const netAmount = usdAmount - fee;
         const [debited] = await tx.update(users).set({ usdBalance: sql`${users.usdBalance} - ${usdAmount}`, updatedAt: new Date() })
@@ -7320,10 +7321,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('USD withdrawal request failed:', error);
       const message = error instanceof Error ? error.message : 'Could not create withdrawal request. Please try again.';
       const isExpectedValidation = /^(User not found|Account is banned|Daily withdrawal limit reached|A payout is already|Minimum withdrawal is|Insufficient USD balance|Watch \d+ more ads?|Complete \d+ more tasks?|Invite \d+ more friends?|Balance changed;|Enter a valid USD amount to withdraw)/.test(message);
-      const isPriceUnavailable = message.startsWith('Live TON price is temporarily unavailable');
-      res.status(isExpectedValidation ? 400 : isPriceUnavailable ? 503 : 500).json({
+      res.status(isExpectedValidation ? 400 : 500).json({
         success: false,
-        message: isExpectedValidation || isPriceUnavailable ? message : 'Could not create withdrawal request. Please try again.',
+        message: isExpectedValidation ? message : 'Could not create withdrawal request. Please try again.',
       });
     }
   });
@@ -9642,6 +9642,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Create new withdrawal request
   app.post('/api/withdrawals', authenticateTelegram, requireVerifiedSession, withdrawRateLimit, async (req: any, res) => {
+    return res.status(410).json({ success: false, message: 'Legacy withdrawal methods are disabled. Submit a USD payout request from the Withdraw page.' });
     try {
       if (req.body?.axnAmount !== undefined && req.body?.axnAmount !== null && req.body?.axnAmount !== '') {
         return res.status(410).json({ success: false, message: 'Use the Gold Withdraw option in your Account to create a TON payout request.' });
@@ -10277,10 +10278,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     } catch (error) {
       console.error('❌ Error creating withdrawal request:', error);
-      console.error('❌ Error details:', error instanceof Error ? error.message : String(error));
-      console.error('❌ Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+      console.error('❌ Error details:', String(error));
+      console.error('❌ Error stack:', String(error));
 
-      const errorMessage = error instanceof Error ? error.message : 'Failed to create withdrawal request';
+      const errorMessage = String(error || 'Failed to create withdrawal request');
 
       // Return 400 for validation errors (user-facing errors), 500 for system errors
       // Use substring matching to catch all variations of user-facing errors
@@ -10360,6 +10361,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .select({
           id: withdrawals.id,
           amount: withdrawals.amount,
+          usdValue: withdrawals.usdValue,
+          payoutCurrency: withdrawals.payoutCurrency,
           status: withdrawals.status,
           method: withdrawals.method,
           details: withdrawals.details,
@@ -10409,6 +10412,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           id: withdrawals.id,
           userId: withdrawals.userId,
           amount: withdrawals.amount,
+          usdValue: withdrawals.usdValue,
+          payoutCurrency: withdrawals.payoutCurrency,
           status: withdrawals.status,
           method: withdrawals.method,
           details: withdrawals.details,
@@ -10455,6 +10460,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           id: withdrawals.id,
           userId: withdrawals.userId,
           amount: withdrawals.amount,
+          usdValue: withdrawals.usdValue,
+          payoutCurrency: withdrawals.payoutCurrency,
           status: withdrawals.status,
           method: withdrawals.method,
           details: withdrawals.details,
@@ -13173,7 +13180,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .from(withdrawals)
         .where(and(
           eq(withdrawals.userId, id),
-          sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`
+          sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`,
+          sql`UPPER(COALESCE(${withdrawals.payoutCurrency}, ${withdrawals.method}, '')) = 'USD'`
         ));
 
       // Gold earned from watched ads
@@ -13182,14 +13190,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .from(earnings)
         .where(and(
           eq(earnings.userId, id),
+          eq(earnings.currency, 'USD'),
           sql`${earnings.source} IN ('ad_watch', 'mission_ad')`
         ));
 
-      // Referral income: total commissions earned as a referrer
-      const referralIncomeStats = await db
-        .select({ total: sql<string>`COALESCE(SUM(${referralCommissions.commissionAmount}), 0)` })
-        .from(referralCommissions)
-        .where(eq(referralCommissions.referrerId, id));
+      // All displayed earnings come only from the explicitly USD-denominated ledger.
+      const [usdEarningsStats, referralIncomeStats, taskUsdStats, promoUsdStats] = await Promise.all([
+        db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), sql`CAST(${earnings.amount} AS NUMERIC) > 0`)),
+        db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), inArray(earnings.source, ['referral', 'referral_commission']))),
+        db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), inArray(earnings.source, ['task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'gigapub_short_link', 'starter_task', 'mission_check_for_updates', 'mission_daily_checkin']))),
+        db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), eq(earnings.source, 'promo_code'))),
+      ]);
+      const referralIncomeStatsValue = referralIncomeStats[0]?.total || '0';
 
       // Promo codes claimed + Gold earned from promo codes (Gold/Gold reward type only)
       const promoClaimStats = await db
@@ -13224,16 +13236,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           totalFriends: allReferrals.length,
           activeFriends: activeReferralsCount,
           referralCount: allReferrals.length,
-          referralIncome: referralIncomeStats[0]?.total || '0',
+          referralIncome: referralIncomeStatsValue,
           adsWatched: user.adsWatched || 0,
           adsWatchedToday: user.adsWatchedToday || 0,
           tasksCompleted: taskStats[0]?.count || 0,
-          powFromTasks: taskStats[0]?.totalReward || '0',
+          powFromTasks: taskUsdStats[0]?.total || '0',
           powFromAds: adsEarnedStats[0]?.total || '0',
           totalWithdrawn: withdrawnStats[0]?.total || '0',
           promoCodesClaimed: promoClaimStats[0]?.count || 0,
-          powFromPromoCodes: promoPowStats[0]?.total || '0',
-          totalEarned: user.totalEarned?.toString() || '0',
+          powFromPromoCodes: promoUsdStats[0]?.total || '0',
+          totalEarned: usdEarningsStats[0]?.total || '0',
           balance: user.balance?.toString() || '0',
           usdBalance: user.usdBalance?.toString() || '0',
           recentTransactions: recentTx,
@@ -13330,11 +13342,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         db
           .select({
-            totalIncome: sql<string>`COALESCE(SUM(${referralCommissions.commissionAmount}), 0)`,
+            totalIncome: sql<string>`COALESCE(SUM(${earnings.amount}), 0)`,
             totalTransactions: sql<number>`COUNT(*)`,
           })
-          .from(referralCommissions)
-          .where(eq(referralCommissions.referrerId, id)),
+          .from(earnings)
+          .where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), inArray(earnings.source, ['referral', 'referral_commission']))),
       ]);
 
       const totalReferralIncome = commissionStats[0]?.totalIncome || '0';
@@ -13371,7 +13383,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const targetUser = await storage.getUser(id);
       if (!targetUser) return res.status(404).json({ success: false, message: 'User not found' });
       const limit = Math.min(1000, Math.max(1, parseInt(String(req.query.limit || '1000'), 10) || 1000));
-      const userEarnings = await storage.getUserEarnings(id, limit);
+      const userEarnings = (await storage.getUserEarnings(id, limit)).filter((earning: any) => String(earning.currency || '').toUpperCase() === 'USD');
       res.json({ success: true, earnings: userEarnings, total: userEarnings.length });
     } catch (error) {
       console.error('❌ Error fetching admin user earning history:', error);

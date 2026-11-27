@@ -343,8 +343,8 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                 {[
                   { label: "Total users", value: appStatistics ? Number(appStatistics.totalUsers ?? 0).toLocaleString() : "—", icon: Users },
                   { label: "Active today", value: appStatistics ? Number(appStatistics.activeToday ?? 0).toLocaleString() : "—", icon: Activity },
-                  { label: "Gold earned", value: appStatistics ? Number(appStatistics.goldEarned ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 }) : "—", icon: Coins },
-                  { label: "Total withdrawal", value: appStatistics ? `${Number(appStatistics.totalWithdrawal ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} TON` : "—", icon: Coins },
+                  { label: "USD earned", value: appStatistics ? `$${Number(appStatistics.usdEarned ?? 0).toFixed(2)}` : "—", icon: Coins },
+                  { label: "Total withdrawal", value: appStatistics ? `${Number(appStatistics.totalWithdrawalUsd ?? 0).toFixed(2)} USD` : "—", icon: Coins },
                   { label: "Tasks created", value: appStatistics ? Number(appStatistics.taskCreated ?? 0).toLocaleString() : "—", icon: ClipboardList },
                   { label: "Tasks completed", value: appStatistics ? Number(appStatistics.taskCompleted ?? 0).toLocaleString() : "—", icon: CheckCircle2 },
                 ].map((card) => {

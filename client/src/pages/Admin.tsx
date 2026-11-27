@@ -45,7 +45,7 @@ interface AdminStats {
   totalUsers: number;
   totalEarnings: string;
   totalWithdrawals: string;
-  tonWithdrawn: string;
+  usdWithdrawn: string;
   pendingWithdrawals: number;
   successfulWithdrawals: number;
   rejectedWithdrawals: number;
@@ -364,14 +364,14 @@ export default function AdminPage() {
                     iconColor="text-amber-400"
                   />
                   <StatCard
-                    icon="gold"
-                    label="Gold Earned"
-                    value={formatLargeNumber(parseFloat(stats?.totalEarnings || '0'))}
+                    icon="dollar-sign"
+                    label="USD Earned"
+                    value={'$' + parseFloat(stats?.totalEarnings || '0').toFixed(2)}
                     iconColor="text-[#6b21a8]"
                   />
                   <StatCard
                     icon="dollar-sign"
-                    label="Withdrawn"
+                    label="USD Withdrawn"
                     value={'$' + parseFloat(stats?.totalWithdrawals || '0').toFixed(2)}
                     iconColor="text-green-400"
                   />
@@ -555,7 +555,7 @@ function AnalyticsSection({ stats }: { stats: AdminStats | undefined }) {
                 dataKey="earnings"
                 stroke="#10b981"
                 strokeWidth={2}
-                name="TON Earned"
+                name="USD Earned"
                 dot={{ fill: '#10b981', r: 3 }}
                 activeDot={{ r: 5 }}
               />
@@ -564,7 +564,7 @@ function AnalyticsSection({ stats }: { stats: AdminStats | undefined }) {
                 dataKey="withdrawals"
                 stroke="#ef4444"
                 strokeWidth={2}
-                name="📉 TON Withdrawn"
+                name="USD Withdrawn"
                 dot={{ fill: '#ef4444', r: 3 }}
                 activeDot={{ r: 5 }}
               />
@@ -682,7 +682,7 @@ type UserProfileTab = 'overview' | 'earnings' | 'tasks' | 'ads' | 'referrals' | 
 function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: () => void; onSelectUser?: (user: any) => void }) {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<UserProfileTab>('overview');
-  const [balanceForm, setBalanceForm] = useState({ action: 'add', currency: 'swag', amount: '', reason: '' });
+  const [balanceForm, setBalanceForm] = useState({ action: 'add', currency: 'usd', amount: '', reason: '' });
   const [isAdjusting, setIsAdjusting] = useState(false);
 
   // Opens a referral's own profile in this same dialog when clicked in the Friends tab
@@ -791,11 +791,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
     { id: 'bans' as const, label: 'Bans' },
   ];
 
-  const formatSWAG = (value: any) => {
-    const num = parseFloat(value || '0');
-    if (isNaN(num) || !isFinite(num)) return '0';
-    return Math.round(num).toLocaleString();
-  };
+  const formatUsd = (value: any) => `$${Number.isFinite(Number(value)) ? Number(value || 0).toFixed(4) : '0.0000'}`;
 
   return (
     <div className="space-y-3 max-h-[70vh] overflow-y-auto text-sm">
@@ -836,17 +832,15 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2">Balances</p>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div><p className="text-xs text-muted-foreground">SWAG</p><p className="font-bold text-[#6b21a8]">{formatSWAG(user.balance)}</p></div>
-              <div><p className="text-xs text-muted-foreground">TON</p><p className="font-bold text-purple-400">{parseFloat(user.tonBalance || '0').toFixed(4)}</p></div>
-              <div><p className="text-xs text-muted-foreground">USD</p><p className="font-bold text-green-400">${parseFloat(user.usdBalance || '0').toFixed(2)}</p></div>
+            <div className="grid grid-cols-1 gap-2 text-center">
+              <div><p className="text-xs text-muted-foreground">USD Balance</p><p className="font-bold text-green-400">${parseFloat(user.usdBalance || '0').toFixed(4)}</p></div>
             </div>
           </div>
 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2">Earnings</p>
             <div className="grid grid-cols-2 gap-2">
-              <div><p className="text-xs text-muted-foreground">Total Earned</p><p className="font-bold text-emerald-400">{formatSWAG(user.totalEarned)} SWAG</p></div>
+              <div><p className="text-xs text-muted-foreground">Total Earned</p><p className="font-bold text-emerald-400">${parseFloat(analyticsData?.analytics?.totalEarned || '0').toFixed(4)} USD</p></div>
               <div><p className="text-xs text-muted-foreground">Total Withdrawn</p><p className="font-bold text-amber-400">${parseFloat(analyticsData?.analytics?.totalWithdrawn || '0').toFixed(2)}</p></div>
             </div>
           </div>
@@ -876,7 +870,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               </div>
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Referral Income</p>
-                <p className="font-bold text-xl text-emerald-400">{formatSWAG(analyticsData?.analytics?.referralIncome)} SWAG</p>
+                <p className="font-bold text-xl text-emerald-400">${parseFloat(analyticsData?.analytics?.referralIncome || '0').toFixed(4)} USD</p>
               </div>
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Referral Count</p>
@@ -886,10 +880,10 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           </div>
 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
-            <p className="text-xs text-muted-foreground mb-2">SWAG Earned By Source</p>
+            <p className="text-xs text-muted-foreground mb-2">USD Earned By Source</p>
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div><p className="text-xs text-muted-foreground">From Tasks</p><p className="font-bold text-blue-400">{formatSWAG(analyticsData?.analytics?.powFromTasks)} SWAG</p></div>
-              <div><p className="text-xs text-muted-foreground">From Ads</p><p className="font-bold text-green-400">{formatSWAG(analyticsData?.analytics?.powFromAds)} SWAG</p></div>
+              <div><p className="text-xs text-muted-foreground">From Tasks</p><p className="font-bold text-blue-400">${parseFloat(analyticsData?.analytics?.powFromTasks || '0').toFixed(4)} USD</p></div>
+              <div><p className="text-xs text-muted-foreground">From Ads</p><p className="font-bold text-green-400">${parseFloat(analyticsData?.analytics?.powFromAds || '0').toFixed(4)} USD</p></div>
             </div>
           </div>
 
@@ -897,7 +891,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             <p className="text-xs text-muted-foreground mb-2">Promo Codes</p>
             <div className="grid grid-cols-2 gap-2 text-center">
               <div><p className="text-xs text-muted-foreground">Claimed</p><p className="font-bold">{analyticsData?.analytics?.promoCodesClaimed ?? 0}</p></div>
-              <div><p className="text-xs text-muted-foreground">SWAG From Promo Codes</p><p className="font-bold text-purple-400">{formatSWAG(analyticsData?.analytics?.powFromPromoCodes)} SWAG</p></div>
+              <div><p className="text-xs text-muted-foreground">USD From Promo Codes</p><p className="font-bold text-purple-400">${parseFloat(analyticsData?.analytics?.powFromPromoCodes || '0').toFixed(4)} USD</p></div>
             </div>
           </div>
 
@@ -926,12 +920,11 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             </div>
           )}
 
-          {(user.cwalletId || user.usdtWalletAddress || user.telegramStarsUsername) && (
+          {(user.cwalletId || user.usdtWalletAddress) && (
             <div className="bg-white/5 border border-white/10 p-2 rounded">
               <p className="text-xs text-muted-foreground mb-1">Wallet Addresses</p>
-              {user.cwalletId && <p className="font-mono text-xs text-[#6b21a8] break-all">TON: {user.cwalletId}</p>}
-              {user.usdtWalletAddress && <p className="font-mono text-xs text-green-400 break-all">USDT: {user.usdtWalletAddress}</p>}
-              {user.telegramStarsUsername && <p className="font-mono text-xs text-yellow-400">Stars: @{user.telegramStarsUsername}</p>}
+              {user.cwalletId && <p className="font-mono text-xs text-[#6b21a8] break-all">Legacy payout destination: {user.cwalletId}</p>}
+              {user.usdtWalletAddress && <p className="font-mono text-xs text-green-400 break-all">Legacy payout destination: {user.usdtWalletAddress}</p>}
             </div>
           )}
 
@@ -962,7 +955,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                 <div key={task.id} className="bg-white/5 p-2 rounded border border-white/10">
                   <p className="text-sm font-medium">{task.title || 'Task'}</p>
                   <p className="text-xs text-muted-foreground">Completed: {task.completedAt ? new Date(task.completedAt).toLocaleDateString() : 'N/A'}</p>
-                  <p className="text-xs text-green-400">Reward: {formatSWAG(task.reward)} SWAG</p>
+                  <p className="text-xs text-green-400">Reward: USD reward details are available in Earnings</p>
                 </div>
               ))}
             </div>
@@ -1010,8 +1003,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Total Earned</p>
                 <p className="font-bold text-lg text-emerald-400">
-                  {Math.round(parseFloat(userReferrals?.summary?.totalIncome || '0')).toLocaleString()}
-                  <span className="text-xs font-normal text-muted-foreground ml-1">SWAG</span>
+                  ${parseFloat(userReferrals?.summary?.totalIncome || '0').toFixed(4)} USD
                 </p>
               </div>
               <div className="bg-white/5 p-2 rounded">
@@ -1042,9 +1034,6 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                 >
                   <div className="flex justify-between items-start">
                     <p className="text-sm font-mono text-[#6b21a8]">{ref.refereeName || ref.refereeCode || ref.refereeId?.slice(0, 8) || 'N/A'}</p>
-                    {ref.rewardAmount && parseFloat(ref.rewardAmount) > 0 && (
-                      <p className="text-xs font-bold text-green-400">+{Math.round(parseFloat(ref.rewardAmount)).toLocaleString()} SWAG</p>
-                    )}
                   </div>
                   <p className="text-xs text-muted-foreground font-mono">{ref.refereeCode || 'N/A'}</p>
                   <p className="text-xs text-muted-foreground">Status: <span className={ref.status === 'active' ? 'text-green-400' : 'text-yellow-400'}>{ref.status}</span></p>
@@ -1065,14 +1054,6 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           if (status?.toLowerCase() === 'rejected') return 'bg-red-600';
           if (status?.toLowerCase() === 'pending') return 'bg-yellow-600';
           return 'bg-slate-600';
-        };
-        const getCurrency = (w: any) => {
-          const m = (w.method || '').toUpperCase();
-          if (m === 'TON' || m === 'TON_COIN') return 'TON';
-          if (m === 'USDT') return 'USDT';
-          if (m === 'STARS') return 'STARS';
-          if (m === 'USD') return 'USD';
-          return w.method || 'N/A';
         };
         const getWallet = (w: any) => {
           const d: any = w.details || {};
@@ -1101,7 +1082,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             {userWithdrawals?.withdrawals?.length > 0 ? (
               <div className="space-y-2 max-h-[340px] overflow-y-auto">
                 {userWithdrawals.withdrawals.map((w: any) => {
-                  const currency = getCurrency(w);
+                  const rawUsdAmount = w.usdValue ?? w.details?.usdValue ?? (String(w.method || '').toUpperCase() === 'USD' ? w.amount : null);
                   const wallet = getWallet(w);
                   const isCompleted = completedStatuses.includes(w.status);
                   return (
@@ -1109,8 +1090,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                       {/* Row 1: amount + currency + status */}
                       <div className="flex justify-between items-center mb-1.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-green-400">{parseFloat(w.amount || '0').toFixed(4)}</span>
-                          <Badge className="bg-[#6b21a8]/20 text-[#6b21a8] text-[10px] px-1.5 py-0">{currency}</Badge>
+                          <span className="font-bold text-green-400">{rawUsdAmount == null ? 'USD unavailable' : `$${Number(rawUsdAmount).toFixed(4)} USD`}</span>
                         </div>
                         <Badge className={`${getStatusColor(w.status)} text-[10px] px-1.5 py-0`}>{w.status}</Badge>
                       </div>
@@ -1162,14 +1142,11 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           {userSwaps?.swaps?.length > 0 ? (
             <div className="space-y-2 max-h-[300px] overflow-y-auto">
               {userSwaps.swaps.map((s: any) => {
-                const desc: string = s.description || '';
-                const isTon = desc.toLowerCase().includes('ton');
-                const amount = Math.abs(parseFloat(s.amount || '0'));
+                const desc: string = s.description || s.source || 'Balance adjustment';
                 return (
                   <div key={s.id} className="bg-white/5 p-2 rounded border border-white/10">
                     <div className="flex justify-between items-center">
-                      <p className="font-bold text-red-400">-{Math.round(amount).toLocaleString()} SWAG</p>
-                      <Badge className={isTon ? 'bg-purple-600' : 'bg-green-600'}>{isTon ? 'TON' : 'USD'}</Badge>
+                      <p className="font-bold text-red-400">Balance adjustment</p>
                     </div>
                     <p className="text-xs text-muted-foreground">{desc}</p>
                     <p className="text-xs text-muted-foreground">Date: {s.createdAt ? new Date(s.createdAt).toLocaleString() : 'N/A'}</p>
@@ -1191,7 +1168,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               {userDeposits.deposits.map((d: any) => (
                 <div key={d.id} className="bg-white/5 p-2 rounded border border-white/10">
                   <div className="flex justify-between items-center">
-                    <p className="font-bold text-purple-400">{parseFloat(d.amount || '0').toFixed(4)} TON</p>
+                    <p className="font-bold text-purple-400">Deposit record</p>
                     <Badge className={d.status === 'confirmed' ? 'bg-green-600' : d.status === 'failed' ? 'bg-red-600' : 'bg-yellow-600'}>
                       {d.status}
                     </Badge>
@@ -1260,10 +1237,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
         <div className="space-y-3">
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2 font-semibold">Current Balances</p>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div><p className="text-xs text-muted-foreground">SWAG</p><p className="font-bold text-[#6b21a8]">{Math.round(parseFloat(user.balance || '0')).toLocaleString()}</p></div>
-              <div><p className="text-xs text-muted-foreground">USD</p><p className="font-bold text-green-400">${parseFloat(user.usdBalance || '0').toFixed(2)}</p></div>
-              <div><p className="text-xs text-muted-foreground">TON</p><p className="font-bold text-purple-400">{parseFloat(user.tonBalance || '0').toFixed(4)}</p></div>
+            <div className="grid grid-cols-1 gap-2 text-center">
+              <div><p className="text-xs text-muted-foreground">USD</p><p className="font-bold text-green-400">${parseFloat(user.usdBalance || '0').toFixed(4)}</p></div>
             </div>
           </div>
 
@@ -1279,7 +1254,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               ))}
             </div>
             <div className="grid grid-cols-3 gap-1">
-              {(['swag', 'usd', 'ton'] as const).map(c => (
+              {(['usd'] as const).map(c => (
                 <Button key={c} size="sm" variant={balanceForm.currency === c ? 'default' : 'outline'}
                   onClick={() => setBalanceForm(f => ({ ...f, currency: c }))}
                   className="h-7 text-xs">
@@ -1485,10 +1460,7 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
                         <div className="text-xs font-medium">{[user.firstName, user.lastName].filter(Boolean).join(' ') || 'User'}</div>
                       </TableCell>
                       <TableCell className="text-right py-2">
-                        <div className="text-xs font-semibold">{parseInt(user.balance || '0').toLocaleString()} SWAG</div>
-                        {parseFloat(user.usdBalance || '0') > 0 && (
-                          <div className="text-[10px] text-green-400">${parseFloat(user.usdBalance).toFixed(4)}</div>
-                        )}
+                        <div className="text-xs font-semibold text-green-400">${parseFloat(user.usdBalance || '0').toFixed(4)} USD</div>
                       </TableCell>
                       <TableCell className="py-2 text-center">{user.friendsInvited || 0}</TableCell>
                       <TableCell className="py-2 text-center">{user.adsWatched || 0}</TableCell>
@@ -2015,7 +1987,8 @@ function PayoutLogsSection({ data }: { data: any }) {
               {paginatedPayouts.map((payout: any) => {
                 const username = payout.user?.username || payout.user?.firstName || payout.user?.telegram_id || 'N/A';
                 const displayUsername = payout.user?.username ? `@${payout.user.username}` : (payout.user?.firstName || payout.user?.telegram_id || 'N/A');
-                const usdAmount = parseFloat(payout.amount || '0');
+                const rawUsdAmount = payout.usdValue ?? payout.details?.usdValue ?? (String(payout.method || '').toUpperCase() === 'USD' ? payout.amount : null);
+                const usdAmount = rawUsdAmount == null ? null : Number(rawUsdAmount);
                 const isPending = payout.status === 'pending';
                 const isApprovingThis = actionLoading === payout.id + '_approve';
                 const isRejectingThis = actionLoading === payout.id + '_reject';
@@ -2024,9 +1997,9 @@ function PayoutLogsSection({ data }: { data: any }) {
                   <TableRow key={payout.id} className={`hover:bg-white/5 ${isPending ? 'bg-yellow-500/5' : ''}`}>
                     <TableCell className="text-xs py-2">
                       <div className="font-medium text-[#6b21a8]">{displayUsername}</div>
-                      <div className="text-[10px] text-muted-foreground">${usdAmount.toFixed(4)}</div>
+                      <div className="text-[10px] text-muted-foreground">{usdAmount == null ? 'USD unavailable for legacy request' : `$${usdAmount.toFixed(4)} USD`}</div>
                     </TableCell>
-                    <TableCell className="text-xs py-2 font-semibold text-green-400">${usdAmount.toFixed(2)}</TableCell>
+                    <TableCell className="text-xs py-2 font-semibold text-green-400">{usdAmount == null ? 'USD —' : `$${usdAmount.toFixed(4)}`}</TableCell>
                     <TableCell className="text-[10px] py-2 text-muted-foreground max-w-[80px]">
                       <span className="truncate block font-mono" title={wallet}>{wallet.length > 12 ? wallet.slice(0, 10) + '…' : wallet}</span>
                     </TableCell>
@@ -2110,10 +2083,6 @@ function PayoutLogsSection({ data }: { data: any }) {
                   <div className="font-bold text-green-400">{analyticsData.activeFriends}</div>
                 </div>
                 <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
-                  <div className="text-muted-foreground">SWAG Balance</div>
-                  <div className="font-bold text-yellow-400">{parseInt(analyticsData.balance || '0').toLocaleString()}</div>
-                </div>
-                <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
                   <div className="text-muted-foreground">USD Balance</div>
                   <div className="font-bold text-green-400">${parseFloat(analyticsData.usdBalance || '0').toFixed(4)}</div>
                 </div>
@@ -2131,7 +2100,7 @@ function PayoutLogsSection({ data }: { data: any }) {
                       <div key={tx.id} className="flex items-center justify-between text-[10px] bg-white/5 rounded px-2 py-1">
                         <span className="text-muted-foreground truncate max-w-[120px]">{tx.type || tx.transactionType}</span>
                         <span className={tx.direction === 'credit' || tx.amount > 0 ? 'text-green-400 font-bold' : 'text-red-400 font-bold'}>
-                          {tx.direction === 'credit' ? '+' : ''}{tx.amountUsd ? `$${parseFloat(tx.amountUsd).toFixed(4)}` : `${parseInt(tx.amount || '0').toLocaleString()} SWAG`}
+                          {tx.amountUsd ? `$${parseFloat(tx.amountUsd).toFixed(4)} USD` : 'USD unavailable'}
                         </span>
                       </div>
                     ))}
