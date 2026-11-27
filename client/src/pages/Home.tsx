@@ -4,15 +4,11 @@ import AutumnEventCard from '@/components/AutumnEventCard';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import PromoCodeInput from '@/components/PromoCodeInput';
+import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import {
   ArrowRight,
-  AtSign,
   CheckSquare,
-  ChevronDown,
-  ChevronRight,
   Flame,
-  Github,
-  Instagram,
   Lock,
   Star,
 } from 'lucide-react';
@@ -28,59 +24,8 @@ const statCardStyle: React.CSSProperties = {
   background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))',
 };
 
-type NetworkIcon = 'instagram' | 'max' | 'github' | 'threads' | 'kick' | 'other';
-
-function NetworkCard({ name, tasks, icon, accent, mark }: { name: string; tasks: number; icon: NetworkIcon; accent?: string; mark?: string }) {
-  const iconTile = icon === 'instagram'
-    ? <Instagram size={26} strokeWidth={2.2} />
-    : icon === 'max'
-      ? <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#fff', color: '#1476ed', display: 'grid', placeItems: 'center', fontSize: 17, fontWeight: 950 }}>●</span>
-      : icon === 'github'
-        ? <Github size={28} fill="#fff" color="#fff" strokeWidth={1.8} />
-        : icon === 'threads'
-          ? <AtSign size={27} strokeWidth={2.2} />
-          : icon === 'kick'
-            ? <span style={{ fontSize: 22, fontWeight: 1000, letterSpacing: '-0.12em' }}>K<span style={{ fontSize: 13 }}>+</span></span>
-            : <span style={{ fontSize: 19, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.06em' }}>{mark ?? name.slice(0, 2)}</span>;
-  const background = accent ?? (icon === 'instagram'
-    ? 'linear-gradient(140deg, #f9ce34 0%, #ee2a7b 52%, #6228d7 100%)'
-    : icon === 'max'
-      ? 'linear-gradient(140deg, #148eff, #0860df)'
-      : icon === 'kick'
-        ? 'linear-gradient(145deg, #58f522, #32d800)'
-        : 'linear-gradient(145deg, #303541, #171920)');
-
-  return (
-    <div className="angular-page-card angular-page-card--compact" style={{ minWidth: 0, minHeight: 92, padding: '8px 4px 7px', background: 'linear-gradient(145deg, #191b24, #151720)', border: '1px solid rgba(255,255,255,0.07)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-      <div className="angular-cut-control" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', marginBottom: 5, color: '#fff', background, boxShadow: '0 4px 12px rgba(0,0,0,0.28)' }}>{iconTile}</div>
-      <div style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, lineHeight: 1.2, fontWeight: 850, color: '#f7f7fa' }}>{name}</div>
-      <div style={{ marginTop: 2, fontSize: 11, lineHeight: 1.1, fontWeight: 750, color: 'rgba(226,228,239,0.62)' }}>{tasks} {tasks === 1 ? 'task' : 'tasks'}</div>
-      <span aria-hidden="true" className="angular-cut-control" style={{ position: 'absolute', right: '14%', top: 37, width: 21, height: 21, display: 'grid', placeItems: 'center', background: '#11131b', border: '1px solid rgba(255,255,255,0.18)', color: '#d8d9e0' }}><Lock size={11} /></span>
-    </div>
-  );
-}
-
-const additionalNetworks = [
-  { name: 'Bluesky', tasks: 4, mark: '✦', accent: 'linear-gradient(145deg, #168df4, #0870df)' },
-  { name: 'Dzen', tasks: 4, mark: '✦', accent: 'linear-gradient(145deg, #343743, #171920)' },
-  { name: 'Discord', tasks: 3, mark: '●', accent: 'linear-gradient(145deg, #7478ff, #4d52df)' },
-  { name: 'VK', tasks: 3, mark: 'ᴠκ', accent: 'linear-gradient(145deg, #168df4, #0870df)' },
-  { name: 'Bilibili', tasks: 3, mark: 'TV', accent: 'linear-gradient(145deg, #ff78ae, #ed5395)' },
-  { name: 'Snapchat', tasks: 3, mark: 'S', accent: 'linear-gradient(145deg, #fff21a, #ebd900)' },
-  { name: 'SoundCloud', tasks: 2, mark: '≋', accent: 'linear-gradient(145deg, #ff7728, #f14b11)' },
-  { name: 'LinkedIn', tasks: 2, mark: 'in', accent: 'linear-gradient(145deg, #168df4, #0870df)' },
-  { name: 'X (Twitter)', tasks: 2, mark: 'X', accent: 'linear-gradient(145deg, #303541, #171920)' },
-  { name: 'Quora', tasks: 1, mark: 'Q', accent: 'linear-gradient(145deg, #e33b45, #ad242b)' },
-  { name: 'Twitch', tasks: 1, mark: '▣', accent: 'linear-gradient(145deg, #9b51f5, #7135d7)' },
-  { name: 'OK', tasks: 1, mark: 'OK', accent: 'linear-gradient(145deg, #ff9a1f, #e57800)' },
-  { name: 'Lemon8', tasks: 1, mark: 'L8', accent: 'linear-gradient(145deg, #fff21a, #e1d500)' },
-  { name: 'Mastodon', tasks: 1, mark: 'm', accent: 'linear-gradient(145deg, #7766f4, #5846db)' },
-  { name: 'TikTok', tasks: 1, mark: '♪', accent: 'linear-gradient(145deg, #303541, #171920)' },
-];
-
 export default function Home() {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const [showMoreNetworks, setShowMoreNetworks] = useState(false);
   const [period, setPeriod] = useState<7 | 30>(7);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: earnings } = useQuery<Array<{ date: string; amount: number }>>({
@@ -142,37 +87,23 @@ export default function Home() {
 
         </section>
 
-        <section className="angular-page-card" id="available-tasks" aria-label="Available tasks and networks" style={{ overflow: 'hidden', background: 'linear-gradient(145deg, #111218, #0d0e14)', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
+        <DailyCheckinCard />
+        <div style={{ marginBottom: 10 }}>
+          <PromoCodeInput />
+        </div>
+
+        <section className="angular-page-card" id="available-tasks" aria-label="Available tasks" style={{ overflow: 'hidden', background: 'linear-gradient(145deg, #111218, #0d0e14)', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
           <div style={{ padding: '10px 9px 9px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 9 }}>
               <div className="angular-cut-control" style={{ width: 40, height: 40, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#e8ffff', background: 'linear-gradient(145deg, #20c6bd, #09a5c8)', boxShadow: '0 5px 14px rgba(0,191,202,0.2)' }}><CheckSquare size={22} strokeWidth={2.4} /></div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 16, lineHeight: 1.2, fontWeight: 900, color: '#f8f8fb' }}>Available now</div>
-                <div style={{ marginTop: 2, fontSize: 12, lineHeight: 1.2, color: 'rgba(230,232,240,0.57)' }}>71 tasks in 20 networks</div>
+                <div style={{ marginTop: 2, fontSize: 12, lineHeight: 1.2, color: 'rgba(230,232,240,0.57)' }}>Social and game tasks</div>
               </div>
-              <button type="button" className="angular-cut-control" style={{ ...noopButtonStyle, display: 'inline-flex', alignItems: 'center', gap: 1, border: 0, padding: '5px 0 5px 2px', background: 'transparent', color: '#f3a04e', fontSize: 13, fontWeight: 850, whiteSpace: 'nowrap' }}>All tasks <ChevronRight size={16} /></button>
             </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
-              <NetworkCard name="Instagram" tasks={12} icon="instagram" />
-              <NetworkCard name="MAX" tasks={11} icon="max" />
-              <NetworkCard name="GitHub" tasks={6} icon="github" />
-              <NetworkCard name="Threads" tasks={5} icon="threads" />
-              <NetworkCard name="Kick" tasks={4} icon="kick" />
-              {showMoreNetworks && additionalNetworks.map((network) => (
-                <NetworkCard key={network.name} {...network} icon="other" />
-              ))}
-              <button type="button" aria-expanded={showMoreNetworks} onClick={() => setShowMoreNetworks((open) => !open)} className="angular-page-card angular-page-card--compact" style={{ minWidth: 0, minHeight: 92, padding: 7, background: 'linear-gradient(145deg, #191b24, #151720)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#f5f5fa', cursor: 'pointer' }}>
-                <strong style={{ fontSize: 22, lineHeight: 1.1, fontWeight: 950 }}>{showMoreNetworks ? '−' : '+15'}</strong>
-                <span style={{ marginTop: 3, textAlign: 'center', color: 'rgba(226,228,239,0.62)', fontSize: 10, lineHeight: 1.2 }}>{showMoreNetworks ? 'show less' : 'more networks'}</span>
-                {showMoreNetworks && <ChevronDown size={14} style={{ marginTop: 2, transform: 'rotate(180deg)' }} />}
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 10, padding: '2px 1px' }}>
-              <Lock size={15} color="rgba(174,179,198,0.7)" />
-              <span style={{ flex: 1, color: 'rgba(174,179,198,0.8)', fontSize: 11, lineHeight: 1.35 }}>Link a social account to open its tasks.</span>
-              <button type="button" className="angular-cut-control" style={{ ...noopButtonStyle, border: 0, padding: '5px 2px 5px 5px', background: 'transparent', color: '#f3a04e', fontSize: 12, fontWeight: 850, whiteSpace: 'nowrap' }}>Link account</button>
+            <div style={{ display: 'grid', gap: 8 }}>
+              <AdvertiserTaskFeed kind="social" taskType="channel" title="Social tasks" hideTitle />
+              <AdvertiserTaskFeed kind="game" taskType="bot" title="Game tasks" hideTitle />
             </div>
           </div>
 
@@ -185,12 +116,6 @@ export default function Home() {
             <Lock size={18} color="#c5a6ff" />
           </div>
         </section>
-
-        <DailyCheckinCard />
-
-        <div style={{ marginBottom: 10 }}>
-          <PromoCodeInput />
-        </div>
 
         <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={balance} />
       </main>
