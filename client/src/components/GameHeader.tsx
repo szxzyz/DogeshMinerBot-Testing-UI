@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
-import { BarChart3, CircleHelp, MessageCircle } from "lucide-react";
+import { BarChart3, CircleHelp, Clock, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 
 interface GameHeaderProps {
@@ -9,7 +9,7 @@ interface GameHeaderProps {
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   useImperativeHandle(ref, () => innerRef.current!);
 
   useEffect(() => {
@@ -59,6 +59,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
         boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
       }}
     >
+      {(location === "/mission" || location === "/ads") && <ResetCountdownBanner />}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 12px 9px", gap: 10, minHeight: 48, boxSizing: "border-box" }}>
         <div
           role="button"
@@ -88,6 +89,54 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
     </div>
   );
 });
+
+function ResetCountdownBanner() {
+  const [countdown, setCountdown] = useState("");
+  const [nextResetLabel, setNextResetLabel] = useState("");
+
+  useEffect(() => {
+    const tick = () => {
+      const now = new Date();
+      const y = now.getUTCFullYear();
+      const month = now.getUTCMonth();
+      const day = now.getUTCDate();
+      const resetMorning = new Date(Date.UTC(y, month, day, 6, 30));
+      const resetEvening = new Date(Date.UTC(y, month, day, 18, 30));
+      let next: Date;
+      let label: string;
+      if (now < resetMorning) {
+        next = resetMorning;
+        label = "6:30 AM UTC";
+      } else if (now < resetEvening) {
+        next = resetEvening;
+        label = "6:30 PM UTC";
+      } else {
+        next = new Date(Date.UTC(y, month, day + 1, 6, 30));
+        label = "6:30 AM UTC";
+      }
+      const seconds = Math.max(0, Math.floor((next.getTime() - now.getTime()) / 1000));
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const remainingSeconds = seconds % 60;
+      setNextResetLabel(label);
+      setCountdown(`${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(remainingSeconds).padStart(2, "0")}s`);
+    };
+    tick();
+    const interval = window.setInterval(tick, 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  return (
+    <div aria-label="Next reset countdown" style={{ background: "linear-gradient(90deg, #0d0d1a 0%, #1a0d3d 35%, #3d1580 65%, #6b21a8 100%)", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "5px 12px" }}>
+      <Clock size={11} color="rgba(216,180,254,0.75)" strokeWidth={2.5} aria-hidden="true" />
+      <span style={{ fontSize: 10, fontWeight: 700, color: "rgba(216,180,254,0.6)", letterSpacing: "0.1em", textTransform: "uppercase" }}>Reset</span>
+      <span style={{ width: 1, height: 10, background: "rgba(255,255,255,0.2)", borderRadius: 1 }} />
+      <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(216,180,254,0.85)", letterSpacing: "0.04em", fontFamily: "Roboto Mono, monospace" }}>{nextResetLabel || "––:–– UTC"}</span>
+      <span style={{ width: 1, height: 10, background: "rgba(255,255,255,0.2)", borderRadius: 1 }} />
+      <span style={{ fontSize: 12, fontWeight: 800, color: "#e9d5ff", fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{countdown || "––h ––m ––s"}</span>
+    </div>
+  );
+}
 
 Header.displayName = "Header";
 export default Header;
