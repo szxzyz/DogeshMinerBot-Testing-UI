@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import GameHeader from "@/components/GameHeader";
 import { useSeasonEnd } from "@/lib/SeasonEndContext";
@@ -80,21 +80,16 @@ export default function Layout({ children, hideWalletSummary = false }: LayoutPr
           WebkitOverflowScrolling: 'touch',
         }}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={location}
-            initial={{ opacity: 0, y: 10, scale: 0.99 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.99 }}
-            transition={{
-              duration: 0.22,
-              ease: [0.25, 0.46, 0.45, 0.94],
-            }}
-            className="min-h-full"
-          >
-            {children}
-          </motion.div>
-        </AnimatePresence>
+        <motion.div
+          key={location.split("?")[0]}
+          initial={{ opacity: 0.92 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.14, ease: "easeOut" }}
+          className="min-h-full"
+          style={{ willChange: "opacity" }}
+        >
+          {children}
+        </motion.div>
       </div>
 
       {!showSeasonEnd && <BottomNav hidden={isNavHidden} />}
