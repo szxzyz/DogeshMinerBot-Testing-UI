@@ -34,6 +34,7 @@ interface AdvertiserTaskFeedProps {
   subtitle?: string;
   allowCreate?: boolean;
   hideTitle?: boolean;
+  hideEmptyState?: boolean;
 }
 
 function TaskAvatar({ link, isBot }: { link: string | null; isBot: boolean }) {
@@ -120,7 +121,7 @@ function TaskCard({
   );
 }
 
-export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, title, subtitle, allowCreate = false, hideTitle = false }: AdvertiserTaskFeedProps) {
+export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, title, subtitle, allowCreate = false, hideTitle = false, hideEmptyState = false }: AdvertiserTaskFeedProps) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const [activeTask, setActiveTask] = React.useState<UnifiedTask | null>(null);
@@ -217,7 +218,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
 
       {isLoading ? (
         <div style={{ display: "flex", justifyContent: "center", padding: "30px 0" }}><Loader2 className="animate-spin text-white/20" /></div>
-      ) : tasks.length === 0 ? (
+      ) : tasks.length === 0 ? hideEmptyState ? null : (
           <div style={{ boxSizing: "border-box", textAlign: "center", padding: "11px 12px", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", borderRadius: 18 }}>
           <p style={{ color: "rgba(255,255,255,0.52)", fontSize: 12, fontWeight: 600 }}>{kind === "social" ? "No social tasks are available right now." : kind === "game" ? "No game tasks are available right now." : "No partner tasks are available right now."}</p>
         </div>
