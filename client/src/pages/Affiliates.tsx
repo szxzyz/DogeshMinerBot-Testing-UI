@@ -102,8 +102,7 @@ export default function Affiliates() {
     <Layout>
       <main className="friends-page max-w-md mx-auto min-h-full px-4 pt-2 bg-black pb-24 text-white">
         <header style={{ margin: '0 0 10px' }}>
-          <h1 style={{ margin: 0, color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>FRIENDS</h1>
-          <p style={{ margin: '5px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 12, lineHeight: 1.25 }}>Invited: {totalFriends.toLocaleString()}</p>
+          <p style={{ margin: 0, color: 'rgba(255,255,255,0.48)', fontSize: 12, lineHeight: 1.25 }}>Invited: {totalFriends.toLocaleString()}</p>
         </header>
 
         <section aria-label="Your commission" className="angular-page-card" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 112, boxSizing: 'border-box', overflow: 'hidden', marginBottom: 10, padding: '12px 13px', border: '1px solid rgba(255,255,255,0.035)', borderRadius: 20, background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 8px 20px rgba(0,0,0,0.22)', color: '#fff', textAlign: 'left' }}>

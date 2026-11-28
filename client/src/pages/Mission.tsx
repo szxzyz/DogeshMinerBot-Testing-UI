@@ -13,9 +13,7 @@ export default function Mission() {
   return (
     <Layout>
       <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white">
-        <header style={{ margin: '0 0 10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <h1 style={{ margin: 0, color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>TASKS</h1>
+        <header style={{ display: 'flex', justifyContent: 'flex-end', margin: '0 0 10px' }}>
             <button
               type="button"
               aria-label="Add Task"
@@ -25,7 +23,6 @@ export default function Mission() {
             >
               <Plus size={15} strokeWidth={3} aria-hidden="true" />Add Task
             </button>
-          </div>
         </header>
 
         <div style={{ marginBottom: 12 }}>

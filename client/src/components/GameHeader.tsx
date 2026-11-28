@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
-import { BarChart3, CircleHelp, Clock, MessageCircle } from "lucide-react";
+import { BarChart3, CircleHelp, Clock, MessageCircle, ClipboardList, UsersRound, Wallet, Shield, Globe, type LucideIcon } from "lucide-react";
 import { useLocation } from "wouter";
 
 interface GameHeaderProps {
   hideWalletSummary?: boolean;
 }
 
+const PAGE_IDENTITIES: Record<string, { title: string; Icon: LucideIcon }> = {
+  "/mission": { title: "Tasks", Icon: ClipboardList },
+  "/affiliates": { title: "Friends", Icon: UsersRound },
+  "/ad2cash": { title: "Ad2Cash", Icon: Wallet },
+  "/admin": { title: "Admin Dashboard", Icon: Shield },
+  "/admin/country-controls": { title: "Country Controls", Icon: Globe },
+};
+
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   useImperativeHandle(ref, () => innerRef.current!);
 
   useEffect(() => {
@@ -46,6 +54,8 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   }, [overlayTop]);
 
   const openAdmin = () => setLocation("/admin");
+  const normalizedLocation = location.replace(/\/+$/, "") || "/";
+  const pageIdentity = normalizedLocation === "/" ? null : PAGE_IDENTITIES[normalizedLocation] ?? { title: "Page Not Found", Icon: CircleHelp };
 
   return (
     <div
@@ -60,18 +70,27 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 12px 9px", gap: 10, minHeight: 48, boxSizing: "border-box" }}>
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="PR GIGS. Double-click to open Admin panel"
-          title="Double-click to open Admin panel"
-          onDoubleClick={openAdmin}
-          onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") openAdmin(); }}
-          style={{ display: "flex", alignItems: "center", gap: 9, flex: 1, minWidth: 0, cursor: "pointer", transform: "none" }}
-        >
-          <span style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", flexShrink: 0, background: "linear-gradient(145deg, #292b35, #13141a)", border: "1px solid rgba(255,255,255,0.12)", color: "#fff", fontSize: 14, fontWeight: 950, letterSpacing: "-0.05em" }}>PR</span>
-          <span style={{ color: "#fff", fontSize: 16, lineHeight: 1, fontWeight: 900, letterSpacing: "-0.025em", whiteSpace: "nowrap" }}>PR GIGS</span>
-        </div>
+        {pageIdentity ? (
+          <div aria-label={`${pageIdentity.title} page`} style={{ display: "flex", alignItems: "center", gap: 9, flex: 1, minWidth: 0 }}>
+            <span style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", flexShrink: 0, background: "linear-gradient(145deg, #292b35, #13141a)", border: "1px solid rgba(255,255,255,0.12)", color: "#fff" }}>
+              <pageIdentity.Icon size={19} strokeWidth={2.3} aria-hidden="true" />
+            </span>
+            <span style={{ color: "#fff", fontSize: 16, lineHeight: 1.1, fontWeight: 900, letterSpacing: "-0.025em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pageIdentity.title}</span>
+          </div>
+        ) : (
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="PR GIGS. Double-click to open Admin panel"
+            title="Double-click to open Admin panel"
+            onDoubleClick={openAdmin}
+            onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") openAdmin(); }}
+            style={{ display: "flex", alignItems: "center", gap: 9, flex: 1, minWidth: 0, cursor: "pointer", transform: "none" }}
+          >
+            <span style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", flexShrink: 0, background: "linear-gradient(145deg, #292b35, #13141a)", border: "1px solid rgba(255,255,255,0.12)", color: "#fff", fontSize: 14, fontWeight: 950, letterSpacing: "-0.05em" }}>PR</span>
+            <span style={{ color: "#fff", fontSize: 16, lineHeight: 1, fontWeight: 900, letterSpacing: "-0.025em", whiteSpace: "nowrap" }}>PR GIGS</span>
+          </div>
+        )}
 
         <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
           <button type="button" aria-label="Statistics" className="angular-header-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#ed8950", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "default" }}>
