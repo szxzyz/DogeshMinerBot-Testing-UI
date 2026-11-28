@@ -35,6 +35,7 @@ function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isComple
 export default function DailyMissionTasks() {
   const queryClient = useQueryClient();
   const [busyTaskTypes, setBusyTaskTypes] = useState<Set<string>>(() => new Set());
+  const [updatesOpened, setUpdatesOpened] = useState(false);
   const setTaskBusy = (type: string, busy: boolean) => setBusyTaskTypes(previous => {
     const next = new Set(previous);
     if (busy) next.add(type);
@@ -60,7 +61,7 @@ export default function DailyMissionTasks() {
     onSettled: (_data, _error, variables) => setTaskBusy(variables.type, false),
     onError: (error: any) => {
       if (error.requiresChannelJoin) {
-        showNotification("Join our official channel, then tap Check in again.", "info");
+        showNotification("Join the update channel, then tap Verify again.", "info");
         if (error.channelUrl) {
           const telegram = window.Telegram?.WebApp;
           if (telegram?.openTelegramLink) telegram.openTelegramLink(error.channelUrl);
@@ -72,12 +73,21 @@ export default function DailyMissionTasks() {
     },
   });
   const openUpdates = () => {
+    if (updatesOpened) {
+      claimMutation.mutate({ type: "check_for_updates" });
+      return;
+    }
     const url = appConfig?.updateUrl || appConfig?.channelUrl;
     if (!url) return showNotification("Update link is not configured yet", "info");
-    if (window.Telegram?.WebApp) window.Telegram.WebApp.openTelegramLink(url);
-    else window.open(url, "_blank");
-    setTaskBusy("check_for_updates", true);
-    setTimeout(() => claimMutation.mutate({ type: "check_for_updates" }), 2000);
+    try {
+      const telegram = window.Telegram?.WebApp;
+      if (telegram?.openTelegramLink) telegram.openTelegramLink(url);
+      else if (!window.open(url, "_blank")) window.location.assign(url);
+      setUpdatesOpened(true);
+    } catch {
+      window.location.assign(url);
+      setUpdatesOpened(true);
+    }
   };
   const shareFriends = async (claimType: "share_referral" | "invite_friend") => {
     if (busyTaskTypes.has(claimType)) return;
@@ -108,7 +118,7 @@ export default function DailyMissionTasks() {
   return <div aria-label="Daily quests" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "0 0 4px" }}>
     <DailyTaskCard type="invite" color="#df7842" title="Invite 1 friend" buttonLabel={missionStatus?.inviteFriend?.completed ? "CLAIM" : "INVITE"} reward={0.02} isCompleted={!!missionStatus?.inviteFriend?.completed} isClaimed={!!missionStatus?.inviteFriend?.claimed} isBusy={busyTaskTypes.has("invite_friend")} onAction={invite} />
     <DailyTaskCard type="share" color="#8050e8" title="Share with friends" buttonLabel="Share" reward={0.001} isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={busyTaskTypes.has("share_referral")} onAction={() => void shareFriends("share_referral")} />
-    <DailyTaskCard type="updates" color="#2388ed" title="Check for updates" buttonLabel="Start" reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={busyTaskTypes.has("check_for_updates")} onAction={openUpdates} />
+    <DailyTaskCard type="updates" color="#2388ed" title="Check for updates" buttonLabel={updatesOpened ? "VERIFY" : "START"} reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={busyTaskTypes.has("check_for_updates")} onAction={openUpdates} />
   </div>;
 }
 export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean }) {

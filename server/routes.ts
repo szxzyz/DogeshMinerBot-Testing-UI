@@ -12314,6 +12314,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: 'User not authenticated' });
       }
 
+      const [user] = await db.select({ telegramId: users.telegram_id }).from(users).where(eq(users.id, userId)).limit(1);
+      const telegramId = Number(user?.telegramId);
+      const channelUrl = config.bot.updateUrl || config.telegram.channelUrl || '';
+      const linkedChannel = channelUrl.match(/^https?:\/\/t\.me\/([^/?#]+)/i)?.[1];
+      let channelId = config.telegram.channelId?.trim() || '';
+      if (linkedChannel && !linkedChannel.startsWith('+') && !linkedChannel.startsWith('joinchat')) {
+        channelId = `@${linkedChannel.replace(/^@/, '')}`;
+      }
+      const botToken = config.bot.token || process.env.TELEGRAM_BOT_TOKEN;
+      if (!Number.isFinite(telegramId) || !channelId || !botToken) {
+        return res.status(503).json({ error: 'Update channel verification is unavailable. Please try again later.' });
+      }
+      const isMember = await verifyChannelMembership(telegramId, channelId, botToken);
+      if (!isMember) {
+        return res.status(403).json({
+          error: 'Join the update channel before claiming this reward.',
+          requiresChannelJoin: true,
+          channelUrl,
+        });
+      }
+
       const today = getResetPeriodKey();
       const rewardUSD = 0.001;
 

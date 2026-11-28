@@ -12,8 +12,9 @@ export default function Mission() {
   const [createTaskOpen, setCreateTaskOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'create');
   return (
     <Layout>
-      <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white">
-        <header style={{ display: 'flex', justifyContent: 'flex-end', margin: '0 0 10px' }}>
+      <main className="max-w-md mx-auto px-3 pt-2 pb-24 text-white">
+        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: '0 0 10px' }}>
+          <h1 style={{ margin: 0, color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>TASKS</h1>
             <button
               type="button"
               aria-label="Add Task"
