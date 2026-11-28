@@ -9,7 +9,7 @@ interface GameHeaderProps {
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
   useImperativeHandle(ref, () => innerRef.current!);
 
   useEffect(() => {
@@ -59,7 +59,6 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
         boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
       }}
     >
-      {(location === "/mission" || location === "/ads") && <ResetCountdownBanner />}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 12px 9px", gap: 10, minHeight: 48, boxSizing: "border-box" }}>
         <div
           role="button"
@@ -86,6 +85,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
           </button>
         </div>
       </div>
+      <ResetCountdownBanner />
     </div>
   );
 });
