@@ -17,7 +17,7 @@ const noopButtonStyle: React.CSSProperties = { transform: 'none', cursor: 'defau
 const statCardStyle: React.CSSProperties = {
   flex: '1 1 0',
   minWidth: 0,
-  padding: '8px 7px',
+  padding: '7px',
   background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))',
 };
 
@@ -101,9 +101,9 @@ export default function Home() {
           </div>
 
           <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Today</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(todayEarned)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>actual earnings</div></div>
-            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>On review</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(onReview)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>withdrawal pending</div></div>
-            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Paid out</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(paidOut)}</div><div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>all-time payouts</div></div>
+            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Today</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(todayEarned)}</div></div>
+            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>On review</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(onReview)}</div></div>
+            <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Paid out</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(paidOut)}</div></div>
           </div>
 
           <div style={{ margin: '0 -12px -7px', padding: '9px 12px 11px', borderTop: '1px solid rgba(255,145,95,0.3)', background: 'linear-gradient(110deg, rgba(255,139,66,0.2), rgba(255,76,123,0.12) 58%, rgba(255,255,255,0.035))', boxShadow: 'inset 0 1px 10px rgba(255,117,67,0.1)' }}>
