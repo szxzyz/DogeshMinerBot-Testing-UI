@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
 import { Gift, Send, Share2, Users } from "lucide-react";
 
-function DailyTaskCard({ type, color, title, subtitle, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction }: any) {
+function DailyTaskCard({ type, color, title, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction }: any) {
   const Icon = type === "updates" ? Send : type === "share" ? Share2 : Users;
   const label = isClaimed ? "DONE" : isBusy ? "..." : type === "invite" && isCompleted ? "CLAIM" : buttonLabel;
   return <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
@@ -13,10 +13,9 @@ function DailyTaskCard({ type, color, title, subtitle, buttonLabel, reward, isCl
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
-        <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>{subtitle}</div>
         <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, color: "#f4ce48" }}>${Number(reward).toFixed(Number(reward) < 0.01 ? 3 : 2)} USD</div>
       </div>
-      <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy || (type === "invite" && isCompleted === false && buttonLabel === "CLAIM")} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 74, height: 36, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{label}</button>
+      <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy || (type === "invite" && isCompleted === false && buttonLabel === "CLAIM")} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 92, height: 38, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{label}</button>
     </div>
   </article>;
 }
@@ -29,13 +28,19 @@ function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isComple
         {subtitle && <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>{subtitle}</div>}
         {usdReward > 0 && <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 4, color: "#f4ce48", marginTop: 5 }}>+${usdReward.toFixed(4)} USD</div>}
       </div>
-      <button type="button" onClick={e => { e.stopPropagation(); isCompleted ? onClaim() : onAction(); }} disabled={isClaimed || isBusy} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 74, height: 36, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : isCompleted ? "CLAIM" : buttonLabel}</button>
+      <button type="button" onClick={e => { e.stopPropagation(); isCompleted ? onClaim() : onAction(); }} disabled={isClaimed || isBusy} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 92, height: 38, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : isCompleted ? "CLAIM" : buttonLabel}</button>
     </div>
   </article>;
 }
 export default function DailyMissionTasks() {
   const queryClient = useQueryClient();
-  const [sharing, setSharing] = useState(false);
+  const [busyTaskTypes, setBusyTaskTypes] = useState<Set<string>>(() => new Set());
+  const setTaskBusy = (type: string, busy: boolean) => setBusyTaskTypes(previous => {
+    const next = new Set(previous);
+    if (busy) next.add(type);
+    else next.delete(type);
+    return next;
+  });
   const { data: appConfig } = useQuery<any>({ queryKey: ["/api/config/app"], staleTime: 300000, retry: false });
   const { data: missionStatus } = useQuery<any>({ queryKey: ["/api/missions/status"], retry: false, refetchInterval: 30000 });
   const claimMutation = useMutation({
@@ -51,6 +56,8 @@ export default function DailyMissionTasks() {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
     },
+    onMutate: ({ type }) => setTaskBusy(type, true),
+    onSettled: (_data, _error, variables) => setTaskBusy(variables.type, false),
     onError: (error: any) => {
       if (error.requiresChannelJoin) {
         showNotification("Join our official channel, then tap Check in again.", "info");
@@ -69,27 +76,28 @@ export default function DailyMissionTasks() {
     if (!url) return showNotification("Update link is not configured yet", "info");
     if (window.Telegram?.WebApp) window.Telegram.WebApp.openTelegramLink(url);
     else window.open(url, "_blank");
+    setTaskBusy("check_for_updates", true);
     setTimeout(() => claimMutation.mutate({ type: "check_for_updates" }), 2000);
   };
   const shareFriends = async (claimType: "share_referral" | "invite_friend") => {
-    if (sharing || claimMutation.isPending) return;
-    setSharing(true);
+    if (busyTaskTypes.has(claimType)) return;
+    setTaskBusy(claimType, true);
     try {
       const response = await fetch("/api/share/prepare-message", { method: "POST", credentials: "include" });
       const data = await response.json();
-      const finishClaim = () => claimMutation.mutate({ type: claimType }, { onSettled: () => setSharing(false) });
-      const finishInvite = () => setSharing(false);
+      const finishClaim = () => claimMutation.mutate({ type: claimType });
+      const finishInvite = () => setTaskBusy(claimType, false);
       if (data.success && window.Telegram?.WebApp?.shareMessage) {
-        window.Telegram.WebApp.shareMessage(data.messageId, (sent: boolean) => sent ? (claimType === "invite_friend" ? finishInvite() : finishClaim()) : setSharing(false));
+        window.Telegram.WebApp.shareMessage(data.messageId, (sent: boolean) => sent ? (claimType === "invite_friend" ? finishInvite() : finishClaim()) : setTaskBusy(claimType, false));
       } else {
         const link = data.fallbackUrl || `https://t.me/share/url?url=${encodeURIComponent(data.referralLink || "")}`;
         if (window.Telegram?.WebApp) window.Telegram.WebApp.openTelegramLink(link);
         else window.open(link, "_blank");
         if (claimType === "share_referral") setTimeout(finishClaim, 3000);
-        else setSharing(false);
+        else setTaskBusy(claimType, false);
       }
     } catch {
-      setSharing(false);
+      setTaskBusy(claimType, false);
       showNotification("Unable to prepare sharing", "error");
     }
   };
@@ -97,10 +105,10 @@ export default function DailyMissionTasks() {
     if (missionStatus?.inviteFriend?.completed) claimMutation.mutate({ type: "invite_friend" });
     else void shareFriends("invite_friend");
   };
-  return <div aria-label="Daily quests" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "8px 0 4px" }}>
-    <DailyTaskCard type="invite" color="#df7842" title="Invite 1 friend" subtitle="Invite a friend today; they must become active before you can claim" buttonLabel={missionStatus?.inviteFriend?.completed ? "CLAIM" : "INVITE"} reward={0.02} isCompleted={!!missionStatus?.inviteFriend?.completed} isClaimed={!!missionStatus?.inviteFriend?.claimed} isBusy={sharing || claimMutation.isPending} onAction={invite} />
-    <DailyTaskCard type="share" color="#8050e8" title="Share with friends" subtitle="Share your invitation with friends" buttonLabel="Share" reward={0.001} isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={sharing || claimMutation.isPending} onAction={() => void shareFriends("share_referral")} />
-    <DailyTaskCard type="updates" color="#2388ed" title="Check for updates" subtitle="Open our channel for the latest news and promo codes" buttonLabel="Start" reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={claimMutation.isPending} onAction={openUpdates} />
+  return <div aria-label="Daily quests" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "0 0 4px" }}>
+    <DailyTaskCard type="invite" color="#df7842" title="Invite 1 friend" buttonLabel={missionStatus?.inviteFriend?.completed ? "CLAIM" : "INVITE"} reward={0.02} isCompleted={!!missionStatus?.inviteFriend?.completed} isClaimed={!!missionStatus?.inviteFriend?.claimed} isBusy={busyTaskTypes.has("invite_friend")} onAction={invite} />
+    <DailyTaskCard type="share" color="#8050e8" title="Share with friends" buttonLabel="Share" reward={0.001} isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={busyTaskTypes.has("share_referral")} onAction={() => void shareFriends("share_referral")} />
+    <DailyTaskCard type="updates" color="#2388ed" title="Check for updates" buttonLabel="Start" reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={busyTaskTypes.has("check_for_updates")} onAction={openUpdates} />
   </div>;
 }
 export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean }) {

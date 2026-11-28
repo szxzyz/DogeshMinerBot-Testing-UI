@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
 import { apiRequest } from "@/lib/queryClient";
+import { Gift } from "lucide-react";
 
 const DAILY_BONUS_USD = 0.005;
 
@@ -42,7 +43,7 @@ export default function DailyCheckinCard() {
   const isPending = claimMutation.isPending;
 
   return (
-    <section aria-label="Daily Bonus" style={{ marginBottom: 10 }}>
+    <section aria-label="Daily Bonus" style={{ marginBottom: 12 }}>
       <button
         type="button"
         onClick={() => claimMutation.mutate()}
@@ -57,7 +58,7 @@ export default function DailyCheckinCard() {
           cursor: !status || claimed || isPending ? "not-allowed" : "pointer",
         }}
       >
-        <img src="/assets/gift.svg" alt="" aria-hidden="true" style={{ width: 42, height: 42, objectFit: "contain", flexShrink: 0, filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.2))" }} />
+        <span aria-hidden="true" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #f59e0b, #ea580c)", boxShadow: "0 4px 10px rgba(0,0,0,0.2)" }}><Gift size={23} strokeWidth={2.2} color="#fff" /></span>
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</span>
           <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48" }}>
@@ -67,7 +68,7 @@ export default function DailyCheckinCard() {
         <span className="angular-cut-control" style={{
           background: claimed || isPending ? "rgba(255,255,255,0.08)" : "#f4d044",
           color: claimed || isPending ? "rgba(255,255,255,0.55)" : "#17171a",
-          border: "none", width: 72, height: 34, borderRadius: 12, padding: 0, fontSize: 12, fontWeight: 950,
+          border: "none", minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
           flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed || isPending ? "none" : "0 5px 15px rgba(244,208,68,0.16)",
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>{claimed ? "Claimed" : isPending ? "Claiming" : "Claim"}</span>

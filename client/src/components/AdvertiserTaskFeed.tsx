@@ -107,7 +107,7 @@ function TaskCard({
           disabled={limitReached || directPending}
           className="angular-cut-control"
           style={{
-            height: 36, boxSizing: "border-box", padding: "0 10px", borderRadius: 20, minWidth: 74,
+            height: 38, boxSizing: "border-box", padding: "0 10px", borderRadius: 20, minWidth: 92,
             fontSize: 12, fontWeight: 850, border: "none", cursor: limitReached || directPending ? "default" : "pointer",
             letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
             background: limitReached || directPending ? "rgba(255,255,255,0.12)" : "#f4f3f8",
