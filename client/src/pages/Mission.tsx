@@ -3,13 +3,13 @@ import { Plus } from 'lucide-react';
 import Layout from '@/components/Layout';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import { StarterTasksSection } from '@/components/DailyMissionTasks';
+import DailyMissionTasks from '@/components/DailyMissionTasks';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import CreatePanel from '@/components/CreatePanel';
 
 export default function Mission() {
   const [createTaskOpen, setCreateTaskOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'create');
-
   return (
     <Layout>
       <main className="max-w-md mx-auto px-4 pt-2 pb-24 text-white">
@@ -28,17 +28,24 @@ export default function Mission() {
           </div>
         </header>
 
-        <DailyCheckinCard />
-        <div style={{ marginBottom: 10 }}>
+        <div style={{ marginBottom: 12 }}>
           <PromoCodeInput />
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <AdvertiserTaskFeed kind="social" title="Channel Tasks" hideTitle hideEmptyState />
-          <AdvertiserTaskFeed kind="game" title="Bot Tasks" hideTitle hideEmptyState />
-          <AdvertiserTaskFeed kind="partner" title="Surfing Tasks" hideTitle hideEmptyState />
+        <section aria-labelledby="daily-quests-title" style={{ marginBottom: 16 }}>
+          <h2 id="daily-quests-title" style={{ margin: '0 0 8px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Daily Quests</h2>
+          <DailyCheckinCard />
+          <DailyMissionTasks />
           <StarterTasksSection hideTitle />
-        </div>
+        </section>
+
+        <section aria-labelledby="community-tasks-title" style={{ marginBottom: 12 }}>
+          <h2 id="community-tasks-title" style={{ margin: '0 0 10px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Community Tasks</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <AdvertiserTaskFeed kind="game" title="Bot Tasks" hideTitle hideEmptyState />
+            <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle hideEmptyState />
+          </div>
+        </section>
 
         <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
       </main>

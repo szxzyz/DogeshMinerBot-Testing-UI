@@ -11896,6 +11896,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const today = getResetPeriodKey();
 
       // Get mission completion status
+      const periodStart = getPeriodStart();
+      const periodEnd = getNextResetTime();
       const missions = await db.query.dailyMissions.findMany({
         where: and(
           eq(dailyMissions.userId, userId),
@@ -11914,6 +11916,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const ads30Mission = missions.find(m => m.missionType === 'ads_30');
       const ads50Mission = missions.find(m => m.missionType === 'ads_50');
       const referralBioMission = missions.find(m => m.missionType === 'referral_bio');
+      const inviteFriendMission = missions.find(m => m.missionType === 'invite_friend');
+      const [activeTodayReferral] = await db
+        .select({ id: referrals.id })
+        .from(referrals)
+        .innerJoin(users, eq(users.id, referrals.refereeId))
+        .where(and(
+          eq(referrals.referrerId, userId),
+          inArray(referrals.status, ['completed', 'active']),
+          eq(users.banned, false),
+          gte(referrals.createdAt, periodStart),
+          lt(referrals.createdAt, periodEnd),
+        ))
+        .limit(1);
 
       // first_active_referral is permanent (not daily) — check all-time
       const firstActiveReferralMission = await db.query.dailyMissions.findFirst({
@@ -11955,6 +11970,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           completed: shareReferralMission?.completed || false,
           claimed: !!shareReferralMission?.claimedAt,
           reward: 200,
+        },
+        inviteFriend: {
+          completed: !!activeTodayReferral,
+          claimed: !!inviteFriendMission?.claimedAt,
+          rewardUSD: 0.02,
         },
         checkAnnouncement: {
           completed: checkAnnouncementMission?.completed || false,
@@ -12295,7 +12315,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const today = getResetPeriodKey();
-      const rewardUSD = await getUsdAdminReward('check_announcement_reward_usd', 'check_announcement_reward', 0.002);
+      const rewardUSD = 0.001;
 
       // Check if already claimed
       const existingMission = await db.query.dailyMissions.findFirst({
@@ -12348,7 +12368,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userId) return res.status(401).json({ error: 'User not authenticated' });
 
       const today = getResetPeriodKey();
-      const rewardUSD = await getUsdAdminReward('share_referral_reward_usd', 'share_referral_reward', 0.002);
+      const rewardUSD = 0.001;
 
       // Check if already claimed
       const existingMission = await db.query.dailyMissions.findFirst({
@@ -12385,6 +12405,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('❌ Error claiming share referral reward:', error);
       res.status(500).json({ error: 'Failed to claim reward' });
+    }
+  });
+
+  // POST /api/missions/invite-friend/claim - daily reward for a newly invited active friend
+  app.post('/api/missions/invite-friend/claim', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user?.user?.id;
+      if (!userId) return res.status(401).json({ error: 'User not authenticated' });
+      const today = getResetPeriodKey();
+      const periodStart = getPeriodStart();
+      const periodEnd = getNextResetTime();
+      const reward = 0.02;
+      const result = await db.transaction(async (tx) => {
+        const [activeTodayReferral] = await tx
+          .select({ id: referrals.id })
+          .from(referrals)
+          .innerJoin(users, eq(users.id, referrals.refereeId))
+          .where(and(
+            eq(referrals.referrerId, userId),
+            inArray(referrals.status, ['completed', 'active']),
+            eq(users.banned, false),
+            gte(referrals.createdAt, periodStart),
+            lt(referrals.createdAt, periodEnd),
+          ))
+          .limit(1);
+        if (!activeTodayReferral) return { eligible: false, already: false };
+        const [claimed] = await tx.insert(dailyMissions).values({
+          userId,
+          missionType: 'invite_friend',
+          completed: true,
+          claimedAt: new Date(),
+          resetDate: today,
+        }).onConflictDoNothing().returning({ id: dailyMissions.id });
+        if (!claimed) return { eligible: true, already: true };
+        await tx.update(users).set({
+          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${reward}`,
+          totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${reward}`,
+          totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${reward}`,
+          updatedAt: new Date(),
+        }).where(eq(users.id, userId));
+        const description = 'Daily Quest: Invite 1 friend';
+        await tx.insert(earnings).values({ userId, amount: reward.toFixed(8), source: 'mission_invite_friend', description, currency: 'USD' });
+        await tx.insert(transactions).values({ userId, amount: reward.toFixed(8), type: 'addition', source: 'mission_invite_friend', description });
+        return { eligible: true, already: false };
+      });
+      if (result.already) return res.status(400).json({ error: 'Already claimed today' });
+      if (!result.eligible) return res.status(400).json({ error: 'Invite a friend today and wait until they become active before claiming.' });
+      return res.json({ success: true, reward, rewardUSD: reward, currency: 'USD', message: `You earned $${reward.toFixed(4)} USD!` });
+    } catch (error) {
+      console.error('Invite-friend daily quest claim error:', error);
+      return res.status(500).json({ error: 'Failed to claim invite reward' });
     }
   });
 

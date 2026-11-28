@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
-import { Gift, Send, Share2 } from "lucide-react";
+import { Gift, Send, Share2, Users } from "lucide-react";
 
-function DailyTaskCard({ type, color, title, subtitle, buttonLabel, isClaimed, isBusy = false, onAction }: any) {
-  const Icon = type === "updates" ? Send : Share2;
+function DailyTaskCard({ type, color, title, subtitle, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction }: any) {
+  const Icon = type === "updates" ? Send : type === "share" ? Share2 : Users;
+  const label = isClaimed ? "DONE" : isBusy ? "..." : type === "invite" && isCompleted ? "CLAIM" : buttonLabel;
   return <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <div className="angular-cut-control" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: color, color: "#fff", boxShadow: `0 5px 12px ${color}38` }}>
@@ -13,15 +14,12 @@ function DailyTaskCard({ type, color, title, subtitle, buttonLabel, isClaimed, i
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
         <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>{subtitle}</div>
-        <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, color: "#f4ce48" }}>
-          +$0.0020 USD
-        </div>
+        <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, color: "#f4ce48" }}>${Number(reward).toFixed(Number(reward) < 0.01 ? 3 : 2)} USD</div>
       </div>
-      <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy} className="angular-cut-control" style={{ background: isClaimed ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 74, height: 36, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : buttonLabel}</button>
+      <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy || (type === "invite" && isCompleted === false && buttonLabel === "CLAIM")} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "#f4f3f8", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#18181d", border: "none", minWidth: 74, height: 36, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{label}</button>
     </div>
   </article>;
 }
-
 function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isCompleted, isClaimed, isBusy = false, onAction, onClaim }: any) {
   return <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "none", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -35,26 +33,21 @@ function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isComple
     </div>
   </article>;
 }
-
 export default function DailyMissionTasks() {
   const queryClient = useQueryClient();
   const [sharing, setSharing] = useState(false);
   const { data: appConfig } = useQuery<any>({ queryKey: ["/api/config/app"], staleTime: 300000, retry: false });
-  const { data: user } = useQuery<any>({ queryKey: ["/api/auth/user"], retry: false });
-  const { data: missionStatus } = useQuery<any>({ queryKey: ["/api/missions/status"], retry: false });
+  const { data: missionStatus } = useQuery<any>({ queryKey: ["/api/missions/status"], retry: false, refetchInterval: 30000 });
   const claimMutation = useMutation({
     mutationFn: async ({ type, goalType }: { type: string; goalType?: string }) => {
-      const endpoint = type === "ads_goal" ? "/api/missions/ads-goal/claim" : `/api/missions/${type.replace(/_/g, "-")}/claim`;
-      const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ goalType }), credentials: "include" });
+      const response = await fetch(`/api/missions/${type.replace(/_/g, "-")}/claim`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ goalType }), credentials: "include" });
       const data = await response.json();
       if (!response.ok) throw Object.assign(new Error(data.error || "Failed to claim"), { requiresChannelJoin: data.requiresChannelJoin, channelUrl: data.channelUrl });
       return data;
     },
     onSuccess: data => {
-      const rewardUsd = Number(data?.rewardUSD ?? data?.usdReward ?? (data?.currency === "USD" ? data?.reward ?? data?.amount : NaN));
-      const legacyReward = Number(data?.rewardGold ?? data?.rewardGems ?? 0);
-      const reward = Number.isFinite(rewardUsd) ? rewardUsd : legacyReward > 0 ? legacyReward / 100_000 : undefined;
-      showNotification(data?.message || "Task claimed", "success", reward && reward > 0 ? reward : undefined);
+      const reward = Number(data?.rewardUSD ?? data?.usdReward ?? data?.reward ?? data?.amount);
+      showNotification(data?.message || "Task claimed", "success", reward > 0 ? reward : undefined);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
     },
@@ -71,7 +64,6 @@ export default function DailyMissionTasks() {
       showNotification(error.message, "error");
     },
   });
-  const referralLink = user?.referralCode && appConfig?.botUsername ? `https://t.me/${String(appConfig.botUsername).replace(/^@/, "")}/MyWAdz?startapp=${encodeURIComponent(user.referralCode)}` : "";
   const openUpdates = () => {
     const url = appConfig?.updateUrl || appConfig?.channelUrl;
     if (!url) return showNotification("Update link is not configured yet", "info");
@@ -79,33 +71,38 @@ export default function DailyMissionTasks() {
     else window.open(url, "_blank");
     setTimeout(() => claimMutation.mutate({ type: "check_for_updates" }), 2000);
   };
-  const shareFriends = async () => {
+  const shareFriends = async (claimType: "share_referral" | "invite_friend") => {
     if (sharing || claimMutation.isPending) return;
     setSharing(true);
-    const finishClaim = () => claimMutation.mutate({ type: "share_referral" }, { onSettled: () => setSharing(false) });
     try {
       const response = await fetch("/api/share/prepare-message", { method: "POST", credentials: "include" });
       const data = await response.json();
+      const finishClaim = () => claimMutation.mutate({ type: claimType }, { onSettled: () => setSharing(false) });
+      const finishInvite = () => setSharing(false);
       if (data.success && window.Telegram?.WebApp?.shareMessage) {
-        window.Telegram.WebApp.shareMessage(data.messageId, (sent: boolean) => sent ? finishClaim() : setSharing(false));
+        window.Telegram.WebApp.shareMessage(data.messageId, (sent: boolean) => sent ? (claimType === "invite_friend" ? finishInvite() : finishClaim()) : setSharing(false));
       } else {
-        const link = data.fallbackUrl || `https://t.me/share/url?url=${encodeURIComponent(data.referralLink)}`;
+        const link = data.fallbackUrl || `https://t.me/share/url?url=${encodeURIComponent(data.referralLink || "")}`;
         if (window.Telegram?.WebApp) window.Telegram.WebApp.openTelegramLink(link);
         else window.open(link, "_blank");
-        setTimeout(finishClaim, 3000);
+        if (claimType === "share_referral") setTimeout(finishClaim, 3000);
+        else setSharing(false);
       }
     } catch {
       setSharing(false);
       showNotification("Unable to prepare sharing", "error");
     }
   };
-
-  return <div aria-label="Daily tasks" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "8px 0 4px" }}>
-    <DailyTaskCard type="updates" color="#2388ed" title="Check for updates" subtitle="Open our channel: news and fresh promo codes are posted there" buttonLabel="Start" isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={claimMutation.isPending} onAction={openUpdates} />
-    <DailyTaskCard type="share" color="#8050e8" title="Share with friends" subtitle="Send your invitation to a friend or a chat" buttonLabel="Start" isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={sharing || claimMutation.isPending} onAction={shareFriends} />
+  const invite = () => {
+    if (missionStatus?.inviteFriend?.completed) claimMutation.mutate({ type: "invite_friend" });
+    else void shareFriends("invite_friend");
+  };
+  return <div aria-label="Daily quests" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "8px 0 4px" }}>
+    <DailyTaskCard type="invite" color="#df7842" title="Invite 1 friend" subtitle="Invite a friend today; they must become active before you can claim" buttonLabel={missionStatus?.inviteFriend?.completed ? "CLAIM" : "INVITE"} reward={0.02} isCompleted={!!missionStatus?.inviteFriend?.completed} isClaimed={!!missionStatus?.inviteFriend?.claimed} isBusy={sharing || claimMutation.isPending} onAction={invite} />
+    <DailyTaskCard type="share" color="#8050e8" title="Share with friends" subtitle="Share your invitation with friends" buttonLabel="Share" reward={0.001} isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={sharing || claimMutation.isPending} onAction={() => void shareFriends("share_referral")} />
+    <DailyTaskCard type="updates" color="#2388ed" title="Check for updates" subtitle="Open our channel for the latest news and promo codes" buttonLabel="Start" reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={claimMutation.isPending} onAction={openUpdates} />
   </div>;
 }
-
 export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean }) {
   const queryClient = useQueryClient();
   const { data } = useQuery<any>({ queryKey: ["/api/starter-tasks"], retry: false });
