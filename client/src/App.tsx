@@ -25,6 +25,7 @@ import LivePayouts from "@/pages/LivePayouts";
 // Lazy-load heavy/rare pages only
 const Admin = lazy(() => import("@/pages/Admin"));
 const CountryControls = lazy(() => import("@/pages/CountryControls"));
+const Leaderboard = lazy(() => import("@/pages/Leaderboard"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 function Router() {
@@ -36,6 +37,7 @@ function Router() {
         <Route path="/mission" component={LegacyTaskRedirect} />
         <Route path="/adzbux" component={AdzBux} />
         <Route path="/statistics" component={LivePayouts} />
+        <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/ads" component={LegacyTaskRedirect} />
         <Route path="/game" component={LegacyTaskRedirect} />
         <Route path="/admin" component={Admin} />

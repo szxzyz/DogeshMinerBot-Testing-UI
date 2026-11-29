@@ -5,6 +5,7 @@ import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import PromoCodeInput from '@/components/PromoCodeInput';
+import GiveawaysSection from '@/components/GiveawaysSection';
 import { Lock, Star } from 'lucide-react';
 import Layout from '@/components/Layout';
 
@@ -34,6 +35,8 @@ export default function Home() {
           <DailyMissionTasks />
           <StarterTasksSection hideTitle />
         </section>
+
+        <GiveawaysSection />
 
         <section aria-labelledby="game-tasks-title" style={{ marginBottom: 12 }}>
           <h2 id="game-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Game tasks</h2>

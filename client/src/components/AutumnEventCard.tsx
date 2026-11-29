@@ -1,17 +1,19 @@
 import { Snowflake } from 'lucide-react';
 
-function SantaIcon() {
+function SnowmanIcon() {
   return (
-    <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-      <path d="M8.5 17.2 12 8.7c.7-1.7 2.4-2.8 4.2-2.8h7.7c1.3 0 2.3 1 2.3 2.3v1.3c0 1.6 1.1 3 2.6 3.6l4.5 1.7c1.3.5 2 1.8 1.6 3.1l-.1.3H8.5Z" fill="#E84B58" />
-      <circle cx="29.1" cy="7.6" r="3.5" fill="#FFF" />
-      <path d="M7 18.2c0-1.2 1-2.2 2.2-2.2h21.6c1.2 0 2.2 1 2.2 2.2v1.2c0 1.2-1 2.2-2.2 2.2H9.2C8 21.6 7 20.6 7 19.4v-1.2Z" fill="#FFF" />
-      <path d="M10.1 23.1c1.8-2.1 4.5-3.4 7.5-3.4h4.8c3 0 5.7 1.3 7.5 3.4l2.2 6.1c.9 2.5-.9 5.1-3.5 5.1H11.4c-2.6 0-4.4-2.6-3.5-5.1l2.2-6.1Z" fill="#FFF" />
-      <path d="M13.2 24.3c1.2-1.1 2.6-1.7 4.2-1.7m5.2 0c1.6 0 3 .6 4.2 1.7" stroke="#C9EFFF" strokeWidth="1.7" strokeLinecap="round" />
-      <circle cx="16.3" cy="27.5" r="1.1" fill="#283B58" />
-      <circle cx="23.7" cy="27.5" r="1.1" fill="#283B58" />
-      <path d="M18.2 29.7c1.1-.9 2.5-.9 3.6 0-.4 1.1-1.1 1.6-1.8 1.6s-1.4-.5-1.8-1.6Z" fill="#F28C8C" />
-      <path d="M9 31.5c1.6 1.2 3.5 1.8 5.5 1.8m11 0c2 0 3.9-.6 5.5-1.8" stroke="#DCEFFA" strokeWidth="2.5" strokeLinecap="round" />
+    <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M16 15.5h16l-1.6-6.1H17.6L16 15.5Z" fill="#738EA3" />
+      <path d="M14.5 16h19" stroke="#C6D7E3" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="24" cy="23" r="8.2" fill="#C5D6E2" />
+      <circle cx="24" cy="37" r="10.2" fill="#AFC4D3" />
+      <path d="m24 23 6.2 1.8-6.2 1.7v-3.5Z" fill="#C78355" />
+      <circle cx="21.2" cy="21.5" r=".85" fill="#34495A" />
+      <circle cx="26.8" cy="21.5" r=".85" fill="#34495A" />
+      <path d="M19.5 29.7c2.8 1.7 6.2 1.7 9 0" stroke="#7595AA" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="21" cy="34.5" r="1.05" fill="#6C879A" />
+      <circle cx="21" cy="39" r="1.05" fill="#6C879A" />
+      <path d="M10.8 32.5 7 30.2m30.2 2.3 3.8-2.3" stroke="#859FB1" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -22,22 +24,20 @@ export default function AutumnEventCard() {
       <div
         className="angular-page-card"
         style={{
-          display: 'flex', alignItems: 'center', gap: 9, width: '100%', minHeight: 68,
-          boxSizing: 'border-box', padding: '8px 10px', border: '1px solid rgba(190,235,255,0.72)', borderRadius: 18,
-          background: 'linear-gradient(120deg, #dff5ff 0%, #b9e8fb 52%, #eafaff 100%)',
-          boxShadow: '0 8px 22px rgba(81,177,221,0.2), inset 0 1px 0 rgba(255,255,255,0.9)',
-          color: '#163b57',
+          position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9,
+          width: '100%', minHeight: 76, boxSizing: 'border-box', overflow: 'hidden', padding: '10px 14px',
+          border: '1px solid rgba(142,177,201,0.22)', borderRadius: 18,
+          background: 'linear-gradient(135deg, #263746 0%, #304758 50%, #263845 100%)',
+          boxShadow: '0 7px 18px rgba(4,12,20,0.3), inset 0 1px 0 rgba(220,237,248,0.07)',
+          color: '#e2edf4',
         }}
       >
-        <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 15, background: 'linear-gradient(145deg, #69c8f1, #a8e8ff)', boxShadow: '0 4px 10px rgba(60,153,196,0.2)' }}>
-          <Snowflake size={24} strokeWidth={2.2} color="#fff" />
-        </span>
-        <span style={{ flex: 1, minWidth: 0, color: '#163b57', fontSize: 15, lineHeight: 1.15, fontWeight: 950, letterSpacing: '-0.025em' }}>
+        <Snowflake aria-hidden="true" size={17} strokeWidth={1.8} color="#9db7c9" style={{ flexShrink: 0, opacity: 0.76 }} />
+        <SnowmanIcon />
+        <span style={{ color: '#e4eef5', fontSize: 18, lineHeight: 1.15, fontWeight: 900, letterSpacing: '-0.025em', textAlign: 'center' }}>
           Santa's Treasure Hunt
         </span>
-        <span aria-hidden="true" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 14, background: 'rgba(255,255,255,0.62)' }}>
-          <SantaIcon />
-        </span>
+        <Snowflake aria-hidden="true" size={17} strokeWidth={1.8} color="#9db7c9" style={{ flexShrink: 0, opacity: 0.76 }} />
       </div>
     </section>
   );
