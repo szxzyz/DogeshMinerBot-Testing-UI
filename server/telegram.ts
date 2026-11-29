@@ -76,6 +76,17 @@ export function getWebappUrl(): string {
   );
 }
 
+// Accept the common env formats `https://t.me/name`, `t.me/name`, and
+// `@name`; Telegram URL buttons require a fully qualified URL.
+function normalizeTelegramLink(value: unknown): string {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (/^(?:www\.)?t\.me\//i.test(raw)) return `https://${raw.replace(/^www\./i, '')}`;
+  if (/^@[A-Za-z0-9_]{5,}$/i.test(raw)) return `https://t.me/${raw.slice(1)}`;
+  return '';
+}
+
 export async function getBotUsername(): Promise<string> {
   if (cachedBotUsername) return cachedBotUsername;
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -1345,20 +1356,22 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
   ];
 
   const botUsername = await getBotUsername();
-  const configuredAppUrl = config.bot.appUrl || process.env.WEBAPP_URL || process.env.RENDER_EXTERNAL_URL || '';
-  const botAppUrl = botUsername
-    ? `https://t.me/${botUsername}/MyWAdz`
-    : configuredAppUrl;
+  const normalizedBotUsername = botUsername.replace(/^@/, '').trim();
+  // The welcome button is intentionally a Telegram Mini App deep link, not
+  // the hosted website URL. If the username is unavailable, omit the button
+  // rather than silently sending users to an external fallback.
+  const botAppUrl = normalizedBotUsername
+    ? `https://t.me/${normalizedBotUsername}/MyWAdz`
+    : '';
   const appUrl = referralCode && botAppUrl
     ? `${botAppUrl}${botAppUrl.includes('?') ? '&' : '?'}startapp=${encodeURIComponent(referralCode)}`
     : botAppUrl;
   const buttonRows: any[][] = [];
 
-  const safeUrl = (url: string) => /^https?:\/\//i.test(url) ? url : '';
-  const newsUrl = safeUrl(config.bot.updateUrl);
-  const chatUrl = safeUrl(config.bot.discussUrl);
-  const payoutsUrl = safeUrl(config.telegram.payoutChannelUrl);
-  const supportUrl = safeUrl(config.support.link);
+  const newsUrl = normalizeTelegramLink(config.bot.updateUrl);
+  const chatUrl = normalizeTelegramLink(config.bot.discussUrl);
+  const payoutsUrl = normalizeTelegramLink(config.telegram.payoutChannelUrl);
+  const supportUrl = normalizeTelegramLink(config.support.link);
 
   if (/^https?:\/\//i.test(appUrl)) {
     buttonRows.push([{ text: 'Open AdzBux', url: appUrl }]);
@@ -3687,30 +3700,21 @@ Share your unique referral link and earn GEM when your friends join:
         }
       }
 
-      // First-time vs returning user logic
-      // upsertTelegramUser returns raw SQL rows (snake_case), so check both variants
-      const welcomeAlreadySent =
-        (dbUser as any).welcomeMessageSent === true ||
-        (dbUser as any).welcome_message_sent === true;
-
-      if (!welcomeAlreadySent) {
-        // First-time user: send the full welcome message and mark as sent
-        const welcomeSent = await sendWelcomeMessage(chatId, referralCode || undefined, user.first_name || user.username || 'there');
-        try {
-          // Telegram rejection must remain retryable on the next /start.
-          if (welcomeSent) {
-            await db.execute(sql`
-              UPDATE users SET welcome_message_sent = true, updated_at = NOW()
-              WHERE id = ${dbUser.id}
-            `);
-            console.log(`✅ Marked welcome_message_sent=true for user ${dbUser.id}`);
-          }
-        } catch (markErr) {
-          console.warn('⚠️ Could not mark welcome sent (non-critical):', markErr);
+      // Always refresh the full welcome message on an explicit /start. This
+      // ensures returning users receive the current inline keyboard instead of
+      // being left with an older message missing configured links.
+      const welcomeSent = await sendWelcomeMessage(chatId, referralCode || undefined, user.first_name || user.username || 'there');
+      try {
+        // Telegram rejection must remain retryable on the next /start.
+        if (welcomeSent) {
+          await db.execute(sql`
+            UPDATE users SET welcome_message_sent = true, updated_at = NOW()
+            WHERE id = ${dbUser.id}
+          `);
+          console.log(`✅ Refreshed welcome_message_sent=true for user ${dbUser.id}`);
         }
-      } else {
-        // Returning user: send compact dashboard message with live balance
-        await sendReturningUserMessage(chatId, referralCode || undefined);
+      } catch (markErr) {
+        console.warn('⚠️ Could not mark welcome sent (non-critical):', markErr);
       }
 
       return true;

@@ -18,7 +18,7 @@ export const config = {
     devChannelUrl: process.env.TELEGRAM_DEV_CHANNEL_URL || '',
     devChannelName: process.env.TELEGRAM_DEV_CHANNEL_NAME || '',
     payoutChannelId: process.env.TELEGRAM_PAYOUT_CHANNEL_ID || '',
-    payoutChannelUrl: process.env.TELEGRAM_PAYOUT_CHANNEL_LINK || process.env.TELEGRAM_PAYOUT_CHANNEL_URL || '',
+    payoutChannelUrl: process.env.TELEGRAM_PAYOUT_CHANNEL_LINK || process.env.TELEGRAM_PAYOUT_CHANNEL_URL || process.env.PAYOUT_CHANNEL_LINK || process.env.PAYOUTS_URL || process.env.PROOF_OF_PAYMENT_URL || '',
     payoutChannelName: process.env.TELEGRAM_PAYOUT_CHANNEL_NAME || '',
   },
   
@@ -33,8 +33,8 @@ export const config = {
     botUrl: process.env.TELEGRAM_BOT_URL || '',
     appUrl: process.env.TELEGRAM_APP_URL || '',
     webAppName: process.env.TELEGRAM_WEBAPP_NAME || '',
-    updateUrl: process.env.TELEGRAM_UPDATE_URL || process.env.TELEGRAM_CHANNEL_LINK || '',
-    discussUrl: process.env.TELEGRAM_DISCUSS_URL || process.env.TELEGRAM_GROUP_LINK || '',
+    updateUrl: process.env.TELEGRAM_UPDATE_URL || process.env.TELEGRAM_CHANNEL_LINK || process.env.TELEGRAM_CHANNEL_URL || process.env.NEWS_CHANNEL_LINK || process.env.NEWS_CHANNEL_URL || '',
+    discussUrl: process.env.TELEGRAM_DISCUSS_URL || process.env.TELEGRAM_GROUP_LINK || process.env.TELEGRAM_GROUP_URL || process.env.CHAT_LINK || process.env.CHAT_URL || '',
   },
 
 
@@ -43,7 +43,7 @@ export const config = {
   // Support bot link used by app buttons and banned/rejected users (env: SUPPORT_BOT_LINK)
   // e.g. https://t.me/YourSupportBot
   support: {
-    link: process.env.SUPPORT_BOT_LINK || '',
+    link: process.env.SUPPORT_BOT_LINK || process.env.SUPPORT_LINK || process.env.SUPPORT_URL || '',
   },
 
   // Public receipt/proof destination (env: PROOF_OF_PAYMENT_URL)
