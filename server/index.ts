@@ -322,7 +322,12 @@ app.use((req, res, next) => {
         const { setupTelegramWebhook, getWebhookInfo } = await import('./telegram');
 
         const replitDomains = process.env.REPLIT_DOMAINS?.split(',')[0]?.trim();
+        const configuredAppDomain = process.env.TELEGRAM_APP_URL
+          ?.replace(/^https?:\/\//i, '')
+          .split('/')[0]
+          .trim();
         const domain = process.env.RENDER_EXTERNAL_URL?.replace(/^https?:\/\//, '') ||
+                      configuredAppDomain ||
                       replitDomains ||
                       process.env.REPLIT_DOMAIN ||
                       process.env.REPLIT_DEV_DOMAIN ||
@@ -346,12 +351,20 @@ app.use((req, res, next) => {
           }
 
           // Health check every 5 minutes
+          let webhookRepairInProgress = false;
           setInterval(async () => {
+            if (webhookRepairInProgress) return;
             try {
               const webhookInfo = await getWebhookInfo();
-              if (webhookInfo.error || !webhookInfo.url) {
+              const currentUrl = String(webhookInfo?.url || '').replace(/\/$/, '');
+              const expectedUrl = webhookUrl.replace(/\/$/, '');
+              const hasRecentTelegramError = Boolean(webhookInfo?.last_error_date &&
+                Date.now() / 1000 - Number(webhookInfo.last_error_date) < 10 * 60);
+              if (webhookInfo.error || currentUrl !== expectedUrl || hasRecentTelegramError) {
                 log('⚠️ Webhook connection lost, reconnecting...');
-                await setupTelegramWebhook(webhookUrl);
+                webhookRepairInProgress = true;
+                try { await setupTelegramWebhook(webhookUrl); }
+                finally { webhookRepairInProgress = false; }
               }
             } catch {
               // Non-fatal

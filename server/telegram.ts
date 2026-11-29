@@ -1330,41 +1330,20 @@ function buildCustomEmojiMessage(parts: Array<{ text: string; emojiId?: string }
 }
 
 export async function formatWelcomeMessage(userId: string, referralCode?: string): Promise<{ message: string; entities: any[]; inlineKeyboard: any }> {
-  const entities: any[] = [];
-  let text = '';
+  const message = `👋🏻 Welcome to AdzBux!
 
-  const addSegment = (seg: string, options?: { emojiId?: string; bold?: boolean }) => {
-    const offset = utf16Len(text);
-    const length = utf16Len(seg);
-    if (options?.emojiId) {
-      entities.push({ type: 'custom_emoji', offset, length, custom_emoji_id: options.emojiId });
-    }
-    if (options?.bold) {
-      entities.push({ type: 'bold', offset, length });
-    }
-    text += seg;
-  };
+Watch short video ads and earn real USDT every day.
 
-  addSegment('🚀', { emojiId: '5429440296867886716' });
-  addSegment(' Ready to turn your free time into USDT? Dive into Ad2Cash now!', { bold: true });
-  addSegment('\n\n');
-  addSegment('🎯', { emojiId: '5310278924616356636' });
-  addSegment(' How it works: Complete simple tasks like launching apps, subscribing to channels, browsing websites, and watching ads.');
-  addSegment('\n\n');
-  addSegment('🤝', { emojiId: '5253700530152165989' });
-  addSegment(' Invite friends — grab 5% of their earnings as a bonus!');
-  addSegment('\n\n');
-  addSegment('🏦', { emojiId: '6323269716114671126' });
-  addSegment(' Withdraw from $0.05 USDT to your TON wallet.');
-  addSegment('\n\n');
-  addSegment('🔥', { emojiId: '6098039178686109775' });
-  addSegment(" Don't wait — start earning TODAY!", { bold: true });
+What you can do:
+🎬 Watch rewarded ads from top network
+📋 Complete daily quests and spin the lucky wheel
+👥 Invite friends and earn a lifetime share
+👛 Withdraw USDT straight to your TON wallet
+
+Tap the button below to start earning👇🏻`;
+  const entities = [{ type: 'bold', offset: 0, length: utf16Len('👋🏻 Welcome to AdzBux!') }];
 
   const botUsername = await getBotUsername();
-  // Keep the welcome button available even when a deployment only defines
-  // WEBAPP_URL/RENDER_EXTERNAL_URL instead of TELEGRAM_APP_URL. Telegram
-  // rejects an inline button with an empty URL, so resolve all safe aliases
-  // before deciding whether to add the row.
   const configuredAppUrl = config.bot.appUrl || process.env.WEBAPP_URL || process.env.RENDER_EXTERNAL_URL || '';
   const botAppUrl = botUsername
     ? `https://t.me/${botUsername}/MyWAdz`
@@ -1374,26 +1353,27 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
     : botAppUrl;
   const buttonRows: any[][] = [];
 
-  // Telegram rejects inline buttons whose URL is empty, so only include
-  // buttons backed by configured, valid HTTPS links.
-  if (/^https?:\/\//i.test(appUrl)) {
-    buttonRows.push([{ text: 'Start Earnings', icon_custom_emoji_id: '6098159343281121498', url: appUrl }]);
-  }
-  const discussUpdateRow = [
-    ...( /^https?:\/\//i.test(config.bot.updateUrl) ? [{ text: 'Update', icon_custom_emoji_id: '5282843764451195532', url: config.bot.updateUrl }] : [] ),
-    ...( /^https?:\/\//i.test(config.bot.discussUrl) ? [{ text: 'Discuss', icon_custom_emoji_id: '5443038326535759644', url: config.bot.discussUrl }] : [] ),
-  ];
-  if (discussUpdateRow.length > 0) buttonRows.push(discussUpdateRow);
+  const safeUrl = (url: string) => /^https?:\/\//i.test(url) ? url : '';
+  const newsUrl = safeUrl(config.bot.updateUrl);
+  const chatUrl = safeUrl(config.bot.discussUrl);
+  const payoutsUrl = safeUrl(config.telegram.payoutChannelUrl);
+  const supportUrl = safeUrl(config.support.link);
 
-  // Show PAYOUTS only when the payout-channel URL is configured. Telegram
-  // rejects inline buttons with empty URLs, so never add a placeholder link.
-  if (/^https?:\/\//i.test(config.telegram.payoutChannelUrl)) {
-    buttonRows.push([{ text: '💸 PAYOUTS', url: config.telegram.payoutChannelUrl }]);
+  if (/^https?:\/\//i.test(appUrl)) {
+    buttonRows.push([{ text: 'Open AdzBux', url: appUrl }]);
   }
+  if (newsUrl || chatUrl) buttonRows.push([
+    ...(newsUrl ? [{ text: '📣 News', url: newsUrl }] : []),
+    ...(chatUrl ? [{ text: '💬 Chat', url: chatUrl }] : []),
+  ]);
+  if (payoutsUrl || supportUrl) buttonRows.push([
+    ...(payoutsUrl ? [{ text: '💸 Payouts', url: payoutsUrl }] : []),
+    ...(supportUrl ? [{ text: '🛟 Support', url: supportUrl }] : []),
+  ]);
 
   const inlineKeyboard = { inline_keyboard: buttonRows };
 
-  return { message: text, entities, inlineKeyboard };
+  return { message, entities, inlineKeyboard };
 }
 
 export async function sendWelcomeMessage(userId: string, referralCode?: string): Promise<boolean> {
@@ -3138,12 +3118,12 @@ Share your unique referral link and earn GEM when your friends join:
           const botUsername = await getBotUsername();
           const botLink = `https://t.me/${botUsername}/MyWAdz`;
           const referralLink = user?.referralCode ? `${botLink}?startapp=${encodeURIComponent(user.referralCode)}` : botLink;
-          const shareText = `🎉 My withdrawal of ${netUsdtAmount.toFixed(3)} USDT has just been successfully completed! 💰\n\nJoin Paid Adz using my referral link and start earning together! 🚀`;
+          const shareText = `🤑 My withdrawal of ${netUsdtAmount.toFixed(6)} USDT has just been successfully completed! 💰\n\nJoin AdzBux using my referral link and start earning together! 🚀`;
           const shareUrl = `https://t.me/share/url?text=${encodeURIComponent(`${shareText}\n\n${referralLink}`)}`;
           const successKeyboard = {
             inline_keyboard: [
-              [{ text: '💸 Start Earning', url: referralLink }],
-              [{ text: '👤 Share with friends', url: shareUrl }],
+              [{ text: '💸 Open AdzBux', url: referralLink }],
+              [{ text: '👥 Share with friends', url: shareUrl }],
             ],
           };
 
@@ -3154,7 +3134,7 @@ Share your unique referral link and earn GEM when your friends join:
               : `💎 <b>Amount:</b> ${netUsdtAmount.toFixed(3)} USDT\n💰 <b>GEM:</b> ${Number(withdrawal.goldAmount || details?.axnAmount || 0).toLocaleString()} GEM`;
             await sendUserTelegramNotification(
               userTelegramId,
-              `🎉 <b>Withdrawal successful!</b>\n\n${successAmountText}\n🧾 <b>Payment reference:</b> <code>${escapeHtml(transactionHash)}</code>\n\n📅 <b>Date:</b> ${currentDate}`,
+              `🎉 <b>Withdrawal successful!</b>\n\n${successAmountText}\n🧾 <b>Payment reference:</b> <a href="https://tonviewer.com/transaction/${encodeURIComponent(transactionHash)}">${escapeHtml(transactionHash)}</a>\n\n📅 <b>Date:</b> ${currentDate}`,
               successKeyboard,
               'HTML',
             );
@@ -4677,7 +4657,9 @@ export async function setupTelegramWebhook(webhookUrl: string, retries = 3): Pro
         body: JSON.stringify({
           url: webhookUrl,
           allowed_updates: ['message', 'callback_query'],
-          drop_pending_updates: true,
+          // Reconnects must not silently discard commands/callbacks that
+          // arrived while the app was restarting or temporarily unavailable.
+          drop_pending_updates: false,
         }),
       });
 

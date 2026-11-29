@@ -65,6 +65,12 @@ import { createBackup, listBackups, deleteBackup, restoreBackup, getBackupPath }
 import { getResetPeriodKey, getPeriodStart, getNextResetTime } from "./resetPeriod";
 import { CONTEST_PRIZE_AMOUNTS } from "../shared/constants";
 
+// Telegram retries a webhook when the handler takes too long. Database-backed
+// commands can legitimately take longer than Telegram's webhook timeout, so
+// acknowledge first and process in the background. This short cache prevents
+// the same update from being processed twice after a retry/reconnect.
+const telegramUpdateCache = new Map<number, number>();
+
 function getTodayDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -973,26 +979,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Removed deprecated schema fix routes - use Drizzle migrations instead
 
   // Telegram Bot Webhook endpoint - MUST be first to avoid Vite catch-all interference
-  app.post('/api/telegram/webhook', async (req: any, res) => {
-    try {
-      const update = req.body;
-      console.log('📨 Received Telegram update:', JSON.stringify(update, null, 2));
+  app.post('/api/telegram/webhook', (req: any, res) => {
+    const update = req.body;
+    const updateId = Number(update?.update_id);
+    const now = Date.now();
 
-      // Verify the request is from Telegram (optional but recommended)
-      // You can add signature verification here if needed
-
-      const handled = await handleTelegramMessage(update);
-      console.log('✅ Message handled:', handled);
-
-      if (handled) {
-        res.status(200).json({ ok: true });
-      } else {
-        res.status(200).json({ ok: true, message: 'No action taken' });
-      }
-    } catch (error) {
-      console.error('❌ Telegram webhook error:', error);
-      res.status(500).json({ error: 'Internal server error' });
+    // Keep the cache bounded and only retain IDs for one hour.
+    for (const [id, seenAt] of telegramUpdateCache) {
+      if (now - seenAt > 60 * 60 * 1000) telegramUpdateCache.delete(id);
     }
+
+    if (Number.isSafeInteger(updateId) && telegramUpdateCache.has(updateId)) {
+      res.status(200).json({ ok: true, duplicate: true });
+      return;
+    }
+    if (Number.isSafeInteger(updateId)) telegramUpdateCache.set(updateId, now);
+
+    // Telegram only needs a fast 2xx response. Do not hold the webhook open
+    // while DB queries, Telegram API calls, or admin broadcasts run.
+    res.status(200).json({ ok: true });
+
+    void (async () => {
+      try {
+        console.log('📨 Received Telegram update:', JSON.stringify(update));
+        const handled = await handleTelegramMessage(update);
+        console.log('✅ Message handled:', handled);
+      } catch (error) {
+        console.error('❌ Telegram webhook background error:', error);
+      }
+    })();
   });
 
   // Function to verify Telegram WebApp initData with HMAC-SHA256
