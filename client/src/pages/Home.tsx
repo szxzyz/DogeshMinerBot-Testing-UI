@@ -3,6 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
 import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import AdWatchingSection from '@/components/AdWatchingSection';
+import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
+import DailyCheckinCard from '@/components/DailyCheckinCard';
+import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
+import PromoCodeInput from '@/components/PromoCodeInput';
 import {
   ArrowRight,
   Flame,
@@ -98,7 +102,7 @@ export default function Home() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
-            <button type="button" onClick={() => setLocation('/mission')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.92)', background: 'linear-gradient(180deg, #fff, #e8e8ec)', color: '#17171b', fontSize: 13, fontWeight: 900, boxShadow: '0 3px 0 rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>Find tasks <ArrowRight size={18} /></button>
+            <button type="button" onClick={() => document.getElementById('daily-quests')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.92)', background: 'linear-gradient(180deg, #fff, #e8e8ec)', color: '#17171b', fontSize: 13, fontWeight: 900, boxShadow: '0 3px 0 rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>Find tasks <ArrowRight size={18} /></button>
             <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.24)', background: 'linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))', color: '#f7f7fa', fontSize: 13, fontWeight: 850 }}>Withdraw</button>
           </div>
 
@@ -120,6 +124,25 @@ export default function Home() {
             </div>
           </div>
 
+        </section>
+
+        <section aria-label="Promo Code" style={{ marginBottom: 12 }}>
+          <PromoCodeInput />
+        </section>
+
+        <section id="daily-quests" aria-labelledby="daily-quests-title" style={{ marginBottom: 16, scrollMarginTop: 12 }}>
+          <h2 id="daily-quests-title" style={{ margin: '0 0 8px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Daily Quests</h2>
+          <DailyCheckinCard />
+          <DailyMissionTasks />
+          <StarterTasksSection hideTitle />
+        </section>
+
+        <section aria-labelledby="community-tasks-title" style={{ marginBottom: 12 }}>
+          <h2 id="community-tasks-title" style={{ margin: '0 0 10px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Community Tasks</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <AdvertiserTaskFeed kind="game" title="Bot Tasks" hideTitle hideEmptyState />
+            <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle hideEmptyState />
+          </div>
         </section>
 
         <section id="available-tasks" aria-label="Ad Networks" style={{ marginBottom: 10 }}>
