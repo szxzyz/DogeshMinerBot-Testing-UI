@@ -82,7 +82,7 @@ export default function Home() {
 
   return (
     <Layout>
-      <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white" style={{ background: '#08090f' }}>
+      <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         <section className="angular-page-card" aria-label="Balance dashboard" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '14px 12px 7px', background: 'radial-gradient(circle at 8% 18%, rgba(255,255,255,0.08) 1px, transparent 1.4px) 0 0 / 28px 28px, linear-gradient(155deg, #3a1d10 0%, #20171b 26%, #100f16 52%, #090910 100%)', boxShadow: '0 12px 32px rgba(246,74,77,0.12), inset 0 1px 0 rgba(255,255,255,0.08)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7 }}>
