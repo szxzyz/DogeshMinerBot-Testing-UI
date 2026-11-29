@@ -3161,7 +3161,8 @@ Share your unique referral link and earn GEM when your friends join:
           const botUsername = await getBotUsername();
           const botLink = `https://t.me/${botUsername}/MyWAdz`;
           const referralLink = user?.referralCode ? `${botLink}?startapp=${encodeURIComponent(user.referralCode)}` : botLink;
-          const shareText = `🤑 My withdrawal of ${netUsdtAmount.toFixed(6)} USDT has just been successfully completed! 💰\n\nJoin AdzBux using my referral link and start earning together! 🚀`;
+          const shareAmount = Number.isFinite(netUsdtAmount) ? netUsdtAmount.toFixed(2) : '0.00';
+          const shareText = `🤑 My withdrawal of ${shareAmount} USDT has just been successfully completed! 💰\n\nJoin AdzBux using my referral link and start earning together! 🚀`;
           const shareUrl = `https://t.me/share/url?text=${encodeURIComponent(`${shareText}\n\n${referralLink}`)}`;
           const successKeyboard = {
             inline_keyboard: [
