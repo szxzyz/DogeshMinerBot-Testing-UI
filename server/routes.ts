@@ -9548,6 +9548,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // User withdrawal endpoints
 
+  // Public live payout feed. Only completed TON transfers with a recorded
+  // transaction hash are exposed; user names are masked before leaving server.
+  app.get('/api/public/live-payouts', async (req, res) => {
+    try {
+      const requestedHours = Number(req.query.hours);
+      const hours = [12, 24, 48].includes(requestedHours) ? requestedHours : 24;
+      const sort = req.query.sort === 'largest' ? 'largest' : 'newest';
+      const now = new Date();
+      const cutoff = new Date(now.getTime() - hours * 60 * 60 * 1000);
+      const bucketSeconds = (hours * 60 * 60) / 12;
+      const wherePayout = and(
+        gte(withdrawals.updatedAt, cutoff),
+        sql`LOWER(TRIM(CAST(${withdrawals.status} AS TEXT))) IN ('approved', 'paid', 'success', 'completed', 'successfull')`,
+        sql`NULLIF(TRIM(${withdrawals.transactionHash}), '') IS NOT NULL`,
+      );
+      const whereRows = sort === 'largest'
+        ? and(wherePayout, sql`COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric > 0.2`)
+        : wherePayout;
+      const bucketIndex = sql<number>`LEAST(11, GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (${now}::timestamptz - ${withdrawals.updatedAt})) / ${bucketSeconds})))`;
+      const [summaryRows, bucketRows, payoutRows] = await Promise.all([
+        db.select({
+          payoutCount: sql<number>`COUNT(*)`,
+          totalUsd: sql<string>`COALESCE(SUM(COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric), 0)::text`,
+          peoplePaid: sql<number>`COUNT(DISTINCT ${withdrawals.userId})`,
+          latestAt: sql<Date | null>`MAX(${withdrawals.updatedAt})`,
+        }).from(withdrawals).where(wherePayout),
+        db.select({
+          bucket: bucketIndex,
+          payoutCount: sql<number>`COUNT(*)`,
+          totalUsd: sql<string>`COALESCE(SUM(COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric), 0)::text`,
+        }).from(withdrawals).where(wherePayout).groupBy(bucketIndex),
+        db.select({
+          id: withdrawals.id,
+          userName: users.username,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          amount: withdrawals.amount,
+          usdValue: withdrawals.usdValue,
+          cryptoAmount: withdrawals.cryptoAmount,
+          details: withdrawals.details,
+          transactionHash: withdrawals.transactionHash,
+          updatedAt: withdrawals.updatedAt,
+        }).from(withdrawals)
+          .leftJoin(users, eq(withdrawals.userId, users.id))
+          .where(whereRows)
+          .orderBy(sort === 'largest'
+            ? desc(sql`COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric`)
+            : desc(withdrawals.updatedAt))
+          .limit(100),
+      ]);
+      const summary = summaryRows[0];
+      const buckets = Array.from({ length: 12 }, (_, index) => ({ index, payoutCount: 0, totalUsd: 0 }));
+      for (const row of bucketRows) {
+        const index = Number(row.bucket);
+        if (Number.isInteger(index) && buckets[index]) {
+          buckets[index].payoutCount = Number(row.payoutCount) || 0;
+          buckets[index].totalUsd = Number(row.totalUsd) || 0;
+        }
+      }
+      const maskName = (value: string) => {
+        const clean = value.replace(/^@/, '').trim();
+        if (!clean) return 'User';
+        if (clean.length <= 3) return `${clean[0]}***`;
+        return `${clean.slice(0, 2)}***${clean.slice(-2)}`;
+      };
+      const payouts = payoutRows.map((row) => {
+        const details = row.details as Record<string, unknown> | null;
+        const rawName = row.userName || [row.firstName, row.lastName].filter(Boolean).join(' ') || 'User';
+        const usdAmount = Number(row.usdValue ?? details?.netAmount ?? row.amount ?? 0) || 0;
+        const tonAmount = Number(row.cryptoAmount ?? details?.tonAmount ?? 0) || 0;
+        return {
+          paymentNumber: `#${String(row.id).replace(/-/g, '').slice(-6).toUpperCase()}`,
+          name: maskName(String(rawName)),
+          amountUsd: usdAmount,
+          amountTon: tonAmount,
+          network: 'TON',
+          transactionHash: row.transactionHash,
+          paidAt: row.updatedAt,
+        };
+      });
+      return res.json({
+        success: true,
+        hours,
+        sort,
+        updatedAt: now,
+        summary: {
+          payoutCount: Number(summary?.payoutCount) || 0,
+          totalUsd: Number(summary?.totalUsd) || 0,
+          peoplePaid: Number(summary?.peoplePaid) || 0,
+          latestAt: summary?.latestAt || null,
+        },
+        buckets,
+        payouts,
+      });
+    } catch (error) {
+      console.error('Live payout feed error:', error);
+      return res.status(500).json({ success: false, message: 'Could not load live payouts' });
+    }
+  });
+
   // Get user's withdrawal history - auth removed to prevent popup spam
   app.get('/api/withdrawals', authenticateTelegram, async (req: any, res) => {
     try {

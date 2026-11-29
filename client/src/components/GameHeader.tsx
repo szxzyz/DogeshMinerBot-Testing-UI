@@ -103,7 +103,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
-          <button type="button" aria-label="Statistics" className="angular-header-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#ed8950", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "default" }}>
+          <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-header-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#ed8950", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
             <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
           </button>
           <button type="button" aria-label="Help" className="angular-header-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#b7bac8", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "default" }}>
