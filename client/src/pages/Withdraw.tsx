@@ -68,7 +68,7 @@ export default function Withdraw() {
         <section className="angular-page-card" aria-label="Balance dashboard" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '14px 12px 7px', background: '#1E1E26', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7 }}>
             <span style={{ fontSize: 11, letterSpacing: '0.16em', fontWeight: 850, color: 'rgba(238,238,244,0.78)' }}>BALANCE</span>
-            <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#e8e5f2', fontSize: 11, fontWeight: 750 }}><Flame size={13} fill="#c084fc" color="#c084fc" />1 day in a row</span>
+            <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#e8e5f2', fontSize: 11, fontWeight: 750 }}><Flame size={13} fill="#ef4444" color="#ef4444" />1 day in a row</span>
           </div>
 
           <div style={{ fontSize: 'clamp(42px, 12vw, 54px)', lineHeight: 1, fontWeight: 950, letterSpacing: '-0.065em', fontVariantNumeric: 'tabular-nums', marginBottom: 10 }}>{formatUserReward(balance)}</div>
@@ -95,7 +95,7 @@ export default function Withdraw() {
                 <div style={{ color: 'rgba(216,180,254,0.85)', fontSize: 10, fontWeight: 850, letterSpacing: '0.15em' }}>LAST {period} DAYS</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}><strong style={{ color: '#fff', fontSize: 21, lineHeight: 1.1, letterSpacing: '-0.045em' }}>+{formatUserReward(periodEarned)}</strong><span style={{ color: 'rgba(233,213,255,0.78)', fontSize: 10 }}>earned</span></div>
               </div>
-              <div style={{ display: 'flex', padding: 3, gap: 3, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(216,180,254,0.28)' }}>
+              <div style={{ display: 'flex', padding: 3, gap: 3, background: 'rgba(107,33,168,0.3)', border: '1px solid rgba(216,180,254,0.28)' }}>
                 {([7, 30] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 30, padding: '0 8px', border: period === days ? '1px solid rgba(216,180,254,0.38)' : 0, background: period === days ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : 'transparent', color: period === days ? '#fff' : 'rgba(216,180,254,0.8)', fontSize: 11, fontWeight: 800 }}>{days} days</button>)}
               </div>
             </div>
