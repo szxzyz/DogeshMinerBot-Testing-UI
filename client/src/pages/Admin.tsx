@@ -1856,6 +1856,9 @@ function PayoutLogsSection({ data }: { data: any }) {
   const [analyticsData, setAnalyticsData] = useState<any>(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [approveDialogOpen, setApproveDialogOpen] = useState(false);
+  const [approveTarget, setApproveTarget] = useState<string | null>(null);
+  const [approvalReference, setApprovalReference] = useState('');
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [rejectTarget, setRejectTarget] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('');
@@ -1865,14 +1868,24 @@ function PayoutLogsSection({ data }: { data: any }) {
     queryClient.invalidateQueries({ queryKey: ['/api/admin/withdrawals/processed'] });
   };
 
-  const handleApprove = async (withdrawalId: string) => {
+  const openApproveDialog = (withdrawalId: string) => {
+    setApproveTarget(withdrawalId);
+    setApprovalReference('');
+    setApproveDialogOpen(true);
+  };
+
+  const handleApprove = async () => {
+    if (!approveTarget || !approvalReference.trim()) return;
+    const withdrawalId = approveTarget;
     setActionLoading(withdrawalId + '_approve');
     try {
-      const res = await apiRequest('POST', `/api/admin/withdrawals/${withdrawalId}/approve`, { adminNotes: 'Approved via admin panel' });
+      const res = await apiRequest('POST', `/api/admin/withdrawals/${withdrawalId}/approve`, { adminNotes: 'Approved via admin panel', transactionHash: approvalReference.trim() });
       const d = await res.json();
       if (d.success) {
         showNotification('✅ Withdrawal approved', 'success');
         refreshAll();
+        setApproveDialogOpen(false);
+        setApproveTarget(null);
       } else {
         showNotification(d.message || 'Failed to approve', 'error');
       }
@@ -2008,7 +2021,7 @@ function PayoutLogsSection({ data }: { data: any }) {
                       <div className="flex items-center gap-1">
                         {isPending && (
                           <>
-                            <Button size="sm" variant="ghost" onClick={() => handleApprove(payout.id)} disabled={!!actionLoading} className="h-6 px-2 text-[10px] text-green-400 hover:bg-green-500/10 border border-green-500/30">
+                            <Button size="sm" variant="ghost" onClick={() => openApproveDialog(payout.id)} disabled={!!actionLoading} className="h-6 px-2 text-[10px] text-green-400 hover:bg-green-500/10 border border-green-500/30">
                               {isApprovingThis ? <i className="fas fa-spinner fa-spin"></i> : '✓'}
                             </Button>
                             <Button size="sm" variant="ghost" onClick={() => openRejectDialog(payout.id)} disabled={!!actionLoading} className="h-6 px-2 text-[10px] text-red-400 hover:bg-red-500/10 border border-red-500/30">
@@ -2111,6 +2124,33 @@ function PayoutLogsSection({ data }: { data: any }) {
           ) : (
             <div className="text-center py-4 text-muted-foreground text-sm">No data available</div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Payment reference dialog: approval API intentionally requires proof/reference. */}
+      <Dialog open={approveDialogOpen} onOpenChange={(open) => { setApproveDialogOpen(open); if (!open) setApproveTarget(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-sm flex items-center gap-2">
+              <i className="fas fa-check-circle text-green-400"></i>
+              Approve Withdrawal
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground">Enter the payment reference or transaction hash after sending the payout.</p>
+            <Input
+              placeholder="Payment reference / transaction hash"
+              value={approvalReference}
+              onChange={(e) => setApprovalReference(e.target.value)}
+              className="h-8 text-sm"
+            />
+            <div className="flex gap-2 justify-end">
+              <Button size="sm" variant="outline" onClick={() => setApproveDialogOpen(false)} className="text-xs h-8">Cancel</Button>
+              <Button size="sm" onClick={() => void handleApprove()} disabled={!approvalReference.trim() || !!actionLoading} className="text-xs h-8 bg-green-600 hover:bg-green-700 text-white">
+                {actionLoading === approveTarget + '_approve' ? 'Approving…' : 'Confirm Approval'}
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
 

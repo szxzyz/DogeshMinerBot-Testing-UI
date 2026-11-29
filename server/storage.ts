@@ -1786,7 +1786,46 @@ export class DatabaseStorage implements IStorage {
 
       let updatedWithdrawal: any;
 
-      if (isAxnWithdrawal) {
+      if (withdrawal.payoutCurrency === 'USD') {
+        // USD requests reserve their balance at submission time in the current
+        // flow. Finalize the audit rows and status atomically so a retry cannot
+        // leave the request pending after a partial approval.
+        updatedWithdrawal = await db.transaction(async (tx) => {
+          const [locked] = await tx.select().from(withdrawals).where(eq(withdrawals.id, withdrawalId)).for('update');
+          if (!locked) throw new Error('Withdrawal not found inside transaction');
+          if (locked.status !== 'pending') throw new Error('Withdrawal is not pending');
+          const lockedDetails = locked.details as any;
+          const lockedNetAmount = Number(lockedDetails?.netAmount ?? locked.usdValue ?? locked.amount);
+          const lockedTotal = Number(lockedDetails?.totalDeducted ?? locked.amount);
+          if (!Number.isFinite(lockedNetAmount) || lockedNetAmount <= 0 || !Number.isFinite(lockedTotal) || lockedTotal <= 0) {
+            throw new Error('Invalid USD withdrawal amount');
+          }
+
+          if (!locked.deducted) {
+            const [lockedUser] = await tx.select({ balance: users.usdBalance }).from(users).where(eq(users.id, locked.userId)).for('update');
+            const currentBalance = Number(lockedUser?.balance || 0);
+            if (!lockedUser || currentBalance < lockedTotal) throw new Error('Insufficient USD balance to approve this withdrawal');
+            await tx.update(users).set({ usdBalance: sql`${users.usdBalance} - ${lockedTotal}`, updatedAt: new Date() }).where(eq(users.id, locked.userId));
+          }
+
+          const description = `Withdrawal approved: ${lockedNetAmount} USD via ${locked.method}`;
+          await tx.insert(earnings).values({ userId: locked.userId, amount: `-${lockedNetAmount}`, source: 'withdrawal', description, currency: 'USD' });
+          await tx.insert(transactions).values({
+            userId: locked.userId,
+            amount: `-${lockedNetAmount}`,
+            type: 'deduction',
+            source: 'withdrawal',
+            description,
+            metadata: { withdrawalId, currency: 'USD', method: locked.method },
+          });
+          const updateData: any = { status: 'Approved', deducted: true, updatedAt: new Date() };
+          if (transactionHash) updateData.transactionHash = transactionHash;
+          if (adminNotes) updateData.adminNotes = adminNotes;
+          const [updated] = await tx.update(withdrawals).set(updateData).where(and(eq(withdrawals.id, withdrawalId), eq(withdrawals.status, 'pending'))).returning();
+          if (!updated) throw new Error('Withdrawal is no longer pending');
+          return updated;
+        });
+      } else if (isAxnWithdrawal) {
         // ── SWAG-direct withdrawal — fully atomic transaction ───────────────────
         // Lock the withdrawal row first to re-confirm it is still pending and
         // not yet deducted (guards against double-approval via concurrent
@@ -1933,20 +1972,27 @@ export class DatabaseStorage implements IStorage {
         return { success: false, message: 'User not found' };
       }
 
-      if (withdrawal.payoutCurrency === 'USD' && withdrawal.deducted && !withdrawal.refunded) {
-        const refundAmount = Number((withdrawal.details as any)?.totalDeducted ?? withdrawal.usdValue ?? withdrawal.amount);
-        if (!Number.isFinite(refundAmount) || refundAmount <= 0) return { success: false, message: 'Invalid USD refund amount' };
-        const [updatedWithdrawal] = await db.transaction(async (tx) => {
-          const [claimed] = await tx.update(withdrawals).set({
-            status: 'rejected', refunded: true, deducted: false,
+      if (withdrawal.payoutCurrency === 'USD') {
+        const result = await db.transaction(async (tx) => {
+          const [locked] = await tx.select().from(withdrawals).where(eq(withdrawals.id, withdrawalId)).for('update');
+          if (!locked) return { error: 'Withdrawal not found' as const };
+          if (locked.status !== 'pending') return { error: 'Withdrawal is no longer pending' as const };
+          let refunded = Boolean(locked.refunded);
+          if (locked.deducted && !refunded) {
+            const refundAmount = Number((locked.details as any)?.totalDeducted ?? locked.usdValue ?? locked.amount);
+            if (!Number.isFinite(refundAmount) || refundAmount <= 0) return { error: 'Invalid USD refund amount' as const };
+            await tx.update(users).set({ usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${refundAmount}`, updatedAt: new Date() }).where(eq(users.id, locked.userId));
+            refunded = true;
+          }
+          const [updated] = await tx.update(withdrawals).set({
+            status: 'rejected', refunded, deducted: false,
             ...(adminNotes ? { adminNotes } : {}), updatedAt: new Date(),
-          }).where(and(eq(withdrawals.id, withdrawalId), eq(withdrawals.status, 'pending'), eq(withdrawals.refunded, false))).returning();
-          if (!claimed) return [];
-          await tx.update(users).set({ usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${refundAmount}`, updatedAt: new Date() }).where(eq(users.id, withdrawal.userId));
-          return [claimed];
+          }).where(and(eq(withdrawals.id, withdrawalId), eq(withdrawals.status, 'pending'))).returning();
+          if (!updated) return { error: 'Withdrawal is no longer pending' as const };
+          return { withdrawal: updated };
         });
-        if (!updatedWithdrawal) return { success: false, message: 'Withdrawal is no longer pending or has already been refunded' };
-        return { success: true, message: 'Withdrawal rejected and USD refunded', withdrawal: updatedWithdrawal };
+        if (!result.withdrawal) return { success: false, message: result.error };
+        return { success: true, message: result.withdrawal.refunded ? 'Withdrawal rejected and USD refunded' : 'Withdrawal rejected', withdrawal: result.withdrawal };
       }
 
       // New manual TON withdrawals deduct GEM at request time.

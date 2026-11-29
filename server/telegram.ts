@@ -841,10 +841,7 @@ export async function sendWithdrawalRequestToAdmins(withdrawalData: Parameters<t
     `🆔 User ID: <code>${withdrawalData.userTelegramId}</code>\n` +
     `💳 Username: ${formatTelegramUsername(withdrawalData.userTelegramUsername)}\n` +
     `🌐 Wallet: <code>${escapeHtml(withdrawalData.walletAddress)}</code>\n` +
-    `💎 GEM: <code>${Math.round(withdrawalData.axnAmount || 0).toLocaleString()} GEM</code>\n` +
     `💵 User value (after fee): <code>${Number(withdrawalData.usdAmount ?? withdrawalData.amount).toFixed(6)} USDT</code>\n` +
-    `💸 TON to send: <code>${Number(withdrawalData.tonAmount || 0).toFixed(6)} TON</code>\n` +
-    `📈 Live TON price at request: <code>${Number(withdrawalData.tonPrice || 0).toFixed(4)} USDT</code>\n` +
     `🛂 Fee: <code>${withdrawalData.fee.toFixed(4)} USDT (${withdrawalData.feePercent}%)</code>\n` +
     `📅 Date: ${currentDate}`;
   const replyMarkup = { inline_keyboard: [[
@@ -953,10 +950,21 @@ export async function sendWithdrawalApprovedNotification(withdrawal: any, target
     const botUsername = await getBotUsername();
     const botLink = `https://t.me/${botUsername}/MyWAdz`;
     const transactionUrl = `https://tonviewer.com/transaction/${encodeURIComponent(transactionHash)}`;
+    const isUsdWithdrawal = String(withdrawal.payoutCurrency || withdrawal.method).toUpperCase() === 'USD';
+    const netUsdAmount = Number(withdrawalDetails?.netAmount ?? withdrawal.usdValue ?? withdrawal.amount ?? 0);
     const rawFeePercent = Number(withdrawalDetails?.feePercent ?? 0);
     const feePercent = Number.isFinite(rawFeePercent) ? Math.max(0, Math.min(100, rawFeePercent)) : 0;
     const netGemAmount = Math.max(0, Math.round(goldAmount * (1 - feePercent / 100)));
-    const groupMessage = `🎉 <b>New Withdrawal Success!</b>
+    const groupMessage = isUsdWithdrawal
+      ? `🎉 <b>USD Withdrawal Success!</b>
+
+📛 <b>${userTelegramUsername} (${escapeHtml(String(userTelegramId || 'N/A'))})</b>
+💵 <b>Amount:</b> <code>${netUsdAmount.toFixed(6)} USDT</code>
+🌐 <b>Wallet:</b> <code>${escapeHtml(walletAddress)}</code>
+🧾 <b>Payment reference:</b> <code>${escapeHtml(transactionHash)}</code>
+🕐 <b>Time:</b> ${currentDate}
+✅ USD payout approved`
+      : `🎉 <b>New Withdrawal Success!</b>
 
 📛 <b>${userTelegramUsername} (${escapeHtml(String(userTelegramId || 'N/A'))})</b>
 💵 <b>Amount:</b> <code>${tonAmount.toFixed(6)} TON</code>
@@ -2816,20 +2824,21 @@ Share your unique referral link and earn GEM when your friends join:
             groupChatId: callbackQuery.message?.chat?.id ? String(callbackQuery.message.chat.id) : undefined,
             timestamp: Date.now(),
           });
+          const isUsdWithdrawal = String(withdrawal.payoutCurrency || withdrawal.method).toUpperCase() === 'USD';
           await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ callback_query_id: callbackQuery.id, text: 'Send the TON transaction hash in chat' })
+            body: JSON.stringify({ callback_query_id: callbackQuery.id, text: `Send the ${isUsdWithdrawal ? 'USDT payment reference' : 'TON transaction hash'} in chat` })
           });
-          await sendUserTelegramNotification(chatId, `✅ Approval selected for withdrawal <code>${withdrawalId}</code>.\n\nSend the TON transaction hash now to complete the payout.\nSend /cancel to abort.`, undefined, 'HTML');
+          await sendUserTelegramNotification(chatId, `✅ Approval selected for withdrawal <code>${withdrawalId}</code>.\n\nSend the ${isUsdWithdrawal ? 'USDT payment reference or transaction hash' : 'TON transaction hash'} now to complete the payout.\nSend /cancel to abort.`, undefined, 'HTML');
         } catch (error) {
-          console.error('Error approving withdrawal:', error);
+          console.error(`Error starting approval for withdrawal ${withdrawalId}:`, error);
           await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ 
               callback_query_id: callbackQuery.id,
-              text: 'Error processing approval',
+              text: `Could not start approval for ${withdrawalId.slice(0, 8)}. Please retry.`,
               show_alert: true
             })
           });
@@ -2915,7 +2924,7 @@ Share your unique referral link and earn GEM when your friends join:
             });
           }
         } catch (error) {
-          console.error('Error processing rejection:', error);
+          console.error(`Error processing rejection for withdrawal ${withdrawalId}:`, error);
           await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -3112,9 +3121,12 @@ Share your unique referral link and earn GEM when your friends join:
 
           const groupPostSent = await sendWithdrawalApprovedNotification(withdrawal, hashState.groupChatId);
           if (userTelegramId) {
+            const successAmountText = String(withdrawal.payoutCurrency || withdrawal.method).toUpperCase() === 'USD'
+              ? `💵 <b>Amount:</b> ${netUsdtAmount.toFixed(6)} USDT`
+              : `💎 <b>Amount:</b> ${netUsdtAmount.toFixed(3)} USDT\n💰 <b>GEM:</b> ${Number(withdrawal.goldAmount || details?.axnAmount || 0).toLocaleString()} GEM`;
             await sendUserTelegramNotification(
               userTelegramId,
-              `🎉 <b>Withdrawal successful!</b>\n\n💎 <b>Amount:</b> ${netUsdtAmount.toFixed(3)} USDT\n💰 <b>GEM:</b> ${Number(withdrawal.goldAmount || details?.axnAmount || 0).toLocaleString()} GEM\n🛂 <b>Transaction hash:</b> <code>${escapeHtml(transactionHash)}</code>\n\n📅 <b>Date:</b> ${currentDate}`,
+              `🎉 <b>Withdrawal successful!</b>\n\n${successAmountText}\n🧾 <b>Payment reference:</b> <code>${escapeHtml(transactionHash)}</code>\n\n📅 <b>Date:</b> ${currentDate}`,
               successKeyboard,
               'HTML',
             );

@@ -7289,8 +7289,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!debited) throw new Error('Balance changed; please try again');
         const [withdrawal] = await tx.insert(withdrawals).values({
           userId, amount: netAmount.toFixed(8), method: 'USD', status: 'pending',
-          details: { usdValue: netAmount, fee, feePercent, netAmount, totalDeducted: usdAmount, manualUsdWithdrawal: true },
-          usdValue: netAmount.toFixed(8), payoutCurrency: 'USD', deducted: true, refunded: false,
+          details: { usdValue: netAmount, fee, feePercent, netAmount, totalDeducted: usdAmount, manualUsdWithdrawal: true, walletAddress: user.payoutWalletAddress || null },
+          usdValue: netAmount.toFixed(8), payoutCurrency: 'USD', walletAddress: user.payoutWalletAddress || null, deducted: true, refunded: false,
         }).returning();
         return { withdrawal, user, usdValue: netAmount, fee, netAmount, feePercent };
       });
@@ -7301,7 +7301,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userTelegramId: String(user.telegram_id || user.id),
         userName: user.firstName || user.username || user.id,
         userTelegramUsername: user.username ? `@${String(user.username).replace(/^@+/, '')}` : 'N/A',
-        walletAddress: 'USD payout',
+        walletAddress: user.payoutWalletAddress || 'Not provided',
         amount: outcome.netAmount,
         usdAmount: outcome.netAmount,
         fee: outcome.fee,
@@ -10604,7 +10604,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { adminNotes, transactionHash } = req.body;
 
       if (!transactionHash || !String(transactionHash).trim()) {
-        return res.status(400).json({ success: false, message: 'TON transaction hash is required before approval' });
+        return res.status(400).json({ success: false, message: 'Payment reference or transaction hash is required before approval' });
       }
 
       const result = await storage.approveWithdrawal(withdrawalId, adminNotes, String(transactionHash).trim());
