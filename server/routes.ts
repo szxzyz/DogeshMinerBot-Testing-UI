@@ -9595,8 +9595,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .where(whereRows)
           .orderBy(sort === 'largest'
             ? desc(sql`COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric`)
-            : desc(withdrawals.updatedAt))
-          .limit(100),
+            : desc(withdrawals.updatedAt)),
       ]);
       const summary = summaryRows[0];
       const buckets = Array.from({ length: 12 }, (_, index) => ({ index, payoutCount: 0, totalUsd: 0 }));
