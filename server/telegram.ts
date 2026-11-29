@@ -2139,9 +2139,35 @@ export async function handleTelegramMessage(update: any): Promise<boolean> {
       const chatId = message.chat.id.toString();
       const telegramId = message.from?.id?.toString();
       const text = message.text || '';
+      const command = telegramCommand(text);
+
+      // A slow/unavailable DB must not make the bot appear dead. Send a quick
+      // acknowledgement before the command reaches the DB-backed flow.
+      if (command === '/start' || command === '/szxzyz') {
+        await sendUserTelegramNotification(
+          chatId,
+          command === '/start' ? '⏳ Loading AdzBux…' : '⏳ Loading admin dashboard…',
+        );
+      }
 
       if (telegramId) {
-        const user = await storage.getUserByTelegramId(telegramId);
+        let user;
+        try {
+          user = await Promise.race([
+            storage.getUserByTelegramId(telegramId),
+            new Promise<undefined>((_, reject) => setTimeout(() => reject(new Error('Telegram user lookup timed out')), 8000)),
+          ]);
+        } catch (lookupError) {
+          console.error('❌ Telegram user lookup failed:', lookupError);
+          if (command === '/start') {
+            // sendWelcomeMessage tolerates a missing DB row and can still
+            // deliver the welcome text while the database recovers.
+            await sendWelcomeMessage(chatId);
+          } else if (command === '/szxzyz') {
+            await sendUserTelegramNotification(chatId, '❌ Database is temporarily unavailable. Please retry /szxzyz in a few seconds.');
+          }
+          return true;
+        }
         if (user?.banned) {
           return true;
         }
@@ -3064,24 +3090,41 @@ Share your unique referral link and earn GEM when your friends join:
 
     console.log(`📝 Received message: "${text}" from user ${chatId}`);
 
-    // Create/update user for ANY message (not just /start)
-    // This ensures users are automatically registered when they interact with the bot
-    const { user: dbUser, isNewUser } = await storage.upsertTelegramUser(chatId, {
-      email: user.username ? `${user.username}@telegram.user` : `${chatId}@telegram.user`,
-      firstName: user.first_name,
-      lastName: user.last_name,
-      username: user.username,
-      personalCode: user.username || chatId,
-      withdrawBalance: '0',
-      totalEarnings: '0',
-      adsWatched: 0,
-      dailyAdsWatched: 0,
-      dailyEarnings: '0',
-      level: 1,
-      flagged: false,
-      banned: false,
-      referralCode: '', // This will be overridden by crypto generation in upsertTelegramUser
-    });
+    // Create/update user for ANY message (not just /start). Keep a timeout so
+    // a stalled database connection cannot leave command processing hanging.
+    let dbUser: any;
+    let isNewUser = false;
+    try {
+      const upsertResult = await Promise.race([
+        storage.upsertTelegramUser(chatId, {
+          email: user.username ? `${user.username}@telegram.user` : `${chatId}@telegram.user`,
+          firstName: user.first_name,
+          lastName: user.last_name,
+          username: user.username,
+          personalCode: user.username || chatId,
+          withdrawBalance: '0',
+          totalEarnings: '0',
+          adsWatched: 0,
+          dailyAdsWatched: 0,
+          dailyEarnings: '0',
+          level: 1,
+          flagged: false,
+          banned: false,
+          referralCode: '', // This will be overridden by crypto generation in upsertTelegramUser
+        }),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Telegram user upsert timed out')), 8000)),
+      ]);
+      dbUser = upsertResult.user;
+      isNewUser = upsertResult.isNewUser;
+    } catch (upsertError) {
+      console.error('❌ Telegram user upsert failed:', upsertError);
+      if (telegramCommand(text) === '/start') {
+        await sendWelcomeMessage(chatId);
+      } else if (telegramCommand(text) === '/szxzyz') {
+        await sendUserTelegramNotification(chatId, '❌ Database is temporarily unavailable. Please retry /szxzyz in a few seconds.');
+      }
+      return true;
+    }
 
     console.log(`📝 User upserted: ID=${dbUser.id}, TelegramID=${dbUser.telegram_id}, RefCode=${dbUser.referralCode}, IsNew=${isNewUser}`);
 
@@ -3436,7 +3479,8 @@ Share your unique referral link and earn GEM when your friends join:
     
     // Handle /szxzyz command - Admin Control Panel
     if (telegramCommand(text) === '/szxzyz') {
-      if (!await isAdminAsync(chatId)) {
+      // Authenticate the Telegram user, not the group chat ID.
+      if (!await isAdminAsync(updateMessage.from?.id?.toString() || chatId)) {
         // Non-admin users get redirected to /start
         await sendUserTelegramNotification(chatId, 'Please use /start');
         return true;
