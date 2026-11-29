@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { formatUserReward } from '@/lib/rewardFormat';
+import { useLocation } from 'wouter';
 
 const noopButtonStyle: React.CSSProperties = { transform: 'none', cursor: 'default' };
 
@@ -24,6 +25,7 @@ const statCardStyle: React.CSSProperties = {
 export default function Home() {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [period, setPeriod] = useState<7 | 30>(7);
+  const [, setLocation] = useLocation();
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: earnings } = useQuery<Array<{ date: string; amount: number }>>({
     queryKey: ['/api/earnings/chart', period],
@@ -96,7 +98,7 @@ export default function Home() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
-            <button type="button" onClick={() => document.getElementById('available-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.92)', background: 'linear-gradient(180deg, #fff, #e8e8ec)', color: '#17171b', fontSize: 13, fontWeight: 900, boxShadow: '0 3px 0 rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>Find tasks <ArrowRight size={18} /></button>
+            <button type="button" onClick={() => setLocation('/mission')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.92)', background: 'linear-gradient(180deg, #fff, #e8e8ec)', color: '#17171b', fontSize: 13, fontWeight: 900, boxShadow: '0 3px 0 rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>Find tasks <ArrowRight size={18} /></button>
             <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.24)', background: 'linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))', color: '#f7f7fa', fontSize: 13, fontWeight: 850 }}>Withdraw</button>
           </div>
 
