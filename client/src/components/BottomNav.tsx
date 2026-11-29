@@ -4,7 +4,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 const ACTIVE = "#ffffff";
 const DIM = "rgba(255,255,255,0.48)";
 
-type TabKind = "mission" | "game" | "friends";
+type TabKind = "mission" | "game" | "friends" | "wallet";
 
 function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; color: string }) {
   if (kind === "mission") {
@@ -12,6 +12,9 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
   }
   if (kind === "friends") {
     return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2 14.1 8l5.2.55-3.9 3.5 1.1 5.1L12 14.5l-4.5 2.65 1.1-5.1-3.9-3.5L9.9 8 12 3.2Z" fill={active ? color : "none"} opacity={active ? 0.16 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M4 19.5c1.1-1.5 2.6-2.25 4.5-2.25M20 19.5c-1.1-1.5-2.6-2.25-4.5-2.25" stroke={color} strokeWidth="1.7" strokeLinecap="round"/><circle cx="4" cy="19.5" r="1.2" fill={color}/><circle cx="20" cy="19.5" r="1.2" fill={color}/></svg>;
+  }
+  if (kind === "wallet") {
+    return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a3 3 0 0 1-3-3V6.5Z" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M3.5 7h14A2.5 2.5 0 0 1 20 9.5V11h-4.5a2.5 2.5 0 0 0 0 5H20" stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><circle cx="15.5" cy="13.5" r=".8" fill={color}/></svg>;
   }
   return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.4 7.2h9.2c1.7 0 2.9 1.1 3.5 2.7l1.5 4.3c.6 1.8-.3 3.8-2 4.3-1.2.4-2.3-.1-3.1-1l-1.5-1.7H9l-1.5 1.7c-.8.9-1.9 1.4-3.1 1-1.7-.5-2.6-2.5-2-4.3l1.5-4.3c.6-1.6 1.8-2.7 3.5-2.7Z" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M7 10.5v4M5 12.5h4" stroke={color} strokeWidth="1.7" strokeLinecap="round"/><circle cx="16.4" cy="11.4" r="1" fill={color}/><circle cx="18.4" cy="13.5" r="1" fill={color}/></svg>;
 }
@@ -30,10 +33,13 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const [location, setLocation] = useLocation();
   const currentPath = location.split("?")[0];
   const { t } = useLanguage();
+  const tabs: { id: TabKind; label: string; path: string; kind: TabKind }[] = currentPath === "/statistics"
+    ? [{ id: "wallet", label: "Go to the Wallet", path: "/", kind: "wallet" }]
+    : TABS;
 
   return <nav aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(310px, calc(100% - 32px))", height: 58, boxSizing: "border-box", padding: 5, zIndex: 600, display: "flex", alignItems: "stretch", borderRadius: 0, clipPath: "polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px)", background: "linear-gradient(180deg, rgba(31,32,39,0.98), rgba(17,18,23,0.98))", border: "1px solid rgba(255,255,255,0.13)", boxShadow: "0 12px 30px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.05)", backdropFilter: "blur(18px) saturate(150%)", WebkitBackdropFilter: "blur(18px) saturate(150%)", transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
-    {TABS.map((tab) => {
-      const active = currentPath === tab.path;
+    {tabs.map((tab) => {
+      const active = currentPath === tab.path || (currentPath === "/statistics" && tab.id === "wallet");
       const color = active ? ACTIVE : DIM;
       const label = tab.id === "friends" ? t("nav_friends") : tab.label;
       return <button key={tab.id} type="button" onClick={() => setLocation(tab.path)} aria-label={label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 0, clipPath: "polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px)", background: active ? "linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(255,255,255,0.08)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0" }}>
