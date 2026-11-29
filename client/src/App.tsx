@@ -18,7 +18,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
 import Mission from "@/pages/Mission";
-import Ad2Cash from "@/pages/Ad2Cash";
+import AdzBux from "@/pages/AdzBux";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
 
@@ -33,7 +33,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/mission" component={Mission} />
-        <Route path="/ad2cash" component={Ad2Cash} />
+        <Route path="/adzbux" component={AdzBux} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/ads" component={LegacyTaskRedirect} />
         <Route path="/game" component={LegacyTaskRedirect} />
@@ -350,7 +350,20 @@ function App() {
     return <BanScreen reason={banReason} />;
   }
 
-  if (isAuthenticating) return null;
+  if (isAuthenticating) {
+    return (
+      <div className="fixed inset-0 z-[9999] flex min-h-screen items-center justify-center overflow-hidden bg-[#050505] px-6 text-center">
+        <div className="flex flex-col items-center">
+          <img src="/adzbux-logo.png" alt="AdzBux" className="h-32 w-32 rounded-[28px] object-cover shadow-[0_0_55px_rgba(99,102,241,0.32)] sm:h-40 sm:w-40" />
+          <h1 className="mt-7 text-3xl font-extrabold tracking-tight text-white">AdzBux</h1>
+          <p className="mt-2 text-sm font-medium tracking-wide text-white/60">Watch short Ads &amp; earn USDT</p>
+          <div className="mt-8 h-1 w-24 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-cyan-400 to-fuchsia-500" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isCountryBlocked) {
     return <CountryBlockedScreen />;
