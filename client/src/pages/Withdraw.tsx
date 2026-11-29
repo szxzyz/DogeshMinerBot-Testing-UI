@@ -89,13 +89,13 @@ export default function Withdraw() {
             <div className="angular-page-card" style={statCardStyle}><div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>Paid out</div><div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>{formatUserReward(paidOut)}</div></div>
           </div>
 
-          <div style={{ margin: '0 -12px -7px', padding: '9px 12px 11px', borderTop: '1px solid rgba(216,180,254,0.2)', background: 'linear-gradient(90deg, #0d0d1a 0%, #1a0d3d 35%, #3d1580 65%, #6b21a8 100%)' }}>
+          <div style={{ margin: '0 -12px -7px', padding: '9px 12px 11px', borderTop: '1px solid rgba(216,180,254,0.2)', background: 'linear-gradient(90deg, #21113c 0%, #1a0d3d 35%, #3d1580 65%, #6b21a8 100%)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 7 }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ color: 'rgba(216,180,254,0.85)', fontSize: 10, fontWeight: 850, letterSpacing: '0.15em' }}>LAST {period} DAYS</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}><strong style={{ color: '#fff', fontSize: 21, lineHeight: 1.1, letterSpacing: '-0.045em' }}>+{formatUserReward(periodEarned)}</strong><span style={{ color: 'rgba(233,213,255,0.78)', fontSize: 10 }}>earned</span></div>
               </div>
-              <div style={{ display: 'flex', padding: 3, gap: 3, background: 'rgba(107,33,168,0.3)', border: '1px solid rgba(216,180,254,0.28)' }}>
+              <div style={{ display: 'flex', padding: 3, gap: 3, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(216,180,254,0.28)' }}>
                 {([7, 30] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 30, padding: '0 8px', border: period === days ? '1px solid rgba(216,180,254,0.38)' : 0, background: period === days ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : 'transparent', color: period === days ? '#fff' : 'rgba(216,180,254,0.8)', fontSize: 11, fontWeight: 800 }}>{days} days</button>)}
               </div>
             </div>
