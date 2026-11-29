@@ -19,7 +19,7 @@ export default function GiveawaysSection() {
         className="angular-page-card active:scale-[0.99] transition-transform"
         style={{
           display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 68,
-          boxSizing: 'border-box', padding: '8px 10px', border: '1px solid rgba(255,255,255,0.08)',
+          boxSizing: 'border-box', padding: '8px 10px', border: 0,
           borderRadius: 18, background: '#1E1E26', boxShadow: '0 8px 22px rgba(0,0,0,0.25)',
           color: '#fff', textAlign: 'left', cursor: 'pointer',
         }}

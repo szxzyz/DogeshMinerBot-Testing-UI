@@ -21,6 +21,7 @@ export default function Home() {
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
+        <GiveawaysSection />
 
         <section aria-label="Promo Code" style={{ marginBottom: 12 }}>
           <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Promo code</h2>
@@ -35,9 +36,6 @@ export default function Home() {
           <DailyMissionTasks />
           <StarterTasksSection hideTitle />
         </section>
-
-        <GiveawaysSection />
-
         <section aria-labelledby="game-tasks-title" style={{ marginBottom: 12 }}>
           <h2 id="game-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Game tasks</h2>
           <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Launch games and get rewards</p>
