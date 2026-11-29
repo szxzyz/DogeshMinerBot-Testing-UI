@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "re
 import { useQuery } from "@tanstack/react-query";
 import { BarChart3, CircleHelp, Clock, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
+import { useSupportLink } from "@/hooks/useSupportLink";
 
 interface GameHeaderProps {
   hideWalletSummary?: boolean;
@@ -12,6 +13,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const [overlayTop, setOverlayTop] = useState(0);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [location, setLocation] = useLocation();
+  const supportLink = useSupportLink();
   const { data: user } = useQuery<any>({
     queryKey: ["/api/auth/user"],
     retry: false,
@@ -68,6 +70,13 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   }, [overlayTop]);
 
   const openAdmin = () => setLocation("/admin");
+  const openSupport = () => {
+    if (!supportLink) return;
+    const tg = (window as any).Telegram?.WebApp;
+    if (/^https:\/\/t\.me\//i.test(supportLink) && tg?.openTelegramLink) tg.openTelegramLink(supportLink);
+    else if (tg?.openLink) tg.openLink(supportLink);
+    else window.open(supportLink, "_blank", "noopener,noreferrer");
+  };
   const handleProfileKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (location === "/" && (event.key === "Enter" || event.key === " ")) openAdmin();
   };
@@ -111,7 +120,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
           <button type="button" aria-label="Help" className="angular-header-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#b7bac8", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "default" }}>
             <CircleHelp size={21} aria-hidden="true" />
           </button>
-          <button type="button" aria-label="Messages" className="angular-header-control" style={{ position: "relative", width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#b7bac8", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "default" }}>
+          <button type="button" aria-label="Contact Support" title="Contact Support" onClick={openSupport} className="angular-header-control" style={{ position: "relative", width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#b7bac8", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
             <MessageCircle size={21} aria-hidden="true" />
           </button>
         </div>
