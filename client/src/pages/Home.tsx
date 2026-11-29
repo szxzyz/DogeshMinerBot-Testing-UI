@@ -6,7 +6,6 @@ import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import GiveawaysSection from '@/components/GiveawaysSection';
-import { Lock, Star } from 'lucide-react';
 import Layout from '@/components/Layout';
 
 export default function Home() {
@@ -52,16 +51,6 @@ export default function Home() {
           <AdWatchingSection user={user} sectionTitle="Ad Networks" />
         </section>
 
-        <section className="angular-page-card" aria-label="Premium tasks" style={{ overflow: 'hidden', background: 'linear-gradient(145deg, #111218, #0d0e14)', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
-          <div style={{ borderTop: '1px solid rgba(255,255,255,0.09)', padding: '10px 9px', background: 'linear-gradient(100deg, rgba(107,54,176,0.24), rgba(67,35,110,0.12) 58%, rgba(255,255,255,0.015))', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div className="angular-cut-control" style={{ width: 40, height: 40, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'linear-gradient(145deg, #a855f7, #c026d3)', boxShadow: '0 4px 12px rgba(168,85,247,0.22)' }}><Star size={22} strokeWidth={2.3} /></div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ color: '#f8f7fb', fontSize: 15, lineHeight: 1.2, fontWeight: 900 }}>Premium tasks</div>
-              <div style={{ marginTop: 3, color: 'rgba(174,179,198,0.8)', fontSize: 11, lineHeight: 1.35 }}>Up to $0.80 a task. They open after your first withdrawal.</div>
-            </div>
-            <Lock size={18} color="#c5a6ff" />
-          </div>
-        </section>
       </main>
     </Layout>
   );
