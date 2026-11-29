@@ -36,7 +36,7 @@ function timeAgo(value?: string | null) {
   return `${months} month${months === 1 ? "" : "s"} ago`;
 }
 
-const money = (amount: number) => `$${(Number.isFinite(amount) ? amount : 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+const money = (amount: number) => `$${(Number.isFinite(amount) ? amount : 0).toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}`;
 const compactHash = (hash: string) => hash.length > 15 ? `${hash.slice(0, 6)}…${hash.slice(-5)}` : hash;
 
 export default function LivePayouts() {
@@ -49,7 +49,8 @@ export default function LivePayouts() {
       if (!response.ok) throw new Error("Could not load live payouts");
       return response.json();
     },
-    retry: false,
+    retry: 2,
+    refetchOnWindowFocus: true,
     refetchInterval: 30_000,
   });
   const displayedPayouts = data?.payouts ?? [];
@@ -74,7 +75,7 @@ export default function LivePayouts() {
           <div style={{ marginTop: 5, color: "rgba(245,242,246,.72)", fontSize: 12, lineHeight: 1.3 }}>sent to {(data?.summary.peoplePaid ?? 0).toLocaleString()} people in the last {hours} hours</div>
 
           <div style={{ display: "flex", gap: 3, padding: 3, marginTop: 10, background: "rgba(255,255,255,.075)", border: "1px solid rgba(255,255,255,.1)" }}>
-            {([12, 24, 48] as const).map((value) => <button key={value} type="button" onClick={() => setHours(value)} aria-pressed={hours === value} className="angular-cut-control" style={{ flex: 1, height: 35, border: 0, background: hours === value ? "#f4f3f6" : "transparent", color: hours === value ? "#17171c" : "rgba(255,255,255,.72)", fontSize: 12, fontWeight: 900 }}>{value} h</button>)}
+            {([12, 24, 48] as const).map((value) => <button key={value} type="button" onClick={() => setHours(value)} aria-pressed={hours === value} className="angular-cut-control" style={{ flex: 1, height: 35, border: 0, background: hours === value ? "#f4f3f6" : "transparent", color: hours === value ? "#17171c" : "rgba(255,255,255,.72)", fontSize: 12, fontWeight: 900 }}>{value}hours</button>)}
           </div>
 
           <div aria-label="Payout activity" style={{ height: 66, display: "flex", alignItems: "flex-end", gap: 3, marginTop: 10, padding: "0 1px", borderBottom: "1px solid rgba(255,255,255,.22)" }}>
@@ -103,19 +104,21 @@ export default function LivePayouts() {
             : isError ? <div style={{ padding: 22, textAlign: "center", color: "#fca5a5", fontSize: 12 }}>Payout history is temporarily unavailable.</div>
             : displayedPayouts.length === 0 ? <div style={{ padding: 22, textAlign: "center", color: "rgba(255,255,255,.5)", fontSize: 12 }}>{sort === "largest" ? "No payouts above $0.20 in this period." : "No completed payouts in this period yet."}</div>
             : displayedPayouts.map((payout, index) => {
-              const txUrl = `https://tonviewer.com/transaction/${encodeURIComponent(payout.transactionHash)}`;
+              const txUrl = payout.network === "TON"
+                ? `https://tonviewer.com/transaction/${encodeURIComponent(payout.transactionHash)}`
+                : /^https?:\/\//i.test(payout.transactionHash) ? payout.transactionHash : "";
               return <article key={`${payout.transactionHash}-${index}`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 9px", borderBottom: "1px solid rgba(255,255,255,.07)" }}>
                 <span aria-hidden="true" style={{ width: 37, height: 37, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: "50%", background: "rgba(26,160,135,.12)", color: "#45d7b3" }}><CircleDollarSign size={20} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 6 }}><strong style={{ color: "#fff", fontSize: 13, fontWeight: 900 }}>{payout.name}</strong><span style={{ color: "rgba(255,255,255,.52)", fontSize: 10 }}>{payout.paymentNumber}</span></div>
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5, marginTop: 4, color: "rgba(255,255,255,.55)", fontSize: 10 }}><span>{payout.network} network</span><span>·</span><span>{payout.amountTon > 0 ? `${payout.amountTon.toFixed(4)} TON` : "TON payout"}</span></div>
-                  <a href={txUrl} target="_blank" rel="noreferrer" aria-label={`View transaction ${payout.transactionHash}`} style={{ display: "inline-flex", alignItems: "center", gap: 2, maxWidth: "100%", marginTop: 4, color: "rgba(199,204,220,.68)", fontSize: 10, textDecoration: "none" }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{compactHash(payout.transactionHash)}</span><ArrowUpRight size={11} style={{ flexShrink: 0 }} /></a>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5, marginTop: 4, color: "rgba(255,255,255,.55)", fontSize: 10 }}><span>{payout.network === "TON" ? "TON network" : "USDT payout"}</span><span>·</span><span>{payout.amountTon > 0 ? `${payout.amountTon.toFixed(4)} TON` : payout.network === "USDT" ? "USDT" : "TON payout"}</span></div>
+                  {txUrl ? <a href={txUrl} target="_blank" rel="noreferrer" aria-label={`View transaction ${payout.transactionHash}`} style={{ display: "inline-flex", alignItems: "center", gap: 2, maxWidth: "100%", marginTop: 4, color: "rgba(199,204,220,.68)", fontSize: 10, textDecoration: "none" }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{compactHash(payout.transactionHash)}</span><ArrowUpRight size={11} style={{ flexShrink: 0 }} /></a> : <span style={{ display: "block", marginTop: 4, color: "rgba(199,204,220,.68)", fontSize: 10 }}>{compactHash(payout.transactionHash)}</span>}
                 </div>
                 <div style={{ flexShrink: 0, textAlign: "right" }}><strong style={{ display: "block", fontSize: 14, fontWeight: 950 }}>{money(payout.amountUsd)}</strong><span style={{ display: "inline-flex", alignItems: "center", gap: 3, marginTop: 4, color: "rgba(255,255,255,.49)", fontSize: 10 }}><Clock3 size={10} />{timeAgo(payout.paidAt)}</span></div>
               </article>;
             })}
         </section>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 10, color: "rgba(255,255,255,.35)", fontSize: 10 }}><BarChart3 size={12} /><span>Showing approved, on-chain TON payouts</span><UsersRound size={12} /></div>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 10, color: "rgba(255,255,255,.35)", fontSize: 10 }}><BarChart3 size={12} /><span>Showing approved TON and USDT payouts</span><UsersRound size={12} /></div>
       </main>
     </Layout>
   );

@@ -7169,7 +7169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const currency = String(req.body?.currency || '').toUpperCase();
       const address = String(req.body?.address || '').trim();
       if (!userId) return res.status(401).json({ success: false, message: 'Authentication required' });
-      if (currency !== 'TON') return res.status(400).json({ success: false, message: 'Only TON withdrawals are supported' });
+      if (!['TON', 'USDT'].includes(currency)) return res.status(400).json({ success: false, message: 'Only TON and USDT payout addresses are supported' });
       if (address.length < 8 || address.length > 180) return res.status(400).json({ success: false, message: 'Enter a valid wallet address' });
       await db.update(users).set({ payoutCurrency: currency, payoutWalletAddress: address, walletUpdatedAt: new Date(), updatedAt: new Date() }).where(eq(users.id, userId));
       res.json({ success: true, currency, address });
@@ -7219,6 +7219,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const [user] = await tx.select().from(users).where(eq(users.id, userId)).for('update');
         if (!user) throw new Error('User not found');
         if (user.banned) throw new Error('Account is banned and cannot withdraw');
+        const payoutAddress = String((user.payoutCurrency?.toUpperCase() === 'USDT' ? user.payoutWalletAddress : '') || user.usdtWalletAddress || '').trim();
+        if (payoutAddress.length < 8 || payoutAddress.length > 180) throw new Error('Add your USDT wallet address before withdrawing');
 
         const todayStart = new Date();
         todayStart.setUTCHours(0, 0, 0, 0);
@@ -7289,10 +7291,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!debited) throw new Error('Balance changed; please try again');
         const [withdrawal] = await tx.insert(withdrawals).values({
           userId, amount: netAmount.toFixed(8), method: 'USD', status: 'pending',
-          details: { usdValue: netAmount, fee, feePercent, netAmount, totalDeducted: usdAmount, manualUsdWithdrawal: true, walletAddress: user.payoutWalletAddress || null },
-          usdValue: netAmount.toFixed(8), payoutCurrency: 'USD', walletAddress: user.payoutWalletAddress || null, deducted: true, refunded: false,
+          details: { usdValue: netAmount, fee, feePercent, netAmount, totalDeducted: usdAmount, manualUsdWithdrawal: true, walletAddress: payoutAddress },
+          usdValue: netAmount.toFixed(8), payoutCurrency: 'USD', walletAddress: payoutAddress, deducted: true, refunded: false,
         }).returning();
-        return { withdrawal, user, usdValue: netAmount, fee, netAmount, feePercent };
+        return { withdrawal, user, payoutAddress, usdValue: netAmount, fee, netAmount, feePercent };
       });
 
       const user = outcome.user;
@@ -7301,7 +7303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userTelegramId: String(user.telegram_id || user.id),
         userName: user.firstName || user.username || user.id,
         userTelegramUsername: user.username ? `@${String(user.username).replace(/^@+/, '')}` : 'N/A',
-        walletAddress: user.payoutWalletAddress || 'Not provided',
+        walletAddress: outcome.payoutAddress,
         amount: outcome.netAmount,
         usdAmount: outcome.netAmount,
         fee: outcome.fee,
@@ -7320,7 +7322,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('USD withdrawal request failed:', error);
       const message = error instanceof Error ? error.message : 'Could not create withdrawal request. Please try again.';
-      const isExpectedValidation = /^(User not found|Account is banned|Daily withdrawal limit reached|A payout is already|Minimum withdrawal is|Insufficient USD balance|Watch \d+ more ads?|Complete \d+ more tasks?|Invite \d+ more friends?|Balance changed;|Enter a valid USD amount to withdraw)/.test(message);
+      const isExpectedValidation = /^(User not found|Account is banned|Add your USDT wallet address|Daily withdrawal limit reached|A payout is already|Minimum withdrawal is|Insufficient USD balance|Watch \d+ more ads?|Complete \d+ more tasks?|Invite \d+ more friends?|Balance changed;|Enter a valid USD amount to withdraw)/.test(message);
       res.status(isExpectedValidation ? 400 : 500).json({
         success: false,
         message: isExpectedValidation ? message : 'Could not create withdrawal request. Please try again.',
@@ -9557,89 +9559,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sort = req.query.sort === 'largest' ? 'largest' : 'newest';
       const now = new Date();
       const cutoff = new Date(now.getTime() - hours * 60 * 60 * 1000);
-      const bucketSeconds = (hours * 60 * 60) / 12;
       const wherePayout = and(
         gte(withdrawals.updatedAt, cutoff),
         sql`LOWER(TRIM(CAST(${withdrawals.status} AS TEXT))) IN ('approved', 'paid', 'success', 'completed', 'successfull')`,
         sql`NULLIF(TRIM(${withdrawals.transactionHash}), '') IS NOT NULL`,
       );
-      const whereRows = sort === 'largest'
-        ? and(wherePayout, sql`COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric > 0.2`)
-        : wherePayout;
-      const bucketIndex = sql<number>`LEAST(11, GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (${now}::timestamptz - ${withdrawals.updatedAt})) / ${bucketSeconds})))`;
-      const [summaryRows, bucketRows, payoutRows] = await Promise.all([
-        db.select({
-          payoutCount: sql<number>`COUNT(*)`,
-          totalUsd: sql<string>`COALESCE(SUM(COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric), 0)::text`,
-          peoplePaid: sql<number>`COUNT(DISTINCT ${withdrawals.userId})`,
-          latestAt: sql<Date | null>`MAX(${withdrawals.updatedAt})`,
-        }).from(withdrawals).where(wherePayout),
-        db.select({
-          bucket: bucketIndex,
-          payoutCount: sql<number>`COUNT(*)`,
-          totalUsd: sql<string>`COALESCE(SUM(COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric), 0)::text`,
-        }).from(withdrawals).where(wherePayout).groupBy(bucketIndex),
-        db.select({
+      const payoutRows = await db.select({
           id: withdrawals.id,
+          userId: withdrawals.userId,
           userName: users.username,
           firstName: users.firstName,
           lastName: users.lastName,
           amount: withdrawals.amount,
           usdValue: withdrawals.usdValue,
+          payoutCurrency: withdrawals.payoutCurrency,
+          method: withdrawals.method,
           cryptoAmount: withdrawals.cryptoAmount,
           details: withdrawals.details,
           transactionHash: withdrawals.transactionHash,
           updatedAt: withdrawals.updatedAt,
         }).from(withdrawals)
           .leftJoin(users, eq(withdrawals.userId, users.id))
-          .where(whereRows)
+          .where(wherePayout)
           .orderBy(sort === 'largest'
             ? desc(sql`COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric`)
-            : desc(withdrawals.updatedAt)),
-      ]);
-      const summary = summaryRows[0];
+            : desc(withdrawals.updatedAt));
+      const bucketSeconds = (hours * 60 * 60) / 12;
       const buckets = Array.from({ length: 12 }, (_, index) => ({ index, payoutCount: 0, totalUsd: 0 }));
-      for (const row of bucketRows) {
-        const index = Number(row.bucket);
-        if (Number.isInteger(index) && buckets[index]) {
-          buckets[index].payoutCount = Number(row.payoutCount) || 0;
-          buckets[index].totalUsd = Number(row.totalUsd) || 0;
-        }
-      }
       const maskName = (value: string) => {
         const clean = value.replace(/^@/, '').trim();
         if (!clean) return 'User';
         if (clean.length <= 3) return `${clean[0]}***`;
         return `${clean.slice(0, 2)}***${clean.slice(-2)}`;
       };
-      const payouts = payoutRows.map((row) => {
+      const allPayouts = payoutRows.map((row) => {
         const details = row.details as Record<string, unknown> | null;
         const rawName = row.userName || [row.firstName, row.lastName].filter(Boolean).join(' ') || 'User';
         const usdAmount = Number(row.usdValue ?? details?.netAmount ?? row.amount ?? 0) || 0;
         const tonAmount = Number(row.cryptoAmount ?? details?.tonAmount ?? 0) || 0;
+        const isUsdPayout = String(row.payoutCurrency || row.method).toUpperCase() === 'USD';
         return {
           paymentNumber: `#${String(row.id).replace(/-/g, '').slice(-6).toUpperCase()}`,
           name: maskName(String(rawName)),
           amountUsd: usdAmount,
-          amountTon: tonAmount,
-          network: 'TON',
+          amountTon: isUsdPayout ? 0 : tonAmount,
+          network: isUsdPayout ? 'USDT' : 'TON',
           transactionHash: row.transactionHash,
           paidAt: row.updatedAt,
+          userId: row.userId,
         };
       });
+      const payouts = sort === 'largest' ? allPayouts.filter((payout) => payout.amountUsd > 0.2) : allPayouts;
+      const summary = allPayouts.reduce((aggregate, payout) => {
+        aggregate.payoutCount += 1;
+        aggregate.totalUsd += payout.amountUsd;
+        aggregate.people.add(payout.userId);
+        const paidAtMs = payout.paidAt ? new Date(payout.paidAt).getTime() : NaN;
+        if (Number.isFinite(paidAtMs) && (!aggregate.latestAt || paidAtMs > aggregate.latestAt.getTime())) aggregate.latestAt = new Date(paidAtMs);
+        const ageSeconds = Number.isFinite(paidAtMs) ? Math.max(0, (now.getTime() - paidAtMs) / 1000) : 0;
+        const bucketIndex = Math.min(11, Math.max(0, Math.floor(ageSeconds / bucketSeconds)));
+        buckets[bucketIndex].payoutCount += 1;
+        buckets[bucketIndex].totalUsd += payout.amountUsd;
+        return aggregate;
+      }, { payoutCount: 0, totalUsd: 0, people: new Set<string>(), latestAt: null as Date | null });
+      const publicPayouts = payouts.map((payout) => ({
+        paymentNumber: payout.paymentNumber,
+        name: payout.name,
+        amountUsd: payout.amountUsd,
+        amountTon: payout.amountTon,
+        network: payout.network,
+        transactionHash: payout.transactionHash,
+        paidAt: payout.paidAt,
+      }));
       return res.json({
         success: true,
         hours,
         sort,
         updatedAt: now,
         summary: {
-          payoutCount: Number(summary?.payoutCount) || 0,
-          totalUsd: Number(summary?.totalUsd) || 0,
-          peoplePaid: Number(summary?.peoplePaid) || 0,
-          latestAt: summary?.latestAt || null,
+          payoutCount: summary.payoutCount,
+          totalUsd: summary.totalUsd,
+          peoplePaid: summary.people.size,
+          latestAt: summary.latestAt,
         },
         buckets,
-        payouts,
+        payouts: publicPayouts,
       });
     } catch (error) {
       console.error('Live payout feed error:', error);

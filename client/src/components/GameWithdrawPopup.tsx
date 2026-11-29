@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Loader2, Wallet } from 'lucide-react';
-import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
+import { Loader2 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { showNotification } from '@/components/AppNotification';
@@ -14,8 +13,6 @@ const amountPresets = [25, 50, 75];
 export default function GameWithdrawPopup({ open, onClose, userBalance }: Props) {
   const queryClient = useQueryClient();
   const [amountGold, setAmountGold] = useState('');
-  const connectedAddress = useTonAddress();
-  const [tonConnectUI] = useTonConnectUI();
   const [walletAddress, setWalletAddress] = useState('');
   const [walletAddressDirty, setWalletAddressDirty] = useState(false);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], enabled: open, retry: false });
@@ -34,10 +31,11 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
 
   useEffect(() => {
     if (!open || walletAddressDirty) return;
-    setWalletAddress(user?.payoutWalletAddress || connectedAddress || '');
-  }, [open, connectedAddress, user?.payoutWalletAddress, walletAddressDirty]);
+    const savedUsdtAddress = user?.payoutCurrency?.toUpperCase() === 'USDT' ? user?.payoutWalletAddress : '';
+    setWalletAddress(savedUsdtAddress || user?.usdtWalletAddress || '');
+  }, [open, user?.payoutCurrency, user?.payoutWalletAddress, user?.usdtWalletAddress, walletAddressDirty]);
 
-  const savedAddress = user?.payoutWalletAddress || '';
+  const savedAddress = (user?.payoutCurrency?.toUpperCase() === 'USDT' ? user?.payoutWalletAddress : '') || user?.usdtWalletAddress || '';
   const minimumUsd = Math.max(0.0001, Number(settings?.minimumWithdrawalUSD || 1.00));
   const feePercent = Math.max(0, Math.min(100, Number(settings?.withdrawalFeeUSD ?? 3)));
   const secondaryAccountBlocked = Boolean(user?.secondaryAccountBlocked);
@@ -45,16 +43,16 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
   const requestedUsd = Number(amountGold) || 0;
   const netUsd = requestedUsd * (1 - feePercent / 100);
   const persistPayoutAddress = async (address: string) => {
-    const response = await apiRequest('PATCH', '/api/wallet/payout', { currency: 'TON', address });
+    const response = await apiRequest('PATCH', '/api/wallet/payout', { currency: 'USDT', address });
     const result = await response.json();
-    if (!response.ok || !result.success) throw new Error(result.message || 'Could not save TON wallet address');
+    if (!response.ok || !result.success) throw new Error(result.message || 'Could not save USDT wallet address');
     queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
     return result;
   };
   const saveWallet = useMutation({
     mutationFn: () => persistPayoutAddress(walletAddress.trim()),
-    onSuccess: () => showNotification('TON wallet address saved successfully', 'success'),
-    onError: (error: any) => showNotification(error.message || 'Could not save TON wallet address', 'error'),
+    onSuccess: () => showNotification('USDT wallet address saved successfully', 'success'),
+    onError: (error: any) => showNotification(error.message || 'Could not save USDT wallet address', 'error'),
   });
   const withdrawal = useMutation({
     mutationFn: async () => {
@@ -73,17 +71,11 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
     onError: (error: any) => showNotification(error.message || 'Could not create withdrawal request', 'error'),
   });
   const normalizedWalletAddress = walletAddress.trim();
-  const canSaveWallet = normalizedWalletAddress.length >= 8 && normalizedWalletAddress.length <= 180 && normalizedWalletAddress !== savedAddress && !saveWallet.isPending && !withdrawal.isPending;
-  const canSubmit = !secondaryAccountBlocked && Number.isFinite(requestedUsd) && requestedUsd >= minimumUsd && requestedUsd <= availableUsd && !withdrawal.isPending;
+  const validWalletAddress = normalizedWalletAddress.length >= 8 && normalizedWalletAddress.length <= 180;
+  const canSaveWallet = validWalletAddress && normalizedWalletAddress !== savedAddress && !saveWallet.isPending && !withdrawal.isPending;
+  const canSubmit = !secondaryAccountBlocked && validWalletAddress && Number.isFinite(requestedUsd) && requestedUsd >= minimumUsd && requestedUsd <= availableUsd && !withdrawal.isPending;
 
   const fillPercent = (percent: number) => setAmountGold((availableUsd * percent / 100).toFixed(8));
-  const takeFromWallet = async () => {
-    try {
-      await tonConnectUI.openModal();
-    } catch (error: any) {
-      showNotification(error?.message || 'Could not open TON wallet connection', 'error');
-    }
-  };
   const remaining = Math.max(0, availableUsd - requestedUsd);
 
   return createPortal(<AnimatePresence>
@@ -98,6 +90,13 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
                 <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,0.56)', fontSize: 12 }}>Available: <b style={{ color: '#fff' }}>${availableUsd.toFixed(4)} USD</b></p>
               </div>
             </header>
+
+            <label htmlFor="withdraw-usdt-address" style={{ display: 'block', margin: '0 2px 5px', color: 'rgba(255,255,255,0.58)', fontSize: 12, fontWeight: 750 }}>USDT payout address</label>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
+              <input id="withdraw-usdt-address" type="text" autoComplete="off" spellCheck={false} value={walletAddress} onChange={event => { setWalletAddress(event.target.value); setWalletAddressDirty(true); }} placeholder="Enter your USDT wallet address" aria-label="USDT payout address" style={{ flex: 1, minWidth: 0, height: 38, boxSizing: 'border-box', padding: '0 10px', border, outline: 'none', background: 'rgba(0,0,0,0.22)', color: '#fff', fontSize: 12 }} />
+              <button className="angular-cut-control" type="button" onClick={() => saveWallet.mutate()} disabled={!canSaveWallet} style={{ flexShrink: 0, height: 38, padding: '0 10px', border, background: canSaveWallet ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.04)', color: canSaveWallet ? '#fff' : 'rgba(255,255,255,0.35)', fontSize: 11, fontWeight: 850, cursor: canSaveWallet ? 'pointer' : 'not-allowed' }}>{saveWallet.isPending ? 'Saving…' : 'Save'}</button>
+            </div>
+            {!validWalletAddress && <p style={{ margin: '0 2px 9px', color: '#fcd34d', fontSize: 10 }}>Add your USDT address before withdrawing. It will be sent to the payout admin.</p>}
 
             {secondaryAccountBlocked && <div role="alert" style={{ padding: '9px 11px', marginBottom: 10, borderRadius: 12, border: '1px solid rgba(248,113,113,0.3)', background: 'rgba(248,113,113,0.1)', color: '#fee2e2', fontSize: 11, lineHeight: 1.4 }}>This is not your active account. Your original account is <b>{user?.primaryAccountName || 'the first account created on this device'}</b>. Withdrawals are disabled here.</div>}
 
@@ -123,7 +122,7 @@ export default function GameWithdrawPopup({ open, onClose, userBalance }: Props)
             {!eligibilityLoading && !eligibility && <p style={{ margin: '0 0 8px', color: '#fca5a5', fontSize: 10 }}>Could not check withdrawal requirements. Reopen this popup to retry.</p>}
             {eligibility && (eligibility.adRequirementEnabled || eligibility.taskRequirementEnabled || eligibility.inviteRequirementEnabled || eligibility.pendingWithdrawal) && <details style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.48)', fontSize: 10 }}><summary style={{ cursor: 'pointer' }}>Withdrawal requirements</summary><div style={{ display: 'grid', gap: 4, marginTop: 6 }}>{eligibility.adRequirementEnabled && <span>Ads: {eligibility.adsWatchedSinceLastWithdrawal}/{eligibility.requiredAds}</span>}{eligibility.taskRequirementEnabled && <span>Tasks: {eligibility.tasksCompleted}/{eligibility.requiredTasks}</span>}{eligibility.inviteRequirementEnabled && <span>Invites: {eligibility.friendsInvited}/{eligibility.requiredInvites}</span>}{eligibility.pendingWithdrawal && <span style={{ color: '#fcd34d' }}>A withdrawal is already awaiting admin processing.</span>}</div></details>}
 
-            <button className="angular-cut-control" type="button" onClick={() => withdrawal.mutate()} disabled={!canSubmit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 42, marginBottom: 6, border: 0, background: canSubmit ? '#fff' : 'rgba(255,255,255,0.42)', color: canSubmit ? '#15161b' : 'rgba(0,0,0,0.7)', fontSize: 13, fontWeight: 900, cursor: canSubmit ? 'pointer' : 'not-allowed' }}>{withdrawal.isPending ? <Loader2 size={16} style={{ animation: 'withdraw-spin 1s linear infinite' }} /> : requestedUsd < minimumUsd ? `Minimum $${minimumUsd.toFixed(4)}` : 'Withdraw'}</button>
+            <button className="angular-cut-control" type="button" onClick={() => withdrawal.mutate()} disabled={!canSubmit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 42, marginBottom: 6, border: 0, background: canSubmit ? '#fff' : 'rgba(255,255,255,0.42)', color: canSubmit ? '#15161b' : 'rgba(0,0,0,0.7)', fontSize: 13, fontWeight: 900, cursor: canSubmit ? 'pointer' : 'not-allowed' }}>{withdrawal.isPending ? <Loader2 size={16} style={{ animation: 'withdraw-spin 1s linear infinite' }} /> : !validWalletAddress ? 'Add USDT address' : requestedUsd < minimumUsd ? `Minimum $${minimumUsd.toFixed(4)}` : 'Withdraw'}</button>
             <button className="angular-cut-control" type="button" onClick={onClose} style={{ width: '100%', height: 38, border, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 13, fontWeight: 850 }}>Close</button>
             <style>{`@keyframes withdraw-spin { to { transform: rotate(360deg); } } .withdraw-input::placeholder{color:rgba(255,255,255,.42) !important;font-size:13px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
           </motion.div>
