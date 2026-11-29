@@ -4,6 +4,7 @@ import { Loader2, Plus, Bot, Send } from "lucide-react";
 import { useLocation } from "wouter";
 import AdvertiserTaskSheet from "@/components/AdvertiserTaskSheet";
 import { apiRequest } from "@/lib/queryClient";
+import { formatUserReward } from "@/lib/rewardFormat";
 import { showNotification } from "@/components/AppNotification";
 
 export type AdvertiserTaskKind = "partner" | "social" | "game";
@@ -94,8 +95,8 @@ function TaskCard({
           <p className="text-white font-bold" style={{ fontSize: 15, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {task.title}
           </p>
-          <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48", marginTop: 5 }}>
-            <img src="/assets/usd.svg" alt="" aria-hidden="true" style={{ width: 18, height: 18, objectFit: "contain" }} />+{reward.toLocaleString()}
+          <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#f4ce48", marginTop: 5 }}>
+            ${formatUserReward(reward)}
           </span>
         </div>
         <button

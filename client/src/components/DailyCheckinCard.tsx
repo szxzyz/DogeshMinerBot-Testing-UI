@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
 import { apiRequest } from "@/lib/queryClient";
+import { formatUserReward } from "@/lib/rewardFormat";
 import { Gift } from "lucide-react";
 
 const DAILY_BONUS_USD = 0.005;
@@ -61,8 +62,8 @@ export default function DailyCheckinCard() {
         <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #f59e0b, #ea580c)", boxShadow: "0 4px 10px rgba(0,0,0,0.2)" }}><Gift size={23} strokeWidth={2.2} color="#fff" /></span>
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</span>
-          <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48" }}>
-            <span>$</span>{DAILY_BONUS_USD.toFixed(4)} USD
+          <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#f4ce48" }}>
+            ${formatUserReward(DAILY_BONUS_USD)}
           </span>
         </span>
         <span className="angular-cut-control" style={{
