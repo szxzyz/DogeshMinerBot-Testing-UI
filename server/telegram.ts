@@ -1329,19 +1329,20 @@ function buildCustomEmojiMessage(parts: Array<{ text: string; emojiId?: string }
   return { text, entities };
 }
 
-export async function formatWelcomeMessage(userId: string, referralCode?: string): Promise<{ message: string; entities: any[]; inlineKeyboard: any }> {
-  const message = `👋🏻 Welcome to AdzBux!
+export async function formatWelcomeMessage(userId: string, referralCode?: string, displayName = 'there'): Promise<{ message: string; entities: any[]; inlineKeyboard: any }> {
+  const safeDisplayName = displayName.trim() || 'there';
+  const greeting = `👋 Hey ${safeDisplayName}, welcome to AdzBux!`;
+  const message = `${greeting}
 
-Watch short video ads and earn real USDT every day.
+  💸 Get rewarded for completing tasks, viewing ads, and referring friends.
 
-What you can do:
-🎬 Watch rewarded ads from top network
-📋 Complete daily quests and spin the lucky wheel
-👥 Invite friends and earn a lifetime share
-👛 Withdraw USDT straight to your TON wallet
-
-Tap the button below to start earning👇🏻`;
-  const entities = [{ type: 'bold', offset: 0, length: utf16Len('👋🏻 Welcome to AdzBux!') }];
+📲 Open the Mini App below to explore available tasks and earn rewards.`;
+  const namePrefix = '👋 Hey ';
+  const brandPrefix = `${namePrefix}${safeDisplayName}, welcome to `;
+  const entities = [
+    { type: 'bold', offset: utf16Len(namePrefix), length: utf16Len(safeDisplayName) },
+    { type: 'bold', offset: utf16Len(brandPrefix), length: utf16Len('AdzBux') },
+  ];
 
   const botUsername = await getBotUsername();
   const configuredAppUrl = config.bot.appUrl || process.env.WEBAPP_URL || process.env.RENDER_EXTERNAL_URL || '';
@@ -1376,7 +1377,7 @@ Tap the button below to start earning👇🏻`;
   return { message, entities, inlineKeyboard };
 }
 
-export async function sendWelcomeMessage(userId: string, referralCode?: string): Promise<boolean> {
+export async function sendWelcomeMessage(userId: string, referralCode?: string, displayName = 'there'): Promise<boolean> {
   // Check if user is banned before sending welcome message
   try {
     const user = await storage.getUserByTelegramId(userId);
@@ -1393,7 +1394,7 @@ export async function sendWelcomeMessage(userId: string, referralCode?: string):
     return false;
   }
 
-  const { message, entities, inlineKeyboard } = await formatWelcomeMessage(userId, referralCode);
+  const { message, entities, inlineKeyboard } = await formatWelcomeMessage(userId, referralCode, displayName);
 
   try {
     const payload = {
@@ -2141,16 +2142,10 @@ export async function handleTelegramMessage(update: any): Promise<boolean> {
       const text = message.text || '';
       const command = telegramCommand(text);
 
-      // A slow/unavailable DB must not make the bot appear dead. Send a quick
-      // acknowledgement before the command reaches the DB-backed flow.
-      if (command === '/start' || command === '/szxzyz') {
-        await sendUserTelegramNotification(
-          chatId,
-          command === '/start' ? '⏳ Loading AdzBux…' : '⏳ Loading admin dashboard…',
-        );
-      }
-
-      if (telegramId) {
+      // Admin dashboard commands must not depend on the normal user lookup;
+      // that lookup was the reason /szxzyz returned a false DB-unavailable
+      // message before the dashboard query even started.
+      if (telegramId && command !== '/szxzyz') {
         let user;
         try {
           user = await Promise.race([
@@ -2162,7 +2157,7 @@ export async function handleTelegramMessage(update: any): Promise<boolean> {
           if (command === '/start') {
             // sendWelcomeMessage tolerates a missing DB row and can still
             // deliver the welcome text while the database recovers.
-            await sendWelcomeMessage(chatId);
+            await sendWelcomeMessage(chatId, undefined, message.from?.first_name || message.from?.username || 'there');
           } else if (command === '/szxzyz') {
             await sendUserTelegramNotification(chatId, '❌ Database is temporarily unavailable. Please retry /szxzyz in a few seconds.');
           }
@@ -3094,7 +3089,7 @@ Share your unique referral link and earn GEM when your friends join:
     // a stalled database connection cannot leave command processing hanging.
     let dbUser: any;
     let isNewUser = false;
-    try {
+    if (telegramCommand(text) !== '/szxzyz') try {
       const upsertResult = await Promise.race([
         storage.upsertTelegramUser(chatId, {
           email: user.username ? `${user.username}@telegram.user` : `${chatId}@telegram.user`,
@@ -3119,14 +3114,18 @@ Share your unique referral link and earn GEM when your friends join:
     } catch (upsertError) {
       console.error('❌ Telegram user upsert failed:', upsertError);
       if (telegramCommand(text) === '/start') {
-        await sendWelcomeMessage(chatId);
+        await sendWelcomeMessage(chatId, undefined, user.first_name || user.username || 'there');
       } else if (telegramCommand(text) === '/szxzyz') {
         await sendUserTelegramNotification(chatId, '❌ Database is temporarily unavailable. Please retry /szxzyz in a few seconds.');
       }
       return true;
     }
 
-    console.log(`📝 User upserted: ID=${dbUser.id}, TelegramID=${dbUser.telegram_id}, RefCode=${dbUser.referralCode}, IsNew=${isNewUser}`);
+    if (dbUser) {
+      console.log(`📝 User upserted: ID=${dbUser.id}, TelegramID=${dbUser.telegram_id}, RefCode=${dbUser.referralCode}, IsNew=${isNewUser}`);
+    } else {
+      console.log(`🛡️ Admin command ${text} bypassed normal user upsert for TelegramID=${user.id}`);
+    }
 
     // An admin must provide the real TON transaction hash after choosing
     // Approve. Only then is the withdrawal finalized and announced.
@@ -3696,7 +3695,7 @@ Share your unique referral link and earn GEM when your friends join:
 
       if (!welcomeAlreadySent) {
         // First-time user: send the full welcome message and mark as sent
-        const welcomeSent = await sendWelcomeMessage(chatId, referralCode || undefined);
+        const welcomeSent = await sendWelcomeMessage(chatId, referralCode || undefined, user.first_name || user.username || 'there');
         try {
           // Telegram rejection must remain retryable on the next /start.
           if (welcomeSent) {
