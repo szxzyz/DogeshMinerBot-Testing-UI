@@ -5,7 +5,7 @@ import Layout from '@/components/Layout';
 import { showNotification } from '@/components/AppNotification';
 import { useLanguage } from '@/hooks/useLanguage';
 
-const FRIENDS_CARD_BACKGROUND = 'linear-gradient(145deg, rgba(6,182,212,0.14), rgba(79,70,229,0.16) 58%, rgba(168,85,247,0.12))';
+const FRIENDS_CARD_BACKGROUND = 'var(--giveaway-card-surface)';
 const formatReward = (value: number) => `$${Math.max(0, value).toFixed(4)}`;
 type FriendStatus = 'active' | 'pending';
 type FriendTab = 'all' | 'working';
@@ -29,9 +29,9 @@ function FriendCard({ friend }: { friend: ReferralFriend }) {
   const isActive = friend.status === 'active';
   const name = friend.displayName || friend.username || 'Unknown';
   return (
-    <article className="angular-page-card" style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: FRIENDS_CARD_BACKGROUND, border: 'none' }}>
+    <article className="angular-page-card" style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.04)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px' }}>
-        <div style={{ width: 38, height: 38, borderRadius: 999, flexShrink: 0, overflow: 'hidden', background: 'linear-gradient(145deg, #22d3ee, #6366f1 58%, #a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ width: 38, height: 38, borderRadius: 999, flexShrink: 0, overflow: 'hidden', background: 'linear-gradient(145deg, #2bc5bd, #2b8fcb)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {friend.avatarUrl ? <img src={friend.avatarUrl} alt={name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span style={{ fontSize: 14, fontWeight: 900, color: 'rgba(255,255,255,0.7)' }}>{name.slice(0, 2).toUpperCase()}</span>}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -106,8 +106,8 @@ export default function Affiliates() {
           <p style={{ margin: 0, color: 'rgba(255,255,255,0.48)', fontSize: 12, lineHeight: 1.25 }}>Invited: {totalFriends.toLocaleString()}</p>
         </header>
 
-        <section aria-label="Your commission" className="angular-page-card" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 112, boxSizing: 'border-box', overflow: 'hidden', marginBottom: 10, padding: '12px 13px', border: 'none', borderRadius: 20, background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 8px 24px rgba(79,70,229,0.18)', color: '#fff', textAlign: 'left' }}>
-          <span aria-hidden="true" style={{ position: 'absolute', right: -24, bottom: -65, width: 160, height: 160, borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.24), rgba(34,211,238,0.06) 60%, transparent 72%)' }} />
+        <section aria-label="Your commission" className="angular-page-card" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 112, boxSizing: 'border-box', overflow: 'hidden', marginBottom: 10, padding: '12px 13px', border: '1px solid rgba(255,255,255,0.035)', borderRadius: 20, background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 8px 20px rgba(0,0,0,0.22)', color: '#fff', textAlign: 'left' }}>
+          <span aria-hidden="true" style={{ position: 'absolute', right: -24, bottom: -65, width: 160, height: 160, borderRadius: '50%', background: 'radial-gradient(circle, rgba(238,104,39,0.2), rgba(238,104,39,0.035) 60%, transparent 72%)' }} />
           <div style={{ position: 'relative', zIndex: 1, flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
             <div style={{ marginBottom: 5, color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em' }}>YOUR COMMISSION</div>
             <p style={{ margin: 0, color: 'rgba(230,232,241,0.58)', fontSize: 11, lineHeight: 1.35, fontWeight: 500 }}>
@@ -115,12 +115,12 @@ export default function Affiliates() {
             </p>
           </div>
           <div aria-hidden="true" style={{ position: 'relative', zIndex: 1, flex: '0 0 auto', width: 'min(82px, 27%)', minWidth: 68, height: 76 }}>
-            <div style={{ position: 'absolute', right: '4%', top: 4, width: '88%', aspectRatio: '1 / 1', display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'linear-gradient(145deg, #22d3ee 0%, #6366f1 64%, #a855f7 100%)', border: 'none', boxSizing: 'border-box', boxShadow: '0 6px 18px rgba(79,70,229,0.3)' }}>
-              <Percent size={38} strokeWidth={3} color="#101126" />
+            <div style={{ position: 'absolute', right: '4%', top: 4, width: '88%', aspectRatio: '1 / 1', display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'linear-gradient(145deg, #f6d65f 0%, #f39b3f 64%, #e9692d 100%)', border: '3px solid rgba(255,255,255,0.14)', boxSizing: 'border-box', boxShadow: '0 6px 14px rgba(0,0,0,0.28), inset 0 0 0 2px rgba(255,255,255,0.12)' }}>
+              <Percent size={38} strokeWidth={3} color="#302318" />
             </div>
-            <div style={{ position: 'absolute', left: 0, bottom: 3, minWidth: 48, padding: '5px 7px', boxSizing: 'border-box', borderRadius: 11, border: 'none', background: 'rgba(15,17,42,0.9)', color: '#fff', fontSize: 13, lineHeight: 1, fontWeight: 950, textAlign: 'center', boxShadow: '0 5px 12px rgba(0,0,0,0.3)' }}>{commissionPercent}%</div>
-            <Sparkles size={15} style={{ position: 'absolute', right: 0, top: 0, color: '#a5f3fc', filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.25))' }} />
-            <span style={{ position: 'absolute', left: 8, top: 7, width: 7, height: 7, borderRadius: '50%', background: '#8b5cf6' }} />
+            <div style={{ position: 'absolute', left: 0, bottom: 3, minWidth: 48, padding: '5px 7px', boxSizing: 'border-box', borderRadius: 11, border: '1px solid rgba(255,255,255,0.12)', background: '#1E1E26', color: '#fff', fontSize: 13, lineHeight: 1, fontWeight: 950, textAlign: 'center', boxShadow: '0 5px 12px rgba(0,0,0,0.3)' }}>{commissionPercent}%</div>
+            <Sparkles size={15} style={{ position: 'absolute', right: 0, top: 0, color: '#fff5d6', filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.25))' }} />
+            <span style={{ position: 'absolute', left: 8, top: 7, width: 7, height: 7, borderRadius: '50%', background: '#ee8c54' }} />
           </div>
         </section>
 
@@ -139,7 +139,7 @@ export default function Affiliates() {
               { key: 'active', amount: `+${formatReward(activeRewardGems)}`, label: 'ON ACTIVE' },
               { key: 'commission', amount: `${commissionPercent}%`, label: 'COMMISSION' },
             ] as const).map(({ key, amount, label }) => (
-              <div key={key} className="angular-page-card" style={{ flex: '1 1 0', minWidth: 0, padding: '8px 7px', background: FRIENDS_CARD_BACKGROUND, border: 'none', boxShadow: '0 5px 16px rgba(79,70,229,0.12)' }}>
+              <div key={key} className="angular-page-card" style={{ flex: '1 1 0', minWidth: 0, padding: '8px 7px', background: 'linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.065))', border: '1px solid rgba(255,255,255,0.1)' }}>
                 <div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>{label}</div>
                 <div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900, whiteSpace: 'nowrap' }}>{amount}</div>
                 <div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>{key === 'join' ? 'join reward' : key === 'active' ? 'active reward' : 'from friends'}</div>

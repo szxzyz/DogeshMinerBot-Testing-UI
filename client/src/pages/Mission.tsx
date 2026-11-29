@@ -20,7 +20,7 @@ export default function Mission() {
               aria-label="Add Task"
               onClick={() => setCreateTaskOpen(true)}
               className="angular-cut-control"
-              style={{ minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexShrink: 0, padding: '0 12px', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #0891b2, #4f46e5 58%, #7c3aed)', border: 'none', fontSize: 12, fontWeight: 900, cursor: 'pointer', boxShadow: '0 5px 14px rgba(79,70,229,0.24)' }}
+              style={{ minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexShrink: 0, padding: '0 12px', borderRadius: 12, color: '#fff', background: 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)', border: '1px solid rgba(255,255,255,0.08)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}
             >
               <Plus size={15} strokeWidth={3} aria-hidden="true" />Add Task
             </button>
