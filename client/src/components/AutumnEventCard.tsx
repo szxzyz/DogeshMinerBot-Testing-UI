@@ -1,41 +1,44 @@
-import { Sparkles } from 'lucide-react';
-import { showNotification } from '@/components/AppNotification';
+import { Snowflake } from 'lucide-react';
 
-const SURFACE = 'var(--giveaway-card-surface)';
+function SantaIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path d="M8.5 17.2 12 8.7c.7-1.7 2.4-2.8 4.2-2.8h7.7c1.3 0 2.3 1 2.3 2.3v1.3c0 1.6 1.1 3 2.6 3.6l4.5 1.7c1.3.5 2 1.8 1.6 3.1l-.1.3H8.5Z" fill="#E84B58" />
+      <circle cx="29.1" cy="7.6" r="3.5" fill="#FFF" />
+      <path d="M7 18.2c0-1.2 1-2.2 2.2-2.2h21.6c1.2 0 2.2 1 2.2 2.2v1.2c0 1.2-1 2.2-2.2 2.2H9.2C8 21.6 7 20.6 7 19.4v-1.2Z" fill="#FFF" />
+      <path d="M10.1 23.1c1.8-2.1 4.5-3.4 7.5-3.4h4.8c3 0 5.7 1.3 7.5 3.4l2.2 6.1c.9 2.5-.9 5.1-3.5 5.1H11.4c-2.6 0-4.4-2.6-3.5-5.1l2.2-6.1Z" fill="#FFF" />
+      <path d="M13.2 24.3c1.2-1.1 2.6-1.7 4.2-1.7m5.2 0c1.6 0 3 .6 4.2 1.7" stroke="#C9EFFF" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="16.3" cy="27.5" r="1.1" fill="#283B58" />
+      <circle cx="23.7" cy="27.5" r="1.1" fill="#283B58" />
+      <path d="M18.2 29.7c1.1-.9 2.5-.9 3.6 0-.4 1.1-1.1 1.6-1.8 1.6s-1.4-.5-1.8-1.6Z" fill="#F28C8C" />
+      <path d="M9 31.5c1.6 1.2 3.5 1.8 5.5 1.8m11 0c2 0 3.9-.6 5.5-1.8" stroke="#DCEFFA" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export default function AutumnEventCard() {
   return (
-    <button
-      type="button"
-      onClick={() => showNotification('Autumn Event is coming soon', 'info')}
-      aria-label="Autumn Event — Coming Soon"
-      className="angular-page-card"
-      style={{
-        position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-        width: '100%', minHeight: 172, boxSizing: 'border-box', overflow: 'hidden', marginBottom: 14,
-        padding: '18px 18px 18px 20px', border: '1px solid rgba(255,255,255,0.035)', borderRadius: 27,
-        background: SURFACE, boxShadow: '0 10px 26px rgba(0,0,0,0.24)', color: '#fff', textAlign: 'left', cursor: 'pointer',
-      }}
-    >
-      <span aria-hidden="true" style={{ position: 'absolute', right: -24, bottom: -65, width: 210, height: 210, borderRadius: '50%', background: 'radial-gradient(circle, rgba(238,104,39,0.2), rgba(238,104,39,0.035) 60%, transparent 72%)' }} />
-      <span style={{ position: 'relative', zIndex: 1, minWidth: 0, width: '66%', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 11, padding: '6px 12px', borderRadius: 999, background: 'rgba(50,191,133,0.17)', color: '#56d5a1', fontSize: 12, lineHeight: 1, fontWeight: 800 }}>
-          <Sparkles size={13} aria-hidden="true" />Coming Soon
+    <section aria-label="Santa's Treasure Hunt" style={{ marginBottom: 12 }}>
+      <div
+        className="angular-page-card"
+        style={{
+          display: 'flex', alignItems: 'center', gap: 9, width: '100%', minHeight: 68,
+          boxSizing: 'border-box', padding: '8px 10px', border: '1px solid rgba(190,235,255,0.72)', borderRadius: 18,
+          background: 'linear-gradient(120deg, #dff5ff 0%, #b9e8fb 52%, #eafaff 100%)',
+          boxShadow: '0 8px 22px rgba(81,177,221,0.2), inset 0 1px 0 rgba(255,255,255,0.9)',
+          color: '#163b57',
+        }}
+      >
+        <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 15, background: 'linear-gradient(145deg, #69c8f1, #a8e8ff)', boxShadow: '0 4px 10px rgba(60,153,196,0.2)' }}>
+          <Snowflake size={24} strokeWidth={2.2} color="#fff" />
         </span>
-        <span style={{ marginBottom: 8, color: '#fff', fontSize: 24, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em', whiteSpace: 'nowrap' }}>
-          AUTUMN EVENT
+        <span style={{ flex: 1, minWidth: 0, color: '#163b57', fontSize: 15, lineHeight: 1.15, fontWeight: 950, letterSpacing: '-0.025em' }}>
+          Santa's Treasure Hunt
         </span>
-        <span style={{ color: 'rgba(230,232,241,0.58)', fontSize: 13, lineHeight: 1.45, fontWeight: 500 }}>
-          Collect leaves from ads, exchange them for prizes and climb the leaderboard.
+        <span aria-hidden="true" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 14, background: 'rgba(255,255,255,0.62)' }}>
+          <SantaIcon />
         </span>
-      </span>
-
-      <img
-        src="/assets/hero-event-autumn.svg"
-        alt=""
-        aria-hidden="true"
-        style={{ position: 'absolute', right: 8, bottom: 5, zIndex: 1, width: 132, height: 132, objectFit: 'contain', filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.25))' }}
-      />
-    </button>
+      </div>
+    </section>
   );
 }

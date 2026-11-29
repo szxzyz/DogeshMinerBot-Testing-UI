@@ -35,12 +35,16 @@ export default function Home() {
           <StarterTasksSection hideTitle />
         </section>
 
-        <section aria-labelledby="community-tasks-title" style={{ marginBottom: 12 }}>
-          <h2 id="community-tasks-title" style={{ margin: '0 0 10px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Community Tasks</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <AdvertiserTaskFeed kind="game" title="Bot Tasks" hideTitle hideEmptyState />
-            <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle hideEmptyState />
-          </div>
+        <section aria-labelledby="game-tasks-title" style={{ marginBottom: 12 }}>
+          <h2 id="game-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Game tasks</h2>
+          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Launch games and get rewards</p>
+          <AdvertiserTaskFeed kind="game" title="Game tasks" hideTitle hideEmptyState />
+        </section>
+
+        <section aria-labelledby="social-tasks-title" style={{ marginBottom: 12 }}>
+          <h2 id="social-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Social tasks</h2>
+          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Subscribe &amp; get rewards</p>
+          <AdvertiserTaskFeed kind="social" title="Social tasks" taskType="channel" hideTitle hideEmptyState />
         </section>
 
         <section id="available-tasks" aria-label="Ad Networks" style={{ marginBottom: 10 }}>
