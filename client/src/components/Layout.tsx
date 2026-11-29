@@ -67,7 +67,7 @@ export default function Layout({ children, hideWalletSummary = false }: LayoutPr
   }
 
   return (
-    <div className="h-[100dvh] w-full flex flex-col bg-black overflow-hidden">
+    <div className="app-theme-background h-[100dvh] w-full flex flex-col overflow-hidden">
       {/* Fixed header — always visible on all pages */}
       <GameHeader hideWalletSummary={hideWalletSummary} />
 

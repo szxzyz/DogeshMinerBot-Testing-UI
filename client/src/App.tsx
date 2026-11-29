@@ -152,8 +152,14 @@ function App() {
   const [telegramId, setTelegramId] = useState<string | null>(null);
   const [isCheckingCountry, setIsCheckingCountry] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(true);
+  const [hasSplashElapsed, setHasSplashElapsed] = useState(false);
 
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
+
+  useEffect(() => {
+    const splashTimer = window.setTimeout(() => setHasSplashElapsed(true), 2500);
+    return () => window.clearTimeout(splashTimer);
+  }, []);
 
   const checkCountry = useCallback(async () => {
     try {
@@ -350,14 +356,14 @@ function App() {
     return <BanScreen reason={banReason} />;
   }
 
-  if (isAuthenticating) {
+  if (isAuthenticating || !hasSplashElapsed) {
     return (
-      <div className="fixed inset-0 z-[9999] flex min-h-screen items-center justify-center overflow-hidden bg-[#070711] px-6 text-center">
+      <div className="app-theme-background fixed inset-0 z-[9999] flex min-h-screen items-center justify-center overflow-hidden px-6 text-center">
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-3xl" />
         <div className="relative flex flex-col items-center">
-          <div className="rounded-[34px] bg-gradient-to-br from-cyan-300 via-indigo-500 to-fuchsia-500 p-[2px] shadow-[0_0_70px_rgba(99,102,241,0.38)]">
-            <img src="/adzbux-logo.png" alt="AdzBux" className="h-32 w-32 rounded-[32px] object-cover sm:h-40 sm:w-40" />
+          <div className="rounded-full bg-gradient-to-br from-cyan-300 via-indigo-500 to-fuchsia-500 p-[2px] shadow-[0_0_70px_rgba(99,102,241,0.38)]">
+            <img src="/adzbux-logo.png" alt="AdzBux" className="h-32 w-32 rounded-full object-cover sm:h-40 sm:w-40" />
           </div>
           <h1 className="mt-7 text-3xl font-black tracking-tight text-white">AdzBux</h1>
           <p className="mt-3 text-sm font-semibold tracking-[0.16em] text-cyan-200/80">WATCH · COMPLETE · EARN</p>
