@@ -7,7 +7,6 @@ import DailyMissionTasks from '@/components/DailyMissionTasks';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import CreatePanel from '@/components/CreatePanel';
-import { CLOVER_ACTION_BACKGROUND } from '@/lib/cardTheme';
 
 export default function Mission() {
   const [createTaskOpen, setCreateTaskOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'create');
@@ -21,7 +20,7 @@ export default function Mission() {
               aria-label="Add Task"
               onClick={() => setCreateTaskOpen(true)}
               className="angular-cut-control"
-              style={{ minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexShrink: 0, padding: '0 12px', borderRadius: 12, color: '#fff', background: CLOVER_ACTION_BACKGROUND, border: 'none', fontSize: 12, fontWeight: 900, cursor: 'pointer', boxShadow: '0 5px 14px rgba(79,70,229,0.24)' }}
+              style={{ minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexShrink: 0, padding: '0 12px', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #0891b2, #4f46e5 58%, #7c3aed)', border: 'none', fontSize: 12, fontWeight: 900, cursor: 'pointer', boxShadow: '0 5px 14px rgba(79,70,229,0.24)' }}
             >
               <Plus size={15} strokeWidth={3} aria-hidden="true" />Add Task
             </button>

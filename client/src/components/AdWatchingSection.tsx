@@ -6,7 +6,6 @@ import { useAdSession } from "@/hooks/useAdSession";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useAdFlow } from "@/hooks/useAdFlow";
 import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
-import { CLOVER_ACTION_BACKGROUND, CLOVER_CARD_BACKGROUND, CLOVER_ICON_BACKGROUND } from "@/lib/cardTheme";
 
 interface AdWatchingSectionProps {
   user: any;
@@ -19,10 +18,10 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 1, adType: "adsgram", title: "AdsGram", logo: "/adsgram-logo.jpg" },
-  { id: 2, adType: "monetag", title: "MonetaG", logo: "/monetag-logo.jpg" },
-  { id: 3, adType: "gigapub", title: "Gigapub", logo: "/gigapub-logo.jpg" },
-  { id: 4, adType: "uslads",  title: "USL Ads", logo: "/usl-logo.jpg" },
+  { id: 1, adType: "adsgram", title: "AdsGram", accentColor: "#2563eb", logo: "/adsgram-logo.jpg" },
+  { id: 2, adType: "monetag", title: "MonetaG", accentColor: "#3b82f6", logo: "/monetag-logo.jpg" },
+  { id: 3, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6", logo: "/gigapub-logo.jpg" },
+  { id: 4, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", logo: "/usl-logo.jpg" },
 ];
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle }: AdWatchingSectionProps) {
@@ -316,7 +315,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             return (
               <div key={card.id}
                 className="angular-page-card"
-                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", background: CLOVER_CARD_BACKGROUND, border: "none", cursor: "pointer", boxShadow: "0 5px 14px rgba(79,70,229,0.14)" }}
+                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", background: "#1E1E26", border: "none", cursor: "pointer", boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -327,7 +326,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                 <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px" }}>
                   <div className="angular-cut-control" style={{
                     width: 40, height: 40, borderRadius: 10, flexShrink: 0,
-                    overflow: "hidden", background: CLOVER_ICON_BACKGROUND,
+                    overflow: "hidden", background: `${card.accentColor}18`,
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
                     <img src={card.logo} alt="" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -376,7 +375,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
                       fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
                       letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : CLOVER_ACTION_BACKGROUND,
+                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "linear-gradient(135deg, #2563eb, #3b82f6)",
                       color:      limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.48)" : "#fff",
                       transition: "opacity 0.2s",
                     }}
@@ -390,7 +389,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             );
           })}
           {visibleCards.length === 0 && (
-            <div className="angular-page-card" style={{ boxSizing: "border-box", background: CLOVER_CARD_BACKGROUND, border: "none", boxShadow: "0 5px 14px rgba(79,70,229,0.14)", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
+            <div className="angular-page-card" style={{ boxSizing: "border-box", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
               Ads are temporarily unavailable. Please try again shortly.
             </div>
           )}

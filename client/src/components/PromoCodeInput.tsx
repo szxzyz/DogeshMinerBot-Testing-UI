@@ -9,7 +9,6 @@ import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerific
 import { showAdgramAd } from "@/lib/showAd";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useSupportLink } from "@/hooks/useSupportLink";
-import { CLOVER_ACTION_BACKGROUND, CLOVER_CARD_BACKGROUND, CLOVER_ICON_BACKGROUND } from "@/lib/cardTheme";
 
 export default function PromoCodeInput() {
   const [promoCode, setPromoCode] = useState("");
@@ -142,11 +141,11 @@ export default function PromoCodeInput() {
   const isLoading  = busy || redeemPromoMutation.isPending;
 
   return (
-    <div className="angular-page-card" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 18, border: "none", background: CLOVER_CARD_BACKGROUND, boxShadow: "0 6px 16px rgba(79,70,229,0.14)" }}>
+    <div className="angular-page-card" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 18, background: "#1E1E26", boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}>
       {inlineError && <p role="alert" style={{ margin: "0 0 2px", fontSize: 11, fontWeight: 700, color: "#f87171" }}>{inlineError}</p>}
 
       <form onSubmit={(event) => { event.preventDefault(); if (!isDisabled) handleSubmit(); }} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <div className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", flexShrink: 0, background: CLOVER_ICON_BACKGROUND, boxShadow: "0 4px 12px rgba(99,102,241,0.26)" }}><Ticket size={22} color="#fff" strokeWidth={2} /></div>
+        <Ticket size={24} color="rgba(255,255,255,0.7)" strokeWidth={2} style={{ flexShrink: 0 }} />
         <input
           className="angular-cut-control"
           value={promoCode}
@@ -158,12 +157,12 @@ export default function PromoCodeInput() {
           autoCorrect="off"
           autoCapitalize="characters"
           spellCheck={false}
-          style={{ flex: 1, minWidth: 0, height: 40, padding: "0 14px", border: 0, borderRadius: 20, outline: "none", background: "rgba(15,17,42,0.82)", color: "#fff", fontSize: 14, fontWeight: 700, letterSpacing: "0.02em" }}
+          style={{ flex: 1, minWidth: 0, height: 40, padding: "0 14px", border: 0, borderRadius: 20, outline: "none", background: "#2B2B2B", color: "#fff", fontSize: 14, fontWeight: 700, letterSpacing: "0.02em" }}
         />
         <button
           type="submit"
           disabled={isDisabled}
-          style={{ width: 76, height: 38, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: isDisabled ? "rgba(255,255,255,0.06)" : CLOVER_ACTION_BACKGROUND, color: isDisabled ? "rgba(255,255,255,0.3)" : "#fff", fontSize: 12, fontWeight: 800, letterSpacing: "0.03em", cursor: isDisabled ? "not-allowed" : "pointer", boxShadow: isDisabled ? "none" : "0 5px 14px rgba(99,102,241,0.24)" }}
+          style={{ width: 76, height: 38, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: isDisabled ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #3d1580, #6b21a8)", color: isDisabled ? "rgba(255,255,255,0.3)" : "#fff", fontSize: 12, fontWeight: 800, letterSpacing: "0.03em", cursor: isDisabled ? "not-allowed" : "pointer", boxShadow: isDisabled ? "none" : "0 2px 12px rgba(61,21,128,0.4)" }}
           className={`angular-cut-control ${isDisabled ? "" : "active:scale-95 transition-transform"}`}
         >
           {isLoading ? <span style={{ width: 12, height: 12, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.2)", borderTopColor: "#fff", display: "inline-block", animation: "spin 0.7s linear infinite" }} /> : "APPLY"}
@@ -171,7 +170,7 @@ export default function PromoCodeInput() {
       </form>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <button type="button" onClick={handleOpenCodesChat} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: 0, border: 0, background: "transparent", color: "#a5f3fc", fontSize: 12, lineHeight: 1.2, fontWeight: 800, cursor: "pointer", textAlign: "left" }}>
+        <button type="button" onClick={handleOpenCodesChat} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: 0, border: 0, background: "transparent", color: "#f3d15b", fontSize: 12, lineHeight: 1.2, fontWeight: 800, cursor: "pointer", textAlign: "left" }}>
           <MessageSquare size={16} strokeWidth={2} aria-hidden="true" />Get codes in our chat<ChevronRight size={16} strokeWidth={2.5} aria-hidden="true" />
         </button>
       </div>
@@ -199,7 +198,6 @@ export default function PromoCodeInput() {
               onClick={handleJoinChannel}
               disabled={!channelRequired?.channelLink || isLoading}
               className="flex h-11 items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-bold disabled:opacity-40"
-              style={{ border: "none", background: "rgba(34,211,238,0.12)", color: "#cffafe" }}
             >
               <FiExternalLink size={14} />
               {channelRequired?.channelLink ? `Join ${channelRequired.channelName}` : "Channel link unavailable"}
@@ -208,8 +206,7 @@ export default function PromoCodeInput() {
               type="button"
               onClick={handleRetryAfterJoin}
               disabled={isLoading || redeemPromoMutation.isPending}
-              className="h-11 rounded-xl text-sm font-bold text-white disabled:opacity-50"
-              style={{ border: "none", background: CLOVER_ACTION_BACKGROUND, color: "#fff" }}
+              className="h-11 rounded-xl bg-blue-600 text-sm font-bold text-white disabled:opacity-50"
             >
               {isLoading ? "Checking membership…" : "Verify & Claim"}
             </button>

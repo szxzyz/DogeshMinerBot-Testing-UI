@@ -6,7 +6,6 @@ import AdvertiserTaskSheet from "@/components/AdvertiserTaskSheet";
 import { apiRequest } from "@/lib/queryClient";
 import { formatUserReward } from "@/lib/rewardFormat";
 import { showNotification } from "@/components/AppNotification";
-import { CLOVER_ACTION_BACKGROUND, CLOVER_CARD_BACKGROUND, CLOVER_ICON_BACKGROUND } from "@/lib/cardTheme";
 
 export type AdvertiserTaskKind = "partner" | "social" | "game";
 
@@ -46,7 +45,7 @@ function TaskAvatar({ link, isBot }: { link: string | null; isBot: boolean }) {
   return (
     <div className="angular-cut-control" style={{
       width: 44, height: 44, borderRadius: 15, flexShrink: 0,
-      overflow: "hidden", background: CLOVER_ICON_BACKGROUND,
+      overflow: "hidden", background: "rgba(37,99,235,0.12)",
       display: "flex", alignItems: "center", justifyContent: "center",
     }}>
       {imageOk && src ? (
@@ -54,12 +53,12 @@ function TaskAvatar({ link, isBot }: { link: string | null; isBot: boolean }) {
           src={src}
           alt=""
           onError={() => setImageOk(false)}
-          style={{ width: "100%", height: "100%", objectFit: "cover", clipPath: "polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px)" }}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : isBot ? (
-        <Bot style={{ width: 20, height: 20, color: "#fff" }} />
+        <Bot style={{ width: 20, height: 20, color: "#3b82f6" }} />
       ) : (
-        <Send style={{ width: 20, height: 20, color: "#fff" }} />
+        <Send style={{ width: 20, height: 20, color: "#3b82f6" }} />
       )}
     </div>
   );
@@ -87,7 +86,7 @@ function TaskCard({
   return (
     <div
       onClick={() => onGo(task)}
-      style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: CLOVER_CARD_BACKGROUND, border: "none", boxShadow: "0 5px 14px rgba(79,70,229,0.14)", cursor: "pointer" }}
+      style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", cursor: "pointer" }}
       className="angular-page-card active:scale-[0.98] transition-transform"
     >
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -112,9 +111,8 @@ function TaskCard({
             height: 38, boxSizing: "border-box", padding: "0 10px", borderRadius: 20, minWidth: 92,
             fontSize: 12, fontWeight: 850, border: "none", cursor: limitReached || directPending ? "default" : "pointer",
             letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-            background: limitReached || directPending ? "rgba(255,255,255,0.12)" : CLOVER_ACTION_BACKGROUND,
-            color: limitReached || directPending ? "rgba(255,255,255,0.48)" : "#fff",
-            boxShadow: limitReached || directPending ? "none" : "0 5px 14px rgba(99,102,241,0.24)",
+            background: limitReached || directPending ? "rgba(255,255,255,0.12)" : "#f4f3f8",
+            color: limitReached || directPending ? "rgba(255,255,255,0.48)" : "#18181d",
           }}
         >
           {limitReached ? "DONE" : directPending ? "WAIT 5s" : directReady ? "CLAIM" : "Start"}
@@ -211,10 +209,10 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       {allowCreate && (
         <button
           onClick={() => setLocation("/tasks/create")}
-          style={{ width: "100%", padding: "12px", border: "none", borderRadius: 16, background: CLOVER_ACTION_BACKGROUND, boxShadow: "0 5px 14px rgba(99,102,241,0.24)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 14, fontWeight: 800, marginBottom: 10 }}
+          style={{ width: "100%", padding: "12px", borderRadius: 16, background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 14, fontWeight: 800, marginBottom: 10 }}
           className="active:scale-[0.98] transition-transform"
         >
-          <Plus size={18} color="#fff" strokeWidth={3} />
+          <Plus size={18} color="#3b82f6" strokeWidth={3} />
           Add Your Task
         </button>
       )}
@@ -222,7 +220,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       {isLoading ? (
         <div style={{ display: "flex", justifyContent: "center", padding: "30px 0" }}><Loader2 className="animate-spin text-white/20" /></div>
       ) : tasks.length === 0 ? hideEmptyState ? null : (
-          <div style={{ boxSizing: "border-box", textAlign: "center", padding: "11px 12px", background: CLOVER_CARD_BACKGROUND, border: "none", boxShadow: "0 5px 14px rgba(79,70,229,0.14)", borderRadius: 18 }}>
+          <div style={{ boxSizing: "border-box", textAlign: "center", padding: "11px 12px", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", borderRadius: 18 }}>
           <p style={{ color: "rgba(255,255,255,0.52)", fontSize: 12, fontWeight: 600 }}>{kind === "social" ? "No social tasks are available right now." : kind === "game" ? "No game tasks are available right now." : "No partner tasks are available right now."}</p>
         </div>
       ) : (
