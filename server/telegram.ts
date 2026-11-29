@@ -27,7 +27,8 @@ function getAdminIds(): Set<string> {
   for (const src of sources) {
     if (!src) continue;
     for (const id of src.split(',')) {
-      const trimmed = id.trim();
+      // Be tolerant of values copied from .env files with quotes/comments.
+      const trimmed = id.trim().replace(/^['"]|['"]$/g, '').split('#', 1)[0].trim();
       if (trimmed) ids.add(trimmed);
     }
   }
@@ -50,6 +51,11 @@ const isAdminAsync = async (telegramId: string): Promise<boolean> => {
     return !!record;
   } catch { return false; }
 };
+
+function telegramCommand(text: string): string {
+  // In groups Telegram sends commands as /command@bot_username.
+  return text.trim().split(/\s+/, 1)[0].split('@', 1)[0].toLowerCase();
+}
 
 // Cached bot username fetched from Telegram API on startup
 let cachedBotUsername: string | null = null;
@@ -1430,6 +1436,28 @@ export async function sendWelcomeMessage(userId: string, referralCode?: string):
     }
 
     console.error('❌ Failed to send welcome message:', result.description);
+    // Optional custom-emoji/button-icon fields must not prevent /start from
+    // replying when Telegram rejects an unsupported or stale field. Retry with
+    // a plain, universally supported inline keyboard.
+    const fallbackKeyboard = {
+      inline_keyboard: (inlineKeyboard.inline_keyboard || []).map((row: any[]) =>
+        row.map((button: any) => {
+          const { icon_custom_emoji_id: _icon, ...safeButton } = button;
+          return safeButton;
+        }),
+      ),
+    };
+    const fallbackResponse = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: userId, text: message, reply_markup: fallbackKeyboard }),
+    });
+    const fallbackResult = await fallbackResponse.json().catch(() => ({})) as any;
+    if (fallbackResponse.ok && fallbackResult.ok) {
+      console.log(`✅ Welcome message sent to ${userId} using compatibility fallback`);
+      return true;
+    }
+    console.error('❌ Welcome fallback also failed:', fallbackResult.description);
     return false;
   } catch (error) {
     console.error('❌ Error sending welcome message:', error);
@@ -3427,7 +3455,7 @@ Share your unique referral link and earn GEM when your friends join:
     }
     
     // Handle /szxzyz command - Admin Control Panel
-    if (text === '/szxzyz') {
+    if (telegramCommand(text) === '/szxzyz') {
       if (!await isAdminAsync(chatId)) {
         // Non-admin users get redirected to /start
         await sendUserTelegramNotification(chatId, 'Please use /start');
@@ -3541,7 +3569,7 @@ Share your unique referral link and earn GEM when your friends join:
     }
     
     // Handle /start command with referral processing and first-time vs returning user logic
-    if (text.startsWith('/start')) {
+    if (telegramCommand(text) === '/start') {
       console.log('🚀 Processing /start command...');
       const parameter = text.split(' ')[1]?.trim().toLowerCase();
 
@@ -3643,13 +3671,16 @@ Share your unique referral link and earn GEM when your friends join:
 
       if (!welcomeAlreadySent) {
         // First-time user: send the full welcome message and mark as sent
-        await sendWelcomeMessage(chatId, referralCode || undefined);
+        const welcomeSent = await sendWelcomeMessage(chatId, referralCode || undefined);
         try {
-          await db.execute(sql`
-            UPDATE users SET welcome_message_sent = true, updated_at = NOW()
-            WHERE id = ${dbUser.id}
-          `);
-          console.log(`✅ Marked welcome_message_sent=true for user ${dbUser.id}`);
+          // Telegram rejection must remain retryable on the next /start.
+          if (welcomeSent) {
+            await db.execute(sql`
+              UPDATE users SET welcome_message_sent = true, updated_at = NOW()
+              WHERE id = ${dbUser.id}
+            `);
+            console.log(`✅ Marked welcome_message_sent=true for user ${dbUser.id}`);
+          }
         } catch (markErr) {
           console.warn('⚠️ Could not mark welcome sent (non-critical):', markErr);
         }
