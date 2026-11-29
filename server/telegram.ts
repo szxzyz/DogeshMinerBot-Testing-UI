@@ -1334,7 +1334,7 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
   const greeting = `👋 Hey ${safeDisplayName}, welcome to AdzBux!`;
   const message = `${greeting}
 
-  💸 Get rewarded for completing tasks, viewing ads, and referring friends.
+💸 Get rewarded for completing tasks, viewing ads, and referring friends.
 
 📲 Open the Mini App below to explore available tasks and earn rewards.`;
   const namePrefix = '👋 Hey ';

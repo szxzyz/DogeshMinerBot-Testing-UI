@@ -25,6 +25,13 @@ if (TELEGRAM_PROXY) {
 
 console.log('🚀 Starting server...');
 
+// Background webhook retries and schedulers must not terminate the HTTP
+// process when one asynchronous operation rejects. Log it and let the next
+// health-check/retry recover the integration.
+process.on('unhandledRejection', (reason) => {
+  console.error('❌ Unhandled background promise rejection:', reason);
+});
+
 // Do not await database migration before opening the HTTP port. Render marks
 // the deploy unhealthy when no port is listening while managed PostgreSQL is
 // slow or unavailable. Migration starts after the server is listening below.
@@ -344,9 +351,12 @@ app.use((req, res, next) => {
             log('✅ Telegram bot is active and ready to receive messages');
           } else {
             log('❌ Failed to configure Telegram webhook - retrying in 10s');
-            setTimeout(async () => {
-              const retrySuccess = await setupTelegramWebhook(webhookUrl);
-              if (retrySuccess) log('✅ Webhook configured on retry');
+            setTimeout(() => {
+              setupTelegramWebhook(webhookUrl)
+                .then((retrySuccess) => {
+                  if (retrySuccess) log('✅ Webhook configured on retry');
+                })
+                .catch((retryError) => log('❌ Webhook retry failed:', String(retryError)));
             }, 10000);
           }
 
