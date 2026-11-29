@@ -4,9 +4,19 @@
     <meta charset="UTF-8" />
     <title>AdzBux</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <link rel="preload" href="/fonts/roboto-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <style>
+      @font-face {
+        font-family: "Roboto Mono";
+        font-style: normal;
+        font-weight: 100 700;
+        font-display: block;
+        src: url("/fonts/roboto-mono-latin.woff2") format("woff2");
+      }
+      html, body { font-family: "Roboto Mono", monospace; }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=optional" rel="stylesheet">
     <!-- Only the 3 families actually used in the app (was 26 families —
          everything else was unused template boilerplate that blocked
          first paint for nothing). -->
