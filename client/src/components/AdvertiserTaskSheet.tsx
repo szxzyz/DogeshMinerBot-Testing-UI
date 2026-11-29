@@ -5,9 +5,10 @@ import {
   Bot, Check, Megaphone, Loader2, AlertCircle, ExternalLink, X,
 } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
+import { CLOVER_ACTION_BACKGROUND, CLOVER_CARD_BACKGROUND, CLOVER_ICON_BACKGROUND } from "@/lib/cardTheme";
 
-const BLUE_ACCENT = "#3b82f6";
-const APP_BLUE = "#2563eb";
+const BLUE_ACCENT = "#a5f3fc";
+const APP_BLUE = CLOVER_ACTION_BACKGROUND;
 
 /** Returns true only for public t.me/username links the avatar proxy can resolve. */
 function hasTelegramAvatar(link: string | null | undefined): boolean {
@@ -42,10 +43,10 @@ function TaskAvatar({ task, isBot }: { task: Task; isBot: boolean }) {
   }, [imgOk, loaded]);
 
   return (
-    <div style={{
+    <div className="angular-cut-control" style={{
       width: 52, height: 52, borderRadius: 16, flexShrink: 0,
       overflow: "hidden",
-      background: "rgba(76,211,255,0.10)",
+      background: CLOVER_ICON_BACKGROUND,
       display: "flex", alignItems: "center", justifyContent: "center",
     }}>
       {imgOk && src && (
@@ -57,13 +58,13 @@ function TaskAvatar({ task, isBot }: { task: Task; isBot: boolean }) {
           decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setImgOk(false)}
-          style={{ width: "100%", height: "100%", objectFit: "cover", display: loaded ? "block" : "none" }}
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: loaded ? "block" : "none", clipPath: "polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px)" }}
         />
       )}
       {(!imgOk || !loaded) && (
         isBot
-          ? <Bot style={{ width: "22px", height: "22px", color: BLUE_ACCENT }} />
-          : <Megaphone style={{ width: "22px", height: "22px", color: BLUE_ACCENT }} />
+          ? <Bot style={{ width: "22px", height: "22px", color: "#fff" }} />
+          : <Megaphone style={{ width: "22px", height: "22px", color: "#fff" }} />
       )}
     </div>
   );
@@ -90,7 +91,6 @@ interface AdvertiserTaskSheetProps {
 }
 
 const BG       = "rgba(13,13,16,0.99)";
-const CARD_BG  = "rgba(255,255,255,0.055)";
 const CARD_BDR = "rgba(255,255,255,0.08)";
 const TEXT     = "#ffffff";
 const TEXT_DIM = "rgba(255,255,255,0.45)";
@@ -139,7 +139,7 @@ function StepRow({
     <div className="flex items-start gap-3">
       <div style={{
         width: "40px", height: "40px", borderRadius: "12px", flexShrink: 0,
-        background: "rgba(255,255,255,0.06)",
+        background: CLOVER_ICON_BACKGROUND,
         display: "flex", alignItems: "center", justifyContent: "center",
       }}>
         <Icon style={{ width: "18px", height: "18px", color: accent }} />
@@ -176,9 +176,9 @@ function ActionBtn({
   const colors: Record<string, { bg: string; border: string; text: string }> = {
     // primary CTA — matches the Withdraw page's action button
     indigo: { bg: APP_BLUE, border: "transparent", text: "#fff" },
-    green:  { bg: "#22c55e", border: "transparent", text: "#fff" },
+    green:  { bg: APP_BLUE, border: "transparent", text: "#fff" },
     blue:   { bg: APP_BLUE, border: "transparent", text: "#fff" },
-    ghost:  { bg: "rgba(255,255,255,0.05)", border: "rgba(255,255,255,0.09)", text: TEXT_DIM },
+    ghost:  { bg: "rgba(34,211,238,0.1)", border: "transparent", text: "#cffafe" },
   };
   const c = colors[color] ?? colors.blue;
   return (
@@ -369,7 +369,7 @@ export default function AdvertiserTaskSheet({
       <StepRow num={1} Icon={ExternalLink} accent={BLUE_ACCENT}
         title="Open the profile and follow it"
         body="The link opens after you start." />
-      <StepRow num={2} Icon={Check} accent="#22c55e"
+      <StepRow num={2} Icon={Check} accent={BLUE_ACCENT}
         title="Confirm your follow"
         body="We check it by ourselves. No screenshot is needed." />
       {opened && verifyError && (

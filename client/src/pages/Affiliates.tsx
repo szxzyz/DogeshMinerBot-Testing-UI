@@ -4,8 +4,9 @@ import { Copy, Users, CheckCircle2, Clock3, UserRoundPlus, Percent, Sparkles } f
 import Layout from '@/components/Layout';
 import { showNotification } from '@/components/AppNotification';
 import { useLanguage } from '@/hooks/useLanguage';
+import { CLOVER_CARD_BACKGROUND } from '@/lib/cardTheme';
 
-const FRIENDS_CARD_BACKGROUND = 'linear-gradient(145deg, rgba(6,182,212,0.14), rgba(79,70,229,0.16) 58%, rgba(168,85,247,0.12))';
+const FRIENDS_CARD_BACKGROUND = CLOVER_CARD_BACKGROUND;
 const formatReward = (value: number) => `$${Math.max(0, value).toFixed(4)}`;
 type FriendStatus = 'active' | 'pending';
 type FriendTab = 'all' | 'working';
