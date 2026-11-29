@@ -9550,8 +9550,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // User withdrawal endpoints
 
-  // Public live payout feed. Only completed TON transfers with a recorded
-  // transaction hash are exposed; user names are masked before leaving server.
+  // Public live payout feed. Only completed payouts with a recorded payment
+  // reference are exposed; user names are masked before leaving the server.
   app.get('/api/public/live-payouts', async (req, res) => {
     try {
       const requestedHours = Number(req.query.hours);
@@ -9559,12 +9559,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sort = req.query.sort === 'largest' ? 'largest' : 'newest';
       const now = new Date();
       const cutoff = new Date(now.getTime() - hours * 60 * 60 * 1000);
+      const completedStatus = sql`LOWER(TRIM(CAST(${withdrawals.status} AS TEXT))) IN ('approved', 'paid', 'success', 'completed', 'successfull')`;
+      const hasPaymentReference = sql`NULLIF(TRIM(${withdrawals.transactionHash}), '') IS NOT NULL`;
       const wherePayout = and(
         gte(withdrawals.updatedAt, cutoff),
-        sql`LOWER(TRIM(CAST(${withdrawals.status} AS TEXT))) IN ('approved', 'paid', 'success', 'completed', 'successfull')`,
-        sql`NULLIF(TRIM(${withdrawals.transactionHash}), '') IS NOT NULL`,
+        completedStatus,
+        hasPaymentReference,
       );
-      const payoutRows = await db.select({
+      const [payoutRows, payoutOrdinalRows] = await Promise.all([
+        db.select({
           id: withdrawals.id,
           userId: withdrawals.userId,
           userName: users.username,
@@ -9583,7 +9586,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .where(wherePayout)
           .orderBy(sort === 'largest'
             ? desc(sql`COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric`)
-            : desc(withdrawals.updatedAt));
+            : desc(withdrawals.updatedAt)),
+        db.select({ id: withdrawals.id }).from(withdrawals)
+          .where(and(completedStatus, hasPaymentReference))
+          .orderBy(withdrawals.updatedAt, withdrawals.id),
+      ]);
+      const payoutOrdinals = new Map(payoutOrdinalRows.map((row, index) => [row.id, index + 1]));
       const bucketSeconds = (hours * 60 * 60) / 12;
       const buckets = Array.from({ length: 12 }, (_, index) => ({ index, payoutCount: 0, totalUsd: 0 }));
       const maskName = (value: string) => {
@@ -9592,14 +9600,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (clean.length <= 3) return `${clean[0]}***`;
         return `${clean.slice(0, 2)}***${clean.slice(-2)}`;
       };
-      const allPayouts = payoutRows.map((row) => {
+      const allPayouts = payoutRows.filter((row) => payoutOrdinals.has(row.id)).map((row) => {
         const details = row.details as Record<string, unknown> | null;
         const rawName = row.userName || [row.firstName, row.lastName].filter(Boolean).join(' ') || 'User';
         const usdAmount = Number(row.usdValue ?? details?.netAmount ?? row.amount ?? 0) || 0;
         const tonAmount = Number(row.cryptoAmount ?? details?.tonAmount ?? 0) || 0;
         const isUsdPayout = String(row.payoutCurrency || row.method).toUpperCase() === 'USD';
         return {
-          paymentNumber: `#${String(row.id).replace(/-/g, '').slice(-6).toUpperCase()}`,
+          paymentNumber: `#${payoutOrdinals.get(row.id)}`,
           name: maskName(String(rawName)),
           amountUsd: usdAmount,
           amountTon: isUsdPayout ? 0 : tonAmount,
