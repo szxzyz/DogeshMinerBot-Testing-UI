@@ -5,7 +5,7 @@ export default function GiveawaysSection() {
   const [, setLocation] = useLocation();
 
   return (
-    <section aria-labelledby="giveaways-title" style={{ marginBottom: 14 }}>
+    <section aria-labelledby="giveaways-title" style={{ marginBottom: 20 }}>
       <h2 id="giveaways-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>
         Giveaways
       </h2>
