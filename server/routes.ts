@@ -12512,10 +12512,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const [user] = await db.select({ telegramId: users.telegram_id }).from(users).where(eq(users.id, userId)).limit(1);
       const telegramId = Number(user?.telegramId);
-      const channelUrl = config.bot.updateUrl || config.telegram.channelUrl || '';
-      const linkedChannel = channelUrl.match(/^https?:\/\/t\.me\/([^/?#]+)/i)?.[1];
-      let channelId = config.telegram.channelId?.trim() || '';
-      if (linkedChannel && !linkedChannel.startsWith('+') && !linkedChannel.startsWith('joinchat')) {
+      const channelUrl = config.bot.updateUrl || config.telegram.devChannelUrl || config.telegram.channelUrl || '';
+      const linkedChannel = channelUrl.match(/^https?:\/\/(?:www\.)?t\.me\/(?:s\/)?([^/?#]+)/i)?.[1];
+      let channelId = config.telegram.devChannelId?.trim() || config.telegram.channelId?.trim() || '';
+      if (linkedChannel && !linkedChannel.startsWith('+') && !linkedChannel.startsWith('joinchat') && !/^c$/i.test(linkedChannel)) {
         channelId = `@${linkedChannel.replace(/^@/, '')}`;
       }
       const botToken = config.bot.token || process.env.TELEGRAM_BOT_TOKEN;
@@ -12534,36 +12534,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const today = getResetPeriodKey();
       const rewardUSD = 0.001;
 
-      // Check if already claimed
-      const existingMission = await db.query.dailyMissions.findFirst({
-        where: and(
-          eq(dailyMissions.userId, userId),
-          eq(dailyMissions.missionType, 'check_for_updates'),
-          eq(dailyMissions.resetDate, today)
-        ),
-      });
-
-      if (existingMission?.claimedAt) {
-        return res.status(400).json({ error: 'Already claimed today' });
-      }
-
-      // Create or update mission record
-      if (existingMission) {
-        await db.update(dailyMissions).set({
-          completed: true,
-          claimedAt: new Date(),
-        }).where(eq(dailyMissions.id, existingMission.id));
-      } else {
-        await db.insert(dailyMissions).values({
-          userId,
-          missionType: 'check_for_updates',
-          completed: true,
-          claimedAt: new Date(),
-          resetDate: today,
+      const claim = await db.transaction(async (tx) => {
+        const existing = await tx.query.dailyMissions.findFirst({
+          where: and(eq(dailyMissions.userId, userId), eq(dailyMissions.missionType, 'check_for_updates'), eq(dailyMissions.resetDate, today)),
         });
-      }
-
-      await storage.addEarning({ userId, amount: rewardUSD.toFixed(8), source: 'mission_check_for_updates', description: 'Check for Updates Mission Reward' });
+        if (existing?.claimedAt) return false;
+        if (existing) {
+          const [updated] = await tx.update(dailyMissions).set({ completed: true, claimedAt: new Date() })
+            .where(and(eq(dailyMissions.id, existing.id), sql`${dailyMissions.claimedAt} IS NULL`)).returning({ id: dailyMissions.id });
+          if (!updated) return false;
+        } else {
+          const [inserted] = await tx.insert(dailyMissions).values({ userId, missionType: 'check_for_updates', completed: true, claimedAt: new Date(), resetDate: today })
+            .onConflictDoNothing().returning({ id: dailyMissions.id });
+          if (!inserted) return false;
+        }
+        const [earning] = await tx.insert(earnings).values({ userId, amount: rewardUSD.toFixed(8), source: 'mission_check_for_updates', description: 'Check for Updates Mission Reward', currency: 'USD' }).returning({ id: earnings.id });
+        await tx.insert(transactions).values({ userId, amount: rewardUSD.toFixed(8), type: 'addition', source: 'mission_check_for_updates', description: 'Check for Updates Mission Reward', metadata: { earningId: earning.id } });
+        await tx.update(users).set({
+          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${rewardUSD}`,
+          totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${rewardUSD}`,
+          totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${rewardUSD}`,
+          updatedAt: new Date(),
+        }).where(eq(users.id, userId));
+        return true;
+      });
+      if (!claim) return res.status(400).json({ error: 'Already claimed today' });
 
       res.json({
         success: true,

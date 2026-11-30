@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
 import { apiRequest } from "@/lib/queryClient";
 import { formatUserReward } from "@/lib/rewardFormat";
-import { Gift } from "lucide-react";
+import { CalendarCheck } from "lucide-react";
 
 const DAILY_BONUS_USD = 0.005;
 
@@ -53,13 +53,13 @@ export default function DailyCheckinCard() {
         className="angular-page-card active:scale-[0.99] transition-transform"
         style={{
           display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
-          boxSizing: "border-box", padding: "8px 10px", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 18,
+          boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,
           background: "#1E1E26",
           boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", textAlign: "left",
           cursor: !status || claimed || isPending ? "not-allowed" : "pointer",
         }}
       >
-        <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #f59e0b, #ea580c)", boxShadow: "0 4px 10px rgba(0,0,0,0.2)" }}><Gift size={23} strokeWidth={2.2} color="#fff" /></span>
+        <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><CalendarCheck size={23} strokeWidth={2.2} color="#fff" /></span>
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</span>
           <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#f4ce48" }}>

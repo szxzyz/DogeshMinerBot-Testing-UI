@@ -4,12 +4,12 @@ import { showNotification } from "@/components/AppNotification";
 import { Gift, Send, Share2, Users } from "lucide-react";
 import { formatUserReward } from "@/lib/rewardFormat";
 
-function DailyTaskCard({ type, color, title, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction }: any) {
+function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction }: any) {
   const Icon = type === "updates" ? Send : type === "share" ? Share2 : Users;
   const label = isClaimed ? "DONE" : isBusy ? "..." : type === "invite" && isCompleted ? "CLAIM" : buttonLabel;
   return <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "none", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <div className="angular-cut-control" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: color, color: "#fff", boxShadow: `0 5px 12px ${color}38` }}>
+      <div className="angular-cut-control" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4285f4, #5b4be7)", color: "#fff", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}>
         <Icon size={23} strokeWidth={2.2} aria-hidden="true" />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -78,12 +78,13 @@ export default function DailyMissionTasks() {
       claimMutation.mutate({ type: "check_for_updates" });
       return;
     }
-    const url = appConfig?.updateUrl || appConfig?.channelUrl;
+    const url = appConfig?.updateUrl || appConfig?.devChannelUrl || appConfig?.channelUrl;
     if (!url) return showNotification("Update link is not configured yet", "info");
     try {
       const telegram = window.Telegram?.WebApp;
-      if (telegram?.openTelegramLink) telegram.openTelegramLink(url);
-      else if (!window.open(url, "_blank")) window.location.assign(url);
+      if (/^https?:\/\/(?:www\.)?t\.me\//i.test(url) && telegram?.openTelegramLink) telegram.openTelegramLink(url);
+      else if (telegram?.openLink) telegram.openLink(url);
+      else if (!window.open(url, "_blank", "noopener,noreferrer")) window.location.assign(url);
       setUpdatesOpened(true);
     } catch {
       window.location.assign(url);
@@ -117,9 +118,9 @@ export default function DailyMissionTasks() {
     else void shareFriends("invite_friend");
   };
   return <div aria-label="Daily quests" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "0 0 4px" }}>
-    <DailyTaskCard type="invite" color="#df7842" title="Invite 1 friend" buttonLabel={missionStatus?.inviteFriend?.completed ? "CLAIM" : "INVITE"} reward={0.02} isCompleted={!!missionStatus?.inviteFriend?.completed} isClaimed={!!missionStatus?.inviteFriend?.claimed} isBusy={busyTaskTypes.has("invite_friend")} onAction={invite} />
-    <DailyTaskCard type="share" color="#8050e8" title="Share with friends" buttonLabel="Share" reward={0.001} isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={busyTaskTypes.has("share_referral")} onAction={() => void shareFriends("share_referral")} />
-    <DailyTaskCard type="updates" color="#2388ed" title="Check for updates" buttonLabel={updatesOpened ? "VERIFY" : "START"} reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={busyTaskTypes.has("check_for_updates")} onAction={openUpdates} />
+    <DailyTaskCard type="invite" title="Invite 1 friend" buttonLabel={missionStatus?.inviteFriend?.completed ? "CLAIM" : "INVITE"} reward={0.02} isCompleted={!!missionStatus?.inviteFriend?.completed} isClaimed={!!missionStatus?.inviteFriend?.claimed} isBusy={busyTaskTypes.has("invite_friend")} onAction={invite} />
+    <DailyTaskCard type="share" title="Share with friends" buttonLabel="Share" reward={0.001} isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={busyTaskTypes.has("share_referral")} onAction={() => void shareFriends("share_referral")} />
+    <DailyTaskCard type="updates" title="Check for updates" buttonLabel={updatesOpened ? "VERIFY" : "START"} reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={busyTaskTypes.has("check_for_updates")} onAction={openUpdates} />
   </div>;
 }
 export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean }) {

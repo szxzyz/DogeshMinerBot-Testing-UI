@@ -140,9 +140,9 @@ export default function Affiliates() {
               { key: 'commission', amount: `${commissionPercent}%`, label: 'COMMISSION' },
             ] as const).map(({ key, amount, label }) => (
               <div key={key} className="angular-page-card" style={{ flex: '1 1 0', minWidth: 0, padding: '8px 7px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
-                <div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>{label}</div>
+                <div style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, marginBottom: 3 }}>{label}</div>
                 <div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900, whiteSpace: 'nowrap' }}>{amount}</div>
-                <div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>{key === 'join' ? 'join reward' : key === 'active' ? 'active reward' : 'from friends'}</div>
+                <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, marginTop: 3 }}>{key === 'join' ? 'join reward' : key === 'active' ? 'active reward' : 'from friends'}</div>
               </div>
             ))}
           </div>

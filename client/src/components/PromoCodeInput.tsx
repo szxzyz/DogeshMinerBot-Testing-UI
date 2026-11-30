@@ -8,7 +8,6 @@ import { useAdSession } from "@/hooks/useAdSession";
 import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
 import { showAdgramAd } from "@/lib/showAd";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useSupportLink } from "@/hooks/useSupportLink";
 
 export default function PromoCodeInput() {
   const [promoCode, setPromoCode] = useState("");
@@ -17,7 +16,6 @@ export default function PromoCodeInput() {
   const [channelRequired, setChannelRequired] = useState<{ channelLink: string | null; channelName: string } | null>(null);
   const queryClient = useQueryClient();
   const { data: appConfig } = useQuery<any>({ queryKey: ['/api/config/app'], staleTime: 300000 });
-  const supportLink = useSupportLink();
   const { startSession, endSession, cancelSession, waitForForeground } = useAdSession();
 
   const redeemPromoMutation = useMutation({
@@ -127,14 +125,15 @@ export default function PromoCodeInput() {
   };
 
   const handleOpenCodesChat = () => {
-    if (!supportLink) {
+    const channelLink = appConfig?.updateUrl || appConfig?.devChannelUrl || appConfig?.channelUrl;
+    if (!channelLink) {
       showNotification("Promo code chat link is not configured yet.", "info");
       return;
     }
     const tg = (window as any).Telegram?.WebApp;
-    if (/^https?:\/\/t\.me\//i.test(supportLink) && tg?.openTelegramLink) tg.openTelegramLink(supportLink);
-    else if (tg?.openLink) tg.openLink(supportLink);
-    else window.open(supportLink, "_blank", "noopener,noreferrer");
+    if (/^https?:\/\/(?:www\.)?t\.me\//i.test(channelLink) && tg?.openTelegramLink) tg.openTelegramLink(channelLink);
+    else if (tg?.openLink) tg.openLink(channelLink);
+    else window.open(channelLink, "_blank", "noopener,noreferrer");
   };
 
   const isDisabled = busy || redeemPromoMutation.isPending || !promoCode.trim();
@@ -145,7 +144,7 @@ export default function PromoCodeInput() {
       {inlineError && <p role="alert" style={{ margin: "0 0 2px", fontSize: 11, fontWeight: 700, color: "#f87171" }}>{inlineError}</p>}
 
       <form onSubmit={(event) => { event.preventDefault(); if (!isDisabled) handleSubmit(); }} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <Ticket size={24} color="rgba(255,255,255,0.7)" strokeWidth={2} style={{ flexShrink: 0 }} />
+        <span aria-hidden="true" className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 13, background: "linear-gradient(145deg, #4285f4, #5b4be7)", color: "#fff", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><Ticket size={21} strokeWidth={2.1} /></span>
         <input
           className="angular-cut-control"
           value={promoCode}
