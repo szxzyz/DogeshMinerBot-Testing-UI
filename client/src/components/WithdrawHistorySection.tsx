@@ -93,7 +93,7 @@ export default function WithdrawHistorySection() {
   );
 
   return (
-    <section className="angular-page-card" aria-labelledby="withdraw-history-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: '#111216', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
+    <section className="angular-page-card withdraw-history" aria-labelledby="withdraw-history-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: 'var(--history-surface)', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
       <div style={{ padding: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
           <span className="angular-cut-control" aria-hidden="true" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: 'linear-gradient(145deg, #4285f4, #5b4be7)', boxShadow: '0 4px 12px rgba(66,133,244,0.22)' }}><FileText size={21} strokeWidth={2.1} /></span>
@@ -102,7 +102,7 @@ export default function WithdrawHistorySection() {
             <p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.2 }}>Earnings and payouts</p>
           </div>
         </div>
-        <div role="tablist" aria-label="History categories" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 3, padding: 3, borderRadius: 13, background: '#1d202b' }}>
+        <div className="withdraw-history-tabs" role="tablist" aria-label="History categories" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 3, padding: 3, borderRadius: 13, background: '#1d202b' }}>
           {tabs.map(({ id, label }) => {
             const selected = activeTab === id;
             return <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTab(id)} className="angular-cut-control" style={{ minWidth: 0, minHeight: 37, padding: '0 3px', border: 0, borderRadius: 10, color: selected ? '#fff' : 'rgba(225,228,239,0.62)', background: selected ? '#111216' : 'transparent', fontSize: 11, lineHeight: 1, fontWeight: selected ? 850 : 650, whiteSpace: 'nowrap', cursor: 'pointer' }}>{label}</button>;

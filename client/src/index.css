@@ -3,10 +3,12 @@
 @tailwind utilities;
 
 :root {
+  --history-surface: #111216;
+  --app-section-surface: var(--history-surface);
   --background: #070711;
   --foreground: #FFFFFF;
-  --card: #1E1E26;
-  --giveaway-card-surface: #1E1E26;
+  --card: var(--app-section-surface);
+  --giveaway-card-surface: var(--app-section-surface);
   --card-foreground: #FFFFFF;
   --popover: #1E1E26;
   --popover-foreground: #FFFFFF;
@@ -341,6 +343,7 @@
 
 .angular-page-card {
   --section-cut: 12px;
+  background-color: var(--app-section-surface) !important;
   border-radius: 0 !important;
   clip-path: polygon(
     var(--section-cut) 0,
@@ -350,6 +353,14 @@
     0 100%,
     0 var(--section-cut)
   );
+}
+
+.angular-header-control {
+  background-color: var(--app-section-surface) !important;
+}
+
+.withdraw-history-tabs .angular-cut-control {
+  --section-cut: 12px;
 }
 
 .angular-cut-control {

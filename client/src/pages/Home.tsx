@@ -54,7 +54,7 @@ export default function Home() {
 
         <section aria-labelledby="social-tasks-title" style={{ marginBottom: 12 }}>
           <h2 id="social-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Social tasks</h2>
-          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Subscribe &amp; get rewards</p>
+          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete social tasks and get rewards</p>
           <AdvertiserTaskFeed kind="social" title="Social tasks" taskType="channel" hideTitle hideEmptyState />
         </section>
 
