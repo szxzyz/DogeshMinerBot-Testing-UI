@@ -100,7 +100,7 @@ export async function settleExpiredAdContest(): Promise<void> {
   if (!lock) return;
 
   try {
-    const topN = 10;
+    const topN = AD_CONTEST_PRIZES_USD.length;
     const startDate = getSetting('monthly_contest_start_date', '');
     const winners = await db.execute(sql`
       SELECT u.id, u.weekly_stars FROM users u
@@ -138,7 +138,8 @@ export async function settleExpiredAdContest(): Promise<void> {
   }
 }
 
-const AD_CONTEST_PRIZES_USD = ['0.50', '0.30', '0.20', '0.04', '0.03', '0.02', '0.02', '0.01', '0.01', '0.01'] as const;
+// Only the top three eligible players receive a Weekly Ads Contest reward.
+const AD_CONTEST_PRIZES_USD = ['0.50', '0.30', '0.20'] as const;
 const MINING_DURATION_SECONDS = 60 * 60;
 const MINING_BASE_RATE_PER_HOUR = 23.9574;
 const MINING_BOOSTS = [1, 2, 4, 8, 10, 15, 20, 25] as const;
