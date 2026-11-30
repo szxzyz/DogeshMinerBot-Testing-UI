@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { ArrowRight, Flame } from 'lucide-react';
 import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import Layout from '@/components/Layout';
@@ -17,6 +18,7 @@ const statCardStyle: React.CSSProperties = {
 
 export default function Withdraw() {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [, setLocation] = useLocation();
   const [period, setPeriod] = useState<7 | 30>(7);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: earnings } = useQuery<Array<{ date: string; amount: number }>>({
@@ -80,7 +82,7 @@ export default function Withdraw() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
-            <button type="button" onClick={() => window.location.assign('/#daily-quests')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.92)', background: 'linear-gradient(180deg, #fff, #e8e8ec)', color: '#17171b', fontSize: 13, fontWeight: 900, boxShadow: '0 3px 0 rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>Find tasks <ArrowRight size={18} /></button>
+            <button type="button" onClick={() => setLocation('/')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.92)', background: 'linear-gradient(180deg, #fff, #e8e8ec)', color: '#17171b', fontSize: 13, fontWeight: 900, boxShadow: '0 3px 0 rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>Find tasks <ArrowRight size={18} /></button>
             <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.24)', background: 'linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))', color: '#f7f7fa', fontSize: 13, fontWeight: 850 }}>Withdraw</button>
           </div>
 
