@@ -29,7 +29,7 @@ export default function AutumnEventCard() {
           color: '#fff',
         }}
       >
-        <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 15, background: 'linear-gradient(145deg, #52a9cc, #367a9b)', boxShadow: '0 4px 10px rgba(0,0,0,0.24)' }}>
+        <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 15, background: 'linear-gradient(145deg, #69c8f1, #a8e8ff)', boxShadow: '0 4px 10px rgba(60,153,196,0.2)' }}>
           <Snowflake size={24} strokeWidth={2.2} color="#fff" />
         </span>
         <span style={{ flex: 1, minWidth: 0, color: '#fff', fontSize: 15, lineHeight: 1.15, fontWeight: 950, letterSpacing: '-0.025em' }}>
