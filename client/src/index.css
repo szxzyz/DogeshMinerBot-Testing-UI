@@ -359,10 +359,6 @@
   background-color: var(--app-section-surface) !important;
 }
 
-.withdraw-history-tabs .angular-cut-control {
-  --section-cut: 12px;
-}
-
 .angular-cut-control {
   --section-cut: 8px;
   border-radius: 0 !important;

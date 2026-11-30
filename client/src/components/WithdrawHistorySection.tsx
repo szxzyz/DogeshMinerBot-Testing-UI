@@ -102,10 +102,10 @@ export default function WithdrawHistorySection() {
             <p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.2 }}>Earnings and payouts</p>
           </div>
         </div>
-        <div className="withdraw-history-tabs" role="tablist" aria-label="History categories" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 3, padding: 3, borderRadius: 13, background: '#1d202b' }}>
+        <div className="withdraw-history-tabs" role="tablist" aria-label="History categories" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 3, padding: 3, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(216,180,254,0.28)' }}>
           {tabs.map(({ id, label }) => {
             const selected = activeTab === id;
-            return <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTab(id)} className="angular-cut-control" style={{ minWidth: 0, minHeight: 37, padding: '0 3px', border: 0, borderRadius: 10, color: selected ? '#fff' : 'rgba(225,228,239,0.62)', background: selected ? '#111216' : 'transparent', fontSize: 11, lineHeight: 1, fontWeight: selected ? 850 : 650, whiteSpace: 'nowrap', cursor: 'pointer' }}>{label}</button>;
+            return <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTab(id)} className="angular-cut-control" style={{ minWidth: 0, minHeight: 34, padding: '0 4px', border: selected ? '1px solid rgba(216,180,254,0.38)' : 0, color: selected ? '#fff' : 'rgba(216,180,254,0.8)', background: selected ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : 'transparent', fontSize: 11, lineHeight: 1, fontWeight: 800, whiteSpace: 'nowrap', cursor: 'pointer' }}>{label}</button>;
           })}
         </div>
       </div>
