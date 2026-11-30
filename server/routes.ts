@@ -45,7 +45,7 @@ import {
 import { db } from "./db";
 import { eq, sql, desc, and, gte, inArray, lt, asc } from "drizzle-orm";
 import crypto from "crypto";
-import { sendTelegramMessage, sendUserTelegramNotification, sendWelcomeMessage, handleTelegramMessage, setupTelegramWebhook, verifyChannelMembership, checkBotCanPostToChannel, sendSharePhotoToChat, withdrawalAdminMessages, sendWithdrawalRequestToAdmins } from "./telegram";
+import { sendTelegramMessage, sendUserTelegramNotification, getWebappUrl, sendWelcomeMessage, handleTelegramMessage, setupTelegramWebhook, verifyChannelMembership, checkBotCanPostToChannel, sendSharePhotoToChat, withdrawalAdminMessages, sendWithdrawalRequestToAdmins } from "./telegram";
 import { authenticateTelegram, requireAuth } from "./auth";
 import { validateDeviceAndDetectDuplicate } from "./deviceTracking";
 import {
@@ -99,36 +99,34 @@ export async function settleExpiredAdContest(): Promise<void> {
   }).onConflictDoNothing().returning({ settingKey: adminSettings.settingKey });
   if (!lock) return;
 
-  const prizes = CONTEST_PRIZE_AMOUNTS;
   try {
-    const topN = Math.min(prizes.length, Math.max(1, parseInt(getSetting('monthly_contest_top_users', '10')) || 10));
+    const topN = 10;
+    const startDate = getSetting('monthly_contest_start_date', '');
     const winners = await db.execute(sql`
-      SELECT id, weekly_stars FROM users
-      WHERE weekly_stars > 0 AND banned = false
-      ORDER BY weekly_stars DESC, id ASC
+      SELECT u.id, u.weekly_stars FROM users u
+      WHERE u.weekly_stars > 0 AND u.banned = false
+        AND NULLIF(u.username, '') IS NOT NULL
+        AND EXISTS (SELECT 1 FROM referrals r WHERE r.referrer_id = u.id AND r.status = 'completed'
+          ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``}
+          AND r.created_at <= ${new Date(endDate)})
+      ORDER BY u.weekly_stars DESC, u.id ASC
       LIMIT ${topN}
     `);
     for (const [index, winner] of (winners.rows as any[]).entries()) {
-      const amount = prizes[index] || 0;
+      const amount = AD_CONTEST_PRIZES_USD[index];
       if (!amount) continue;
       const userId = String(winner.id);
-      const description = `Ad Watch Contest prize — rank ${index + 1}`;
-      const [earning] = await db.insert(earnings).values({
-        userId, amount: String(amount), source: 'ad_contest', description, currency: 'USD',
-      }).returning({ id: earnings.id });
-      await db.insert(transactions).values({
-        userId, amount: String(amount), type: 'addition', source: 'ad_contest', description,
-        metadata: { rank: index + 1, weeklyStars: Number(winner.weekly_stars) || 0, autoCredited: true, contestEndDate: endDate, earningId: earning?.id },
-      });
-      await db.execute(sql`
-        UPDATE users SET
-          balance = COALESCE(balance, 0) + ${amount},
-          withdraw_balance = COALESCE(withdraw_balance, 0) + ${amount},
-          total_earned = COALESCE(total_earned, 0) + ${amount},
-          total_earnings = COALESCE(total_earnings, 0) + ${amount},
-          updated_at = NOW()
-        WHERE id = ${userId}
-      `);
+      const description = `Weekly Ads Contest prize — rank ${index + 1}`;
+      const [earning] = await db.insert(earnings).values({ userId, amount, source: 'ad_contest', description, currency: 'USD' }).returning({ id: earnings.id });
+      await db.insert(transactions).values({ userId, amount, type: 'addition', source: 'ad_contest', description, metadata: { rank: index + 1, weeklyStars: Number(winner.weekly_stars) || 0, autoCredited: true, contestEndDate: endDate, earningId: earning?.id } });
+      await db.execute(sql`UPDATE users SET usd_balance = COALESCE(usd_balance, 0) + ${amount}::numeric, total_earned = COALESCE(total_earned, 0) + ${amount}::numeric, total_earnings = COALESCE(total_earnings, 0) + ${amount}::numeric, updated_at = NOW() WHERE id = ${userId}`);
+    }
+    const noticeTargets = await db.execute(sql`SELECT DISTINCT u.telegram_id FROM users u WHERE u.telegram_id IS NOT NULL AND u.banned = false AND NULLIF(u.username, '') IS NOT NULL AND EXISTS (SELECT 1 FROM referrals r WHERE r.referrer_id = u.id AND r.status = 'completed' ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``} AND r.created_at <= ${new Date(endDate)})`);
+    const contestUrl = `${getWebappUrl().replace(/\/$/, '')}/leaderboard?contest=ad`;
+    const announcement = "🏆 The USD giveaway has ended, check if you're a winner";
+    const markup = { inline_keyboard: [[{ text: '👇 check the winners', url: contestUrl }]] };
+    if (contestUrl.startsWith('https://')) for (const target of noticeTargets.rows as any[]) {
+      await sendUserTelegramNotification(String(target.telegram_id), announcement, markup).catch(() => false);
     }
     await db.execute(sql`UPDATE users SET weekly_stars = 0, updated_at = NOW() WHERE weekly_stars <> 0`);
     await db.update(adminSettings).set({ settingValue: 'settled', updatedAt: new Date() }).where(eq(adminSettings.settingKey, periodKey));
@@ -140,6 +138,7 @@ export async function settleExpiredAdContest(): Promise<void> {
   }
 }
 
+const AD_CONTEST_PRIZES_USD = ['0.20', '0.10', '0.06', '0.04', '0.03', '0.02', '0.02', '0.01', '0.01', '0.01'] as const;
 const MINING_DURATION_SECONDS = 60 * 60;
 const MINING_BASE_RATE_PER_HOUR = 23.9574;
 const MINING_BOOSTS = [1, 2, 4, 8, 10, 15, 20, 25] as const;
@@ -14058,11 +14057,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         allSettings.find(s => s.settingKey === key)?.settingValue || def;
 
       const contestEnabled = getSetting('monthly_contest_enabled', 'false') === 'true';
-      const topN = Math.max(1, Math.min(1000, parseInt(getSetting('monthly_contest_top_users', '10')) || 10));
+      const topN = 10;
       const endDate = getSetting('monthly_contest_end_date', '');
       const startDate = getSetting('monthly_contest_start_date', '');
-      // Both weekly contests use the same fixed rank rewards.
-      const prizes = CONTEST_PRIZE_AMOUNTS.map((amount) => `${amount.toLocaleString()} Gold`);
+      const prizes = [...AD_CONTEST_PRIZES_USD].map((amount) => `$${amount}`);
       const sponsorship = await getPublicSponsorInfo('weekly');
 
       if (!contestEnabled) {
@@ -14071,10 +14069,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Get top N users by weeklyStars
       const topUsers = await db.execute(sql`
-        SELECT id, username, first_name, profile_image_url, weekly_stars
-        FROM users
-        WHERE weekly_stars > 0 AND banned = false
-        ORDER BY weekly_stars DESC, id ASC
+        SELECT u.id, u.username, u.first_name, u.profile_image_url, u.weekly_stars,
+          (NULLIF(u.username, '') IS NOT NULL
+           AND EXISTS (SELECT 1 FROM referrals r WHERE r.referrer_id = u.id AND r.status = 'completed'
+             ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``}
+             ${endDate ? sql`AND r.created_at <= ${new Date(endDate)}` : sql``})) AS eligible
+        FROM users u
+        WHERE u.weekly_stars > 0 AND u.banned = false
+          AND NULLIF(u.username, '') IS NOT NULL
+          AND EXISTS (SELECT 1 FROM referrals r WHERE r.referrer_id = u.id AND r.status = 'completed'
+            ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``}
+            ${endDate ? sql`AND r.created_at <= ${new Date(endDate)}` : sql``})
+        ORDER BY u.weekly_stars DESC, u.id ASC
         LIMIT ${topN}
       `);
 
@@ -14084,6 +14090,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         firstName: row.first_name,
         avatarUrl: row.profile_image_url || null,
         weeklyStars: row.weekly_stars || 0,
+        eligible: Boolean(row.eligible),
         rank: i + 1,
       }));
 
@@ -14095,17 +14102,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userStars = (user as any)?.weeklyStars || 0;
           const rankResult = await db.execute(sql`
             SELECT COUNT(*) + 1 AS rank
-            FROM users
-            WHERE weekly_stars > ${userStars} AND banned = false
+            FROM users u
+            WHERE u.weekly_stars > ${userStars} AND u.banned = false
+              AND NULLIF(u.username, '') IS NOT NULL
+              AND EXISTS (SELECT 1 FROM referrals r WHERE r.referrer_id = u.id AND r.status = 'completed'
+                ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``}
+                ${endDate ? sql`AND r.created_at <= ${new Date(endDate)}` : sql``})
           `);
           
         const rank = parseInt((rankResult.rows[0] as any)?.rank || '0');
-        if (userStars > 0) {
-          userRank = { rank, weeklyStars: userStars, avatarUrl: (user as any).profileImageUrl || null };
-        }
+        const eligibleResult = await db.execute(sql`SELECT (NULLIF(username, '') IS NOT NULL AND EXISTS (SELECT 1 FROM referrals r WHERE r.referrer_id = users.id AND r.status = 'completed' ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``} ${endDate ? sql`AND r.created_at <= ${new Date(endDate)}` : sql``})) AS eligible FROM users WHERE id = ${userId}`);
+        if (userStars > 0) userRank = { rank, weeklyStars: userStars, avatarUrl: (user as any).profileImageUrl || null, eligible: Boolean((eligibleResult.rows[0] as any)?.eligible) };
       }
 
-      res.json({ leaderboard, userRank, userStars, contestActive: true, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
+      res.json({ leaderboard, userRank, userStars, contestActive: true, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship, requirements: { telegramUsername: true, activeFriendInvited: true } });
     } catch (error) {
       console.error('Error fetching monthly leaderboard:', error);
       res.status(500).json({ error: 'Failed to fetch leaderboard' });
