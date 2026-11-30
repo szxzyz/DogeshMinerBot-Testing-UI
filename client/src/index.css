@@ -409,3 +409,47 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+
+
+/* App-wide visual consistency: use the History surface outline on cards and
+   the 7/30 range control's purple palette on every button. */
+:root {
+  --history-outline: rgba(255, 255, 255, 0.08);
+  --app-purple-start: #3d1580;
+  --app-purple-end: #6b21a8;
+  --app-purple-border: rgba(216, 180, 254, 0.38);
+}
+
+.angular-page-card,
+.angular-contest-panel,
+.angular-contest-stats,
+.angular-contest-timer-cell,
+.angular-podium > div,
+.angular-contest article,
+.angular-contest-tabs,
+.friends-page .angular-nested-card,
+.minimal-card,
+.minimal-card-inner,
+.task-box {
+  border: 1px solid var(--history-outline) !important;
+}
+
+#root button {
+  border: 1px solid var(--app-purple-border) !important;
+  background: linear-gradient(90deg, var(--app-purple-start), var(--app-purple-end)) !important;
+  color: #fff !important;
+}
+
+#root button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+#root button:focus-visible {
+  outline: 2px solid rgba(216, 180, 254, 0.8) !important;
+  outline-offset: 2px;
+}
+
+#root button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
