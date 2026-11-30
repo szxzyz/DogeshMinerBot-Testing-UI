@@ -49,13 +49,13 @@ export default function Home() {
         <section aria-labelledby="game-tasks-title" style={{ marginBottom: 12 }}>
           <h2 id="game-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Game tasks</h2>
           <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Launch games and get rewards</p>
-          <AdvertiserTaskFeed kind="game" title="Game tasks" hideTitle hideEmptyState />
+          <AdvertiserTaskFeed kind="game" title="Game tasks" hideTitle />
         </section>
 
         <section aria-labelledby="social-tasks-title" style={{ marginBottom: 12 }}>
           <h2 id="social-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Social tasks</h2>
           <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete social tasks and get rewards</p>
-          <AdvertiserTaskFeed kind="social" title="Social tasks" taskType="channel" hideTitle hideEmptyState />
+          <AdvertiserTaskFeed kind="social" title="Social tasks" taskType="channel" hideTitle />
         </section>
 
         <section id="available-tasks" aria-label="Ad Networks" style={{ marginBottom: 10, scrollMarginTop: 12 }}>

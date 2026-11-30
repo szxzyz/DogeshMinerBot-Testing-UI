@@ -265,8 +265,13 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       {isLoading ? (
         <div style={{ display: "flex", justifyContent: "center", padding: "30px 0" }}><Loader2 className="animate-spin text-white/20" /></div>
       ) : tasks.length === 0 ? hideEmptyState ? null : (
-          <div style={{ boxSizing: "border-box", textAlign: "center", padding: "11px 12px", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", borderRadius: 18 }}>
-          <p style={{ color: "rgba(255,255,255,0.52)", fontSize: 12, fontWeight: 600 }}>{kind === "social" ? "No social tasks are available right now." : kind === "game" ? "No game tasks are available right now." : "No partner tasks are available right now."}</p>
+        <div
+          role="status"
+          aria-live="polite"
+          className="angular-page-card"
+          style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
+        >
+          {kind === "social" || kind === "game" ? "No task available" : "No partner tasks are available right now."}
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

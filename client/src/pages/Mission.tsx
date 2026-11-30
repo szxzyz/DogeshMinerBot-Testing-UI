@@ -40,8 +40,8 @@ export default function Mission() {
         <section aria-labelledby="community-tasks-title" style={{ marginBottom: 12 }}>
           <h2 id="community-tasks-title" style={{ margin: '0 0 10px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Community Tasks</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <AdvertiserTaskFeed kind="game" title="Bot Tasks" hideTitle hideEmptyState />
-            <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle hideEmptyState />
+            <AdvertiserTaskFeed kind="game" title="Bot Tasks" hideTitle />
+            <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />
           </div>
         </section>
 
