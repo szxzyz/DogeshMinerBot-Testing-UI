@@ -411,21 +411,14 @@
 }
 
 
-/* Match app card outlines to the History section. */
-:root {
-  --history-outline: rgba(255, 255, 255, 0.08);
-}
-
-.angular-page-card,
-.angular-contest-panel,
-.angular-contest-stats,
-.angular-contest-timer-cell,
-.angular-podium > div,
-.angular-contest article,
-.angular-contest-tabs,
-.friends-page .angular-nested-card,
-.minimal-card,
-.minimal-card-inner,
-.task-box {
-  border: 1px solid var(--history-outline) !important;
+/* App card and section surfaces intentionally have no outer outline. */
+#root section,
+#root article,
+#root [class*="card"],
+#root [class*="panel"],
+#root [class*="surface"],
+#root [class*="box"],
+#root [class*="tabs"] {
+  border: 0 !important;
+  outline: 0 !important;
 }
