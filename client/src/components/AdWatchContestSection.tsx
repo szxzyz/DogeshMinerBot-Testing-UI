@@ -151,7 +151,7 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
               </div>}
       </section>
 
-      <ContestSponsorshipCard contestType="weekly" sponsorship={data?.sponsorship} />
+      <ContestSponsorshipCard contestType="weekly" sponsorship={data?.sponsorship} hideNewOffer />
 
       {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
         {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}

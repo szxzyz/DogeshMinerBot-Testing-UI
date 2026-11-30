@@ -23,16 +23,16 @@ export default function AutumnEventCard() {
         className="angular-page-card"
         style={{
           display: 'flex', alignItems: 'center', gap: 9, width: '100%', minHeight: 68,
-          boxSizing: 'border-box', padding: '8px 10px', border: '1px solid rgba(190,235,255,0.72)', borderRadius: 18,
-          background: 'linear-gradient(120deg, #dff5ff 0%, #b9e8fb 52%, #eafaff 100%)',
-          boxShadow: '0 8px 22px rgba(81,177,221,0.2), inset 0 1px 0 rgba(255,255,255,0.9)',
-          color: '#163b57',
+          boxSizing: 'border-box', padding: '8px 10px', border: '1px solid rgba(174,225,255,0.52)', borderRadius: 18,
+          background: 'linear-gradient(120deg, #245773 0%, #347f9d 52%, #214d69 100%)',
+          boxShadow: '0 8px 22px rgba(30,91,124,0.32), inset 0 1px 0 rgba(255,255,255,0.16)',
+          color: '#fff',
         }}
       >
-        <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 15, background: 'linear-gradient(145deg, #69c8f1, #a8e8ff)', boxShadow: '0 4px 10px rgba(60,153,196,0.2)' }}>
+        <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 15, background: 'linear-gradient(145deg, #52a9cc, #367a9b)', boxShadow: '0 4px 10px rgba(0,0,0,0.24)' }}>
           <Snowflake size={24} strokeWidth={2.2} color="#fff" />
         </span>
-        <span style={{ flex: 1, minWidth: 0, color: '#163b57', fontSize: 15, lineHeight: 1.15, fontWeight: 950, letterSpacing: '-0.025em' }}>
+        <span style={{ flex: 1, minWidth: 0, color: '#fff', fontSize: 15, lineHeight: 1.15, fontWeight: 950, letterSpacing: '-0.025em' }}>
           Santa's Treasure Hunt
         </span>
         <span aria-hidden="true" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 14, background: 'rgba(255,255,255,0.62)' }}>

@@ -16,7 +16,7 @@ export type ContestSponsorInfo = {
 };
 
 type ContestType = 'weekly' | 'referral';
-type Props = { contestType: ContestType; sponsorship?: ContestSponsorInfo };
+type Props = { contestType: ContestType; sponsorship?: ContestSponsorInfo; hideNewOffer?: boolean };
 
 function readSessionValue(key: string) {
   try { return sessionStorage.getItem(key) || ''; } catch { return ''; }
@@ -36,7 +36,7 @@ function validTelegramLink(value: string) {
   }
 }
 
-export default function ContestSponsorshipCard({ contestType, sponsorship }: Props) {
+export default function ContestSponsorshipCard({ contestType, sponsorship, hideNewOffer = false }: Props) {
   const pendingStorageKey = `cloverbounty-sponsor-${contestType}`;
   const [tonConnectUI] = useTonConnectUI();
   const connectedAddress = useTonAddress();
@@ -182,6 +182,8 @@ export default function ContestSponsorshipCard({ contestType, sponsorship }: Pro
       </section>
     );
   }
+
+  if (hideNewOffer && !pendingId) return null;
 
   if (!sponsorship?.enabled) return null;
 
