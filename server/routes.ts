@@ -1624,7 +1624,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         weeklyReferralContestEnabled: getSetting('weekly_referral_contest_enabled', 'false') === 'true',
         weeklyReferralStartDate: getSetting('weekly_referral_start_date', ''),
         weeklyReferralEndDate: getSetting('weekly_referral_end_date', ''),
-        weeklyReferralTopUsers: 10,
+        weeklyReferralTopUsers: Math.max(1, Math.min(1000, parseInt(getSetting('weekly_referral_top_users', '10')) || 10)),
         monthlyContestEnabled: getSetting('monthly_contest_enabled', 'false') === 'true',
         monthlyContestStartDate: getSetting('monthly_contest_start_date', ''),
         monthlyContestEndDate: getSetting('monthly_contest_end_date', ''),
@@ -14057,14 +14057,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         allSettings.find(s => s.settingKey === key)?.settingValue || def;
 
       const contestEnabled = getSetting('monthly_contest_enabled', 'false') === 'true';
-      const topN = 10;
+      const topN = Math.max(1, Math.min(1000, parseInt(getSetting('monthly_contest_top_users', '10')) || 10));
       const endDate = getSetting('monthly_contest_end_date', '');
       const startDate = getSetting('monthly_contest_start_date', '');
       const prizes = [...AD_CONTEST_PRIZES_USD].map((amount) => `$${amount}`);
       const sponsorship = await getPublicSponsorInfo('weekly');
 
       if (!contestEnabled) {
-        return res.json({ leaderboard: [], userRank: null, userStars: 0, contestActive: false, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
+        return res.json({ leaderboard: [], userRank: null, userStars: 0, contestActive: false, topN, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
       }
 
       // Get top N users by weeklyStars
@@ -14115,7 +14115,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (userStars > 0) userRank = { rank, weeklyStars: userStars, avatarUrl: (user as any).profileImageUrl || null, eligible: Boolean((eligibleResult.rows[0] as any)?.eligible) };
       }
 
-      res.json({ leaderboard, userRank, userStars, contestActive: true, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship, requirements: { telegramUsername: true, activeFriendInvited: true } });
+      res.json({ leaderboard, userRank, userStars, contestActive: true, topN, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship, requirements: { telegramUsername: true, activeFriendInvited: true } });
     } catch (error) {
       console.error('Error fetching monthly leaderboard:', error);
       res.status(500).json({ error: 'Failed to fetch leaderboard' });
@@ -14132,7 +14132,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         allSettings.find(s => s.settingKey === key)?.settingValue || def;
 
       const contestEnabled = getSetting('weekly_referral_contest_enabled', 'false') === 'true';
-      const topN = 10;
+      const topN = Math.max(1, Math.min(1000, parseInt(getSetting('weekly_referral_top_users', '10')) || 10));
       const endDate = getSetting('weekly_referral_end_date', '');
       const startDate = getSetting('weekly_referral_start_date', '');
       // Both weekly contests use the same fixed rank rewards.
@@ -14140,7 +14140,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sponsorship = await getPublicSponsorInfo('referral');
 
       if (!contestEnabled) {
-        return res.json({ leaderboard: [], userRank: null, contestActive: false, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
+        return res.json({ leaderboard: [], userRank: null, contestActive: false, topN, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
       }
 
       // Only completed/active referrals count toward final contest placement.
@@ -14203,7 +14203,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      res.json({ leaderboard, userRank, contestActive: true, topN: 10, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
+      res.json({ leaderboard, userRank, contestActive: true, topN, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
     } catch (error) {
       console.error('Error fetching referral leaderboard:', error);
       res.status(500).json({ error: 'Failed to fetch referral leaderboard' });
@@ -14221,7 +14221,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         weeklyReferralContestEnabled: getSetting('weekly_referral_contest_enabled', 'false') === 'true',
         weeklyReferralStartDate: getSetting('weekly_referral_start_date', ''),
         weeklyReferralEndDate: getSetting('weekly_referral_end_date', ''),
-        weeklyReferralTopUsers: 10,
+        weeklyReferralTopUsers: Math.max(1, Math.min(1000, parseInt(getSetting('weekly_referral_top_users', '10')) || 10)),
         monthlyContestEnabled: getSetting('monthly_contest_enabled', 'false') === 'true',
         monthlyContestStartDate: getSetting('monthly_contest_start_date', ''),
         monthlyContestEndDate: getSetting('monthly_contest_end_date', ''),
@@ -14253,7 +14253,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         weekly_referral_contest_enabled: req.body.weeklyReferralContestEnabled ? 'true' : 'false',
         weekly_referral_start_date: req.body.weeklyReferralStartDate || '',
         weekly_referral_end_date: req.body.weeklyReferralEndDate || '',
-        weekly_referral_top_users: '10',
+        weekly_referral_top_users: String(Math.max(1, Math.min(1000, parseInt(req.body.weeklyReferralTopUsers) || 10))),
         monthly_contest_enabled: req.body.monthlyContestEnabled ? 'true' : 'false',
         monthly_contest_start_date: req.body.monthlyContestStartDate || '',
         monthly_contest_end_date: req.body.monthlyContestEndDate || '',

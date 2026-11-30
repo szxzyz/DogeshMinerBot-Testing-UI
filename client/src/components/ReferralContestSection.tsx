@@ -121,7 +121,7 @@ export default function ReferralContestSection({ highlighted = false }: { highli
     return Number.isNaN(date.getTime()) ? null : date;
   }, [data?.endDate]);
   const countdown = useCountdown(endDate);
-  const topN = Math.max(1, Math.min(50, Number(data?.topN) || 10));
+  const topN = Math.max(1, Math.min(1000, Number(data?.topN) || 10));
   const entriesByRank = new Map((data?.leaderboard || []).map((entry) => [entry.rank, entry]));
   const userRank = data?.userRank && data.contestActive ? data.userRank : null;
   const prizeAt = (rank: number) => data?.prizes?.[rank - 1] || '—';
