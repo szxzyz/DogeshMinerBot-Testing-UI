@@ -93,10 +93,10 @@ export default function WithdrawHistorySection() {
   );
 
   return (
-    <section aria-labelledby="withdraw-history-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: '#111216', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
+    <section className="angular-page-card" aria-labelledby="withdraw-history-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: '#111216', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
       <div style={{ padding: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <span aria-hidden="true" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 13, color: '#fff', background: 'linear-gradient(145deg, #4285f4, #5b4be7)', boxShadow: '0 4px 12px rgba(66,133,244,0.22)' }}><FileText size={21} strokeWidth={2.1} /></span>
+          <span className="angular-cut-control" aria-hidden="true" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: 'linear-gradient(145deg, #4285f4, #5b4be7)', boxShadow: '0 4px 12px rgba(66,133,244,0.22)' }}><FileText size={21} strokeWidth={2.1} /></span>
           <div style={{ minWidth: 0 }}>
             <h2 id="withdraw-history-title" style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 900 }}>History</h2>
             <p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.2 }}>Earnings and payouts</p>
@@ -125,7 +125,7 @@ export default function WithdrawHistorySection() {
                 const payoutDescription = isPayout ? `${date.date} · ${String(entry.payoutCurrency || entry.method || 'USD').toUpperCase()}` : (entry.description || date.date);
                 return (
                   <article key={entry.id} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 9, padding: '9px 11px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>
-                    {isPayout ? <span aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 12, color: '#d1fae5', background: 'linear-gradient(145deg, #149b7b, #08775f)' }}><Wallet size={19} /></span>
+                    {isPayout ? <span className="angular-cut-control" aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#d1fae5', background: 'linear-gradient(145deg, #149b7b, #08775f)' }}><Wallet size={19} /></span>
                       : <div aria-label={date.date} style={{ width: 40, flexShrink: 0, textAlign: 'center' }}><div style={{ color: '#f4f4f5', fontSize: 18, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{date.day}</div><div style={{ marginTop: 3, color: 'rgba(226,232,240,0.58)', fontSize: 9, lineHeight: 1, fontWeight: 800, letterSpacing: '0.08em' }}>{date.month}</div></div>}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ overflow: 'hidden', color: '#f5f5f7', fontSize: 13, lineHeight: 1.2, fontWeight: 800, textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{getTitle(entry)}{payoutId && <span style={{ color: 'rgba(255,255,255,0.42)', fontWeight: 650 }}>{payoutId}</span>}</div>
