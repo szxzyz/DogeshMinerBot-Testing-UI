@@ -67,10 +67,10 @@ export default function DailyCheckinCard() {
           </span>
         </span>
         <span className="angular-cut-control" style={{
-          background: claimed || isPending ? "rgba(255,255,255,0.08)" : "#f4d044",
-          color: claimed || isPending ? "rgba(255,255,255,0.55)" : "#17171a",
+          background: claimed || isPending ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+          color: claimed || isPending ? "rgba(255,255,255,0.55)" : "#fff",
           border: "none", minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
-          flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed || isPending ? "none" : "0 5px 15px rgba(244,208,68,0.16)",
+          flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed || isPending ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>{claimed ? "Claimed" : isPending ? "Claiming" : "Claim"}</span>
       </button>

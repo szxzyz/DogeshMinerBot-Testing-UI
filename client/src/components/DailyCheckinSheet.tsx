@@ -204,11 +204,11 @@ export default function DailyCheckinSheet({
             style={{
               width: "100%", height: 46, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
               borderRadius: 12, border: 0,
-              background: alreadyClaimedToday ? "rgba(255,255,255,0.08)" : "#f4d044",
-              color: alreadyClaimedToday ? "rgba(255,255,255,0.4)" : "#17171a",
+              background: alreadyClaimedToday ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+              color: alreadyClaimedToday ? "rgba(255,255,255,0.4)" : "#fff",
               fontSize: 12, fontWeight: 900, letterSpacing: "0.01em",
               cursor: isPending || alreadyClaimedToday ? "not-allowed" : "pointer",
-              boxShadow: alreadyClaimedToday ? "none" : "0 4px 12px rgba(244,208,68,0.14)",
+              boxShadow: alreadyClaimedToday ? "none" : "0 4px 12px rgba(107,33,168,0.24)",
             }}
             className="angular-cut-control active:scale-[0.98] transition-transform"
           >

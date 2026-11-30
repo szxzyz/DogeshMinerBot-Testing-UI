@@ -161,7 +161,7 @@
 
 .app-theme-background {
   background:
-    radial-gradient(ellipse at top left, rgba(6, 182, 212, 0.2), transparent 45%),
+    radial-gradient(ellipse at top left, rgba(168, 85, 247, 0.28), transparent 45%),
     radial-gradient(ellipse at bottom right, rgba(217, 70, 239, 0.2), transparent 45%),
     #070711;
 }

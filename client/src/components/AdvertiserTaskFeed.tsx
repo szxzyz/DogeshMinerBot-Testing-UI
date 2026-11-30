@@ -123,7 +123,7 @@ function TaskCard({
                 height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
                 fontSize: 12, fontWeight: 700, border: "none", cursor: limitReached || directPending ? "default" : "pointer",
                 letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                background: limitReached || directPending ? "rgba(255,255,255,0.12)" : "linear-gradient(135deg, #2563eb, #3b82f6)",
+                background: limitReached || directPending ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
                 color: limitReached || directPending ? "rgba(255,255,255,0.48)" : "#fff",
                 transition: "opacity 0.2s",
               }}
@@ -155,8 +155,8 @@ function TaskCard({
               height: 38, boxSizing: "border-box", padding: "0 10px", borderRadius: 20, minWidth: 92,
               fontSize: 12, fontWeight: 850, border: "none", cursor: limitReached || directPending ? "default" : "pointer",
               letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-              background: limitReached || directPending ? "rgba(255,255,255,0.12)" : "#f4f3f8",
-              color: limitReached || directPending ? "rgba(255,255,255,0.48)" : "#18181d",
+              background: limitReached || directPending ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+              color: limitReached || directPending ? "rgba(255,255,255,0.48)" : "#fff",
             }}
           >
             {limitReached ? "DONE" : directPending ? "WAIT 5s" : directReady ? "CLAIM" : "Start"}
