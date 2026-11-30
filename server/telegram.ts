@@ -8,7 +8,7 @@ import { earnings, withdrawals } from '../shared/schema';
 import { eq, sql, and } from 'drizzle-orm';
 import { config } from './config';
 import { GEMS_PER_USD } from './tonPriceService';
-import { CONTEST_PRIZE_AMOUNTS } from '../shared/constants';
+import { WEEKLY_CONTEST_PRIZE_AMOUNTS_USD } from '../shared/constants';
 // The centralized env config (server/config.ts) is also used at line ~665
 // for the withdrawal group chat id fallback.
 
@@ -1780,7 +1780,7 @@ export async function sendWeeklyReferralContest(chatId: string, messageId?: numb
     lines.push(`${escapeHtml(weekLabel)}\n`);
     lines.push(`<code>Position │ Friends │ Prize</code>\n`);
 
-    const prizes = CONTEST_PRIZE_AMOUNTS.map((amount) => `${amount.toLocaleString()} GEM`);
+    const prizes = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
 
     for (let i = 0; i < topN; i++) {
       const row = rows[i];
@@ -1963,19 +1963,8 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
     if (weeklyEnabled && weeklyEndDate && !weeklySnapshotSent) {
       const endDate = new Date(weeklyEndDate);
       if (nowDate > endDate) {
-        const topN = 10;
-        const prizes = [
-          '50,000 GEM',
-          '25,000 GEM',
-          '10,000 GEM',
-          '5,000 GEM',
-          '5,000 GEM',
-          '1,000 GEM',
-          '1,000 GEM',
-          '1,000 GEM',
-          '1,000 GEM',
-          '1,000 GEM',
-        ];
+        const topN = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.length;
+        const prizes = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
 
         const settlementKey = `weekly_referral_rewards_settled_${periodToken}`;
         const { rows, awardsCredited } = await dbConn.transaction(async (tx) => {
@@ -2001,39 +1990,32 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
           if (settlementMarker?.settingValue === 'true') return { rows: rankedRows, awardsCredited: [] as any[] };
 
           const awards: any[] = [];
-          const prizeAmounts = CONTEST_PRIZE_AMOUNTS;
+          const prizeAmounts = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD;
           for (let index = 0; index < rankedRows.length; index++) {
             const row = rankedRows[index];
             const userId = String(row.id);
-            const amount = prizeAmounts[index] || 0;
-            if (amount <= 0) continue;
+            const amount = prizeAmounts[index];
+            if (!amount) continue;
 
             const creditedUser = await tx.update(usersTable).set({
-              balance: sqlFn`COALESCE(${usersTable.balance}, 0) + ${amount}`,
-              withdrawBalance: sqlFn`COALESCE(${usersTable.withdrawBalance}, 0) + ${amount}`,
-              totalEarned: sqlFn`COALESCE(${usersTable.totalEarned}, 0) + ${amount}`,
-              totalEarnings: sqlFn`COALESCE(${usersTable.totalEarnings}, 0) + ${amount}`,
+              usdBalance: sqlFn`COALESCE(${usersTable.usdBalance}, 0) + ${amount}::numeric`,
+              totalEarned: sqlFn`COALESCE(${usersTable.totalEarned}, 0) + ${amount}::numeric`,
+              totalEarnings: sqlFn`COALESCE(${usersTable.totalEarnings}, 0) + ${amount}::numeric`,
               updatedAt: new Date(),
             }).where(eqFn(usersTable.id, userId)).returning({ id: usersTable.id });
             if (!creditedUser.length) continue;
 
             const description = `Weekly Referral Contest — Rank ${index + 1} reward`;
             const source = `referral_contest_${periodToken}_rank_${index + 1}`;
-            await tx.insert(earningsTable).values({ userId, amount: String(amount), source: 'referral_contest', description, currency: 'GEM' });
+            await tx.insert(earningsTable).values({ userId, amount, source: 'referral_contest', description, currency: 'USD' });
             await tx.insert(transactionsTable).values({
               userId,
-              amount: String(amount),
+              amount,
               type: 'addition',
               source,
               description,
-              metadata: { rank: index + 1, referralCount: Number(row.referral_count) || 0, contestStartDate: startDate || null, contestEndDate: weeklyEndDate, autoCredited: true },
+              metadata: { rank: index + 1, referralCount: Number(row.referral_count) || 0, contestStartDate: startDate || null, contestEndDate: weeklyEndDate, currency: 'USD', autoCredited: true },
             });
-            await tx.execute(sqlFn`
-              INSERT INTO user_balances (user_id, balance, updated_at)
-              VALUES (${userId}, ${amount}, NOW())
-              ON CONFLICT (user_id) DO UPDATE
-              SET balance = COALESCE(user_balances.balance, 0) + ${amount}, updated_at = NOW()
-            `);
             awards.push({ userId, rank: index + 1, amount });
           }
 
@@ -2053,7 +2035,7 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
           `🏷 Contest: ${escapeHtml(weekLabel)}`,
           ``,
           `<code>Pos │ Name │ Active Referrals │ Prize</code>`,
-          `✅ GEM prizes are automatically credited to winners' balances.`,
+          `✅ USD prizes are automatically credited to winners' USD balances.`,
         ];
         for (let i = 0; i < rows.length; i++) {
           const row = rows[i];

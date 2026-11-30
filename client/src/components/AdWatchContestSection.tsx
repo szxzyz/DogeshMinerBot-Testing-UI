@@ -155,6 +155,10 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
       </section>
 
       <ContestSponsorshipCard contestType="weekly" sponsorship={data?.sponsorship} hideNewOffer />
+      {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
+        {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}
+        {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>Watch ads to earn stars and climb!</p>}
+      </div></>}
       <section className="angular-page-card withdraw-history" aria-labelledby="contest-how-it-works-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: 'var(--history-surface)', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
         <div style={{ padding: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -169,7 +173,7 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
           {[
             ['01', 'Watch ads', 'Complete ad tasks during the contest to earn points.'],
             ['02', 'Qualify', 'Add a Telegram username and invite at least one active friend during this contest.'],
-            ['03', 'Win rewards', 'The top 10 eligible players receive USD rewards automatically when the contest ends.'],
+            ['03', 'Win rewards', 'The top 3 eligible players receive USD rewards automatically when the contest ends.'],
           ].map(([number, title, description]) => <article key={number} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 11, padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>
             <span aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 12, color: '#dbeafe', background: 'linear-gradient(145deg, #253d7a, #3d2f82)', fontSize: 12, fontWeight: 900 }}>{number}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -184,10 +188,6 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
           </div>
         </div>
       </section>
-      {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
-        {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}
-        {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>Watch ads to earn stars and climb!</p>}
-      </div></>}
     </div>
   );
 }

@@ -63,7 +63,7 @@ import { computeRiskScore, analyzeAdBehavior, checkRateLimit, checkKnownBotSigna
 import { config, getChannelConfig, getAppConfig } from "./config";
 import { createBackup, listBackups, deleteBackup, restoreBackup, getBackupPath } from "./backup";
 import { getResetPeriodKey, getPeriodStart, getNextResetTime } from "./resetPeriod";
-import { CONTEST_PRIZE_AMOUNTS } from "../shared/constants";
+import { WEEKLY_CONTEST_PRIZE_AMOUNTS_USD } from "../shared/constants";
 
 // Telegram retries a webhook when the handler takes too long. Database-backed
 // commands can legitimately take longer than Telegram's webhook timeout, so
@@ -100,7 +100,7 @@ export async function settleExpiredAdContest(): Promise<void> {
   if (!lock) return;
 
   try {
-    const topN = AD_CONTEST_PRIZES_USD.length;
+    const topN = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.length;
     const startDate = getSetting('monthly_contest_start_date', '');
     const winners = await db.execute(sql`
       SELECT u.id, u.weekly_stars FROM users u
@@ -113,7 +113,7 @@ export async function settleExpiredAdContest(): Promise<void> {
       LIMIT ${topN}
     `);
     for (const [index, winner] of (winners.rows as any[]).entries()) {
-      const amount = AD_CONTEST_PRIZES_USD[index];
+      const amount = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD[index];
       if (!amount) continue;
       const userId = String(winner.id);
       const description = `Weekly Ads Contest prize — rank ${index + 1}`;
@@ -138,8 +138,6 @@ export async function settleExpiredAdContest(): Promise<void> {
   }
 }
 
-// Only the top three eligible players receive a Weekly Ads Contest reward.
-const AD_CONTEST_PRIZES_USD = ['0.50', '0.30', '0.20'] as const;
 const MINING_DURATION_SECONDS = 60 * 60;
 const MINING_BASE_RATE_PER_HOUR = 23.9574;
 const MINING_BOOSTS = [1, 2, 4, 8, 10, 15, 20, 25] as const;
@@ -14061,7 +14059,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const topN = Math.max(1, Math.min(1000, parseInt(getSetting('monthly_contest_top_users', '10')) || 10));
       const endDate = getSetting('monthly_contest_end_date', '');
       const startDate = getSetting('monthly_contest_start_date', '');
-      const prizes = [...AD_CONTEST_PRIZES_USD].map((amount) => `$${amount}`);
+      const prizes = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
       const sponsorship = await getPublicSponsorInfo('weekly');
 
       if (!contestEnabled) {
@@ -14137,7 +14135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const endDate = getSetting('weekly_referral_end_date', '');
       const startDate = getSetting('weekly_referral_start_date', '');
       // Both weekly contests use the same fixed rank rewards.
-      const prizes = CONTEST_PRIZE_AMOUNTS.map((amount) => `${amount.toLocaleString()} Gold`);
+      const prizes = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
       const sponsorship = await getPublicSponsorInfo('referral');
 
       if (!contestEnabled) {
