@@ -6,7 +6,7 @@ export default function GiveawaysSection() {
 
   return (
     <section aria-labelledby="giveaways-title" style={{ marginBottom: 14 }}>
-      <h2 id="giveaways-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>
+      <h2 id="giveaways-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>
         Giveaways
       </h2>
       <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>
