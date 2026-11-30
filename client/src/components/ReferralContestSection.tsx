@@ -149,7 +149,7 @@ export default function ReferralContestSection({ highlighted = false }: { highli
               </div>}
       </section>
 
-      <ContestSponsorshipCard contestType="referral" sponsorship={data?.sponsorship} />
+      <ContestSponsorshipCard contestType="referral" sponsorship={data?.sponsorship} hideNewOffer />
 
       {showPlayerList && <><ReferralPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Referral contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
         {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <ReferralParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}
