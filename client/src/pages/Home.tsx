@@ -20,10 +20,18 @@ export default function Home() {
   });
 
   useEffect(() => {
-    if (!location.includes('section=ad-watch')) return;
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById('available-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    if (new URLSearchParams(window.location.search).get('section') !== 'ad-watch') return;
+    let frame = 0;
+    let attempts = 0;
+    const scrollToAdSection = () => {
+      const target = document.getElementById('available-tasks');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (attempts++ < 60) frame = window.requestAnimationFrame(scrollToAdSection);
+    };
+    frame = window.requestAnimationFrame(scrollToAdSection);
     return () => window.cancelAnimationFrame(frame);
   }, [location]);
 

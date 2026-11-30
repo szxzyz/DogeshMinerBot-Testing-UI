@@ -138,7 +138,7 @@ export async function settleExpiredAdContest(): Promise<void> {
   }
 }
 
-const AD_CONTEST_PRIZES_USD = ['0.20', '0.10', '0.06', '0.04', '0.03', '0.02', '0.02', '0.01', '0.01', '0.01'] as const;
+const AD_CONTEST_PRIZES_USD = ['0.50', '0.30', '0.20', '0.04', '0.03', '0.02', '0.02', '0.01', '0.01', '0.01'] as const;
 const MINING_DURATION_SECONDS = 60 * 60;
 const MINING_BASE_RATE_PER_HOUR = 23.9574;
 const MINING_BOOSTS = [1, 2, 4, 8, 10, 15, 20, 25] as const;

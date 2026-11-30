@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Award, Medal, Trophy } from 'lucide-react';
+import { Award, ArrowRight, FileText, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import ContestSponsorshipCard, { type ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
+import { useLocation } from 'wouter';
 
 interface AdEntry {
   userId: string;
@@ -108,6 +109,7 @@ function AdPodium({ entriesByRank, prizeAt }: { entriesByRank: Map<number, AdEnt
 }
 
 export default function AdWatchContestSection({ highlighted = false }: { highlighted?: boolean }) {
+  const [, setLocation] = useLocation();
   const { user } = useAuth() as any;
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 0, refetchInterval: 15000 });
   const { data, isLoading, isError } = useQuery<AdContestData>({
@@ -153,7 +155,35 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
       </section>
 
       <ContestSponsorshipCard contestType="weekly" sponsorship={data?.sponsorship} hideNewOffer />
-
+      <section className="angular-page-card withdraw-history" aria-labelledby="contest-how-it-works-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: 'var(--history-surface)', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
+        <div style={{ padding: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="angular-cut-control" aria-hidden="true" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: 'linear-gradient(145deg, #4285f4, #5b4be7)', boxShadow: '0 4px 12px rgba(66,133,244,0.22)' }}><FileText size={21} strokeWidth={2.1} /></span>
+            <div style={{ minWidth: 0 }}>
+              <h2 id="contest-how-it-works-title" style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 900 }}>How it works</h2>
+              <p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.2 }}>Earn points and qualify for weekly rewards</p>
+            </div>
+          </div>
+        </div>
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          {[
+            ['01', 'Watch ads', 'Complete ad tasks during the contest to earn points.'],
+            ['02', 'Qualify', 'Add a Telegram username and invite at least one active friend during this contest.'],
+            ['03', 'Win rewards', 'The top 10 eligible players receive USD rewards automatically when the contest ends.'],
+          ].map(([number, title, description]) => <article key={number} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 11, padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>
+            <span aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 12, color: '#dbeafe', background: 'linear-gradient(145deg, #253d7a, #3d2f82)', fontSize: 12, fontWeight: 900 }}>{number}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ color: '#f5f5f7', fontSize: 13, lineHeight: 1.2, fontWeight: 800 }}>{title}</div>
+              <div style={{ marginTop: 4, color: 'rgba(203,207,220,0.65)', fontSize: 10, lineHeight: 1.35 }}>{description}</div>
+            </div>
+          </article>)}
+          <div style={{ padding: 12 }}>
+            <button type="button" onClick={() => setLocation('/?section=ad-watch#available-tasks')} className="angular-cut-control" style={{ width: '100%', minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(147,197,253,0.38)', color: '#fff', background: 'linear-gradient(90deg, #2563eb, #4f46e5)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
+              Get more points <ArrowRight size={15} strokeWidth={2.5} />
+            </button>
+          </div>
+        </div>
+      </section>
       {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
         {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}
         {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>Watch ads to earn stars and climb!</p>}
