@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Flame } from 'lucide-react';
 import GameWithdrawPopup from '@/components/GameWithdrawPopup';
 import Layout from '@/components/Layout';
+import WithdrawHistorySection from '@/components/WithdrawHistorySection';
 import { formatUserReward } from '@/lib/rewardFormat';
 
 const noopButtonStyle: React.CSSProperties = { transform: 'none', cursor: 'default' };
@@ -101,6 +102,7 @@ export default function Withdraw() {
             </div>
           </div>
         </section>
+        <WithdrawHistorySection />
         <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={balance} />
       </main>
     </Layout>

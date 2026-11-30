@@ -3578,6 +3578,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Combined user history for the Withdraw page. Earnings and transactions
+  // overlap for many reward types, so pair matching rows before returning them.
+  app.get('/api/user/history', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const [earningRows, transactionRows, withdrawalRows] = await Promise.all([
+        db.select().from(earnings).where(eq(earnings.userId, userId)).orderBy(desc(earnings.createdAt)).limit(200),
+        db.select().from(transactions).where(and(eq(transactions.userId, userId), eq(transactions.type, 'addition'))).orderBy(desc(transactions.createdAt)).limit(200),
+        db.select({
+          id: withdrawals.id,
+          amount: withdrawals.amount,
+          usdValue: withdrawals.usdValue,
+          payoutCurrency: withdrawals.payoutCurrency,
+          method: withdrawals.method,
+          status: withdrawals.status,
+          details: withdrawals.details,
+          createdAt: withdrawals.createdAt,
+        }).from(withdrawals).where(eq(withdrawals.userId, userId)).orderBy(desc(withdrawals.createdAt)).limit(200),
+      ]);
+
+      const history: any[] = earningRows.map((row) => ({
+        id: `earning-${row.id}`,
+        kind: 'earning',
+        amount: row.amount,
+        currency: row.currency || 'USD',
+        source: row.source,
+        description: row.description,
+        createdAt: row.createdAt,
+      }));
+      const matchedEarningIds = new Set<number>();
+      for (const row of transactionRows) {
+        const earningId = Number((row.metadata as any)?.earningId);
+        if (Number.isFinite(earningId) && earningId > 0 && earningRows.some((earning) => earning.id === earningId)) {
+          matchedEarningIds.add(earningId);
+          continue;
+        }
+        const transactionTime = row.createdAt ? new Date(row.createdAt).getTime() : 0;
+        const match = earningRows.find((earning) => !matchedEarningIds.has(earning.id)
+          && earning.source === row.source
+          && Math.abs(Number(earning.amount) - Number(row.amount)) < 0.0000001
+          && Boolean(earning.createdAt)
+          && Math.abs(new Date(earning.createdAt || 0).getTime() - transactionTime) <= 60_000);
+        if (match) {
+          matchedEarningIds.add(match.id);
+          continue;
+        }
+        const text = `${row.description || ''} ${(row.metadata as any)?.currency || (row.metadata as any)?.rewardType || ''}`;
+        const currency = String((row.metadata as any)?.currency || (row.metadata as any)?.rewardType || (text.match(/\b(USD|USDT|TON|GOLD)\b/i)?.[1] ?? 'USD')).toUpperCase();
+        history.push({
+          id: `transaction-${row.id}`,
+          kind: 'earning',
+          amount: row.amount,
+          currency,
+          source: row.source,
+          description: row.description,
+          metadata: row.metadata,
+          createdAt: row.createdAt,
+        });
+      }
+      for (const row of withdrawalRows) {
+        history.push({ ...row, kind: 'payout', source: 'withdrawal' });
+      }
+      history.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      return res.json({ history });
+    } catch (error) {
+      console.error('Error fetching user history:', error);
+      return res.status(500).json({ message: 'Failed to fetch history' });
+    }
+  });
+
   // Earnings history endpoint
   app.get('/api/earnings', authenticateTelegram, async (req: any, res) => {
     try {
