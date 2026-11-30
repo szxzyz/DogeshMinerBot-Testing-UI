@@ -27,9 +27,9 @@ export default function Leaderboard() {
   return (
     <Layout>
       <div style={{ background: 'transparent', minHeight: '100%', paddingBottom: 'calc(76px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px))' }}>
-        <div className="angular-contest-tabs" role="tablist" aria-label="Leaderboard contests" style={{ display: 'flex', gap: 8, overflow: 'hidden', margin: '12px 12px 0' }}>
+        <div className="angular-contest-tabs" role="tablist" aria-label="Leaderboard contests" style={{ display: 'flex', gap: 3, overflow: 'hidden', margin: '12px 12px 0', padding: 3, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(216,180,254,0.28)' }}>
           {([['ad', 'Weekly'], ['ref', 'Referral']] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => selectContest(id)} className="angular-contest-tab angular-cut-control" style={{ flex: 1, minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0 12px', color: activeTab === id ? '#fff' : 'rgba(255,255,255,0.68)', background: activeTab === id ? '#353540' : '#1E1E26', border: 'none', fontSize: 13, fontWeight: activeTab === id ? 800 : 600, whiteSpace: 'nowrap', cursor: 'pointer' }}>{label}</button>
+            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => selectContest(id)} className="angular-contest-tab angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 8px', color: activeTab === id ? '#fff' : 'rgba(216,180,254,0.8)', background: activeTab === id ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : 'transparent', border: activeTab === id ? '1px solid rgba(216,180,254,0.38)' : 0, fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', cursor: 'pointer' }}>{label}</button>
           ))}
         </div>
         {activeTab === 'ad' ? <AdWatchContestSection /> : <ReferralContestSection />}

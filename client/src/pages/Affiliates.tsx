@@ -139,7 +139,7 @@ export default function Affiliates() {
               { key: 'active', amount: `+${formatReward(activeRewardGems)}`, label: 'ON ACTIVE' },
               { key: 'commission', amount: `${commissionPercent}%`, label: 'COMMISSION' },
             ] as const).map(({ key, amount, label }) => (
-              <div key={key} className="angular-page-card" style={{ flex: '1 1 0', minWidth: 0, padding: '8px 7px', background: 'linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.065))', border: '1px solid rgba(255,255,255,0.1)' }}>
+              <div key={key} className="angular-page-card" style={{ flex: '1 1 0', minWidth: 0, padding: '8px 7px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
                 <div style={{ color: 'rgba(238,239,245,0.63)', fontSize: 10, marginBottom: 3 }}>{label}</div>
                 <div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900, whiteSpace: 'nowrap' }}>{amount}</div>
                 <div style={{ color: 'rgba(238,239,245,0.55)', fontSize: 10, marginTop: 3 }}>{key === 'join' ? 'join reward' : key === 'active' ? 'active reward' : 'from friends'}</div>
@@ -153,13 +153,13 @@ export default function Affiliates() {
             <h2 style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 950, letterSpacing: '-0.035em' }}>MY FRIENDS</h2>
             <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: 800 }}>{totalFriends.toLocaleString()} total</span>
           </div>
-          <div role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 8, overflow: 'hidden', margin: '0 0 10px' }}>
+          <div role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 3, overflow: 'hidden', margin: '0 0 10px', padding: 3, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(216,180,254,0.28)' }}>
             {([['all', 'All', friends.length], ['working', 'Working', activeFriends]] as const).map(([id, label, count]) => {
               const selected = friendTab === id;
               return (
-                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0 12px', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? '#353540' : '#1E1E26', border: 'none', fontSize: 13, fontWeight: selected ? 800 : 600, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 7px', color: selected ? '#fff' : 'rgba(216,180,254,0.8)', background: selected ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : 'transparent', border: selected ? '1px solid rgba(216,180,254,0.38)' : 0, fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', cursor: 'pointer' }}>
                   <span>{label}</span>
-                  <span style={{ minWidth: 23, height: 21, padding: '0 5px', display: 'inline-grid', placeItems: 'center', borderRadius: 999, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.07)', fontSize: 10, fontWeight: 800, lineHeight: 1 }}>{count}</span>
+                  <span style={{ minWidth: 23, height: 21, padding: '0 5px', display: 'inline-grid', placeItems: 'center', borderRadius: 999, color: selected ? '#fff' : 'rgba(216,180,254,0.8)', background: selected ? 'rgba(216,180,254,0.18)' : 'rgba(216,180,254,0.08)', fontSize: 10, fontWeight: 800, lineHeight: 1 }}>{count}</span>
                 </button>
               );
             })}
