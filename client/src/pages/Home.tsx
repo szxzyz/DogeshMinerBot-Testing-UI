@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
@@ -9,6 +9,9 @@ import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissio
 import PromoCodeInput from '@/components/PromoCodeInput';
 import GiveawaysSection from '@/components/GiveawaysSection';
 import Layout from '@/components/Layout';
+
+const AdWatchContestSection = lazy(() => import('@/components/AdWatchContestSection'));
+const ReferralContestSection = lazy(() => import('@/components/ReferralContestSection'));
 
 export default function Home() {
   const [location] = useLocation();
@@ -40,6 +43,10 @@ export default function Home() {
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         <GiveawaysSection />
+        <Suspense fallback={<div aria-live="polite" style={{ margin: '12px 16px 0', minHeight: 150, borderRadius: 18, background: 'rgba(255,255,255,0.04)' }} />}>
+          <AdWatchContestSection />
+          <ReferralContestSection />
+        </Suspense>
 
         <section aria-label="Promo Code" style={{ marginBottom: 20 }}>
           <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Promo code</h2>
