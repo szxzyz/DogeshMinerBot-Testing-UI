@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "re
 import { useQuery } from "@tanstack/react-query";
 import { BarChart3, Clock, Plus } from "lucide-react";
 import { useLocation } from "wouter";
+import CreatePanel from "@/components/CreatePanel";
 
 interface GameHeaderProps {
   hideWalletSummary?: boolean;
@@ -10,6 +11,7 @@ interface GameHeaderProps {
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
+  const [createTaskOpen, setCreateTaskOpen] = useState(false);
   const [location, setLocation] = useLocation();
   const { data: user } = useQuery<any>({
     queryKey: ["/api/auth/user"],
@@ -69,19 +71,20 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
           {location !== "/statistics" && (
-            <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-header-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#ed8950", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
+            <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, borderRadius: 10, background: "linear-gradient(145deg, #191a22, #101116)", color: "#ed8950", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
               <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
             </button>
           )}
-          <div aria-label={`USD balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} className="angular-header-control" style={{ minWidth: 92, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", border: "1px solid rgba(255,255,255,0.08)", background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 15, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+          <div aria-label={`USD balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} style={{ minWidth: 92, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", border: 0, borderRadius: 10, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 15, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
             ${Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance).toFixed(4) : "0.0000"}
           </div>
         </div>
-        <button type="button" aria-label="Add Task" onClick={() => setLocation("/task/create")} className="angular-header-control" style={{ height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, flexShrink: 0, padding: "0 10px", border: "1px solid #e5e7eb", borderRadius: 11, background: "#fff", color: "#17171a", fontSize: 12, fontWeight: 900, whiteSpace: "nowrap", cursor: "pointer" }}>
+        <button type="button" aria-label="Add Task" onClick={() => setCreateTaskOpen(true)} style={{ height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, flexShrink: 0, padding: "0 12px", border: 0, borderRadius: 11, background: "linear-gradient(145deg, #252730, #17181f)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 12, fontWeight: 900, whiteSpace: "nowrap", cursor: "pointer" }}>
           <Plus size={17} strokeWidth={2.7} aria-hidden="true" />Add Task
         </button>
       </div>
       <ResetCountdownBanner />
+      <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
     </div>
   );
 });
