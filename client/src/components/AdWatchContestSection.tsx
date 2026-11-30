@@ -95,7 +95,7 @@ function AdPodium({ entriesByRank, prizeAt }: { entriesByRank: Map<number, AdEnt
       const name = entry?.firstName || entry?.username || `User ${rank}`;
       const isWinner = rank === 1;
       return <div key={rank} style={{ minWidth: 0, height: isWinner ? 166 : rank === 2 ? 145 : 138, padding: '12px 6px 10px', borderRadius: 16, background: isWinner ? 'linear-gradient(180deg, rgba(94,72,18,0.75), rgba(48,36,12,0.92))' : 'var(--giveaway-card-surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', boxSizing: 'border-box' }}>
-        <div style={{ color: isWinner ? '#f5d77a' : 'rgba(255,255,255,0.55)', fontSize: 18 }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</div>
+        <span className="angular-contest-icon" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', color: isWinner ? '#f5d77a' : 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.06)' }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</span>
         <div className="angular-contest-avatar" style={{ width: isWinner ? 52 : 44, height: isWinner ? 52 : 44, borderRadius: '50%', overflow: 'hidden', background: 'rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 14, fontWeight: 900 }}>
           {entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (entry ? name.slice(0, 2).toUpperCase() : '—')}
         </div>

@@ -43,7 +43,7 @@ import {
   type TaskStatus,
 } from "../shared/schema";
 import { db } from "./db";
-import { eq, sql, desc, and, gte, inArray, lt } from "drizzle-orm";
+import { eq, sql, desc, and, gte, inArray, lt, asc } from "drizzle-orm";
 import crypto from "crypto";
 import { sendTelegramMessage, sendUserTelegramNotification, sendWelcomeMessage, handleTelegramMessage, setupTelegramWebhook, verifyChannelMembership, checkBotCanPostToChannel, sendSharePhotoToChat, withdrawalAdminMessages, sendWithdrawalRequestToAdmins } from "./telegram";
 import { authenticateTelegram, requireAuth } from "./auth";
@@ -3583,7 +3583,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/user/history', authenticateTelegram, async (req: any, res) => {
     try {
       const userId = req.user.user.id;
-      const [earningRows, transactionRows, withdrawalRows] = await Promise.all([
+      const [earningRows, transactionRows, withdrawalRows, withdrawalOrdinalRows] = await Promise.all([
         db.select().from(earnings).where(eq(earnings.userId, userId)).orderBy(desc(earnings.createdAt)).limit(200),
         db.select().from(transactions).where(and(eq(transactions.userId, userId), eq(transactions.type, 'addition'))).orderBy(desc(transactions.createdAt)).limit(200),
         db.select({
@@ -3596,7 +3596,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           details: withdrawals.details,
           createdAt: withdrawals.createdAt,
         }).from(withdrawals).where(eq(withdrawals.userId, userId)).orderBy(desc(withdrawals.createdAt)).limit(200),
+        db.select({ id: withdrawals.id }).from(withdrawals)
+          .orderBy(asc(sql`COALESCE(${withdrawals.createdAt}, 'epoch'::timestamp)`), asc(withdrawals.id)),
       ]);
+      const withdrawalNumbers = new Map(withdrawalOrdinalRows.map((row, index) => [row.id, index + 1]));
 
       const history: any[] = earningRows.map((row) => ({
         id: `earning-${row.id}`,
@@ -3638,7 +3641,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       for (const row of withdrawalRows) {
-        history.push({ ...row, kind: 'payout', source: 'withdrawal' });
+        history.push({ ...row, kind: 'payout', source: 'withdrawal', withdrawalNumber: withdrawalNumbers.get(row.id) ?? null });
       }
       history.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
       return res.json({ history });
@@ -9673,8 +9676,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             ? desc(sql`COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric`)
             : desc(withdrawals.updatedAt)),
         db.select({ id: withdrawals.id }).from(withdrawals)
-          .where(and(completedStatus, hasPaymentReference))
-          .orderBy(withdrawals.updatedAt, withdrawals.id),
+          .orderBy(asc(sql`COALESCE(${withdrawals.createdAt}, 'epoch'::timestamp)`), asc(withdrawals.id)),
       ]);
       const payoutOrdinals = new Map(payoutOrdinalRows.map((row, index) => [row.id, index + 1]));
       const bucketSeconds = (hours * 60 * 60) / 12;

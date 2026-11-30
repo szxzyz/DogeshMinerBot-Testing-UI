@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
 import AdWatchingSection from '@/components/AdWatchingSection';
@@ -9,12 +11,21 @@ import GiveawaysSection from '@/components/GiveawaysSection';
 import Layout from '@/components/Layout';
 
 export default function Home() {
+  const [location] = useLocation();
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({
     queryKey: ['/api/app-settings'],
     staleTime: 15_000,
     refetchInterval: 30_000,
   });
+
+  useEffect(() => {
+    if (!location.includes('section=ad-watch')) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('available-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location]);
 
   return (
     <Layout>
@@ -47,7 +58,7 @@ export default function Home() {
           <AdvertiserTaskFeed kind="social" title="Social tasks" taskType="channel" hideTitle hideEmptyState />
         </section>
 
-        <section id="available-tasks" aria-label="Ad Networks" style={{ marginBottom: 10 }}>
+        <section id="available-tasks" aria-label="Ad Networks" style={{ marginBottom: 10, scrollMarginTop: 12 }}>
           <AdWatchingSection user={user} sectionTitle="Ad Networks" />
         </section>
 

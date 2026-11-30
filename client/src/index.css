@@ -292,6 +292,18 @@
 .angular-contest-list-avatar { --section-cut: 7px; }
 .angular-podium { --section-cut: 10px; }
 .angular-contest-avatar { --section-cut: 6px; }
+.angular-contest-icon {
+  --section-cut: 5px;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    var(--section-cut) 0,
+    100% 0,
+    100% calc(100% - var(--section-cut)),
+    calc(100% - var(--section-cut)) 100%,
+    0 100%,
+    0 var(--section-cut)
+  );
+}
 .angular-contest-list-avatar img,
 .angular-contest-avatar img {
   border-radius: 0 !important;

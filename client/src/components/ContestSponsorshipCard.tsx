@@ -169,7 +169,7 @@ export default function ContestSponsorshipCard({ contestType, sponsorship, hideN
     return (
       <section className="angular-page-card" style={{ marginTop: 10, padding: 12, borderRadius: 16, background: cardSurface, border, boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }} aria-label={`${title} sponsor`}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-          <span style={{ width: 34, height: 34, borderRadius: 11, display: 'grid', placeItems: 'center', background: 'rgba(250,204,21,0.14)', color: '#f6d576', flexShrink: 0 }}><Megaphone size={16} /></span>
+          <span className="angular-contest-icon" style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', background: 'rgba(250,204,21,0.14)', color: '#f6d576', flexShrink: 0 }}><Megaphone size={16} /></span>
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#f6d576', fontSize: 12, fontWeight: 900 }}><BadgeCheck size={13} /> Sponsored</div>
             <div style={{ marginTop: 3, color: 'rgba(255,255,255,0.42)', fontSize: 10 }}>{formatRemaining()}</div>
@@ -192,7 +192,7 @@ export default function ContestSponsorshipCard({ contestType, sponsorship, hideN
       <section className="angular-page-card" style={{ marginTop: 10, padding: 12, borderRadius: 16, background: cardSurface, border, boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }} aria-label={`${title} sponsorship`}>
         {sponsorship.slotAvailable && !pendingId ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-            <span style={{ width: 34, height: 34, borderRadius: 11, display: 'grid', placeItems: 'center', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.78)', flexShrink: 0 }}><Megaphone size={16} /></span>
+            <span className="angular-contest-icon" style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.78)', flexShrink: 0 }}><Megaphone size={16} /></span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>Sponsor this contest</div>
               <div style={{ marginTop: 3, color: 'rgba(255,255,255,0.45)', fontSize: 10 }}>{priceLabel} TON · {sponsorship.durationDays} days</div>
@@ -220,7 +220,7 @@ export default function ContestSponsorshipCard({ contestType, sponsorship, hideN
             <motion.div className="angular-page-card" initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }} transition={{ duration: 0.18 }} style={{ width: 'min(100%, 360px)', padding: 16, borderRadius: 22, background: 'linear-gradient(145deg, rgba(34,34,38,0.97), rgba(15,15,18,0.98))', border: '1px solid rgba(255,255,255,0.13)', boxShadow: '0 24px 80px rgba(0,0,0,0.65)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                  <span style={{ width: 36, height: 36, borderRadius: 12, display: 'grid', placeItems: 'center', color: '#f6d576', background: 'rgba(250,204,21,0.13)' }}><Megaphone size={17} /></span>
+                  <span className="angular-contest-icon" style={{ width: 36, height: 36, display: 'grid', placeItems: 'center', color: '#f6d576', background: 'rgba(250,204,21,0.13)' }}><Megaphone size={17} /></span>
                   <div><div style={{ color: '#fff', fontSize: 14, fontWeight: 900 }}>Sponsor {title}</div><div style={{ color: 'rgba(255,255,255,0.44)', fontSize: 10, marginTop: 3 }}>Your Telegram link will be shown in this contest</div></div>
                 </div>
                 <button className="angular-cut-control" type="button" onClick={close} disabled={busy} aria-label="Close sponsorship" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: 10, border, color: '#fff', background: 'rgba(255,255,255,0.07)' }}><X size={15} /></button>

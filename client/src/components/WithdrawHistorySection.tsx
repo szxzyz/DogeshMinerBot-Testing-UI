@@ -11,6 +11,7 @@ type HistoryEntry = {
   usdValue?: string | number | null;
   currency?: string | null;
   payoutCurrency?: string | null;
+  withdrawalNumber?: number | null;
   method?: string | null;
   status?: string | null;
   details?: Record<string, unknown> | null;
@@ -120,7 +121,7 @@ export default function WithdrawHistorySection() {
                   ? formatAmount(entry.usdValue ?? entry.amount, entry.usdValue != null ? 'USD' : (entry.payoutCurrency || entry.method || 'USD'), '−')
                   : formatAmount(entry.amount, entry.currency, '+');
                 const status = isPayout ? payoutStatus(entry.status) : null;
-                const payoutId = isPayout && entry.id ? ` #${entry.id.slice(-6).toUpperCase()}` : '';
+                const payoutId = isPayout && entry.withdrawalNumber != null ? ` #${entry.withdrawalNumber}` : '';
                 const payoutDescription = isPayout ? `${date.date} · ${String(entry.payoutCurrency || entry.method || 'USD').toUpperCase()}` : (entry.description || date.date);
                 return (
                   <article key={entry.id} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 9, padding: '9px 11px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>
