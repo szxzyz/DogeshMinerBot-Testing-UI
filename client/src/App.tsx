@@ -21,12 +21,12 @@ import Withdraw from "@/pages/Withdraw";
 import SwagBux from "@/pages/SwagBux";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
+import Leaderboard from "@/pages/Leaderboard";
+import Spin from "@/pages/Spin";
 
 // Lazy-load heavy/rare pages only
 const Admin = lazy(() => import("@/pages/Admin"));
 const CountryControls = lazy(() => import("@/pages/CountryControls"));
-const Leaderboard = lazy(() => import("@/pages/Leaderboard"));
-const Spin = lazy(() => import("@/pages/Spin"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 function Router() {
@@ -138,13 +138,6 @@ function AppContent() {
   };
 
   const shouldShowSeasonEnd = showSeasonEnd && !isAdmin;
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void import("@/pages/Leaderboard").catch(() => {});
-    }, 450);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   return (
     <SeasonEndContext.Provider value={{ showSeasonEnd: shouldShowSeasonEnd }}>

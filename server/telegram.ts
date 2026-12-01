@@ -1560,7 +1560,8 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
     }
 
     // Get the share banner image URL - use public URL
-    const shareImageUrl = `${appUrl}/images/paid-adz-invite-banner.png?v=paidadz`;
+    const shareImageUrl = `${appUrl}/images/swagbux-invite-banner.png?v=swagbux-v2`;
+    const shareCaption = '🚀 <b>Swag Bux - Earn USD right in telegram!</b>\n\n✅ Earn <b>USDT</b> by Complete simple task, play games &amp; watching ads !\n\n👇🏻 <b>Tap the button and start earning!</b>';
     
     console.log(`📷 Share image URL: ${shareImageUrl}`);
     console.log(`🔗 Referral Link: ${referralLink}`);
@@ -1572,9 +1573,9 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
         id: `share_${user.referralCode}_${Date.now()}`,
         photo_url: shareImageUrl,
         thumbnail_url: shareImageUrl,
-        title: '💵 Join Paid Adz and earn TON!',
-        description: '💵 Join Paid Adz and earn TON just by Mining & completing tasks!',
-        caption: '💵 Join Paid Adz and earn TON just by Mining & completing tasks!',
+        title: '🚀 Swag Bux - Earn USD in Telegram',
+        description: shareCaption,
+        caption: shareCaption,
         parse_mode: 'HTML',
         reply_markup: {
           inline_keyboard: [
@@ -1592,10 +1593,10 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
         type: 'article',
         id: `article_${user.referralCode}_${Date.now()}`,
         title: '💸 Share with friends',
-        description: 'Join Paid Adz and start earning with me.',
+        description: 'Join Swag Bux and start earning with me.',
         thumbnail_url: shareImageUrl,
         input_message_content: {
-          message_text: '💵 Join Paid Adz and earn TON just by Mining & completing tasks!',
+          message_text: shareCaption,
           parse_mode: 'HTML'
         },
         reply_markup: {

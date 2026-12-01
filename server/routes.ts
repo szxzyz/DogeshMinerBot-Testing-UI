@@ -4326,10 +4326,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const webAppUrl = `https://t.me/${botUsername}/MyWAdz?startapp=${encodeURIComponent(user.referralCode)}`;
 
       // Get share banner image URL
-      const shareImageUrl = `${appUrl}/images/paid-adz-invite-banner.png?v=paidadz`;
+      const shareImageUrl = `${appUrl}/images/swagbux-invite-banner.png?v=swagbux-v2`;
 
       // Caption for the share message
-      const caption = 'Join Paid Adz and earn Gold by watching ads, completing tasks, and inviting friends!';
+      const caption = '🚀 <b>Swag Bux - Earn USD right in telegram!</b>\n\n✅ Earn <b>USDT</b> by Complete simple task, play games &amp; watching ads !\n\n👇🏻 <b>Tap the button and start earning!</b>';
 
       // Send the photo message with inline button
       const result = await sendSharePhotoToChat(
@@ -12444,8 +12444,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null) ||
                     'https://vuuug.onrender.com';
 
-      const shareImageUrl = `${appUrl}/images/swagbux-invite-banner.jpg?v=swagbux`;
-      const shareCaption = '🚀 Swag Bux - Earn USD right in telegram!\n\n✅ Earn USDT by Complete simple task & watching ads!\n\n👇🏻Sign up with my referral link!';
+      const shareImageUrl = `${appUrl}/images/swagbux-invite-banner.png?v=swagbux-v2`;
+      const shareCaption = '🚀 <b>Swag Bux - Earn USD right in telegram!</b>\n\n✅ Earn <b>USDT</b> by Complete simple task, play games &amp; watching ads !\n\n👇🏻 <b>Tap the button and start earning!</b>';
+      const shareCaptionPlain = '🚀 Swag Bux - Earn USD right in telegram!\n\n✅ Earn USDT by Complete simple task, play games & watching ads !\n\n👇🏻 Tap the button and start earning!';
       const webAppUrl = referralLink;
 
       console.log(`📤 Preparing share message for user ${userId}`);
@@ -12512,7 +12513,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             success: false,
             error: prepareResult.description || 'Failed to prepare message',
             referralLink,
-            fallbackUrl: `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(shareCaption)}`
+            fallbackUrl: `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(shareCaptionPlain)}`
           });
         }
       } catch (telegramError: any) {
@@ -12521,7 +12522,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           success: false,
           error: telegramError.message || 'Telegram API error',
           referralLink,
-          fallbackUrl: `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(shareCaption)}`
+          fallbackUrl: `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(shareCaptionPlain)}`
         });
       }
 
