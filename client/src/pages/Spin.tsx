@@ -6,7 +6,6 @@ import Layout from "@/components/Layout";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
 import { useAdSession } from "@/hooks/useAdSession";
-import { useAdFlow } from "@/hooks/useAdFlow";
 import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
 
 const COLORS = ["#24252d", "#363741", "#1c1d24", "#2f3039", "#202127", "#3a3b45", "#292a32"];
@@ -16,8 +15,6 @@ const WHEEL_MS = 4300;
 
 type Prize = { type: string; amount: number; label: string; oddsPercent: number };
 type SpinStatus = { availableSpins: number; spinAdsWatched: number; maxAdsPerPeriod: number; prizes: Prize[]; nextResetAt: string };
-type Provider = "adsgram" | "monetag" | "gigapub" | "uslads";
-
 function delay(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
@@ -37,13 +34,11 @@ export default function SpinPage() {
   const [isSpinning, setIsSpinning] = useState(false);
   const [autoRunning, setAutoRunning] = useState(false);
   const [lastPrize, setLastPrize] = useState<string | null>(null);
-  const [provider, setProvider] = useState<Provider>("adsgram");
   const [adBusy, setAdBusy] = useState(false);
   const [adStep, setAdStep] = useState<"idle" | "loading" | "verifying">("idle");
   const isSpinningRef = useRef(false);
   const autoRunningRef = useRef(false);
-  const { startSession, endSession, cancelSession, waitForForeground, getSessionStart } = useAdSession();
-  const { showMonetagAd, showGigaPubAd, showUSLAd } = useAdFlow();
+  const { startSession, endSession, cancelSession, waitForForeground } = useAdSession();
 
   const { data: status } = useQuery<SpinStatus>({
     queryKey: ["/api/spin/status"],
@@ -51,22 +46,6 @@ export default function SpinPage() {
     refetchInterval: 20_000,
   });
   const { data: appConfig } = useQuery<any>({ queryKey: ["/api/config/app"], staleTime: 5 * 60_000 });
-  const { data: appSettings } = useQuery<any>({ queryKey: ["/api/app-settings"], staleTime: 30_000 });
-
-  const providers = useMemo(() => {
-    if (!appSettings || !appConfig) return [] as Provider[];
-    const configured: Provider[] = [];
-    if (appSettings.adsgramEnabled !== false && (appConfig.adsgramRewardBlockId || import.meta.env.VITE_ADSGRAM_BLOCK_ID)) configured.push("adsgram");
-    if (appSettings.monetagEnabled !== false && (appConfig.monetagZoneId || import.meta.env.VITE_MONETAG_ZONE_ID || import.meta.env.MONETAG_ZONE_ID)) configured.push("monetag");
-    if (appSettings.gigapubEnabled !== false) configured.push("gigapub");
-    if (appSettings.usladsEnabled !== false) configured.push("uslads");
-    return configured;
-  }, [appSettings, appConfig]);
-
-  useEffect(() => {
-    if (providers.length && !providers.includes(provider)) setProvider(providers[0]);
-  }, [providers, provider]);
-
   const wheelBackground = useMemo(() => {
     const stops = COLORS.flatMap((color, index) => [`${color} ${index * SLICE}deg`, `${color} ${(index + 1) * SLICE}deg`]);
     return `conic-gradient(${stops.join(",")})`;
@@ -145,38 +124,25 @@ export default function SpinPage() {
   };
 
   const watchSpinAd = async () => {
-    if (adBusy || !provider) return;
+    if (adBusy) return;
     setAdBusy(true);
     setAdStep("loading");
     let sessionId: string | null = null;
     let providerCompleted = false;
+    const provider = "adsgram" as const;
     try {
       sessionId = startSession();
       const registered = await apiRequest("POST", "/api/ads/register-session", { sessionId, adType: provider, context: "spin_ad" });
       if (!registered.ok) throw new Error("Could not start this ad. Please try again.");
 
-      let result: { success: boolean; unavailable: boolean };
-      if (provider === "adsgram") {
-        result = await showAdsgramAd();
-      } else if (provider === "monetag") {
-        const ad = await showMonetagAd(sessionId, "spin_ad");
-        result = { success: ad.success && ad.watchedFully, unavailable: ad.unavailable };
-      } else if (provider === "gigapub") {
-        result = await showGigaPubAd();
-      } else {
-        result = await showUSLAd();
-      }
+      const result = await showAdsgramAd();
       if (result.unavailable) throw new Error("No ad is available right now. Please try again later.");
       if (!result.success) throw new Error("Please complete the ad to earn your spin.");
 
-      if (provider !== "monetag") await confirmProviderCompletion(sessionId, provider as Exclude<Provider, "monetag">);
+      await confirmProviderCompletion(sessionId, provider);
       providerCompleted = true;
       setAdStep("verifying");
-      if (provider === "adsgram" || provider === "gigapub") await waitForForeground();
-      if (provider !== "adsgram") {
-        const remaining = 3_200 - (Date.now() - getSessionStart());
-        if (remaining > 0) await delay(remaining);
-      }
+      await waitForForeground();
       const session = endSession();
       const reward: any = await postWithAdVerification("/api/spin/adwatch", {
         sessionId: session.sessionId,
@@ -203,6 +169,7 @@ export default function SpinPage() {
 
   const availableSpins = Number(status?.availableSpins || 0);
   const canSpin = availableSpins >= multiplier;
+  const adsgramConfigured = Boolean(appConfig?.adsgramRewardBlockId || import.meta.env.VITE_ADSGRAM_BLOCK_ID);
 
   return (
     <Layout>
@@ -212,8 +179,8 @@ export default function SpinPage() {
             <h1 className="m-0 text-[28px] font-black leading-tight tracking-tight">Spin &amp; win</h1>
             <p className="mt-1 text-sm text-white/60">Every spin is a prize</p>
           </div>
-          <div className="angular-cut-control px-4 py-2 text-right" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))", border: "1px solid rgba(255,255,255,0.13)", boxShadow: "0 8px 20px rgba(0,0,0,.25)" }}>
-            <div className="text-[10px] font-extrabold uppercase tracking-[.14em] text-white/65">Spins</div>
+          <div className="angular-cut-control flex items-center gap-2 px-3 py-2" aria-label={`${status ? availableSpins : "loading"} spins available`} style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))", border: "1px solid rgba(255,255,255,0.13)", boxShadow: "0 8px 20px rgba(0,0,0,.25)" }}>
+            <RotateCcw size={16} strokeWidth={2.5} aria-hidden="true" className="text-fuchsia-200" />
             <div className="text-2xl font-black tabular-nums">{status ? availableSpins : "—"}</div>
           </div>
         </header>
@@ -269,16 +236,15 @@ export default function SpinPage() {
               <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
                 <span style={{ color: "#fff", fontSize: 14, lineHeight: 1.05, fontWeight: 900 }}>Watch the ad</span>
                 <span style={{ color: "rgba(255,255,255,0.58)", fontSize: 11, lineHeight: 1.2 }}>1 spin for each ad view</span>
-                {providers.length > 1 && <span style={{ display: "flex", gap: 4, marginTop: 2, overflowX: "auto", scrollbarWidth: "none" }}>{providers.map((item) => <button key={item} type="button" aria-pressed={provider === item} onClick={() => setProvider(item)} className="angular-cut-control" style={{ flexShrink: 0, padding: "4px 6px", border: provider === item ? "1px solid rgba(216,180,254,0.38)" : 0, color: provider === item ? "#fff" : "rgba(216,180,254,0.75)", background: provider === item ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "rgba(255,255,255,.05)", fontSize: 9, fontWeight: 750, textTransform: "capitalize" }}>{item === "uslads" ? "USL Ads" : item}</button>)}</span>}
               </span>
               <span style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                 <span className="tabular-nums" style={{ color: "rgba(255,255,255,0.64)", fontSize: 11, lineHeight: 1, fontWeight: 850 }}>{status?.spinAdsWatched ?? 0}/{status?.maxAdsPerPeriod ?? 50}</span>
-                <button type="button" onClick={() => void watchSpinAd()} disabled={adBusy || !providers.length || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50)} className="angular-cut-control" style={{ minWidth: 76, height: 34, padding: "0 8px", border: 0, color: "#fff", background: "linear-gradient(90deg, #3d1580, #6b21a8)", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", opacity: adBusy || !providers.length || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50) ? 0.55 : 1 }}>
+                <button type="button" onClick={() => void watchSpinAd()} disabled={adBusy || !adsgramConfigured || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50)} className="angular-cut-control" style={{ minWidth: 76, height: 34, padding: "0 8px", border: 0, color: "#fff", background: "linear-gradient(90deg, #3d1580, #6b21a8)", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", opacity: adBusy || !adsgramConfigured || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50) ? 0.55 : 1 }}>
                   {adBusy ? adStep === "verifying" ? "Verify…" : "Loading…" : "Watch"}
                 </button>
               </span>
             </div>
-            {!providers.length && <p className="mb-0 mt-1 ml-[60px] text-[10px] text-amber-200/70">No Spin ad network is configured right now.</p>}
+            {!adsgramConfigured && <p className="mb-0 mt-1 ml-[60px] text-[10px] text-amber-200/70">Adsgram is not configured right now.</p>}
           </section>
 
           <section aria-label="Complete a task for a spin" className="mb-3">

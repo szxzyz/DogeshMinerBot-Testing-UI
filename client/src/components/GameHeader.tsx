@@ -71,7 +71,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
           {location !== "/statistics" && (
-            <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, borderRadius: 10, background: "linear-gradient(145deg, #191a22, #101116)", color: "#ed8950", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
+            <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, borderRadius: 10, background: "linear-gradient(145deg, #191a22, #101116)", color: "#a855f7", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
               <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
             </button>
           )}
