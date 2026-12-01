@@ -290,14 +290,23 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
             <motion.div
               initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
               transition={SHEET_TRANSITION}
-              className="fixed inset-x-0 bottom-0 z-[2000]"
+              className="fixed bottom-0 z-[2000] angular-page-card"
               style={{
-                /* full viewport height → true page feel */
-                height: "100dvh",
-                background: "#000",
-                borderRadius: "22px 22px 0 0",
+                left: 0,
+                right: 0,
+                margin: "0 auto",
+                width: "min(100%, 430px)",
+                height: "min(88dvh, 760px)",
+                maxHeight: "88dvh",
+                boxSizing: "border-box",
+                overflow: "hidden",
+                background: "#1C1C1E",
+                border: "1px solid rgba(255,255,255,0.09)",
+                borderBottom: 0,
+                borderRadius: "26px 26px 0 0",
                 display: "flex",
                 flexDirection: "column",
+                boxShadow: "0 -18px 55px rgba(0,0,0,0.45)",
                 /* GPU layer — eliminates jank */
                 willChange: "transform",
                 contain: "layout style",
@@ -309,8 +318,8 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               {flow === "advertise" ? (
                 <div style={{
                   flexShrink: 0,
-                  background: "#000",
-                  paddingTop: "env(safe-area-inset-top, 6px)",
+                  background: "#1C1C1E",
+                  paddingTop: 6,
                 }}>
                   <div style={{ padding: "10px 16px 12px" }}>
                     <div className="w-full h-12 rounded-2xl flex items-center p-1" style={{ background: "rgba(255,255,255,0.12)" }}>
@@ -342,9 +351,9 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               ) : (
                 <div style={{
                   flexShrink: 0,
-                  background: "#000",
+                  background: "#1C1C1E",
                   borderBottom: "1px solid rgba(255,255,255,0.06)",
-                  paddingTop: "env(safe-area-inset-top, 6px)",
+                  paddingTop: 6,
                 }}>
                   {/* drag handle */}
                   <div style={{ display: "flex", justifyContent: "center", paddingTop: 8, paddingBottom: 4 }}>
