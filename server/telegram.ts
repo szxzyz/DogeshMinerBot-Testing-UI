@@ -4201,7 +4201,7 @@ const TON_DEPOSIT_WALLET = 'UQCW9LwFkPRsLOVsGfl-65t9AJsfPXs8fTpDDEJL_RQhwPvJ';
 export async function retryPendingTonDeposits(): Promise<void> {
   try {
     const { db: dbConn } = await import('./db');
-    const { tonDeposits, users, transactions, adminSettings } = await import('../shared/schema');
+    const { tonDeposits, users, transactions } = await import('../shared/schema');
     const { eq, and, sql } = await import('drizzle-orm');
 
     // Only process deposits created in the last 24 hours
@@ -4277,8 +4277,6 @@ export async function retryPendingTonDeposits(): Promise<void> {
 
       // Atomic claim + credit — all inside ONE transaction so confirm & balance update never split
       let newBalance: string;
-      let bonusAmount = 0;
-      let bonusPercent = 0;
       let telegramIdForNotify: string | null = null;
 
       const credited = await dbConn.transaction(async (tx) => {
@@ -4298,12 +4296,7 @@ export async function retryPendingTonDeposits(): Promise<void> {
           .limit(1);
         if (!currentUser) return false;
 
-        const [bonusSetting] = await tx.select({ settingValue: adminSettings.settingValue }).from(adminSettings)
-          .where(eq(adminSettings.settingKey, 'ton_deposit_bonus_percent')).limit(1);
-        bonusPercent = Math.max(0, Math.min(500, Number(bonusSetting?.settingValue || '0') || 0));
-        bonusAmount = Number((actualAmount * bonusPercent / 100).toFixed(10));
-        const creditedAmount = actualAmount + bonusAmount;
-        newBalance = (parseFloat(currentUser.tonBalance || '0') + creditedAmount).toFixed(10);
+        newBalance = (parseFloat(currentUser.tonBalance || '0') + actualAmount).toFixed(10);
         telegramIdForNotify = currentUser.telegramId ?? null;
 
         await tx.update(users)
@@ -4316,14 +4309,8 @@ export async function retryPendingTonDeposits(): Promise<void> {
           type: 'addition',
           source: 'ton_deposit',
           description: `TON deposit confirmed (auto-retry): ${actualAmount} TON`,
-          metadata: { depositId: dep.id, txHash, autoRetry: true, bonusPercent, bonusAmount, creditedAmount },
+          metadata: { depositId: dep.id, txHash, autoRetry: true },
         } as any);
-        if (bonusAmount > 0) {
-          await tx.insert(transactions).values({
-            userId: dep.userId, amount: bonusAmount.toFixed(10), type: 'addition', source: 'ton_deposit_bonus',
-            description: `TON deposit bonus (+${bonusPercent}%)`, metadata: { depositId: dep.id, baseAmount: actualAmount, bonusPercent, autoRetry: true },
-          } as any);
-        }
 
         return true;
       });
@@ -4340,7 +4327,7 @@ export async function retryPendingTonDeposits(): Promise<void> {
         await sendUserTelegramNotification(
           telegramIdForNotify,
           `<b>💎 TON Deposit Confirmed!</b>\n\n` +
-          `<b>${(actualAmount + bonusAmount).toFixed(4)} TON</b> has been credited to your account${bonusAmount > 0 ? ` (includes ${bonusAmount.toFixed(4)} TON bonus)` : ''}.\n\n` +
+          `<b>${actualAmount.toFixed(4)} TON</b> has been credited to your account.\n\n` +
           `Your new TON balance: <b>${newBalance!} TON</b>`,
           undefined,
           'HTML',

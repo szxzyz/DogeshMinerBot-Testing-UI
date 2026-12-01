@@ -184,16 +184,7 @@ export function useWebSocket() {
               // New task created - update feed for all users
               queryClient.invalidateQueries({ queryKey: ['/api/advertiser-tasks'] });
               queryClient.invalidateQueries({ queryKey: ['/api/advertiser-tasks/my-tasks'] });
-              queryClient.invalidateQueries({ queryKey: ['/api/tasks/home/unified'] });
               console.log('✨ New task created - feed updated');
-              break;
-
-            case 'task:approved':
-              // Newly approved tasks become eligible for the Home feed.
-              queryClient.invalidateQueries({ queryKey: ['/api/advertiser-tasks'] });
-              queryClient.invalidateQueries({ queryKey: ['/api/advertiser-tasks/my-tasks'] });
-              queryClient.invalidateQueries({ queryKey: ['/api/tasks/home/unified'] });
-              console.log('✅ Task approved - Home feed refreshed');
               break;
               
             case 'settings_updated':

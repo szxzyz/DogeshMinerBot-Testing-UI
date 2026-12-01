@@ -376,11 +376,6 @@
   );
 }
 
-.create-task-input::placeholder {
-  font-size: 12px !important;
-  opacity: 0.72;
-}
-
 .angular-page-card--compact {
   --section-cut: 8px;
 }

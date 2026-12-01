@@ -1461,7 +1461,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const minimumWithdrawalTON = parseFloat(getSetting('minimum_withdrawal_ton', '0.5')); // Minimum TON withdrawal
       const withdrawalFeeTON = parseFloat(getSetting('withdrawal_fee_ton', '9')); // TON Gold withdrawal fee %
       const withdrawalFeeUSD = parseFloat(getSetting('withdrawal_fee_usd', '3')); // USD withdrawal fee %
-      const tonDepositBonusPercent = Math.max(0, Math.min(500, Number(getSetting('ton_deposit_bonus_percent', '0')) || 0));
 
       // Separate channel and bot task costs (in USD for admin, TON for users)
       const channelTaskCostUSD = parseFloat(getSetting('channel_task_cost_usd', '0.003')); // Default $0.003 per click
@@ -1553,7 +1552,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         minimumWithdrawalTON,
         withdrawalFeeTON,
         withdrawalFeeUSD,
-        tonDepositBonusPercent,
         channelTaskCostUSD,
         botTaskCostUSD,
         channelTaskCostTON,
@@ -4201,7 +4199,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     } catch (error) {
       console.error('Error fetching unified home tasks:', error);
-      res.status(500).json({ success: false, message: 'Home task feed is temporarily unavailable' });
+      res.json({ success: true, tasks: [], completedTaskIds: [], totalAvailableTasks: 0 });
     }
   });
 
@@ -5395,7 +5393,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         minimumWithdrawalTON: parseFloat(getSetting('minimum_withdrawal_ton', '0.5')), // NEW: Min TON withdrawal
         withdrawalFeeTON: parseFloat(getSetting('withdrawal_fee_ton', '9')), // TON Gold withdrawal fee %
         withdrawalFeeUSD: parseFloat(getSetting('withdrawal_fee_usd', '3')), // NEW: USD withdrawal fee %
-        tonDepositBonusPercent: Math.max(0, Math.min(500, Number(getSetting('ton_deposit_bonus_percent', '0')) || 0)),
         channelTaskCost: parseFloat(getSetting('channel_task_cost_usd', '0.003')), // NEW: Channel cost in USD (admin only)
         botTaskCost: parseFloat(getSetting('bot_task_cost_usd', '0.003')), // NEW: Bot cost in USD (admin only)
         channelTaskCostTON: parseFloat(getSetting('channel_task_cost_ton', '0.0003')), // TON cost for regular users
@@ -6700,7 +6697,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updatedTask = await storage.approveTask(taskId);
       console.log(`✅ Task ${taskId} approved by admin`);
 
-      broadcastUpdate({ type: 'task:approved', task: updatedTask });
       res.json({ success: true, task: updatedTask, message: "Task approved successfully" });
     } catch (error) {
       console.error("Error approving task:", error);
@@ -8305,21 +8301,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/advertiser-tasks/create', authenticateTelegram, async (req: any, res) => {
     try {
       const userId = req.user.user.id;
-      const { title, link, totalClicksRequired, channelVerified } = req.body;
-      const requestedTaskType = req.body.taskType;
-      let taskType = requestedTaskType;
-      if (requestedTaskType === 'bot' || requestedTaskType === 'website') {
-        const linkForDetection = String(link || '').trim();
-        let hostname = '';
-        try {
-          const parsed = new URL(/^https?:\/\//i.test(linkForDetection) ? linkForDetection : `https://${linkForDetection}`);
-          hostname = parsed.hostname.toLowerCase();
-        } catch {
-          hostname = '';
-        }
-        const isTelegramLink = /(^|\.)t\.me$/.test(hostname) || /(^|\.)telegram\.me$/.test(hostname);
-        taskType = isTelegramLink ? 'bot' : 'website';
-      }
+      const { taskType, title, link, totalClicksRequired, channelVerified } = req.body;
       const verificationRequired = taskType === 'channel';
 
       console.log('📝 Task creation request:', { userId, taskType, title, link, totalClicksRequired, verificationRequired, channelVerified });
@@ -8333,10 +8315,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Validate task type
-      if (taskType !== "channel" && taskType !== "bot" && taskType !== "website" && taskType !== "partner") {
+      if (taskType !== "channel" && taskType !== "bot" && taskType !== "partner") {
         return res.status(400).json({
           success: false,
-          message: "Task type must be 'channel', 'bot', 'website', or 'partner'"
+          message: "Task type must be 'channel', 'bot', or 'partner'"
         });
       }
 
@@ -8384,8 +8366,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Minimum clicks: 1 for partner tasks, use admin settings for others.
-      // Fixed advertiser package tiers are always accepted regardless of the
-      // generic admin minimum.
+      // Fixed advertiser package tiers are always
+      // accepted regardless of the generic admin minimum — that setting is meant
+      // to guard arbitrary/manual click counts, not the official package sizes.
       const CHANNEL_PACKAGE_SIZES = [100, 500, 1000, 2000, 5000, 10000];
       const BOT_PACKAGE_SIZES = [200, 500, 1000, 2000, 5000, 10000];
       const minClicksSetting = await db.select().from(adminSettings).where(eq(adminSettings.settingKey, 'minimum_clicks')).limit(1);
@@ -8398,7 +8381,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           message: "Invalid number of completions"
         });
       }
-      const isValidPackageSize = (taskType === 'bot' || taskType === 'website' ? BOT_PACKAGE_SIZES : CHANNEL_PACKAGE_SIZES).includes(parsedClicksRequired);
+      const isValidPackageSize = (taskType === 'bot' ? BOT_PACKAGE_SIZES : CHANNEL_PACKAGE_SIZES).includes(parsedClicksRequired);
       if (!isValidPackageSize && parsedClicksRequired < minClicks) {
         return res.status(400).json({
           success: false,
@@ -8475,7 +8458,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Regular users: TON-based costs from package pricing table
         console.log('👤 Regular user task creation - using package pricing (TON)');
 
-        // Restore the established package prices (including the bot entry tier).
+        // Channel pricing remains unchanged. Bots use a separate 200-click
+        // entry package priced at 0.2 TON.
         const CHANNEL_PACKAGES = [
           { clicks: 100,   price: 0.1500, verified: 0.2000 },
           { clicks: 500,   price: 0.7500, verified: 1.0000 },
@@ -8485,13 +8469,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           { clicks: 10000, price: 15.000, verified: 20.000 },
         ];
         const BOT_PACKAGES = [
-          { clicks: 200, price: 0.2000, verified: 0.2000 },
+          { clicks: 200,   price: 0.2000, verified: 0.2000 },
           ...CHANNEL_PACKAGES.slice(1),
         ];
-        const pkg = (taskType === 'bot' || taskType === 'website' ? BOT_PACKAGES : CHANNEL_PACKAGES).find(p => p.clicks === parsedClicksRequired);
+
+        const pkg = (taskType === 'bot' ? BOT_PACKAGES : CHANNEL_PACKAGES).find(p => p.clicks === parsedClicksRequired);
         const totalCostTON = pkg
           ? (verificationRequired === true ? pkg.verified : pkg.price)
           : (() => {
+              // Fallback per-click rate for non-standard counts
               const rate = verificationRequired === true ? 0.0002 : 0.00015;
               return parseFloat((rate * parsedClicksRequired).toFixed(8));
             })();
@@ -9417,11 +9403,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       //   Balance update & transaction log happen inside the same DB transaction as the claim.
 
       const actualAmount = actualNano ? Number(actualNano) / 1_000_000_000 : depositAmount;
-      const bonusSetting = await db.select({ settingValue: adminSettings.settingValue }).from(adminSettings)
-        .where(eq(adminSettings.settingKey, 'ton_deposit_bonus_percent')).limit(1);
-      const bonusPercent = Math.max(0, Math.min(500, Number(bonusSetting[0]?.settingValue || '0') || 0));
-      const bonusAmount = Number((actualAmount * bonusPercent / 100).toFixed(10));
-      const creditedAmount = Number((actualAmount + bonusAmount).toFixed(10));
 
       let newTonBalance: string;
 
@@ -9459,7 +9440,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const [currentUser] = await tx.select({ tonBalance: users.tonBalance }).from(users).where(eq(users.id, userId)).limit(1);
           if (!currentUser) throw Object.assign(new Error('user_not_found'), { statusCode: 404 });
 
-          const bal = (parseFloat(currentUser.tonBalance || '0') + creditedAmount).toFixed(10);
+          const bal = (parseFloat(currentUser.tonBalance || '0') + actualAmount).toFixed(10);
 
           await tx.update(users)
             .set({ tonBalance: bal, updatedAt: new Date() })
@@ -9471,14 +9452,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             type: 'addition',
             source: 'ton_deposit',
             description: `TON deposit verified on-chain: ${actualAmount} TON`,
-            metadata: { boc: boc.slice(0, 64), txHash, bonusPercent, bonusAmount, creditedAmount },
+            metadata: { boc: boc.slice(0, 64), txHash },
           });
-          if (bonusAmount > 0) {
-            await tx.insert(transactions).values({
-              userId, amount: bonusAmount.toFixed(10), type: 'addition', source: 'ton_deposit_bonus',
-              description: `TON deposit bonus (+${bonusPercent}%)`, metadata: { boc: boc.slice(0, 64), baseAmount: actualAmount, bonusPercent },
-            });
-          }
 
           return bal;
         });
@@ -9499,12 +9474,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       return res.json({
         success: true,
-        message: `${creditedAmount.toFixed(4)} TON credited to your account.`,
+        message: `${actualAmount.toFixed(2)} TON credited to your account.`,
         amount: actualAmount,
-        depositedAmount: actualAmount,
-        bonusAmount,
-        creditedAmount,
-        bonusPercent,
         newBalance: newTonBalance,
       });
     } catch (err: any) {
@@ -9679,7 +9650,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/public/live-payouts', async (req, res) => {
     try {
       const requestedHours = String(req.query.hours || '').toLowerCase();
-      const hours: number | 'all' = requestedHours === 'all' || !requestedHours ? 'all' : [12, 48].includes(Number(requestedHours)) ? Number(requestedHours) : 'all';
+      const hours: number | 'all' = requestedHours === 'all' ? 'all' : [12, 48].includes(Number(requestedHours)) ? Number(requestedHours) : 12;
       const sort = req.query.sort === 'largest' ? 'largest' : 'newest';
       const now = new Date();
       const cutoff = hours === 'all' ? null : new Date(now.getTime() - hours * 60 * 60 * 1000);

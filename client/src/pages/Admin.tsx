@@ -763,7 +763,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
       const res = await apiRequest('POST', `/api/admin/users/${user.id}/adjust-balance`, balanceForm);
       const data = await res.json();
       if (data.success) {
-        showNotification(`${balanceForm.currency.toUpperCase()} balance updated: ${data.previous} → ${data.newBalance}`, 'success');
+        showNotification(`Balance updated: ${data.previous} → ${data.newBalance}`, 'success');
         setBalanceForm({ ...balanceForm, amount: '', reason: '' });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/balance-log", user.id] });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
@@ -1237,9 +1237,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
         <div className="space-y-3">
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2 font-semibold">Current Balances</p>
-            <div className="grid grid-cols-2 gap-2 text-center">
+            <div className="grid grid-cols-1 gap-2 text-center">
               <div><p className="text-xs text-muted-foreground">USD</p><p className="font-bold text-green-400">${parseFloat(user.usdBalance || '0').toFixed(4)}</p></div>
-              <div><p className="text-xs text-muted-foreground">TON</p><p className="font-bold text-sky-300">{parseFloat(user.tonBalance || '0').toFixed(4)} TON</p></div>
             </div>
           </div>
 
@@ -1254,8 +1253,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                 </Button>
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-1">
-              {(['usd', 'ton'] as const).map(c => (
+            <div className="grid grid-cols-3 gap-1">
+              {(['usd'] as const).map(c => (
                 <Button key={c} size="sm" variant={balanceForm.currency === c ? 'default' : 'outline'}
                   onClick={() => setBalanceForm(f => ({ ...f, currency: c }))}
                   className="h-7 text-xs">
@@ -1263,7 +1262,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                 </Button>
               ))}
             </div>
-            <Input type="number" placeholder={`Amount (${balanceForm.currency.toUpperCase()})`} value={balanceForm.amount} min="0"
+            <Input type="number" placeholder="Amount" value={balanceForm.amount} min="0"
               step={balanceForm.currency === 'ton' ? '0.0001' : balanceForm.currency === 'usd' ? '0.01' : '1'}
               onChange={e => setBalanceForm(f => ({ ...f, amount: e.target.value }))} className="h-8 text-sm" />
             <Input placeholder="Reason (optional)" value={balanceForm.reason}
@@ -2541,8 +2540,7 @@ function SettingsSection() {
     taskRewardWithVerify: '0.005',
     mysteryBoxMinReward: '0.0001',
     mysteryBoxMaxReward: '0.001',
-    minimumClicks: '100',
-    tonDepositBonusPercent: '0',
+    minimumClicks: '500',
     seasonBroadcastActive: false,
     autumnEventEnabled: false,
     referralJoinRewardUSD: '0.005',
@@ -2601,8 +2599,7 @@ function SettingsSection() {
         taskRewardWithVerify: settingsData.taskRewardWithVerify?.toString() || '0.005',
         mysteryBoxMinReward: (settingsData as any).mysteryBoxMinRewardUSD?.toString() || '0.0001',
         mysteryBoxMaxReward: (settingsData as any).mysteryBoxMaxRewardUSD?.toString() || '0.001',
-        minimumClicks: settingsData.minimumClicks?.toString() || '100',
-        tonDepositBonusPercent: settingsData.tonDepositBonusPercent?.toString() || '0',
+        minimumClicks: settingsData.minimumClicks?.toString() || '500',
         seasonBroadcastActive: settingsData.seasonBroadcastActive || false,
         autumnEventEnabled: settingsData.autumnEventEnabled === true,
         referralJoinRewardUSD: settingsData.referralJoinRewardUSD?.toString() ?? '0.005',
@@ -2707,7 +2704,6 @@ function SettingsSection() {
     const l1CommissionPercent = Number(settings.l1CommissionPercent);
     const referralAdsRequired = Number.parseInt(settings.referralAdsRequired, 10);
     const minClicks = Number.parseInt(settings.minimumClicks, 10);
-    const tonDepositBonusPercent = Number((settings as any).tonDepositBonusPercent);
     const money = (raw: string) => Number(raw);
     const adsgramRewardPerAdUsd = money((settings as any).adsgramRewardPerAd);
     const monetagRewardPerAdUsd = money((settings as any).monetagRewardPerAd);
@@ -2742,7 +2738,6 @@ function SettingsSection() {
     if (mysteryBoxMaxRewardUsd < mysteryBoxMinRewardUsd) return showNotification("Mystery Box maximum USD reward must be at least the minimum", "error");
     if (!Number.isFinite(withdrawalFeeUSD) || withdrawalFeeUSD < 0 || withdrawalFeeUSD > 100) return showNotification("Withdrawal fee must be between 0 and 100%", "error");
     if (!Number.isFinite(l1CommissionPercent) || l1CommissionPercent < 0 || l1CommissionPercent > 100) return showNotification("Referral commission must be between 0 and 100%", "error");
-    if (!Number.isFinite(tonDepositBonusPercent) || tonDepositBonusPercent < 0 || tonDepositBonusPercent > 500) return showNotification("TON deposit bonus must be between 0 and 500%", "error");
     if (!Number.isInteger(referralAdsRequired) || referralAdsRequired < 0) return showNotification("Ads required must be a whole number of 0 or more", "error");
 
     setIsSaving(true);
@@ -2764,7 +2759,6 @@ function SettingsSection() {
         mysteryBoxMinRewardUsd,
         mysteryBoxMaxRewardUsd,
         minimumClicks: minClicks,
-        tonDepositBonusPercent,
         seasonBroadcastActive: settings.seasonBroadcastActive,
         autumnEventEnabled: settings.autumnEventEnabled,
         referralRewardJoinUsd,
@@ -3515,13 +3509,6 @@ function SettingsSection() {
         )}
 
         {activeCategory === 'other' && (
-          <div className="mb-4 rounded-xl border border-white/10 p-3 space-y-2">
-            <Label htmlFor="ton-deposit-bonus" className="text-sm font-semibold">TON Deposit Bonus (%)</Label>
-            <Input id="ton-deposit-bonus" type="number" min="0" max="500" step="1" value={(settings as any).tonDepositBonusPercent} onChange={e => setSettings({ ...settings, tonDepositBonusPercent: e.target.value } as any)} />
-            <p className="text-xs text-muted-foreground">Set 0 to disable. Example: 50% gives 0.5 TON bonus on a 1 TON verified deposit. Current: {settingsData?.tonDepositBonusPercent ?? 0}%</p>
-          </div>
-        )}
-        {activeCategory === 'other' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-2 p-3 border border-amber-500/20 rounded-lg bg-amber-500/5">
               <div className="flex items-center justify-between gap-3">
@@ -3773,7 +3760,6 @@ function TaskManagementSection() {
         showNotification("Task is now running");
         queryClient.invalidateQueries({ queryKey: ["/api/admin/pending-tasks"] });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/all-tasks"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/tasks/home/unified"] });
       } else {
         showNotification(data.message, "error");
       }

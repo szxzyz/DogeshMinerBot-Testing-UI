@@ -3519,7 +3519,6 @@ export class DatabaseStorage implements IStorage {
       .where(and(
         sql`${advertiserTasks.status} IN ('running', 'active')`,
         sql`${advertiserTasks.currentClicks} < ${advertiserTasks.totalClicksRequired}`,
-        sql`${advertiserTasks.advertiserId} <> ${userId}`,
         sql`NOT EXISTS (
           SELECT 1 FROM task_clicks 
           WHERE task_clicks.task_id = ${advertiserTasks.id} 

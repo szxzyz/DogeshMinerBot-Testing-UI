@@ -232,7 +232,6 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
       showNotification(t("mission_created_msg"), "success");
       queryClient.invalidateQueries({ queryKey: ["/api/advertiser-tasks"] });
       queryClient.invalidateQueries({ queryKey: ["/api/advertiser-tasks/my-tasks"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/tasks/home/unified"] });
       handleClose();
     },
     onError: (e: Error) => showNotification(e.message, "error"),
@@ -407,7 +406,6 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                     {/* TASK NAME */}
                     <Field label={t("task_name_label")} icon={<Type size={13} />}>
                       <input
-                        className="create-task-input angular-cut-control"
                         type="text"
                         placeholder={category === "channel" ? "e.g. Join My Channel" : "e.g. Start My Earning Bot"}
                         value={taskName}
@@ -437,7 +435,6 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                       <Field label={t("channel_link_label")}>
                         <div style={{ display: "flex", gap: 8 }}>
                           <input
-                            className="create-task-input angular-cut-control"
                             type="text"
                             placeholder="https://t.me/YourChannel"
                             value={channelLink}
@@ -491,7 +488,6 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                     {category === "bot" && (
                       <Field label="Website or Bot Link">
                         <input
-                          className="create-task-input angular-cut-control"
                           type="url"
                           placeholder="https://example.com or https://t.me/YourBot"
                           value={botUser}
@@ -779,7 +775,6 @@ function MyMissionsList({
                 >
                   <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                     <input
-                      className="create-task-input angular-cut-control"
                       type="number"
                       min={1}
                       value={addClicksValue}
