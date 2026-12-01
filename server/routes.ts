@@ -9650,7 +9650,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/public/live-payouts', async (req, res) => {
     try {
       const requestedHours = String(req.query.hours || '').toLowerCase();
-      const hours: number | 'all' = requestedHours === 'all' ? 'all' : [12, 48].includes(Number(requestedHours)) ? Number(requestedHours) : 12;
+      const hours: number | 'all' = requestedHours === 'all' || !requestedHours ? 'all' : [12, 48].includes(Number(requestedHours)) ? Number(requestedHours) : 'all';
       const sort = req.query.sort === 'largest' ? 'largest' : 'newest';
       const now = new Date();
       const cutoff = hours === 'all' ? null : new Date(now.getTime() - hours * 60 * 60 * 1000);

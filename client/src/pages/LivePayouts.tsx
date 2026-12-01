@@ -40,7 +40,7 @@ const money = (amount: number) => `$${(Number.isFinite(amount) ? amount : 0).toL
 const compactHash = (hash: string) => hash.length > 15 ? `${hash.slice(0, 6)}…${hash.slice(-5)}` : hash;
 
 export default function LivePayouts() {
-  const [hours, setHours] = useState<"all" | 12 | 48>(12);
+  const [hours, setHours] = useState<"all" | 12 | 48>("all");
   const [sort, setSort] = useState<"newest" | "largest">("newest");
   const [selectedBucket, setSelectedBucket] = useState(0);
   const { data, isLoading, isError, dataUpdatedAt } = useQuery<Feed>({
@@ -112,15 +112,19 @@ export default function LivePayouts() {
               const txUrl = payout.network === "TON"
                 ? `https://tonviewer.com/transaction/${encodeURIComponent(payout.transactionHash)}`
                 : /^https?:\/\//i.test(payout.transactionHash) ? payout.transactionHash : "";
-              return <article key={`${payout.transactionHash}-${index}`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 9px", borderBottom: "1px solid rgba(255,255,255,.07)" }}>
+              const rowStyle = { display: "flex", alignItems: "center", gap: 8, padding: "9px 9px", borderBottom: "1px solid rgba(255,255,255,.07)", color: "inherit", textDecoration: "none", cursor: txUrl ? "pointer" : "default" } as const;
+              const rowContent = <>
                 <span aria-hidden="true" style={{ width: 37, height: 37, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: "50%", background: "rgba(26,160,135,.12)", color: "#45d7b3" }}><CircleDollarSign size={20} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 6 }}><strong style={{ color: "#fff", fontSize: 13, fontWeight: 900 }}>{payout.name}</strong><span style={{ color: "rgba(255,255,255,.52)", fontSize: 10 }}>{payout.paymentNumber}</span></div>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5, marginTop: 4, color: "rgba(255,255,255,.55)", fontSize: 10 }}><span>{payout.network === "TON" ? "TON network" : "USDT payout"}</span><span>·</span><span>{payout.amountTon > 0 ? `${payout.amountTon.toFixed(4)} TON` : payout.network === "USDT" ? "USDT" : "TON payout"}</span></div>
-                  {txUrl ? <a href={txUrl} target="_blank" rel="noreferrer" aria-label={`View transaction ${payout.transactionHash}`} style={{ display: "inline-flex", alignItems: "center", gap: 2, maxWidth: "100%", marginTop: 4, color: "rgba(199,204,220,.68)", fontSize: 10, textDecoration: "none" }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{compactHash(payout.transactionHash)}</span><ArrowUpRight size={11} style={{ flexShrink: 0 }} /></a> : <span style={{ display: "block", marginTop: 4, color: "rgba(199,204,220,.68)", fontSize: 10 }}>{compactHash(payout.transactionHash)}</span>}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 2, maxWidth: "100%", marginTop: 4, color: "rgba(199,204,220,.68)", fontSize: 10 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{compactHash(payout.transactionHash)}</span>{txUrl && <ArrowUpRight size={11} style={{ flexShrink: 0 }} />}</span>
                 </div>
                 <div style={{ flexShrink: 0, textAlign: "right" }}><strong style={{ display: "block", fontSize: 14, fontWeight: 950 }}>{money(payout.amountUsd)}</strong><span style={{ display: "inline-flex", alignItems: "center", gap: 3, marginTop: 4, color: "rgba(255,255,255,.49)", fontSize: 10 }}><Clock3 size={10} />{timeAgo(payout.paidAt)}</span></div>
-              </article>;
+              </>;
+              return txUrl
+                ? <a key={`${payout.transactionHash}-${index}`} href={txUrl} target="_blank" rel="noreferrer" aria-label={`View transaction ${payout.transactionHash}`} style={rowStyle}>{rowContent}</a>
+                : <article key={`${payout.transactionHash}-${index}`} style={rowStyle}>{rowContent}</article>;
             })}
         </section>
         <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 10, color: "rgba(255,255,255,.35)", fontSize: 10 }}><BarChart3 size={12} /><span>Showing approved TON and USDT payouts</span><UsersRound size={12} /></div>
