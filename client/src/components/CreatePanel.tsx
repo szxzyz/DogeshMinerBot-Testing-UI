@@ -300,8 +300,8 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                 maxHeight: "88dvh",
                 boxSizing: "border-box",
                 overflow: "hidden",
-                background: "#1C1C1E",
-                border: "1px solid rgba(255,255,255,0.09)",
+                background: "#000",
+                border: "1px solid rgba(192,132,252,0.18)",
                 borderBottom: 0,
                 borderRadius: "26px 26px 0 0",
                 display: "flex",
@@ -318,16 +318,16 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               {flow === "advertise" ? (
                 <div style={{
                   flexShrink: 0,
-                  background: "#1C1C1E",
-                  paddingTop: 6,
+                  background: "#000",
+                  paddingTop: "env(safe-area-inset-top, 6px)",
                 }}>
                   <div style={{ padding: "10px 16px 12px" }}>
-                    <div className="w-full h-12 rounded-2xl flex items-center p-1" style={{ background: "rgba(255,255,255,0.12)" }}>
+                    <div className="angular-cut-control w-full h-12 flex items-center p-1" style={{ background: "#1b1722", border: "1px solid rgba(192,132,252,0.18)" }}>
                       <button
                         onClick={() => setAdvTab("add")}
-                        className="flex-1 h-full rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
+                        className="angular-cut-control flex-1 h-full flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         style={{
-                          background: advTab === "add" ? "rgba(255,255,255,0.14)" : "transparent",
+                          background: advTab === "add" ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent",
                           border: "none", cursor: "pointer",
                         }}
                       >
@@ -336,9 +336,9 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                       </button>
                       <button
                         onClick={() => setAdvTab("mine")}
-                        className="flex-1 h-full rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
+                        className="angular-cut-control flex-1 h-full flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         style={{
-                          background: advTab === "mine" ? "rgba(255,255,255,0.14)" : "transparent",
+                          background: advTab === "mine" ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent",
                           border: "none", cursor: "pointer",
                         }}
                       >
@@ -351,7 +351,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               ) : (
                 <div style={{
                   flexShrink: 0,
-                  background: "#1C1C1E",
+                  background: "#000",
                   borderBottom: "1px solid rgba(255,255,255,0.06)",
                   paddingTop: 6,
                 }}>
@@ -374,7 +374,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               <div style={{
                 flex: 1, overflowY: "auto", overflowX: "hidden",
                 WebkitOverflowScrolling: "touch",
-                padding: "14px 16px 8px",
+                padding: "10px 16px 8px",
               }}>
 
                 {/* ── Giveaway coming soon ── */}
@@ -410,7 +410,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
 
                 {/* ── Advertise form ── */}
                 {flow === "advertise" && advTab === "add" && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
 
                     {/* TASK NAME */}
                     <Field label={t("task_name_label")} icon={<Type size={13} />}>
@@ -524,8 +524,8 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                               onClick={() => setSelectedPkg(pkg.clicks)}
                               style={{
                                 padding: "12px 4px", borderRadius: 12, border: "none",
-                                background: sel ? "rgba(37,99,235,0.18)" : "#1a1a1a",
-                                outline: `1.5px solid ${sel ? "rgba(37,99,235,0.75)" : "transparent"}`,
+                                background: sel ? "linear-gradient(90deg, rgba(61,21,128,0.75), rgba(107,33,168,0.75))" : "#1b1722",
+                                outline: `1px solid ${sel ? "rgba(192,132,252,0.7)" : "rgba(192,132,252,0.14)"}`,
                                 cursor: "pointer", textAlign: "center",
                                 transition: "background 120ms, outline-color 120ms",
                               }}
@@ -533,7 +533,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                               <p style={{ color: sel ? BLUE : "#fff", fontWeight: 700, fontSize: 15, lineHeight: 1 }}>
                                 {pkg.clicks >= 1000 ? `${pkg.clicks / 1000}K` : pkg.clicks}
                               </p>
-                              <p style={{ color: sel ? "rgba(96,165,250,0.9)" : "rgba(255,255,255,0.28)", fontSize: 10.5, marginTop: 4, fontWeight: 500 }}>
+                              <p style={{ color: sel ? "#d8b4fe" : "rgba(255,255,255,0.52)", fontSize: 10.5, marginTop: 4, fontWeight: 500 }}>
                                 {price.toFixed(4)} TON
                               </p>
                             </button>
@@ -550,8 +550,8 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               {flow === "advertise" && (
                 <div style={{
                   flexShrink: 0,
-                  paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)",
-                  paddingLeft: 16, paddingRight: 16, paddingTop: 10,
+                  paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)",
+                  paddingLeft: 12, paddingRight: 12, paddingTop: 6,
                   display: "flex", alignItems: "center", justifyContent: "center",
                   gap: 12,
                   background: "transparent",
@@ -559,20 +559,22 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                   {/* Nav pill: TON balance | [Pay] — identical to main app nav */}
                   <nav style={{
                     display: "flex", alignItems: "center",
-                    height: 64, borderRadius: 40,
-                    background: "rgba(28,28,30,0.9)",
+                    height: 56,
+                    background: "#1b1722",
                     backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
                     boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
+                    border: "1px solid rgba(192,132,252,0.2)",
+                    clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
                     overflow: "hidden",
                   }}>
                     {/* TON balance + top-up */}
                     <button
                       onClick={() => undefined}
                       style={{
-                        display: "flex", alignItems: "center", gap: 8, padding: "0 16px 0 18px",
+                        display: "flex", alignItems: "center", gap: 6, padding: "0 10px",
                         background: "transparent", border: "none", cursor: "pointer"
                       }}
-                      className="active:opacity-70 transition-opacity"
+                      className="angular-cut-control active:opacity-70 transition-opacity"
                     >
                       <img src="/images/ton.png" alt="TON" style={{ width: 20, height: 20, objectFit: "cover", borderRadius: "50%", flexShrink: 0 }} />
                       <span style={{ color: "#fff", fontSize: 13, fontWeight: 800, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>{tonFormatted}</span>
@@ -589,12 +591,13 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                           whileTap={{ scale: canSubmit ? 0.94 : 1 }}
                           transition={{ type: "spring", stiffness: 400, damping: 17 }}
                           style={{
-                            height: "100%", padding: "0 22px", border: "none",
+                            height: "100%", padding: "0 12px", border: "none",
                             background: canSubmit ? BLUE : "transparent",
                             color: canSubmit ? "#000" : "rgba(255,255,255,0.25)",
-                            fontSize: 14, fontWeight: 700, letterSpacing: "0.01em",
+                            fontSize: 12, fontWeight: 750, letterSpacing: "0.01em",
                             whiteSpace: "nowrap", cursor: canSubmit ? "pointer" : "not-allowed",
                             display: "flex", alignItems: "center", gap: 7,
+                            clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
                             transition: "background 150ms, color 150ms",
                           }}
                         >
@@ -614,10 +617,11 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                     transition={{ type: "spring", stiffness: 380, damping: 22 }}
                     aria-label="Back"
                     style={{
-                      width: 56, height: 56, borderRadius: "50%", flexShrink: 0,
-                      background: "rgba(28,28,30,0.9)",
+                      width: 48, height: 48, flexShrink: 0,
+                      background: "#1b1722",
                       backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-                      border: "none",
+                      border: "1px solid rgba(192,132,252,0.2)",
+                      clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
                       boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
                       display: "flex", alignItems: "center", justifyContent: "center",
                       cursor: "pointer",
@@ -824,15 +828,15 @@ function PillToggle({ options, value, onChange }: {
   onChange: (v: string) => void;
 }) {
   return (
-    <div style={{ display: "flex", background: "#1a1a1a", borderRadius: 12, padding: 3, gap: 3 }}>
+    <div className="angular-cut-control" style={{ display: "flex", background: "#1b1722", border: "1px solid rgba(192,132,252,0.18)", padding: 3, gap: 3 }}>
       {options.map(opt => {
         const sel = value === opt.id;
         return (
           <button key={opt.id} onClick={() => onChange(opt.id)}
             style={{
-              flex: 1, padding: "9px 6px", borderRadius: 10, border: "none",
-              background: sel ? "rgba(255,255,255,0.11)" : "transparent",
-              color: sel ? "#fff" : "rgba(255,255,255,0.32)",
+              flex: 1, padding: "9px 6px", borderRadius: 0, border: "none",
+              background: sel ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent",
+              color: sel ? "#fff" : "rgba(255,255,255,0.52)",
               fontSize: 12.5, fontWeight: sel ? 600 : 400,
               cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
               transition: "background 100ms, color 100ms",
@@ -849,9 +853,9 @@ function PillToggle({ options, value, onChange }: {
 
 const INPUT: React.CSSProperties = {
   width: "100%", boxSizing: "border-box",
-  background: "#1a1a1a", border: "1px solid #2a2a2a",
-  borderRadius: 12, padding: "13px 14px",
-  color: "#fff", fontSize: 14, outline: "none", fontFamily: "Roboto Mono",
+  background: "#2B2B2B", border: "1px solid rgba(192,132,252,0.16)",
+  borderRadius: 0, padding: "13px 14px",
+  color: "#fff", fontSize: 14, outline: "none", fontFamily: "Roboto Mono", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
 };
 
 const closeBtnStyle: React.CSSProperties = {
@@ -875,17 +879,18 @@ const miniActionBtnStyle: React.CSSProperties = {
 };
 
 const warningBox: React.CSSProperties = {
-  marginTop: 8, background: "rgba(234,179,8,0.07)",
-  border: "1px solid rgba(234,179,8,0.22)", borderRadius: 10,
+  marginTop: 8, background: "rgba(107,33,168,0.16)",
+  border: "1px solid rgba(192,132,252,0.28)", borderRadius: 0,
+  clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
   padding: "9px 11px", display: "flex", gap: 8, alignItems: "flex-start",
 };
 
 function verifyBtnStyle(state: "idle" | "checking" | "ok" | "err", hasLink: boolean): React.CSSProperties {
   const ok = state === "ok";
   return {
-    flexShrink: 0, height: 46, padding: "0 14px", borderRadius: 12, border: "none",
-    background: ok ? "rgba(34,197,94,0.14)" : hasLink ? BLUE : "rgba(76,211,255,0.14)",
-    color: ok ? "#4ade80" : hasLink ? "#000" : BLUE,
+    flexShrink: 0, height: 46, padding: "0 14px", borderRadius: 0, border: "1px solid rgba(192,132,252,0.24)",
+    background: ok || hasLink ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "rgba(107,33,168,0.2)",
+    color: ok || hasLink ? "#fff" : "#c084fc", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
     fontSize: 12, fontWeight: 700, whiteSpace: "nowrap",
     display: "flex", alignItems: "center", gap: 5,
     cursor: state === "checking" || ok ? "default" : "pointer",
