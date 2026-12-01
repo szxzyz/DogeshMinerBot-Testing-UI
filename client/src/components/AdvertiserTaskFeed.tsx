@@ -44,7 +44,7 @@ function TaskAvatar({ link, isBot }: { link: string | null; isBot: boolean }) {
 
   return (
     <div className="angular-cut-control" style={{
-      width: 44, height: 44, borderRadius: 15, flexShrink: 0,
+      width: 42, height: 42, borderRadius: 15, flexShrink: 0,
       overflow: "hidden", background: "rgba(37,99,235,0.12)",
       display: "flex", alignItems: "center", justifyContent: "center",
     }}>
@@ -67,14 +67,12 @@ function TaskAvatar({ link, isBot }: { link: string | null; isBot: boolean }) {
 function TaskCard({
   task,
   onGo,
-  showSponsoredLayout,
   directPending,
   directReady,
   onClaimDirect,
 }: {
   task: UnifiedTask;
   onGo: (task: UnifiedTask) => void;
-  showSponsoredLayout: boolean;
   directPending?: boolean;
   directReady?: boolean;
   onClaimDirect?: () => void;
@@ -84,89 +82,49 @@ function TaskCard({
   const currentClicks = Math.max(0, task.currentClicks ?? 0);
   const totalClicks = Math.max(0, task.totalClicksRequired ?? 0);
   const limitReached = totalClicks > 0 && currentClicks >= totalClicks;
-
+  const disabled = limitReached || Boolean(directPending);
   return (
     <div
       onClick={() => onGo(task)}
-      style={{ width: "100%", boxSizing: "border-box", padding: showSponsoredLayout ? 0 : "11px 12px", borderRadius: 18, overflow: "hidden", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", cursor: "pointer" }}
-      className="angular-page-card active:scale-[0.98] transition-transform"
+      style={{
+        display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
+        boxSizing: "border-box", padding: "8px 10px", borderRadius: 18, overflow: "hidden",
+        background: "#1E1E26", border: "none", boxShadow: "0 8px 22px rgba(0,0,0,0.25)",
+        color: "#fff", cursor: "pointer",
+      }}
+      className="angular-page-card active:scale-[0.99] transition-transform"
     >
-      {showSponsoredLayout ? (
-        <>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px" }}>
-            <TaskAvatar link={task.link} isBot={isBot} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontSize: 10, color: "rgba(255,255,255,0.42)", lineHeight: 1.3, marginBottom: 2 }}>Sponsored by</p>
-              <p className="text-white font-bold" style={{ fontSize: 13, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{task.title}</p>
-            </div>
-            <div style={{ textAlign: "right", flexShrink: 0 }}>
-              <p style={{ fontSize: 9, color: "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 2 }}>Task Limit</p>
-              <span style={{ fontSize: 13, fontWeight: 800, color: limitReached ? "rgba(239,68,68,0.85)" : "rgba(255,255,255,0.75)" }}>
-                {currentClicks}<span style={{ fontSize: 10, color: "rgba(255,255,255,0.38)", fontWeight: 500 }}>/{totalClicks}</span>
-              </span>
-            </div>
-          </div>
-          <div style={{ padding: "0 12px 12px", display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ flex: 1 }}>
-              <p style={{ fontSize: 9, color: "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>Reward</p>
-              <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48" }}>${formatUserReward(reward)}</span>
-            </div>
-            <button
-              onClick={(event) => {
-                event.stopPropagation();
-                if (directReady && onClaimDirect) onClaimDirect();
-                else if (!directPending) onGo(task);
-              }}
-              disabled={limitReached || directPending}
-              className="angular-cut-control"
-              style={{
-                height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
-                fontSize: 12, fontWeight: 700, border: "none", cursor: limitReached || directPending ? "default" : "pointer",
-                letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                background: limitReached || directPending ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
-                color: limitReached || directPending ? "rgba(255,255,255,0.48)" : "#fff",
-                transition: "opacity 0.2s",
-              }}
-            >
-              {limitReached ? "LIMIT" : directPending ? "WAIT 5s" : directReady ? "CLAIM" : "Start"}
-            </button>
-          </div>
-        </>
-      ) : (
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <TaskAvatar link={task.link} isBot={isBot} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p className="text-white font-bold" style={{ fontSize: 15, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {task.title}
-            </p>
-            <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#f4ce48", marginTop: 5 }}>
-              ${formatUserReward(reward)}
-            </span>
-          </div>
-          <button
-            onClick={(event) => {
-              event.stopPropagation();
-              if (directReady && onClaimDirect) onClaimDirect();
-              else if (!directPending) onGo(task);
-            }}
-            disabled={limitReached || directPending}
-            className="angular-cut-control"
-            style={{
-              height: 38, boxSizing: "border-box", padding: "0 10px", borderRadius: 20, minWidth: 92,
-              fontSize: 12, fontWeight: 850, border: "none", cursor: limitReached || directPending ? "default" : "pointer",
-              letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-              background: limitReached || directPending ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
-              color: limitReached || directPending ? "rgba(255,255,255,0.48)" : "#fff",
-            }}
-          >
-            {limitReached ? "DONE" : directPending ? "WAIT 5s" : directReady ? "CLAIM" : "Start"}
-          </button>
-        </div>
-      )}
+      <TaskAvatar link={task.link} isBot={isBot} />
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+        <p className="text-white font-bold" style={{ fontSize: 15, lineHeight: 1.1, fontWeight: 950, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {task.title}
+        </p>
+        <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#f4ce48" }}>
+          ${formatUserReward(reward)}
+        </span>
+      </div>
+      <button
+        onClick={(event) => {
+          event.stopPropagation();
+          if (directReady && onClaimDirect) onClaimDirect();
+          else if (!directPending) onGo(task);
+        }}
+        disabled={disabled}
+        className="angular-cut-control"
+        style={{
+          height: 38, boxSizing: "border-box", padding: "0 10px", borderRadius: 12, minWidth: 92,
+          fontSize: 12, fontWeight: 950, border: "none", cursor: disabled ? "not-allowed" : "pointer",
+          letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
+          background: disabled ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+          color: disabled ? "rgba(255,255,255,0.55)" : "#fff",
+          boxShadow: disabled ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
+        }}
+      >
+        {limitReached ? "Done" : directPending ? "Wait" : directReady ? "Claim" : "Start"}
+      </button>
     </div>
   );
 }
-
 export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, title, subtitle, allowCreate = false, hideTitle = false, hideEmptyState = false }: AdvertiserTaskFeedProps) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
@@ -281,7 +239,6 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
               key={task.id}
               task={task}
               onGo={handleTaskSelect}
-              showSponsoredLayout={kind === "social" || kind === "game"}
               directPending={directTaskId === task.id && !directClaimReady}
               directReady={directTaskId === task.id && directClaimReady}
               onClaimDirect={() => handleDirectClaim(task.id)}

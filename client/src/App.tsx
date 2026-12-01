@@ -17,6 +17,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
+import Ads from "@/pages/Ads";
 import Withdraw from "@/pages/Withdraw";
 import SwagBux from "@/pages/SwagBux";
 import Affiliates from "@/pages/Affiliates";
@@ -40,7 +41,8 @@ function Router() {
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/spin" component={Spin} />
-        <Route path="/ads" component={LegacyTaskRedirect} />
+        <Route path="/ad-surfing" component={Ads} />
+        <Route path="/ads" component={Ads} />
         <Route path="/game" component={LegacyTaskRedirect} />
         <Route path="/admin" component={Admin} />
         <Route path="/admin/country-controls" component={CountryControls} />
