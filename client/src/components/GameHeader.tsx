@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "re
 import { useQuery } from "@tanstack/react-query";
 import { BarChart3, Clock, Plus } from "lucide-react";
 import { useLocation } from "wouter";
-import CreatePanel from "@/components/CreatePanel";
 import DepositPopup from "@/components/DepositPopup";
 import { TonIcon } from "@/components/TonIcon";
 
@@ -13,7 +12,6 @@ interface GameHeaderProps {
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
-  const [createTaskOpen, setCreateTaskOpen] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
   const [location, setLocation] = useLocation();
   const { data: user } = useQuery<any>({
@@ -86,13 +84,12 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
           <button type="button" aria-label="Deposit TON" title="Deposit TON" onClick={() => setDepositOpen(true)} style={{ height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4, flexShrink: 0, padding: "0 9px", border: 0, borderRadius: 11, background: "linear-gradient(145deg, #243b62, #15233d)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", cursor: "pointer" }}>
             <TonIcon size={18} />+ TON
           </button>
-          <button type="button" aria-label="Add Task" onClick={() => setCreateTaskOpen(true)} style={{ height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, flexShrink: 0, padding: "0 10px", border: 0, borderRadius: 11, background: "linear-gradient(145deg, #252730, #17181f)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", cursor: "pointer" }}>
+          <button type="button" aria-label="Add Task" onClick={() => setLocation("/tasks/create")} style={{ height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, flexShrink: 0, padding: "0 10px", border: 0, borderRadius: 11, background: "linear-gradient(145deg, #252730, #17181f)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", cursor: "pointer" }}>
             <Plus size={17} strokeWidth={2.7} aria-hidden="true" />Add Task
           </button>
         </div>
       </div>
       <ResetCountdownBanner />
-      <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
       <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
     </div>
   );

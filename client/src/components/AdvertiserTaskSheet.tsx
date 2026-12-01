@@ -236,7 +236,7 @@ export default function AdvertiserTaskSheet({
   const isPartner = task.taskType === "partner";
   // For partner tasks: channelVerified === true means it's a channel partner task;
   // otherwise it's a bot/website partner task.
-  const isBot     = task.taskType === "bot" || (isPartner && task.channelVerified !== true);
+  const isBot     = task.taskType === "bot" || task.taskType === "website" || (isPartner && task.channelVerified !== true);
   const isChannel = task.taskType === "channel" || (isPartner && task.channelVerified === true);
   // Partner tasks are always created with verificationRequired: true
   const withVerif = task.verificationRequired === true || isPartner;
@@ -449,7 +449,7 @@ export default function AdvertiserTaskSheet({
                       lineHeight: 1.25, overflow: "hidden", textOverflow: "ellipsis",
                       display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
                     }}>
-                      {isChannel ? "Follow on Telegram" : task.title}
+                      {isChannel ? "Follow on Telegram" : task.taskType === "website" ? "Visit website" : task.title}
                     </h2>
                     {startedAt && (
                       <p style={{ color: "#60a5fa", fontSize: "12px", fontWeight: 700, marginTop: "4px" }}>

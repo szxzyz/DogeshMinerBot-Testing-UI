@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeftRight, CheckCircle2, Loader2, Wallet, XCircle } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
+import { CheckCircle2, Loader2, Wallet, XCircle } from 'lucide-react';
+import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
 import { apiRequest } from '@/lib/queryClient';
-import GoldExchangePopup from '@/components/GoldExchangePopup';
 import { TonIcon } from '@/components/TonIcon';
 
 const TREASURY = 'UQCW9LwFkPRsLOVsGfl-65t9AJsfPXs8fTpDDEJL_RQhwPvJ';
@@ -25,7 +24,8 @@ export default function DepositPopup({ open = true, onClose }: Props) {
   const [amount, setAmount] = useState('1');
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState('');
-  const [exchangeOpen, setExchangeOpen] = useState(false);
+  const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], retry: false, staleTime: 15_000 });
+  const bonusPercent = Math.max(0, Number(appSettings?.tonDepositBonusPercent) || 0);
 
   const buyTon = async () => {
     const amt = Number(amount);
@@ -65,7 +65,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
       const data = await response.json();
       if (data.success) {
         setStatus('success');
-        setMessage(`Deposit successful! ${amt} TON credited.`);
+        setMessage(`Deposit successful! ${Number(data.creditedAmount ?? amt).toFixed(4)} TON credited${Number(data.bonusAmount) > 0 ? ` (includes ${Number(data.bonusAmount).toFixed(4)} TON bonus)` : ''}.`);
         queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
         queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
       } else if (data.pending) {
@@ -121,6 +121,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
                 </div>
               </header>
 
+              {bonusPercent > 0 && <div className="angular-cut-control" style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 14, background: 'rgba(244,200,93,0.1)', color: '#f4c85d', fontSize: 12, fontWeight: 850, textAlign: 'center' }}>Deposit bonus +{bonusPercent}% · bonus is added after verification</div>}
               <section aria-label="Deposit amount" style={{ padding: '12px 13px', marginBottom: 10, borderRadius: 21, background: 'linear-gradient(145deg, rgba(255,197,83,0.10), rgba(255,255,255,0.045) 72%)', border }}>
                 <label htmlFor="deposit-ton-amount" style={{ display: 'block', textAlign: 'center', color: 'rgba(255,255,255,0.55)', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>AMOUNT, TON</label>
                 <input
@@ -152,10 +153,6 @@ export default function DepositPopup({ open = true, onClose }: Props) {
                 {busy ? <Loader2 size={20} style={{ animation: 'deposit-spin 1s linear infinite' }} /> : <Wallet size={21} />}
                 {status === 'success' ? 'Paid' : 'Pay with wallet'}
               </button>
-              <button className="angular-cut-control" type="button" disabled={busy} onClick={() => setExchangeOpen(true)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 50, marginBottom: 9, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 15, fontWeight: 850, cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.5 : 1 }}>
-                <ArrowLeftRight size={19} />Exchange coins
-              </button>
-
               <p style={{ margin: '0 0 10px', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.45 }}>Minimum deposit: <b style={{ color: 'rgba(255,255,255,0.75)' }}>{MIN_TON_AMOUNT} TON</b>. Tonkeeper, MyTonWallet, Telegram Wallet and other TON wallets are supported.</p>
               <button className="angular-cut-control" type="button" onClick={() => { if (!busy) onClose(); }} disabled={busy} style={{ width: '100%', height: 50, border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 15, fontWeight: 850, opacity: busy ? 0.5 : 1 }}>Close</button>
               <style>{`@keyframes deposit-spin { to { transform: rotate(360deg); } } #deposit-ton-amount::placeholder{color:#6ee7b7 !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
@@ -163,7 +160,6 @@ export default function DepositPopup({ open = true, onClose }: Props) {
           </>
         )}
       </AnimatePresence>
-      <GoldExchangePopup open={exchangeOpen} onClose={() => setExchangeOpen(false)} />
     </>
   );
 }

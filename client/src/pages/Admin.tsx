@@ -2540,7 +2540,8 @@ function SettingsSection() {
     taskRewardWithVerify: '0.005',
     mysteryBoxMinReward: '0.0001',
     mysteryBoxMaxReward: '0.001',
-    minimumClicks: '500',
+    minimumClicks: '100',
+    tonDepositBonusPercent: '0',
     seasonBroadcastActive: false,
     autumnEventEnabled: false,
     referralJoinRewardUSD: '0.005',
@@ -2599,7 +2600,8 @@ function SettingsSection() {
         taskRewardWithVerify: settingsData.taskRewardWithVerify?.toString() || '0.005',
         mysteryBoxMinReward: (settingsData as any).mysteryBoxMinRewardUSD?.toString() || '0.0001',
         mysteryBoxMaxReward: (settingsData as any).mysteryBoxMaxRewardUSD?.toString() || '0.001',
-        minimumClicks: settingsData.minimumClicks?.toString() || '500',
+        minimumClicks: settingsData.minimumClicks?.toString() || '100',
+        tonDepositBonusPercent: settingsData.tonDepositBonusPercent?.toString() || '0',
         seasonBroadcastActive: settingsData.seasonBroadcastActive || false,
         autumnEventEnabled: settingsData.autumnEventEnabled === true,
         referralJoinRewardUSD: settingsData.referralJoinRewardUSD?.toString() ?? '0.005',
@@ -2704,6 +2706,7 @@ function SettingsSection() {
     const l1CommissionPercent = Number(settings.l1CommissionPercent);
     const referralAdsRequired = Number.parseInt(settings.referralAdsRequired, 10);
     const minClicks = Number.parseInt(settings.minimumClicks, 10);
+    const tonDepositBonusPercent = Number((settings as any).tonDepositBonusPercent);
     const money = (raw: string) => Number(raw);
     const adsgramRewardPerAdUsd = money((settings as any).adsgramRewardPerAd);
     const monetagRewardPerAdUsd = money((settings as any).monetagRewardPerAd);
@@ -2738,6 +2741,7 @@ function SettingsSection() {
     if (mysteryBoxMaxRewardUsd < mysteryBoxMinRewardUsd) return showNotification("Mystery Box maximum USD reward must be at least the minimum", "error");
     if (!Number.isFinite(withdrawalFeeUSD) || withdrawalFeeUSD < 0 || withdrawalFeeUSD > 100) return showNotification("Withdrawal fee must be between 0 and 100%", "error");
     if (!Number.isFinite(l1CommissionPercent) || l1CommissionPercent < 0 || l1CommissionPercent > 100) return showNotification("Referral commission must be between 0 and 100%", "error");
+    if (!Number.isFinite(tonDepositBonusPercent) || tonDepositBonusPercent < 0 || tonDepositBonusPercent > 500) return showNotification("TON deposit bonus must be between 0 and 500%", "error");
     if (!Number.isInteger(referralAdsRequired) || referralAdsRequired < 0) return showNotification("Ads required must be a whole number of 0 or more", "error");
 
     setIsSaving(true);
@@ -2759,6 +2763,7 @@ function SettingsSection() {
         mysteryBoxMinRewardUsd,
         mysteryBoxMaxRewardUsd,
         minimumClicks: minClicks,
+        tonDepositBonusPercent,
         seasonBroadcastActive: settings.seasonBroadcastActive,
         autumnEventEnabled: settings.autumnEventEnabled,
         referralRewardJoinUsd,
@@ -3508,6 +3513,13 @@ function SettingsSection() {
           </div>
         )}
 
+        {activeCategory === 'other' && (
+          <div className="mb-4 rounded-xl border border-white/10 p-3 space-y-2">
+            <Label htmlFor="ton-deposit-bonus" className="text-sm font-semibold">TON Deposit Bonus (%)</Label>
+            <Input id="ton-deposit-bonus" type="number" min="0" max="500" step="1" value={(settings as any).tonDepositBonusPercent} onChange={e => setSettings({ ...settings, tonDepositBonusPercent: e.target.value } as any)} />
+            <p className="text-xs text-muted-foreground">Set 0 to disable. Example: 50% gives 0.5 TON bonus on a 1 TON verified deposit. Current: {settingsData?.tonDepositBonusPercent ?? 0}%</p>
+          </div>
+        )}
         {activeCategory === 'other' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-2 p-3 border border-amber-500/20 rounded-lg bg-amber-500/5">

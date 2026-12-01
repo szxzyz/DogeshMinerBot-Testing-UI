@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeftRight, ArrowRight, Gift, Star } from 'lucide-react';
+import { ArrowRight, Gift, Star } from 'lucide-react';
 import { TonIcon } from '@/components/TonIcon';
-import GoldExchangePopup from '@/components/GoldExchangePopup';
 import { GEMS_PER_TON } from '@/lib/tonPriceService';
 
 function readBalance(user: any) {
@@ -16,7 +14,6 @@ function readBalance(user: any) {
 }
 
 export default function EarnGoldSection() {
-  const [exchangeOpen, setExchangeOpen] = useState(false);
   const { data: user } = useQuery<any>({
     queryKey: ['/api/auth/user'],
     retry: false,
@@ -41,7 +38,7 @@ export default function EarnGoldSection() {
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 9, marginBottom: 18 }}>
         <img src="/assets/gold.svg" alt="Gold" style={{ width: 54, height: 54, objectFit: 'contain', filter: 'drop-shadow(0 7px 8px rgba(0,0,0,0.3))' }} />
         <ArrowRight size={25} strokeWidth={2.5} color="#f3cd43" aria-hidden="true" />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 20, background: 'rgba(12,13,20,0.44)' }} aria-label="Available exchange options: TON, USDT, stars and Telegram gifts">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 20, background: 'rgba(12,13,20,0.44)' }} aria-label="Gold reward balance">
           <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(0,152,234,0.2)' }}><TonIcon size={29} /></span>
           <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(38,184,136,0.2)', color: '#52d6aa', fontSize: 19, fontWeight: 900 }}>T</span>
           <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(245,191,49,0.12)', color: '#ffcd42' }}><Star size={25} fill="currentColor" strokeWidth={1.5} /></span>
@@ -53,26 +50,18 @@ export default function EarnGoldSection() {
         EARN GOLD
       </h1>
       <p style={{ position: 'relative', zIndex: 1, margin: '0 0 18px', color: 'rgba(245,246,250,0.76)', fontSize: 14, lineHeight: 1.55, fontWeight: 500 }}>
-        Complete tasks, play and invite friends — then exchange gold for <b style={{ color: '#f3f3f7', fontWeight: 800 }}>TON, USDT, stars and Telegram gifts</b>
+        Complete tasks, play and invite friends to earn Gold rewards.
       </p>
 
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 13px 14px 15px', borderRadius: 22, background: 'rgba(11,11,17,0.76)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.025)' }}>
         <div style={{ minWidth: 0 }}>
-          <div style={{ marginBottom: 4, color: 'rgba(230,232,241,0.53)', fontSize: 13, lineHeight: 1.2 }}>You can exchange now</div>
+          <div style={{ marginBottom: 4, color: 'rgba(230,232,241,0.53)', fontSize: 13, lineHeight: 1.2 }}>Gold balance estimate</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: '#f3ca45', fontSize: 26, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
             <span aria-hidden="true">≈</span>{tonEquivalent.toFixed(4)} TON
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setExchangeOpen(true)}
-          aria-label="Exchange Gold"
-          style={{ flexShrink: 0, minWidth: 132, height: 54, padding: '0 13px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, borderRadius: 18, background: '#f4d044', color: '#17171a', fontSize: 16, fontWeight: 950, letterSpacing: '-0.02em', cursor: 'pointer', boxShadow: '0 6px 15px rgba(244,208,68,0.16)' }}
-        >
-          <ArrowLeftRight size={21} strokeWidth={2.6} aria-hidden="true" />EXCHANGE
-        </button>
+        <div style={{ flexShrink: 0, color: 'rgba(255,255,255,0.56)', fontSize: 12, fontWeight: 750, textAlign: 'right' }}>Gold balance</div>
       </div>
-      <GoldExchangePopup open={exchangeOpen} onClose={() => setExchangeOpen(false)} />
     </section>
   );
 }

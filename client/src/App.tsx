@@ -17,6 +17,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
+import CreateTaskPage from "@/pages/CreateTask";
 import Withdraw from "@/pages/Withdraw";
 import SwagBux from "@/pages/SwagBux";
 import Affiliates from "@/pages/Affiliates";
@@ -35,6 +36,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/withdraw" component={Withdraw} />
+        <Route path="/tasks/create" component={CreateTaskPage} />
         <Route path="/mission" component={LegacyTaskRedirect} />
         <Route path="/swagbux" component={SwagBux} />
         <Route path="/statistics" component={LivePayouts} />

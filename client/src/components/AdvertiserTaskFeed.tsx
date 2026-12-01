@@ -7,7 +7,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { formatUserReward } from "@/lib/rewardFormat";
 import { showNotification } from "@/components/AppNotification";
 
-export type AdvertiserTaskKind = "partner" | "social" | "game";
+export type AdvertiserTaskKind = "partner" | "social" | "game" | "website";
 
 interface UnifiedTask {
   id: string;
@@ -79,7 +79,7 @@ function TaskCard({
   directReady?: boolean;
   onClaimDirect?: () => void;
 }) {
-  const isBot = task.taskType === "bot";
+  const isBot = task.taskType === "bot" || task.taskType === "website";
   const reward = task.rewardUSD ?? task.rewardGems ?? 0;
   const currentClicks = Math.max(0, task.currentClicks ?? 0);
   const totalClicks = Math.max(0, task.totalClicksRequired ?? 0);
@@ -137,8 +137,9 @@ function TaskCard({
           <TaskAvatar link={task.link} isBot={isBot} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <p className="text-white font-bold" style={{ fontSize: 15, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {task.title}
+              {task.taskType === "website" ? "Visit website" : task.title}
             </p>
+            {task.taskType === "website" && <span style={{ display: "block", color: "rgba(255,255,255,0.48)", fontSize: 11, marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{task.title}</span>}
             <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#f4ce48", marginTop: 5 }}>
               ${formatUserReward(reward)}
             </span>
@@ -175,7 +176,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   const [directClaimReady, setDirectClaimReady] = React.useState(false);
   const [claimedTaskIds, setClaimedTaskIds] = React.useState<Set<string>>(new Set());
   const directTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const taskType = requestedTaskType ?? (kind === "social" ? "channel" : kind === "game" ? "bot" : "partner");
+  const taskType = requestedTaskType ?? (kind === "social" ? "channel" : kind === "game" ? "bot" : kind === "website" ? "website" : "partner");
 
   const { data, isLoading } = useQuery<{ success: boolean; tasks: UnifiedTask[] }>({
     queryKey: ["/api/tasks/home/unified"],
@@ -272,7 +273,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
           className="angular-page-card"
           style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
         >
-          {kind === "social" || kind === "game" ? "No task available" : "No partner tasks are available right now."}
+          {kind === "social" || kind === "game" || kind === "website" ? "No task available" : "No partner tasks are available right now."}
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

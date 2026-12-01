@@ -5,32 +5,19 @@ import {
   X, Loader2, AlertTriangle, ClipboardList,
   CheckCircle2, Plus, ChevronLeft,
   Type, LayoutGrid, ArrowUpRight, Trash2, Pause, Play,
-  Radio, Rocket, Wallet,
+  Radio, Rocket,
 } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
-import { useLocation } from "wouter";
 import { useLanguage } from "@/hooks/useLanguage";
+import DepositPopup from "@/components/DepositPopup";
 
-// ─── Pricing ───────────────────────────────────────────────────
-const PACKAGES = [
-  { clicks: 100,   price: 0.1500, verified: 0.2000 },
-  { clicks: 500,   price: 0.7500, verified: 1.0000 },
-  { clicks: 1000,  price: 1.5000, verified: 2.0000 },
-  { clicks: 2000,  price: 3.0000, verified: 4.0000 },
-  { clicks: 5000,  price: 7.5000, verified: 10.000 },
-  { clicks: 10000, price: 15.000, verified: 20.000 },
-];
-
-// Bot advertising starts at 200 clicks for 0.2 TON. Channel pricing above
-// is intentionally kept separate and unchanged.
-const BOT_PACKAGES = [
-  { clicks: 200,   price: 0.2000, verified: 0.2000 },
-  ...PACKAGES.slice(1),
-];
+// Advertiser billing: 0.1 TON per 100 executions. Amount is always
+// calculated server-side too; this client value is only a live estimate.
+const TON_PER_100_EXECUTIONS = 0.1;
 
 type Flow       = "advertise" | "giveaway" | null;
-type Category   = "channel" | "bot";
-interface Props { open: boolean; onClose: () => void; onFlowChange?: (flow: Flow) => void; }
+type Category   = "channel" | "bot" | "website";
+interface Props { open: boolean; onClose: () => void; onFlowChange?: (flow: Flow) => void; pageMode?: boolean; }
 interface MyTask {
   id: string;
   title: string;
@@ -46,17 +33,14 @@ const getBotName = (appConfigBotName?: string) => {
 };
 
 // spring preset — very fast, no bounce (pill stack)
-const SPRING = { type: "spring" as const, stiffness: 500, damping: 42, mass: 0.9 };
 
 // native iOS-style sheet easing (matches vaul's drawer feel used elsewhere in the app)
 const SHEET_TRANSITION = { type: "tween" as const, duration: 0.28, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
 
 const BLUE = "#2563eb";
-const BLUE_HOVER = "#6ddeff";
 
-export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
+export default function CreatePanel({ open, onClose, onFlowChange, pageMode = false }: Props) {
   const queryClient = useQueryClient();
-  const [, navigate] = useLocation();
   const { t } = useLanguage();
 
   // ── state
@@ -65,12 +49,14 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
   const [taskName,     setTaskName]     = useState("");
   const [channelLink,  setChannelLink]  = useState("");
   const [botUser,      setBotUser]      = useState("");
-  const [selectedPkg,  setSelectedPkg]  = useState<number | null>(null);
+  const [executionCount, setExecutionCount] = useState("100");
+  const [depositOpen, setDepositOpen] = useState(false);
   const [chState,      setChState]      = useState<"idle" | "checking" | "ok" | "err">("idle");
   const [chError,      setChError]      = useState("");
   const [advTab,       setAdvTab]       = useState<"add" | "mine">("add");
   const [addClicksTaskId, setAddClicksTaskId] = useState<string | null>(null);
   const [addClicksValue,  setAddClicksValue]  = useState("500");
+  const { data: appSettings } = useQuery<any>({ queryKey: ["/api/app-settings"], retry: false });
 
   const { data: botInfo } = useQuery<{ username?: string }>({
     queryKey: ['/api/bot-info'],
@@ -83,13 +69,13 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
     retry: false,
   });
   const tonBalance   = parseFloat(authUser?.tonBalance || "0");
-  const tonFormatted = tonBalance >= 1000 ? (tonBalance / 1000).toFixed(1) + "k" : tonBalance.toFixed(2);
-  const usdBalance   = parseFloat(authUser?.usdBalance || "0");
 
-  const isVerif     = category === "channel";
-  const selectedPackages = category === "bot" ? BOT_PACKAGES : PACKAGES;
-  const pkgData     = selectedPackages.find(p => p.clicks === selectedPkg);
-  const cost        = pkgData ? (isVerif ? pkgData.verified : pkgData.price).toFixed(4) : null;
+  const isVerif = category === "channel";
+  const executions = Number(executionCount);
+  const costAmount = Number.isInteger(executions) && executions >= 100 ? executions * TON_PER_100_EXECUTIONS / 100 : 0;
+  const cost = costAmount > 0 ? costAmount.toFixed(4) : null;
+  const hasEnoughBalance = tonBalance >= costAmount;
+  const depositBonusPercent = Math.max(0, Number(appSettings?.tonDepositBonusPercent) || 0);
   const chVerified  = chState === "ok";
 
   // Notify parent whenever flow changes so Layout.tsx can swap the + button icon
@@ -121,7 +107,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
   const reset = useCallback(() => {
     setFlowWithNotify(null); setCategory("channel");
     setTaskName(""); setChannelLink(""); setBotUser("");
-    setSelectedPkg(null); setChState("idle"); setChError("");
+    setExecutionCount("100"); setChState("idle"); setChError("");
     setAdvTab("add"); setAddClicksTaskId(null); setAddClicksValue("500");
   }, [setFlowWithNotify]);
 
@@ -219,7 +205,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           taskType: category, title: taskName.trim(), link,
-          totalClicksRequired: selectedPkg,
+          totalClicksRequired: executions,
           verificationRequired: category === "channel",
           channelVerified: category === "channel" ? chVerified : false,
         }),
@@ -238,29 +224,28 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
   });
 
   const canSubmit = (() => {
-    if (!taskName.trim() || !selectedPkg || createMutation.isPending) return false;
+    if (!taskName.trim() || !Number.isInteger(executions) || executions < 100 || createMutation.isPending) return false;
     if (category === "channel") {
       if (!channelLink.trim() || !channelLink.includes("t.me/")) return false;
       if (isVerif && !chVerified) return false;
     } else {
       const raw = botUser.trim();
-      if (!raw) return false;
-      if (raw.includes(' ')) return false;
-      if (raw.includes('://') && !raw.startsWith('http://') && !raw.startsWith('https://')) return false;
+      if (!raw || raw.includes(' ')) return false;
+      if (category === "bot") return /^(https?:\/\/)?(t\.me\/[A-Za-z0-9_+/-]+|@[A-Za-z0-9_]{3,})([?#][^\s]*)?$/i.test(raw);
+      try {
+        const parsed = new URL(raw.startsWith("http://") || raw.startsWith("https://") ? raw : `https://${raw}`);
+        if (!['http:', 'https:'].includes(parsed.protocol) || /(^|\.)t\.me$/i.test(parsed.hostname) || /(^|\.)telegram\.me$/i.test(parsed.hostname)) return false;
+      } catch { return false; }
     }
     return true;
   })();
 
-  const pills = [
-    { id: "advertise" as Flow, label: t("advertise_label"),  icon: Radio,  nav: undefined },
-    { id: null        as Flow, label: t("ambassador_label"), icon: Rocket, nav: "/affiliates" },
-  ];
 
   return (
     <>
       {/* ── dim backdrop for pill menu ── */}
       <AnimatePresence>
-        {open && (
+        {open && !pageMode && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.12 }}
@@ -277,25 +262,23 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
       <AnimatePresence>
         {flow !== null && (
           <>
-            {/* sheet dim */}
-            <motion.div
+            {!pageMode && <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
               className="fixed inset-0 z-[1999]"
               style={{ background: "rgba(0,0,0,0.65)" }}
               onClick={handleClose}
-            />
+            />}
 
             {/* page */}
             <motion.div
-              initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
+              initial={{ y: pageMode ? 0 : "100%" }} animate={{ y: 0 }} exit={{ y: pageMode ? 0 : "100%" }}
               transition={SHEET_TRANSITION}
-              className="fixed inset-x-0 bottom-0 z-[2000]"
+              className="fixed inset-0 z-[2000]"
               style={{
-                /* full viewport height → true page feel */
                 height: "100dvh",
                 background: "#000",
-                borderRadius: "22px 22px 0 0",
+                borderRadius: pageMode ? 0 : "22px 22px 0 0",
                 display: "flex",
                 flexDirection: "column",
                 /* GPU layer — eliminates jank */
@@ -323,7 +306,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                         }}
                       >
                         <Plus className="w-4 h-4" style={{ color: advTab === "add" ? "#fff" : "rgba(255,255,255,0.5)" }} />
-                        <span className="font-semibold text-sm" style={{ color: advTab === "add" ? "#fff" : "rgba(255,255,255,0.5)" }}>{t("add_missions")}</span>
+                        <span className="font-semibold text-sm" style={{ color: advTab === "add" ? "#fff" : "rgba(255,255,255,0.5)" }}>ADD A TASK</span>
                       </button>
                       <button
                         onClick={() => setAdvTab("mine")}
@@ -334,7 +317,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                         }}
                       >
                         <ClipboardList className="w-4 h-4" style={{ color: advTab === "mine" ? "#fff" : "rgba(255,255,255,0.5)" }} />
-                        <span className="font-semibold text-sm" style={{ color: advTab === "mine" ? "#fff" : "rgba(255,255,255,0.5)" }}>{t("my_missions_label")}</span>
+                        <span className="font-semibold text-sm" style={{ color: advTab === "mine" ? "#fff" : "rgba(255,255,255,0.5)" }}>MY TASKS</span>
                       </button>
                     </div>
                   </div>
@@ -401,13 +384,24 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
 
                 {/* ── Advertise form ── */}
                 {flow === "advertise" && advTab === "add" && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+                    <div className="angular-page-card" style={{ padding: 14, borderRadius: 18, background: "#15161c", border: "1px solid rgba(255,255,255,0.08)" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                        <div>
+                          <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 12, fontWeight: 700 }}>Available for advertising</p>
+                          <p style={{ color: "#fff", fontSize: 22, fontWeight: 900, marginTop: 3 }}>{tonBalance.toFixed(4)} TON</p>
+                          <p style={{ color: "rgba(255,255,255,0.38)", fontSize: 10.5, marginTop: 2 }}>Advertising balance only · Not withdrawable</p>
+                          {depositBonusPercent > 0 && <p style={{ color: "#f4ce48", fontSize: 11, fontWeight: 800, marginTop: 4 }}>Deposit bonus: +{depositBonusPercent}%</p>}
+                        </div>
+                        <button className="angular-cut-control" type="button" onClick={() => setDepositOpen(true)} style={{ padding: "10px 14px", border: 0, borderRadius: 12, background: "#fff", color: "#15161c", fontWeight: 850 }}>Top up{depositBonusPercent > 0 ? ` +${depositBonusPercent}%` : ""}</button>
+                      </div>
+                    </div>
 
                     {/* TASK NAME */}
                     <Field label={t("task_name_label")} icon={<Type size={13} />}>
                       <input
                         type="text"
-                        placeholder={category === "channel" ? "e.g. Join My Channel" : "e.g. Start My Earning Bot"}
+                        placeholder={category === "channel" ? "e.g. Join My Channel" : category === "website" ? "e.g. Explore our website" : "e.g. Start My Earning Bot"}
                         value={taskName}
                         onChange={e => setTaskName(e.target.value)}
                         style={INPUT}
@@ -418,14 +412,15 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                     <Field label={t("category_label")} icon={<LayoutGrid size={13} />}>
                       <PillToggle
                         options={[
-                          { id: "channel", label: t("channel_group") },
-                          { id: "bot",     label: t("website_bot_label") },
+                          { id: "channel", label: "Social" },
+                          { id: "bot",     label: "Game" },
+                          { id: "website", label: "Website" },
                         ]}
                         value={category}
                         onChange={v => {
                           setCategory(v as Category);
                           setChannelLink(""); setBotUser(""); resetCh();
-                          setSelectedPkg(null);
+                          setExecutionCount("100");
                         }}
                       />
                     </Field>
@@ -484,50 +479,28 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                       </Field>
                     )}
 
-                    {/* ── BOT/WEBSITE fields ── */}
                     {category === "bot" && (
-                      <Field label="Website or Bot Link">
-                        <input
-                          type="url"
-                          placeholder="https://example.com or https://t.me/YourBot"
-                          value={botUser}
-                          onChange={e => setBotUser(e.target.value)}
-                          style={INPUT}
-                        />
-                        <p style={{ color: "rgba(255,255,255,0.22)", fontSize: 11.5, marginTop: 6, lineHeight: 1.6 }}>
-                          Website and bot tasks are always without verification.
-                        </p>
+                      <Field label="Link to the bot / app">
+                        <input type="url" placeholder="https://t.me/YourGameBot" value={botUser} onChange={e => setBotUser(e.target.value)} style={INPUT} />
+                        <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11.5, marginTop: 6, lineHeight: 1.6 }}>Use a Telegram bot or Telegram Mini App link only. External website URLs are not allowed for game tasks.</p>
+                      </Field>
+                    )}
+                    {category === "website" && (
+                      <Field label="Website URL">
+                        <input type="url" placeholder="https://example.com" value={botUser} onChange={e => setBotUser(e.target.value)} style={INPUT} />
+                        <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11.5, marginTop: 6, lineHeight: 1.6 }}>Website tasks appear in the separate Visit website feed.</p>
                       </Field>
                     )}
 
-                    {/* COMPLETIONS */}
-                    <Field label={t("number_of_completions")}>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-                        {(category === "bot" ? BOT_PACKAGES : PACKAGES).map(pkg => {
-                          const sel   = selectedPkg === pkg.clicks;
-                          const price = isVerif ? pkg.verified : pkg.price;
-                          return (
-                            <button
-                              key={pkg.clicks}
-                              onClick={() => setSelectedPkg(pkg.clicks)}
-                              style={{
-                                padding: "12px 4px", borderRadius: 12, border: "none",
-                                background: sel ? "rgba(37,99,235,0.18)" : "#1a1a1a",
-                                outline: `1.5px solid ${sel ? "rgba(37,99,235,0.75)" : "transparent"}`,
-                                cursor: "pointer", textAlign: "center",
-                                transition: "background 120ms, outline-color 120ms",
-                              }}
-                            >
-                              <p style={{ color: sel ? BLUE : "#fff", fontWeight: 700, fontSize: 15, lineHeight: 1 }}>
-                                {pkg.clicks >= 1000 ? `${pkg.clicks / 1000}K` : pkg.clicks}
-                              </p>
-                              <p style={{ color: sel ? "rgba(96,165,250,0.9)" : "rgba(255,255,255,0.28)", fontSize: 10.5, marginTop: 4, fontWeight: 500 }}>
-                                {price.toFixed(4)} TON
-                              </p>
-                            </button>
-                          );
-                        })}
+                    {/* MANUAL EXECUTIONS */}
+                    <Field label="Number of executions">
+                      <input type="number" inputMode="numeric" min="100" step="1" value={executionCount} onChange={e => setExecutionCount(e.target.value)} placeholder="Minimum 100" style={INPUT} />
+                      <p style={{ color: "rgba(255,255,255,0.42)", fontSize: 11.5, marginTop: 7 }}>Minimum 100 executions · 0.1 TON per 100 executions</p>
+                      <div style={{ marginTop: 10, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 13px", borderRadius: 14, background: "rgba(255,255,255,0.05)" }}>
+                        <span style={{ color: "rgba(255,255,255,0.62)", fontSize: 13, fontWeight: 700 }}>Estimated cost</span>
+                        <strong style={{ color: "#fff", fontSize: 16 }}>{cost ? `${cost} TON` : "— TON"}</strong>
                       </div>
+                      {!!cost && !hasEnoughBalance && <p style={{ marginTop: 8, color: "#fca5a5", fontSize: 12, lineHeight: 1.5 }}>Your advertising TON balance ({tonBalance.toFixed(4)} TON) is lower than {cost} TON. Deposit TON to submit this task.</p>}
                     </Field>
 
                   </div>
@@ -555,15 +528,15 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                   }}>
                     {/* TON balance + top-up */}
                     <button
-                      onClick={() => undefined}
+                      onClick={() => setDepositOpen(true)}
                       style={{
-                        display: "flex", alignItems: "center", gap: 8, padding: "0 16px 0 18px",
+                        display: "flex", alignItems: "center", gap: 6, padding: "0 9px 0 12px",
                         background: "transparent", border: "none", cursor: "pointer"
                       }}
                       className="active:opacity-70 transition-opacity"
                     >
                       <img src="/images/ton.png" alt="TON" style={{ width: 20, height: 20, objectFit: "cover", borderRadius: "50%", flexShrink: 0 }} />
-                      <span style={{ color: "#fff", fontSize: 13, fontWeight: 800, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>{tonFormatted}</span>
+                      <span style={{ color: "#fff", fontSize: 13, fontWeight: 800, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>Top up{depositBonusPercent > 0 ? ` +${depositBonusPercent}%` : ""}</span>
                       <Plus size={14} color={BLUE} strokeWidth={3} />
                     </button>
 
@@ -572,15 +545,15 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                       <>
                         <div style={{ width: 1, height: 28, background: "rgba(255,255,255,0.10)", flexShrink: 0 }} />
                         <motion.button
-                          onClick={() => canSubmit && createMutation.mutate()}
+                          onClick={() => { if (!hasEnoughBalance && cost) setDepositOpen(true); else if (canSubmit) createMutation.mutate(); }}
                           disabled={!canSubmit}
                           whileTap={{ scale: canSubmit ? 0.94 : 1 }}
                           transition={{ type: "spring", stiffness: 400, damping: 17 }}
                           style={{
-                            height: "100%", padding: "0 22px", border: "none",
+                            height: "100%", padding: "0 12px", border: "none",
                             background: canSubmit ? BLUE : "transparent",
                             color: canSubmit ? "#000" : "rgba(255,255,255,0.25)",
-                            fontSize: 14, fontWeight: 700, letterSpacing: "0.01em",
+                            fontSize: 12, fontWeight: 750, letterSpacing: "0.01em",
                             whiteSpace: "nowrap", cursor: canSubmit ? "pointer" : "not-allowed",
                             display: "flex", alignItems: "center", gap: 7,
                             transition: "background 150ms, color 150ms",
@@ -588,7 +561,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                         >
                           {createMutation.isPending
                             ? <><Loader2 size={14} style={{ animation: "spin 0.8s linear infinite" }} /> {t("creating_ellipsis")}</>
-                            : <>Pay {cost ? `${cost} TON` : "—"}</>
+                            : !hasEnoughBalance && cost ? "+ Deposit TON balance" : <>Pay {cost ? `${cost} TON` : "—"}</>
                           }
                         </motion.button>
                       </>
@@ -622,6 +595,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
         )}
       </AnimatePresence>
 
+      <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </>
   );
