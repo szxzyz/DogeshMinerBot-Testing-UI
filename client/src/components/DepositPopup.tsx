@@ -100,7 +100,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
               aria-label="Close TON top-up"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => { if (!busy) onClose(); }}
-              style={{ position: 'fixed', inset: 0, zIndex: 1200, width: '100%', height: '100%', border: 0, background: 'rgba(0,0,0,0.68)', backdropFilter: 'blur(5px)' }}
+              style={{ position: 'fixed', inset: 0, zIndex: 3000, width: '100%', height: '100%', border: 0, background: 'rgba(0,0,0,0.68)', backdropFilter: 'blur(5px)' }}
             />
             <motion.div
               role="dialog"
@@ -109,7 +109,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
               initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 320 }}
               className="angular-page-card"
-              style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 1201, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', overscrollBehavior: 'contain', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1b1e27', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }}
+              style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 3001, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', overscrollBehavior: 'contain', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1b1e27', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }}
             >
               <div style={{ width: 42, height: 4, borderRadius: 8, background: 'rgba(255,255,255,0.22)', margin: '10px auto 14px' }} />
 
