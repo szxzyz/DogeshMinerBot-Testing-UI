@@ -8305,7 +8305,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/advertiser-tasks/create', authenticateTelegram, async (req: any, res) => {
     try {
       const userId = req.user.user.id;
-      const { taskType, title, link, totalClicksRequired, channelVerified } = req.body;
+      const { title, link, totalClicksRequired, channelVerified } = req.body;
+      const requestedTaskType = req.body.taskType;
+      let taskType = requestedTaskType;
+      if (requestedTaskType === 'bot' || requestedTaskType === 'website') {
+        const linkForDetection = String(link || '').trim();
+        let hostname = '';
+        try {
+          const parsed = new URL(/^https?:\/\//i.test(linkForDetection) ? linkForDetection : `https://${linkForDetection}`);
+          hostname = parsed.hostname.toLowerCase();
+        } catch {
+          hostname = '';
+        }
+        const isTelegramLink = /(^|\.)t\.me$/.test(hostname) || /(^|\.)telegram\.me$/.test(hostname);
+        taskType = isTelegramLink ? 'bot' : 'website';
+      }
       const verificationRequired = taskType === 'channel';
 
       console.log('📝 Task creation request:', { userId, taskType, title, link, totalClicksRequired, verificationRequired, channelVerified });
@@ -8319,10 +8333,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Validate task type
-      if (taskType !== "channel" && taskType !== "bot" && taskType !== "partner") {
+      if (taskType !== "channel" && taskType !== "bot" && taskType !== "website" && taskType !== "partner") {
         return res.status(400).json({
           success: false,
-          message: "Task type must be 'channel', 'bot', or 'partner'"
+          message: "Task type must be 'channel', 'bot', 'website', or 'partner'"
         });
       }
 
@@ -8384,7 +8398,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           message: "Invalid number of completions"
         });
       }
-      const isValidPackageSize = (taskType === 'bot' ? BOT_PACKAGE_SIZES : CHANNEL_PACKAGE_SIZES).includes(parsedClicksRequired);
+      const isValidPackageSize = (taskType === 'bot' || taskType === 'website' ? BOT_PACKAGE_SIZES : CHANNEL_PACKAGE_SIZES).includes(parsedClicksRequired);
       if (!isValidPackageSize && parsedClicksRequired < minClicks) {
         return res.status(400).json({
           success: false,
@@ -8474,7 +8488,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           { clicks: 200, price: 0.2000, verified: 0.2000 },
           ...CHANNEL_PACKAGES.slice(1),
         ];
-        const pkg = (taskType === 'bot' ? BOT_PACKAGES : CHANNEL_PACKAGES).find(p => p.clicks === parsedClicksRequired);
+        const pkg = (taskType === 'bot' || taskType === 'website' ? BOT_PACKAGES : CHANNEL_PACKAGES).find(p => p.clicks === parsedClicksRequired);
         const totalCostTON = pkg
           ? (verificationRequired === true ? pkg.verified : pkg.price)
           : (() => {
