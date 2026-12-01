@@ -8319,23 +8319,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Validate task type
-      if (!['channel', 'bot', 'website', 'partner'].includes(taskType)) {
-        return res.status(400).json({ success: false, message: "Task type must be 'channel', 'bot', 'website', or 'partner'" });
-      }
-      const normalizedLink = String(link).trim();
-      if (taskType === 'channel' && !/^https?:\/\/(www\.)?t\.me\//i.test(normalizedLink)) {
-        return res.status(400).json({ success: false, message: "Social tasks must use a Telegram channel, group, or post link." });
-      }
-      if (taskType === 'bot' && !/^https?:\/\/(www\.)?t\.me\/[A-Za-z0-9_+/-]+([?#][^\s]*)?$/i.test(normalizedLink)) {
-        return res.status(400).json({ success: false, message: "Game tasks must use a Telegram bot or Mini App link." });
-      }
-      if (taskType === 'website') {
-        try {
-          const websiteUrl = new URL(normalizedLink);
-          if (!['http:', 'https:'].includes(websiteUrl.protocol) || /(^|\.)t\.me$/i.test(websiteUrl.hostname) || /(^|\.)telegram\.me$/i.test(websiteUrl.hostname)) throw new Error('invalid website URL');
-        } catch {
-          return res.status(400).json({ success: false, message: "Enter a valid external website URL (not a Telegram link)." });
-        }
+      if (taskType !== "channel" && taskType !== "bot" && taskType !== "partner") {
+        return res.status(400).json({
+          success: false,
+          message: "Task type must be 'channel', 'bot', or 'partner'"
+        });
       }
 
       if (taskType === "channel" && channelVerified !== true) {
@@ -8381,8 +8369,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // New advertiser flow is manual-count based with a hard minimum of 100.
-      const minClicks = taskType === "partner" ? 1 : 100;
+      // Minimum clicks: 1 for partner tasks, use admin settings for others.
+      // Fixed advertiser package tiers are always accepted regardless of the
+      // generic admin minimum.
+      const CHANNEL_PACKAGE_SIZES = [100, 500, 1000, 2000, 5000, 10000];
+      const BOT_PACKAGE_SIZES = [200, 500, 1000, 2000, 5000, 10000];
+      const minClicksSetting = await db.select().from(adminSettings).where(eq(adminSettings.settingKey, 'minimum_clicks')).limit(1);
+      const minClicksFromSettings = parseInt(minClicksSetting[0]?.settingValue || '500');
+      const minClicks = taskType === "partner" ? 1 : minClicksFromSettings;
       const parsedClicksRequired = Number(totalClicksRequired);
       if (!Number.isFinite(parsedClicksRequired) || !Number.isInteger(parsedClicksRequired) || parsedClicksRequired <= 0) {
         return res.status(400).json({
@@ -8390,7 +8384,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           message: "Invalid number of completions"
         });
       }
-      if (parsedClicksRequired < minClicks) {
+      const isValidPackageSize = (taskType === 'bot' ? BOT_PACKAGE_SIZES : CHANNEL_PACKAGE_SIZES).includes(parsedClicksRequired);
+      if (!isValidPackageSize && parsedClicksRequired < minClicks) {
         return res.status(400).json({
           success: false,
           message: `Minimum ${minClicks} clicks required`
@@ -8466,8 +8461,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Regular users: TON-based costs from package pricing table
         console.log('👤 Regular user task creation - using package pricing (TON)');
 
-        // 0.1 TON for every 100 executions; accept any whole-number count >= 100.
-        const totalCostTON = Number((parsedClicksRequired * 0.001).toFixed(10));
+        // Restore the established package prices (including the bot entry tier).
+        const CHANNEL_PACKAGES = [
+          { clicks: 100,   price: 0.1500, verified: 0.2000 },
+          { clicks: 500,   price: 0.7500, verified: 1.0000 },
+          { clicks: 1000,  price: 1.5000, verified: 2.0000 },
+          { clicks: 2000,  price: 3.0000, verified: 4.0000 },
+          { clicks: 5000,  price: 7.5000, verified: 10.000 },
+          { clicks: 10000, price: 15.000, verified: 20.000 },
+        ];
+        const BOT_PACKAGES = [
+          { clicks: 200, price: 0.2000, verified: 0.2000 },
+          ...CHANNEL_PACKAGES.slice(1),
+        ];
+        const pkg = (taskType === 'bot' ? BOT_PACKAGES : CHANNEL_PACKAGES).find(p => p.clicks === parsedClicksRequired);
+        const totalCostTON = pkg
+          ? (verificationRequired === true ? pkg.verified : pkg.price)
+          : (() => {
+              const rate = verificationRequired === true ? 0.0002 : 0.00015;
+              return parseFloat((rate * parsedClicksRequired).toFixed(8));
+            })();
         const costPerClickTON = totalCostTON / parsedClicksRequired;
 
         // Fetch TON balance

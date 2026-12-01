@@ -4,6 +4,19 @@ import { useCallback } from "react";
 
 export default function CreateTaskPage() {
   const [, setLocation] = useLocation();
-  const handleClose = useCallback(() => setLocation("/"), [setLocation]);
-  return <CreatePanel open onClose={handleClose} pageMode />;
+
+  const handleClose = useCallback(() => {
+    setLocation("/mission");
+  }, [setLocation]);
+
+  // CreatePanel expects 'open', 'onClose', and 'onFlowChange'.
+  // We force 'open={true}' because this is a dedicated page.
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: '#000' }}>
+      <CreatePanel
+        open={true}
+        onClose={handleClose}
+      />
+    </div>
+  );
 }

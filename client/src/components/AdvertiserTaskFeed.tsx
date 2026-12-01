@@ -1,8 +1,8 @@
 import React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Bot, Send } from "lucide-react";
-import { useLocation } from "wouter";
 import AdvertiserTaskSheet from "@/components/AdvertiserTaskSheet";
+import CreatePanel from "@/components/CreatePanel";
 import { apiRequest } from "@/lib/queryClient";
 import { formatUserReward } from "@/lib/rewardFormat";
 import { showNotification } from "@/components/AppNotification";
@@ -169,9 +169,9 @@ function TaskCard({
 }
 
 export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, title, subtitle, allowCreate = false, hideTitle = false, hideEmptyState = false }: AdvertiserTaskFeedProps) {
-  const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const [activeTask, setActiveTask] = React.useState<UnifiedTask | null>(null);
+  const [createTaskOpen, setCreateTaskOpen] = React.useState(false);
   const [directTaskId, setDirectTaskId] = React.useState<string | null>(null);
   const [directClaimReady, setDirectClaimReady] = React.useState(false);
   const [claimedTaskIds, setClaimedTaskIds] = React.useState<Set<string>>(new Set());
@@ -263,7 +263,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
 
       {allowCreate && (
         <button
-          onClick={() => setLocation("/tasks/create")}
+          onClick={() => setCreateTaskOpen(true)}
           style={{ width: "100%", padding: "12px", borderRadius: 16, background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 14, fontWeight: 800, marginBottom: 10 }}
           className="active:scale-[0.98] transition-transform"
         >
@@ -311,6 +311,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
         onClaim={(id) => clickTaskMutation.mutate({ taskId: id, reward: Number(activeTask?.rewardUSD ?? activeTask?.rewardGems ?? 0) })}
         claiming={clickTaskMutation.isPending}
       />
+      <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
     </section>
   );
 }
