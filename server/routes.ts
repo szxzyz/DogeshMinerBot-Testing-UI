@@ -6700,6 +6700,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updatedTask = await storage.approveTask(taskId);
       console.log(`✅ Task ${taskId} approved by admin`);
 
+      broadcastUpdate({ type: 'task:approved', task: updatedTask });
       res.json({ success: true, task: updatedTask, message: "Task approved successfully" });
     } catch (error) {
       console.error("Error approving task:", error);

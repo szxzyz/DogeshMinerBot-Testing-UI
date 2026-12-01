@@ -218,6 +218,7 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
       showNotification(t("mission_created_msg"), "success");
       queryClient.invalidateQueries({ queryKey: ["/api/advertiser-tasks"] });
       queryClient.invalidateQueries({ queryKey: ["/api/advertiser-tasks/my-tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks/home/unified"] });
       handleClose();
     },
     onError: (e: Error) => showNotification(e.message, "error"),

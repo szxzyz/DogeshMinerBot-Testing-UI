@@ -185,6 +185,8 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       if (!response.ok) return { success: true, tasks: [] };
       return response.json();
     },
+    refetchInterval: 15000,
+    refetchIntervalInBackground: false,
     retry: false,
   });
 

@@ -3773,6 +3773,7 @@ function TaskManagementSection() {
         showNotification("Task is now running");
         queryClient.invalidateQueries({ queryKey: ["/api/admin/pending-tasks"] });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/all-tasks"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/tasks/home/unified"] });
       } else {
         showNotification(data.message, "error");
       }
