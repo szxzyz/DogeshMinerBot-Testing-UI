@@ -77,8 +77,8 @@ export const config = {
     mysteryBoxBlockId: process.env.ADSGRAM_MYSTERY_BLOCK_ID || process.env.VITE_ADSGRAM_MYSTERY_BLOCK_ID || '',
 
     // Monetag rewarded interstitial (env: MONETAG_ZONE_ID)
-    // The id is also injected into index.html at build time via VITE_MONETAG_ZONE_ID.
-    monetagZoneId: process.env.VITE_MONETAG_ZONE_ID || process.env.MONETAG_ZONE_ID || '11670091',
+    // Fixed SDK zone requested for Monetag placements.
+    monetagZoneId: '11670091',
 
     // GigaPub ad network script id (env: GIGAPUB_SCRIPT_ID)
     gigapubScriptId: process.env.VITE_GIGAPUB_SCRIPT_ID || process.env.GIGAPUB_SCRIPT_ID || '5883',

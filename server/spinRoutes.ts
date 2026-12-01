@@ -252,6 +252,12 @@ export function registerSpinRoutes(app: Express) {
       if (session.status !== "pending" || Date.now() - new Date(session.registeredAt as any).getTime() > 15 * 60_000) {
         return res.status(400).json({ error: "This ad session is expired or already used" });
       }
+      const sessionElapsedMs = Date.now() - new Date(session.registeredAt as any).getTime();
+      const backgroundDuration = Number(req.body?.backgroundDuration || 0);
+      const backgroundEntered = req.body?.backgroundEntered === true;
+      if (session.adType === "monetag" && (sessionElapsedMs < 5_000 || ((backgroundEntered || backgroundDuration > 0) && backgroundDuration < 5_000))) {
+        return res.status(400).json({ error: "Ad session ended before the five-second minimum", errorType: "monetag_minimum_duration" });
+      }
       const [callback] = await db.select({ id: adRewardCallbacks.id }).from(adRewardCallbacks).where(and(
         eq(adRewardCallbacks.sessionId, sessionId),
         eq(adRewardCallbacks.userId, userId),

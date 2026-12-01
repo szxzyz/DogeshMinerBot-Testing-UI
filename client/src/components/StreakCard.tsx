@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
 import { Flame, Loader } from "lucide-react";
+import { useAdFlow } from "@/hooks/useAdFlow";
 
 
 interface StreakCardProps {
@@ -14,11 +15,7 @@ interface StreakCardProps {
 export default function StreakCard({ user }: StreakCardProps) {
   const queryClient = useQueryClient();
 
-  // Env-based config: AdsGram streak/check-in block id + Monetag zone id
-  const { data: appConfig } = useQuery<any>({
-    queryKey: ['/api/config/app'],
-    staleTime: 5 * 60_000,
-  });
+  const { showMonetagAd } = useAdFlow();
 
   const [isClaiming, setIsClaiming] = useState(false);
   const [timeUntilNextClaim, setTimeUntilNextClaim] = useState<string>("");
@@ -114,65 +111,15 @@ export default function StreakCard({ user }: StreakCardProps) {
     return () => clearInterval(interval);
   }, [user?.lastStreakDate, user?.id]);
 
-  const showAdsgramAd = (): Promise<boolean> => {
-    return new Promise(async (resolve) => {
-      if (window.Adsgram) {
-        try {
-          await window.Adsgram.init({ blockId: appConfig?.adsgramCheckinBlockId || '' }).show();
-          resolve(true);
-        } catch (error) {
-          console.error('Adsgram ad error:', error);
-          resolve(false);
-        }
-      } else {
-        resolve(false);
-      }
-    });
-  };
-
-  const showMonetagRewardedAd = (): Promise<{ success: boolean; unavailable: boolean }> => {
-    return new Promise((resolve) => {
-      const showFn = (window as any)[`show_${appConfig?.monetagZoneId || ''}`];
-      if (typeof showFn === 'function') {
-        showFn()
-          .then(() => {
-            resolve({ success: true, unavailable: false });
-          })
-          .catch((error: any) => {
-            console.error('Monetag rewarded ad error:', error);
-            resolve({ success: false, unavailable: false });
-          });
-      } else {
-        resolve({ success: false, unavailable: true });
-      }
-    });
-  };
-
   const handleClaimStreak = async () => {
     if (isClaiming || hasClaimed) return;
 
     setIsClaiming(true);
 
     try {
-      // Then show Monetag rewarded ad first
-      const monetagResult = await showMonetagRewardedAd();
-
-      if (monetagResult.unavailable) {
-        // If Monetag unavailable, proceed with just AdsGram
-        showNotification("Monetag ad not available, showing AdsGram...", "info");
-      } else if (!monetagResult.success) {
-        showNotification("Please watch the ad completely to claim your bonus.", "error");
-        setIsClaiming(false);
-        return;
-      }
-
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Show the env-configured AdsGram streak ad after Monetag
-      const adsgramSuccess = await showAdsgramAd();
-
-      if (!adsgramSuccess) {
-        showNotification("Please watch the ad completely to claim your bonus.", "error");
+      const monetagResult = await showMonetagAd(undefined, "streak_bonus");
+      if (!monetagResult.success) {
+        showNotification(monetagResult.unavailable ? "Monetag ad is not available right now." : "Please watch the ad completely to claim your bonus.", "error");
         setIsClaiming(false);
         return;
       }

@@ -5,8 +5,8 @@ import { showNotification } from "@/components/AppNotification";
 import PopupShell from "@/components/PopupShell";
 import { useAdSession } from "@/hooks/useAdSession";
 import { apiRequest } from "@/lib/queryClient";
-import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
-import { showAdgramAd } from "@/lib/showAd";
+import { cancelRegisteredAdSession, postWithAdVerification } from "@/lib/adRewardClaim";
+import { useAdFlow } from "@/hooks/useAdFlow";
 
 const CHECKIN_DAYS = Array.from({ length: 7 }, (_, index) => index);
 const DAILY_BONUS_USD = 0.005;
@@ -19,8 +19,6 @@ interface DailyCheckinSheetProps {
   dayIndex: number;
   alreadyClaimedToday: boolean;
   onClaimed: (data: { reward: number; newStreak: number }) => void;
-  /** AdsGram interstitial block id (env-based, never hardcoded). Optional. */
-  adsgramBlockId?: string;
 }
 
 export default function DailyCheckinSheet({
@@ -30,10 +28,10 @@ export default function DailyCheckinSheet({
   dayIndex,
   alreadyClaimedToday,
   onClaimed,
-  adsgramBlockId,
 }: DailyCheckinSheetProps) {
   const queryClient = useQueryClient();
   const { startSession, endSession, cancelSession, waitForForeground } = useAdSession();
+  const { showMonetagAd } = useAdFlow();
   const [adShown, setAdShown] = useState(false);
   const [adLoading, setAdLoading] = useState(false);
 
@@ -65,13 +63,12 @@ export default function DailyCheckinSheet({
     try {
       const registration = await apiRequest("POST", "/api/ads/register-session", {
         sessionId,
-        adType: "adsgram",
+        adType: "monetag",
         context: "daily_checkin",
       });
       if (!registration.ok) throw new Error("Ad verification is not available right now");
-      const blockId = adsgramBlockId || import.meta.env.VITE_ADSGRAM_CHECKIN_BLOCK_ID || import.meta.env.VITE_ADSGRAM_BLOCK_ID || "";
-      await showAdgramAd(blockId);
-      await confirmProviderCompletion(sessionId, "adsgram");
+      const adResult = await showMonetagAd(sessionId, "daily_checkin");
+      if (!adResult.success) throw new Error(adResult.unavailable ? "No ad is available right now." : "Please complete the ad to claim your daily bonus.");
       await waitForForeground();
       const session = endSession();
       claimMutation.mutate({
@@ -82,11 +79,11 @@ export default function DailyCheckinSheet({
           backgroundDuration: session.backgroundDuration,
         },
       });
-    } catch {
+    } catch (error: any) {
       await cancelRegisteredAdSession(sessionId);
       cancelSession();
       setAdLoading(false);
-      showNotification("Please interact with ads.", "error");
+      showNotification(error?.message || "Please complete the ad to claim your daily bonus.", "error");
     }
   };
 

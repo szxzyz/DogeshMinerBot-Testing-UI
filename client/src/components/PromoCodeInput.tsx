@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
 import { FiExternalLink } from "react-icons/fi";
 import { ChevronRight, MessageSquare, Ticket } from "lucide-react";
 import { useAdSession } from "@/hooks/useAdSession";
-import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
-import { showAdgramAd } from "@/lib/showAd";
+import { cancelRegisteredAdSession, postWithAdVerification } from "@/lib/adRewardClaim";
+import { useAdFlow } from "@/hooks/useAdFlow";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function PromoCodeInput() {
@@ -15,8 +15,8 @@ export default function PromoCodeInput() {
   const [busy, setBusy] = useState(false);
   const [channelRequired, setChannelRequired] = useState<{ channelLink: string | null; channelName: string } | null>(null);
   const queryClient = useQueryClient();
-  const { data: appConfig } = useQuery<any>({ queryKey: ['/api/config/app'], staleTime: 300000 });
   const { startSession, endSession, cancelSession, waitForForeground } = useAdSession();
+  const { showMonetagAd } = useAdFlow();
 
   const redeemPromoMutation = useMutation({
     mutationFn: async ({ code, proof }: { code: string; proof: any }) => {
@@ -76,11 +76,9 @@ export default function PromoCodeInput() {
       setChannelRequired(null);
       const activeSessionId = startSession();
       sessionId = activeSessionId;
-      const blockId = appConfig?.adsgramPromoBlockId || import.meta.env.VITE_ADSGRAM_PROMO_BLOCK_ID || '';
-      if (!blockId) throw new Error('Promo AdsGram block is not configured. Please try again later.');
       const registration = await apiRequest("POST", "/api/ads/register-session", {
         sessionId,
-        adType: "adsgram",
+        adType: "monetag",
         context: "promo_code",
       });
       if (!registration.ok) {
@@ -88,8 +86,8 @@ export default function PromoCodeInput() {
         throw new Error(details.message || "Ad verification is not available right now");
       }
 
-      await showAdgramAd(blockId);
-      await confirmProviderCompletion(activeSessionId, 'adsgram');
+      const adResult = await showMonetagAd(activeSessionId, "promo_code");
+      if (!adResult.success) throw new Error(adResult.unavailable ? "No ad is available right now." : "Please complete the ad to claim your promo reward.");
       await waitForForeground();
       const session = endSession();
       proof = {

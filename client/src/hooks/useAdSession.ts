@@ -114,11 +114,13 @@ export function useAdSession() {
     // listen to the Telegram-specific events to capture the genuine background.
     const tg = (window as any).Telegram?.WebApp;
     if (tg?.onEvent) {
-      tg.onEvent('deactivated', enterBackground);
-      tg.onEvent('activated',   exitBackground);
+      const onTgDeactivated = () => enterBackground(true);
+      const onTgActivated = () => exitBackground();
+      tg.onEvent('deactivated', onTgDeactivated);
+      tg.onEvent('activated', onTgActivated);
       tgTeardownRef.current = [
-        () => tg.offEvent?.('deactivated', enterBackground),
-        () => tg.offEvent?.('activated',   exitBackground),
+        () => tg.offEvent?.('deactivated', onTgDeactivated),
+        () => tg.offEvent?.('activated', onTgActivated),
       ];
     }
 
@@ -195,7 +197,7 @@ export function useAdSession() {
     teardownListeners();
     return {
       sessionId:          sessionIdRef.current,
-      backgroundDuration: verifiedHiddenDurationRef.current,
+      backgroundDuration: backgroundDurRef.current,
       backgroundEntered:  backgroundEnteredRef.current,
       sessionStart:       sessionStartRef.current,
       totalDuration:      Date.now() - sessionStartRef.current,

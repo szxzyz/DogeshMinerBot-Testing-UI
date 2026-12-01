@@ -12,6 +12,7 @@ import SeasonEndOverlay from "@/components/SeasonEndOverlay";
 import { SeasonEndContext } from "@/lib/SeasonEndContext";
 import { useAdmin } from "@/hooks/useAdmin";
 import BottomNav from "@/components/BottomNav";
+import { useAdFlow } from "@/hooks/useAdFlow";
 
 import { LanguageProvider } from "@/hooks/useLanguage";
 
@@ -88,29 +89,21 @@ function AppContent() {
   const [showSeasonEnd, setShowSeasonEnd] = useState(false);
   const [seasonLockActive, setSeasonLockActive] = useState(false);
   const { isAdmin } = useAdmin();
-  const adsgramOpenShown = useRef(false);
+  const popupRunning = useRef(false);
+  const { showMonetagAd } = useAdFlow();
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
 
-  // Keep the environment-configured AdsGram startup placement available for
-  // later use. Its reward card is intentionally hidden elsewhere until approval.
-  const { data: appConfig } = useQuery<any>({
-    queryKey: ['/api/config/app'],
-    staleTime: 5 * 60_000,
-  });
-
+  // Monetag interstitial popup repeats every 15 seconds. Avoid concurrent
+  // SDK calls if a previous placement takes longer to settle.
   useEffect(() => {
-    if (isDevMode || adsgramOpenShown.current) return;
-    const blockId = appConfig?.adsgramPopupBlockId || import.meta.env.VITE_ADSGRAM_POPUP_BLOCK_ID || '';
-    if (!blockId) return;
-
-    const t = setTimeout(() => {
-      adsgramOpenShown.current = true;
-      if (window.Adsgram) {
-        window.Adsgram.init({ blockId }).show().catch(() => {});
-      }
-    }, 3000);
-    return () => clearTimeout(t);
-  }, [isDevMode, appConfig?.adsgramPopupBlockId]);
+    if (isDevMode) return;
+    const timer = window.setInterval(() => {
+      if (popupRunning.current) return;
+      popupRunning.current = true;
+      void showMonetagAd(undefined, 'app_popup').finally(() => { popupRunning.current = false; });
+    }, 15_000);
+    return () => window.clearInterval(timer);
+  }, [isDevMode, showMonetagAd]);
 
   // Use React Query so app-settings is deduplicated with every other component
   // fetching the same key, and the 10 s interval is replaced by a 30 s refetch

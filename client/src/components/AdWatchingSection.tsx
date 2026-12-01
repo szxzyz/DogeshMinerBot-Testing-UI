@@ -18,15 +18,14 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 1, adType: "adsgram", title: "AdsGram", accentColor: "#2563eb", logo: "/adsgram-logo.jpg" },
-  { id: 2, adType: "monetag", title: "MonetaG", accentColor: "#3b82f6", logo: "/monetag-logo.jpg" },
-  { id: 3, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6", logo: "/gigapub-logo.jpg" },
-  { id: 4, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", logo: "/usl-logo.jpg" },
+  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#3b82f6", logo: "/monetag-logo.jpg" },
+  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6", logo: "/gigapub-logo.jpg" },
+  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", logo: "/usl-logo.jpg" },
 ];
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle }: AdWatchingSectionProps) {
   const queryClient = useQueryClient();
-  const { startSession, endSession, cancelSession, waitForForeground, getSessionStart } = useAdSession();
+  const { startSession, endSession, cancelSession, waitForForeground } = useAdSession();
   const { t } = useLanguage();
   const { showMonetagAd, showGigaPubAd, showUSLAd } = useAdFlow();
 
@@ -41,7 +40,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
   const [currentAdStep,  setCurrentAdStep]  = useState<"idle" | "loading" | "verifying">("idle");
 
   const sessionRewardedRef = useRef(false);
-  const currentAdTypeRef   = useRef<string>("adsgram");
+  const currentAdTypeRef   = useRef<string>("monetag");
 
   const { data: appSettings } = useQuery({
     queryKey: ["/api/app-settings"],
@@ -69,8 +68,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
         const updates: any = {
           usdBalance: data?.newUsdBalance !== undefined ? String(data.newUsdBalance) : old.usdBalance,
         };
-        if      (adType === "adsgram") updates.adsWatchedToday        = data?.adType === "adsgram" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.adsWatchedToday || 0) + 1;
-        else if (adType === "monetag") updates.monetagAdsWatchedToday = data?.adType === "monetag" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.monetagAdsWatchedToday || 0) + 1;
+        if      (adType === "monetag") updates.monetagAdsWatchedToday = data?.adType === "monetag" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.monetagAdsWatchedToday || 0) + 1;
         else if (adType === "gigapub") updates.gigapubAdsWatchedToday = data?.adType === "gigapub" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.gigapubAdsWatchedToday || 0) + 1;
         else if (adType === "uslads")  updates.usladsAdsWatchedToday  = data?.adType === "uslads" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.usladsAdsWatchedToday || 0) + 1;
         return { ...old, ...updates };
@@ -89,47 +87,12 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
     },
   });
 
-  const showAdsgramAd = (): Promise<{ success: boolean; unavailable: boolean }> =>
-    new Promise((resolve) => {
-      const blockId = appConfig?.adsgramRewardBlockId || import.meta.env.VITE_ADSGRAM_BLOCK_ID || '';
-      if (!blockId) {
-        resolve({ success: false, unavailable: true });
-        return;
-      }
-
-      // AdsGram loads asynchronously in index.html. Wait briefly for the SDK
-      // instead of treating a slow script load as an empty ad inventory.
-      const startedAt = Date.now();
-      const tryShow = () => {
-        if (window.Adsgram) {
-          window.Adsgram.init({ blockId })
-            .show()
-            .then((result: any) => resolve({
-              // A resolved AdsGram rewarded promise means the ad was completed.
-              // Keep an explicit guard for SDK versions that resolve with an
-              // unfinished or error payload instead of rejecting.
-              success: result?.done !== false && result?.error !== true,
-              unavailable: false,
-            }))
-            .catch(() => resolve({ success: false, unavailable: false }));
-          return;
-        }
-        if (Date.now() - startedAt >= 10_000) {
-          resolve({ success: false, unavailable: true });
-          return;
-        }
-        window.setTimeout(tryShow, 200);
-      };
-      tryShow();
-    });
-
   const visibleCards = appSettings === undefined || appConfig === undefined
     ? []
     : AD_CARDS.filter((card) => {
         const enabled = appSettings?.[`${card.adType}Enabled`] !== false;
         if (!enabled) return false;
-        if (card.adType === 'adsgram') return Boolean(appConfig?.adsgramRewardBlockId || import.meta.env.VITE_ADSGRAM_BLOCK_ID);
-        if (card.adType === 'monetag') return Boolean(appConfig?.monetagZoneId || import.meta.env.VITE_MONETAG_ZONE_ID || import.meta.env.MONETAG_ZONE_ID);
+        if (card.adType === 'monetag') return true;
         // Keep these provider cards visible even before credentials are added,
         // so users can see all available ad networks. The action remains
         // disabled until the provider is configured.
@@ -184,9 +147,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
       }
       let result: { success: boolean; unavailable: boolean };
 
-      if (card.adType === "adsgram") {
-        result = await showAdsgramAd();
-      } else if (card.adType === "monetag") {
+      if (card.adType === "monetag") {
         const r = await showMonetagAd(sessionId, "ads_watch");
         result  = { success: r.success, unavailable: r.unavailable };
       } else if (card.adType === "gigapub") {
@@ -206,30 +167,30 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
       if (!result.success) {
         await cancelRegisteredAdSession(sessionId);
         cancelSession();
-        showNotification(card.adType === "adsgram"
-          ? "Please interact with ads."
-          : card.adType === "uslads"
+        showNotification(card.adType === "uslads"
           ? "USL Ads API key is missing. Add VITE_USL_ADS_API_KEY in deployment settings."
           : "Please watch the ad completely to claim your reward.", "error");
         return;
       }
-      if (card.adType === "adsgram" || card.adType === "gigapub" || card.adType === "uslads") {
+      if (card.adType === "gigapub" || card.adType === "uslads") {
         await confirmProviderCompletion(sessionId, card.adType);
       }
       providerCompleted = true;
 
-      // Match GrabPenny: AdsGram/GigaPub can move the Mini App behind a native
-      // overlay, so wait until Telegram returns before ending the lifecycle
-      // session. This keeps the one-time background event in the claim payload.
       setCurrentAdStep("verifying");
-      if (card.adType === "adsgram" || card.adType === "gigapub") {
-        await waitForForeground();
-      }
-      // Give Monetag's native overlay/postback enough time to settle before
-      // claiming, without exposing any extra UI instruction to the user.
-      if (card.adType === "monetag" || card.adType === "gigapub" || card.adType === "uslads") {
-        const remaining = 3_200 - (Date.now() - getSessionStart());
-        if (remaining > 0) await new Promise((resolve) => window.setTimeout(resolve, remaining));
+      if (card.adType === "monetag" || card.adType === "gigapub") await waitForForeground();
+      if (card.adType === "monetag") {
+        const session = endSession();
+        if (session.totalDuration < 5_000 || ((session.backgroundEntered || session.backgroundDuration > 0) && session.backgroundDuration < 5_000)) {
+          await cancelRegisteredAdSession(sessionId);
+          showNotification("Return after at least five seconds to earn the ad reward.", "error");
+          return;
+        }
+        if (!sessionRewardedRef.current) {
+          sessionRewardedRef.current = true;
+          await watchAdMutation.mutateAsync({ adType: card.adType, sessionId: session.sessionId, backgroundDuration: session.backgroundDuration, backgroundEntered: session.backgroundEntered, sessionStart: session.sessionStart });
+        }
+        return;
       }
 
       const session = endSession();
@@ -266,7 +227,6 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
   };
 
   const getCardWatched = (adType: string): number => {
-    if (adType === "adsgram") return user?.adsWatchedToday || 0;
     if (adType === "monetag") return user?.monetagAdsWatchedToday || 0;
     if (adType === "gigapub") return user?.gigapubAdsWatchedToday || 0;
     if (adType === "uslads")  return user?.usladsAdsWatchedToday  || 0;
@@ -274,7 +234,6 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
   };
 
   const getCardLimit = (adType: string): number => {
-    if (adType === "adsgram") return appSettings?.adsgramAdLimit ?? appSettings?.dailyAdLimit ?? 10;
     if (adType === "monetag") return appSettings?.monetagAdLimit ?? 10;
     if (adType === "gigapub") return appSettings?.gigapubAdLimit ?? 10;
     if (adType === "uslads")  return appSettings?.usladsAdLimit  ?? 10;

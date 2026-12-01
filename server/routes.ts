@@ -1665,8 +1665,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const normalizedContext = allowedContexts.includes(context ?? '') ? (context as string) : 'ads_watch';
       const allowedAdTypes =
         normalizedContext === 'mission_ad' ? ['monetag', 'gigapub']
-        : normalizedContext === 'promo_code' ? ['adsgram']
-        : (normalizedContext === 'daily_checkin' || normalizedContext === 'mystery_box') ? ['adsgram']
+        : normalizedContext === 'promo_code' ? ['monetag']
+        : normalizedContext === 'daily_checkin' ? ['monetag']
+        : normalizedContext === 'mystery_box' ? ['adsgram']
         : ['adsgram', 'monetag', 'gigapub', 'uslads'];
       const normalizedAdType = allowedAdTypes.includes(adType ?? '') ? (adType as string) : null;
       if (!normalizedAdType) {
@@ -2112,6 +2113,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           message: "Invalid session context. Please start a new ad session.",
           errorType: 'invalid_session',
         });
+      }
+      const monetagElapsedMs = Date.now() - new Date(sessionRow.registeredAt as any).getTime();
+      if (sessionRow.adType === 'monetag' && (monetagElapsedMs < 5_000 || ((backgroundEntered === true || Number(backgroundDuration || 0) > 0) && Number(backgroundDuration || 0) < 5_000))) {
+        return res.status(400).json({ message: 'Ad session ended before the five-second minimum.', errorType: 'monetag_minimum_duration' });
       }
       if (sessionRow.status !== 'pending') {
         if (sessionRow.adType === 'adsgram' && sessionRow.status === 'used') {
@@ -2906,7 +2911,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // the caller's transaction). The session must be registered before the ad,
   // belong to this user + context, remain pending, be fresh, and be old enough
   // to plausibly contain an ad view. AdsGram additionally requires one
-  // background/minimize event; no minimum background duration is required.
+  // background/minimize event; Monetag sessions are verified by S2S callback.
   const consumeRewardAdSession = async (
     tx: any, userId: string, body: any, context: 'daily_checkin' | 'mystery_box' | 'promo_code',
   ): Promise<boolean | 'pending'> => {
@@ -5765,7 +5770,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allUsersWithTg = await db.select({
         telegramId: users.telegram_id,
         id: users.id
-      }).from(users).where(sql`${users.telegram_id} IS NOT NULL`);
+      }).from(users).where(sql`${users.telegram_id} ~ '^[0-9]+$' AND CAST(${users.telegram_id} AS BIGINT) > 0`);
 
       // Get all (taskId, userId) pairs that have been clicked
       const clickedPairs = await db.select({ taskId: taskClicks.taskId, userId: taskClicks.publisherId })
@@ -5780,7 +5785,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return runningTaskIds.some(taskId => !clickedSet.has(`${taskId}:${user.id}`));
       });
 
-      const message = `<tg-emoji emoji-id="5472239203590888751">💌</tg-emoji> <b>New tasks available!</b>\n\n<tg-emoji emoji-id="5361813743279821319">🤑</tg-emoji> Complete them now and claim your rewards!`;
+      const message = `🚀 New task added!\n💸 Complete it now to claim your reward!`;
 
       const replyMarkup = {
         inline_keyboard: [[
@@ -8568,78 +8573,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/advertiser-tasks/:taskId/click', authenticateTelegram, async (req: any, res) => {
     try {
       const userId = req.user.user.id;
-      const telegramUserId = req.user?.telegramUser?.id || req.session?.user?.telegramUser?.id;
       const { taskId } = req.params;
-
-      // For partner tasks or tasks with verificationRequired, enforce server-side Telegram verification (fail-closed)
-      const task = await storage.getTaskById(taskId);
-      if (task && (task.taskType === 'partner' || task.verificationRequired)) {
-        const botToken = process.env.TELEGRAM_BOT_TOKEN;
-
-        // Fail-closed: if we can't verify, block the claim
-        if (!botToken) {
-          return res.status(403).json({
-            success: false,
-            message: "Verification service is unavailable — please try again later",
-            requiresVerification: true,
-          });
-        }
-        if (!telegramUserId) {
-          return res.status(403).json({
-            success: false,
-            message: "Could not identify your Telegram account — please re-open the app via Telegram",
-            requiresVerification: true,
-          });
-        }
-        if (!task.link) {
-          return res.status(403).json({
-            success: false,
-            message: "Task has no verifiable link — contact support",
-            requiresVerification: true,
-          });
-        }
-
-        let channelId = task.link.trim();
-        const urlMatch = channelId.match(/t\.me\/([^/?]+)/);
-        if (urlMatch && urlMatch[1]) {
-          const segment = urlMatch[1];
-          if (!segment.startsWith('+') && !segment.startsWith('joinchat')) {
-            channelId = `@${segment}`;
-          } else {
-            // Private invite link — cannot verify server-side, block claim
-            return res.status(403).json({
-              success: false,
-              message: "Please join the channel via the invite link and then verify",
-              requiresVerification: true,
-            });
-          }
-        } else if (!channelId.startsWith('@') && !channelId.startsWith('-')) {
-          channelId = `@${channelId}`;
-        }
-
-        // Verify membership for public channel usernames
-        if (/^@[A-Za-z][A-Za-z0-9_]{2,31}$/.test(channelId)) {
-          const isMember = await verifyChannelMembership(
-            parseInt(String(telegramUserId)),
-            channelId,
-            botToken
-          );
-          if (!isMember) {
-            return res.status(403).json({
-              success: false,
-              message: "Please join the channel/bot first and then verify before claiming this reward",
-              requiresVerification: true,
-            });
-          }
-        } else {
-          // Unrecognized link format — fail-closed
-          return res.status(403).json({
-            success: false,
-            message: "Cannot verify channel membership for this task — contact support",
-            requiresVerification: true,
-          });
-        }
-      }
 
       const result = await storage.recordTaskClick(taskId, userId);
 
@@ -8693,6 +8627,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const task = await storage.getTaskById(taskId);
       if (!task) {
         return res.status(404).json({ success: false, message: "Task not found" });
+      }
+
+      const normalizedTaskType = String(task.taskType || "").toLowerCase();
+      const requiresStartCooldown = ["channel", "social", "bot", "game"].includes(normalizedTaskType);
+      const clickStartedAt = new Date((taskClick[0] as any).clickedAt || 0).getTime();
+      const cooldownRemaining = requiresStartCooldown ? 15_000 - (Date.now() - clickStartedAt) : 0;
+      if (requiresStartCooldown && (!Number.isFinite(clickStartedAt) || clickStartedAt <= 0 || cooldownRemaining > 0)) {
+        return res.status(429).json({
+          success: false,
+          message: "Please wait before claiming this task reward.",
+          cooldownRemainingMs: Math.max(0, cooldownRemaining),
+        });
+      }
+
+      // Social/channel tasks require membership when the user claims, not when
+      // they press Start; this lets Start open the link before the user joins.
+      const telegramUserId = req.user?.telegramUser?.id || req.session?.user?.telegramUser?.id;
+      if (task.taskType === 'partner' || task.verificationRequired) {
+        const botToken = process.env.TELEGRAM_BOT_TOKEN;
+        if (!botToken) return res.status(403).json({ success: false, message: "Verification service is unavailable — please try again later", requiresVerification: true });
+        if (!telegramUserId) return res.status(403).json({ success: false, message: "Could not identify your Telegram account — please re-open the app via Telegram", requiresVerification: true });
+        if (!task.link) return res.status(403).json({ success: false, message: "Task has no verifiable link — contact support", requiresVerification: true });
+        let channelId = task.link.trim();
+        const urlMatch = channelId.match(/t\.me\/([^/?]+)/);
+        if (urlMatch && urlMatch[1]) {
+          const segment = urlMatch[1];
+          if (!segment.startsWith('+') && !segment.startsWith('joinchat')) channelId = `@${segment}`;
+          else return res.status(403).json({ success: false, message: "Please join the channel via the invite link and then verify", requiresVerification: true });
+        } else if (!channelId.startsWith('@') && !channelId.startsWith('-')) channelId = `@${channelId}`;
+        if (!/^@[A-Za-z][A-Za-z0-9_]{2,31}$/.test(channelId)) return res.status(403).json({ success: false, message: "Cannot verify channel membership for this task — contact support", requiresVerification: true });
+        const isMember = await verifyChannelMembership(parseInt(String(telegramUserId)), channelId, botToken);
+        if (!isMember) return res.status(403).json({ success: false, message: "Please join the channel/bot first and then verify before claiming this reward", requiresVerification: true });
       }
 
       // Mark the pending click as claimed first. The click endpoint never pays;

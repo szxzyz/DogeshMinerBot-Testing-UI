@@ -36,7 +36,7 @@ export async function postWithAdVerification<T = any>(path: string, payload: unk
   throw new Error("Ad could not be verified. Please try again.");
 }
 
-/** Record completion reported by a GigaPub, USL/TowerAds, or promo AdsGram SDK. */
+/** Record completion reported by a GigaPub, USL/TowerAds, for Ads SDKs that expose a client completion callback. */
 export async function confirmProviderCompletion(sessionId: string, provider: "gigapub" | "uslads" | "adsgram"): Promise<void> {
   const response = await apiRequest("POST", "/api/ads/provider-complete", { sessionId, provider });
   const data = await response.json().catch(() => ({}));

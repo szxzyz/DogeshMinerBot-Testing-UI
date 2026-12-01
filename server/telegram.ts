@@ -644,6 +644,10 @@ function isTelegramPermanentError(description: string): boolean {
 }
 
 export async function sendUserTelegramNotification(userId: string, message: string, replyMarkup?: any, parseMode: 'HTML' | 'Markdown' | 'MarkdownV2' = 'HTML'): Promise<boolean> {
+  if (!/^\d+$/.test(String(userId).trim()) || BigInt(String(userId).trim()) <= 0n) {
+    console.warn(`⚠️ Refusing user notification to non-private Telegram chat ID: ${userId}`);
+    return false;
+  }
   if (!TELEGRAM_BOT_TOKEN) {
     console.error('❌ Telegram bot token not configured');
     return false;
@@ -2681,7 +2685,7 @@ Share your unique referral link and earn GEM when your friends join:
             const allWithTg = await dbConn
               .select({ id: usersT.id, tgId: usersT.telegram_id })
               .from(usersT)
-              .where(sqlFn`${usersT.telegram_id} IS NOT NULL`);
+              .where(sqlFn`${usersT.telegram_id} ~ '^[0-9]+$' AND CAST(${usersT.telegram_id} AS BIGINT) > 0`);
 
             // Get all task completions for running tasks
             const completionRows = await dbConn
@@ -2709,9 +2713,7 @@ Share your unique referral link and earn GEM when your friends join:
 
             const botUsername = await getBotUsername();
             const miniAppUrl = `https://t.me/${botUsername}/MyWAdz`;
-            const notifMsg =
-              `<tg-emoji emoji-id="5472239203590888751">💌</tg-emoji> <b>New tasks available!</b>\n\n` +
-              `<tg-emoji emoji-id="5361813743279821319">🤑</tg-emoji> Complete them now and claim your rewards!`;
+            const notifMsg = `🚀 New task added!\n💸 Complete it now to claim your reward!`;
             // Use url button (same as welcome message) — web_app requires a direct HTTPS webapp URL, not a t.me link
             const notifButtons = { inline_keyboard: [[{ text: '👉 Complete Tasks 👈', url: miniAppUrl }]] };
 
@@ -4568,9 +4570,7 @@ async function runTaskReminderPass(): Promise<void> {
     const botUsername = await getBotUsername();
     // Same URL format as the welcome message button
     const miniAppUrl = `https://t.me/${botUsername}/MyWAdz`;
-    const notifText =
-      `<tg-emoji emoji-id="5472239203590888751">💌</tg-emoji> <b>New tasks available!</b>\n\n` +
-      `<tg-emoji emoji-id="5361813743279821319">🤑</tg-emoji> Complete them now and claim your rewards!`;
+    const notifText = `🚀 New task added!\n💸 Complete it now to claim your reward!`;
     // Build button exactly like sendWelcomeMessage — url button pointing to the Mini App t.me link
     const replyMarkup = {
       inline_keyboard: [[{ text: '👉 Complete Tasks 👈', url: miniAppUrl }]]

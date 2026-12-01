@@ -27,9 +27,9 @@ declare global {
     };
 
     // ── Monetag Rewarded Interstitial ──────────────────────────────────
-    // Dynamic show fn — zone id is env-based (VITE_MONETAG_ZONE_ID = 11123429),
+    // Dynamic show fn — zone id is env-based (VITE_MONETAG_ZONE_ID = 11670091),
     // so the fn name `show_<zone>` is resolved at runtime, never hardcoded.
-    show_11123429?: () => Promise<unknown>;
+    show_11670091?: () => Promise<unknown>;
 
     // ── GigaPub ────────────────────────────────────────────────────────
     showGiga?: (placement?: string) => Promise<unknown> | unknown;

@@ -6,7 +6,8 @@ import Layout from "@/components/Layout";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
 import { useAdSession } from "@/hooks/useAdSession";
-import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
+import { cancelRegisteredAdSession, postWithAdVerification } from "@/lib/adRewardClaim";
+import { useAdFlow } from "@/hooks/useAdFlow";
 
 const COLORS = ["#24252d", "#363741", "#1c1d24", "#2f3039", "#202127", "#3a3b45", "#292a32"];
 const MULTIPLIERS = [1, 5, 10, 50, 100];
@@ -39,13 +40,13 @@ export default function SpinPage() {
   const isSpinningRef = useRef(false);
   const autoRunningRef = useRef(false);
   const { startSession, endSession, cancelSession, waitForForeground } = useAdSession();
+  const { showMonetagAd } = useAdFlow();
 
   const { data: status } = useQuery<SpinStatus>({
     queryKey: ["/api/spin/status"],
     staleTime: 8_000,
     refetchInterval: 20_000,
   });
-  const { data: appConfig } = useQuery<any>({ queryKey: ["/api/config/app"], staleTime: 5 * 60_000 });
   const wheelBackground = useMemo(() => {
     const stops = COLORS.flatMap((color, index) => [`${color} ${index * SLICE}deg`, `${color} ${(index + 1) * SLICE}deg`]);
     return `conic-gradient(${stops.join(",")})`;
@@ -109,37 +110,21 @@ export default function SpinPage() {
 
   useEffect(() => () => { autoRunningRef.current = false; }, []);
 
-  const showAdsgramAd = async () => {
-    const blockId = appConfig?.adsgramRewardBlockId || import.meta.env.VITE_ADSGRAM_BLOCK_ID || "";
-    if (!blockId) return { success: false, unavailable: true };
-    const startedAt = Date.now();
-    while (!window.Adsgram && Date.now() - startedAt < 10_000) await delay(200);
-    if (!window.Adsgram) return { success: false, unavailable: true };
-    try {
-      const result: any = await window.Adsgram.init({ blockId }).show();
-      return { success: result?.done !== false && result?.error !== true, unavailable: false };
-    } catch {
-      return { success: false, unavailable: false };
-    }
-  };
-
   const watchSpinAd = async () => {
     if (adBusy) return;
     setAdBusy(true);
     setAdStep("loading");
     let sessionId: string | null = null;
     let providerCompleted = false;
-    const provider = "adsgram" as const;
+    const provider = "monetag" as const;
     try {
       sessionId = startSession();
       const registered = await apiRequest("POST", "/api/ads/register-session", { sessionId, adType: provider, context: "spin_ad" });
       if (!registered.ok) throw new Error("Could not start this ad. Please try again.");
 
-      const result = await showAdsgramAd();
+      const result = await showMonetagAd(sessionId, "spin_ad");
       if (result.unavailable) throw new Error("No ad is available right now. Please try again later.");
       if (!result.success) throw new Error("Please complete the ad to earn your spin.");
-
-      await confirmProviderCompletion(sessionId, provider);
       providerCompleted = true;
       setAdStep("verifying");
       await waitForForeground();
@@ -169,7 +154,7 @@ export default function SpinPage() {
 
   const availableSpins = Number(status?.availableSpins || 0);
   const canSpin = availableSpins >= multiplier;
-  const adsgramConfigured = Boolean(appConfig?.adsgramRewardBlockId || import.meta.env.VITE_ADSGRAM_BLOCK_ID);
+  const monetagConfigured = true;
 
   return (
     <Layout>
@@ -239,12 +224,12 @@ export default function SpinPage() {
               </span>
               <span style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                 <span className="tabular-nums" style={{ color: "rgba(255,255,255,0.64)", fontSize: 11, lineHeight: 1, fontWeight: 850 }}>{status?.spinAdsWatched ?? 0}/{status?.maxAdsPerPeriod ?? 50}</span>
-                <button type="button" onClick={() => void watchSpinAd()} disabled={adBusy || !adsgramConfigured || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50)} className="angular-cut-control" style={{ minWidth: 76, height: 34, padding: "0 8px", border: 0, color: "#fff", background: "linear-gradient(90deg, #3d1580, #6b21a8)", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", opacity: adBusy || !adsgramConfigured || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50) ? 0.55 : 1 }}>
+                <button type="button" onClick={() => void watchSpinAd()} disabled={adBusy || !monetagConfigured || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50)} className="angular-cut-control" style={{ minWidth: 76, height: 34, padding: "0 8px", border: 0, color: "#fff", background: "linear-gradient(90deg, #3d1580, #6b21a8)", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", opacity: adBusy || !monetagConfigured || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50) ? 0.55 : 1 }}>
                   {adBusy ? adStep === "verifying" ? "Verify…" : "Loading…" : "Watch"}
                 </button>
               </span>
             </div>
-            {!adsgramConfigured && <p className="mb-0 mt-1 ml-[60px] text-[10px] text-amber-200/70">Adsgram is not configured right now.</p>}
+            {!monetagConfigured && <p className="mb-0 mt-1 ml-[60px] text-[10px] text-amber-200/70">Monetag is not configured right now.</p>}
           </section>
 
           <section aria-label="Complete a task for a spin" className="mb-3">

@@ -3,13 +3,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import DailyCheckinSheet from '@/components/DailyCheckinSheet';
 
 interface DailyCheckinAutoPromptProps {
-  adsgramBlockId?: string;
   onOpenChange?: (open: boolean) => void;
   onStatusReady?: () => void;
 }
 
 export default function DailyCheckinAutoPrompt({
-  adsgramBlockId,
   onOpenChange,
   onStatusReady,
 }: DailyCheckinAutoPromptProps) {
@@ -65,7 +63,6 @@ export default function DailyCheckinAutoPrompt({
       streak={streak}
       dayIndex={dayIndex}
       alreadyClaimedToday={alreadyClaimedToday}
-      adsgramBlockId={adsgramBlockId || ''}
       onClaimed={() => {
         setOpen(false);
         queryClient.invalidateQueries({ queryKey: ['/api/daily-checkin/status'] });

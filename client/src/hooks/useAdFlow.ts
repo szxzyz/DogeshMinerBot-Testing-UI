@@ -2,7 +2,7 @@ import { useState, useCallback, useRef } from 'react';
 
 declare global {
   interface Window {
-    show_10013974?: (type?: string) => Promise<void>;
+    show_11670091?: (type?: string) => Promise<void>;
     showGiga?: (placement?: string) => Promise<unknown> | unknown;
     TowerAds: new (config: {
       apiKey: string;
@@ -147,10 +147,7 @@ export function useAdFlow() {
 
   const showMonetagAd = useCallback((sessionId?: string, requestVar = 'ad_reward'): Promise<{ success: boolean; watchedFully: boolean; unavailable: boolean }> => {
     return new Promise(async (resolve) => {
-      // Prefer the server-provided runtime zone id so a deployment does not
-      // depend on the client bundle having the build-time env variable.
-      const cfg = await getAppConfig();
-      const zoneId = cfg?.monetagZoneId || import.meta.env.VITE_MONETAG_ZONE_ID || import.meta.env.MONETAG_ZONE_ID || '';
+      const zoneId = '11670091';
       const showFn = zoneId ? (`show_${zoneId}` as keyof Window) : null;
       if (zoneId && showFn && typeof window[showFn] !== 'function') {
         await ensureMonetagScript(zoneId);

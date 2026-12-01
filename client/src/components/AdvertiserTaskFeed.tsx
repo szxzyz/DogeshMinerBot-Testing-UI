@@ -68,11 +68,13 @@ function TaskCard({
   task,
   onGo,
   directReady,
+  directCooling,
   onClaimDirect,
 }: {
   task: UnifiedTask;
   onGo: (task: UnifiedTask) => void;
   directReady?: boolean;
+  directCooling?: boolean;
   onClaimDirect?: () => void;
 }) {
   const isBot = task.taskType === "bot";
@@ -107,18 +109,18 @@ function TaskCard({
           if (directReady && onClaimDirect) onClaimDirect();
           else onGo(task);
         }}
-        disabled={disabled}
+        disabled={disabled || Boolean(directCooling)}
         className="angular-cut-control"
         style={{
           height: 38, boxSizing: "border-box", padding: "0 10px", borderRadius: 12, minWidth: 92,
-          fontSize: 12, fontWeight: 950, border: "none", cursor: disabled ? "not-allowed" : "pointer",
+          fontSize: 12, fontWeight: 950, border: "none", cursor: disabled || directCooling ? "not-allowed" : "pointer",
           letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
           background: disabled ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
           color: disabled ? "rgba(255,255,255,0.55)" : "#fff",
           boxShadow: disabled ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
         }}
       >
-        {limitReached ? "Done" : directReady ? "Claim" : "Start"}
+        {limitReached ? "Done" : directCooling ? <Loader2 size={17} className="animate-spin" aria-label="Task cooldown" /> : directReady ? "Claim" : "Start"}
       </button>
     </div>
   );
@@ -129,6 +131,9 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   const [activeTask, setActiveTask] = React.useState<UnifiedTask | null>(null);
   const [directTaskId, setDirectTaskId] = React.useState<string | null>(null);
   const [directClaimReady, setDirectClaimReady] = React.useState(false);
+  const [directCooling, setDirectCooling] = React.useState(false);
+  const directCooldownTimer = React.useRef<number | null>(null);
+  React.useEffect(() => () => { if (directCooldownTimer.current) window.clearTimeout(directCooldownTimer.current); }, []);
   const [claimedTaskIds, setClaimedTaskIds] = React.useState<Set<string>>(new Set());
   const taskType = requestedTaskType ?? (kind === "social" ? "channel" : kind === "game" ? "bot" : "partner");
 
@@ -144,12 +149,6 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
 
   const clickTaskMutation = useMutation({
     mutationFn: async ({ taskId }: { taskId: string; reward: number }) => {
-      const clickResponse = await apiRequest("POST", `/api/advertiser-tasks/${taskId}/click`);
-      const clickData = await clickResponse.json();
-      if (!clickResponse.ok || !clickData.success) {
-        throw new Error(clickData.message || "Task could not be opened.");
-      }
-
       const claimResponse = await apiRequest("POST", `/api/advertiser-tasks/${taskId}/claim`);
       const claimData = await claimResponse.json();
       if (!claimResponse.ok || !claimData.success) {
@@ -166,7 +165,10 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
         ?? (data?.rewardGems != null || data?.rewardGold != null ? Number(data?.rewardGems ?? data?.rewardGold) / 100_000 : undefined)
         ?? data?.reward ?? data?.amount ?? variables.reward ?? 0);
       showNotification("Task claimed", "success", reward > 0 ? reward : undefined);
+      setClaimedTaskIds((previous) => new Set(previous).add(variables.taskId));
       setActiveTask(null);
+      setDirectTaskId(null);
+      setDirectCooling(false);
     },
     onError: (error: any, variables) => {
       setClaimedTaskIds((previous) => {
@@ -175,12 +177,15 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
         return next;
       });
       showNotification(error?.message || "Task unavailable", "error");
+      setDirectTaskId(null);
+      setDirectCooling(false);
     },
   });
 
   const tasks = (data?.tasks || []).filter((task) => task.taskType === taskType && !claimedTaskIds.has(task.id));
 
   const handleTaskSelect = (task: UnifiedTask) => {
+    if ((kind === "social" || kind === "game") && directTaskId === task.id) return;
     if (kind === "social" || kind === "game") {
       const rawLink = task.link?.trim();
       if (!rawLink) {
@@ -197,10 +202,25 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
         return;
       }
 
-      // Record the ready-to-claim state before handing control to the external app.
-      // The click and reward are still validated by the server only after Claim.
+      // Register the task start on the server, then enforce a cooldown before Claim.
+      // The API request is initiated before handing control to Telegram/the browser.
       setDirectTaskId(task.id);
-      setDirectClaimReady(true);
+      setDirectClaimReady(false);
+      setDirectCooling(true);
+      if (directCooldownTimer.current) window.clearTimeout(directCooldownTimer.current);
+      void apiRequest("POST", `/api/advertiser-tasks/${task.id}/click`).then(async (response) => {
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || "Task could not be started.");
+      }).catch((error: any) => {
+        if (directCooldownTimer.current) window.clearTimeout(directCooldownTimer.current);
+        setDirectTaskId(null);
+        setDirectCooling(false);
+        showNotification(error?.message || "Task could not be started.", "error");
+      });
+      directCooldownTimer.current = window.setTimeout(() => {
+        setDirectCooling(false);
+        setDirectClaimReady(true);
+      }, 15_000);
 
       const telegram = (window as any).Telegram?.WebApp;
       if (telegram && targetUrl.hostname.toLowerCase().endsWith("t.me") && telegram.openTelegramLink) {
@@ -222,9 +242,8 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
     if (!directClaimReady || directTaskId !== taskId || clickTaskMutation.isPending) return;
     const task = tasks.find((item) => item.id === taskId);
     const reward = Number(task?.rewardUSD ?? task?.rewardGems ?? 0);
-    setClaimedTaskIds((previous) => new Set(previous).add(taskId));
-    setDirectTaskId(null);
     setDirectClaimReady(false);
+    setDirectCooling(true);
     clickTaskMutation.mutate({ taskId, reward });
   };
 
@@ -265,6 +284,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
               task={task}
               onGo={handleTaskSelect}
               directReady={directTaskId === task.id && directClaimReady}
+              directCooling={directTaskId === task.id && directCooling}
               onClaimDirect={() => handleDirectClaim(task.id)}
             />
           ))}
