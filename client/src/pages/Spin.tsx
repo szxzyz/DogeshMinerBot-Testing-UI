@@ -260,26 +260,48 @@ export default function SpinPage() {
           {!canSpin && <p className="mb-0 mt-3 text-center text-xs font-semibold text-white/45">Need {multiplier} spins for {multiplier}x. Earn more below.</p>}
         </section>
 
-        <section aria-labelledby="get-spins-title" className="angular-page-card withdraw-history p-4" style={{ overflow: "hidden", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 18, background: "var(--history-surface)", boxShadow: "0 8px 22px rgba(0,0,0,0.22)" }}>
-          <h2 id="get-spins-title" className="mb-3 text-lg font-black">Get more spin</h2>
-          <div className="mb-3 rounded-2xl p-3" style={{ background: "rgba(255,255,255,.055)" }}>
-            <div className="mb-1 flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2 text-sm font-extrabold"><Disc3 size={17} className="text-purple-300" /> Watch an ad</span>
-              <span className="text-xs font-bold text-white/55">+1 spin · {status?.spinAdsWatched ?? 0}/{status?.maxAdsPerPeriod ?? 50}</span>
+        <section aria-labelledby="get-spins-title" className="mt-6">
+          <h2 id="get-spins-title" className="mb-3 ml-1 text-lg font-black">Get more spins</h2>
+
+          <section aria-label="Watch an ad for a spin" className="mb-3">
+            <div className="angular-page-card" style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68, boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18, background: "#1E1E26", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff" }}>
+              <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><Play size={21} strokeWidth={2.2} color="#fff" /></span>
+              <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+                <span style={{ color: "#fff", fontSize: 14, lineHeight: 1.05, fontWeight: 900 }}>Watch the ad</span>
+                <span style={{ color: "rgba(255,255,255,0.58)", fontSize: 11, lineHeight: 1.2 }}>1 spin for each ad view</span>
+                {providers.length > 1 && <span style={{ display: "flex", gap: 4, marginTop: 2, overflowX: "auto", scrollbarWidth: "none" }}>{providers.map((item) => <button key={item} type="button" aria-pressed={provider === item} onClick={() => setProvider(item)} className="angular-cut-control" style={{ flexShrink: 0, padding: "4px 6px", border: provider === item ? "1px solid rgba(216,180,254,0.38)" : 0, color: provider === item ? "#fff" : "rgba(216,180,254,0.75)", background: provider === item ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "rgba(255,255,255,.05)", fontSize: 9, fontWeight: 750, textTransform: "capitalize" }}>{item === "uslads" ? "USL Ads" : item}</button>)}</span>}
+              </span>
+              <span style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+                <span className="tabular-nums" style={{ color: "rgba(255,255,255,0.64)", fontSize: 11, lineHeight: 1, fontWeight: 850 }}>{status?.spinAdsWatched ?? 0}/{status?.maxAdsPerPeriod ?? 50}</span>
+                <button type="button" onClick={() => void watchSpinAd()} disabled={adBusy || !providers.length || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50)} className="angular-cut-control" style={{ minWidth: 76, height: 34, padding: "0 8px", border: 0, color: "#fff", background: "linear-gradient(90deg, #3d1580, #6b21a8)", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", opacity: adBusy || !providers.length || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50) ? 0.55 : 1 }}>
+                  {adBusy ? adStep === "verifying" ? "Verify…" : "Loading…" : "Watch"}
+                </button>
+              </span>
             </div>
-            <p className="mb-3 text-xs text-white/50">One spin for each verified ad; the limit resets with the app header timer.</p>
-            {providers.length > 1 && <div className="mb-3 flex flex-wrap gap-1.5">{providers.map((item) => <button key={item} type="button" aria-pressed={provider === item} onClick={() => setProvider(item)} className="angular-cut-control px-2.5 py-1.5 text-[11px] font-bold capitalize" style={{ border: provider === item ? "1px solid rgba(216,180,254,0.38)" : 0, color: provider === item ? "#fff" : "rgba(216,180,254,0.8)", background: provider === item ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "rgba(255,255,255,.045)" }}>{item === "uslads" ? "USL Ads" : item}</button>)}</div>}
-            <button type="button" onClick={() => void watchSpinAd()} disabled={adBusy || !providers.length || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50)} className="angular-cut-control flex min-h-11 w-full items-center justify-center gap-2 text-sm font-black disabled:opacity-45" style={{ background: "linear-gradient(90deg, #3d1580, #6b21a8)" }}>
-              {adBusy ? <><Loader2 size={16} className="animate-spin" /> {adStep === "verifying" ? "Verifying ad…" : "Opening ad…"}</> : <><Play size={16} fill="currentColor" /> Watch</>}
-            </button>
-            {!providers.length && <p className="mb-0 mt-2 text-[11px] text-amber-200/70">No Spin ad network is configured right now.</p>}
-          </div>
-          <button type="button" onClick={() => setLocation("/?section=game-tasks")} className="angular-cut-control mb-2 flex w-full items-center justify-between p-3 text-left" style={{ background: "rgba(255,255,255,.055)" }}>
-            <span><span className="flex items-center gap-2 text-sm font-extrabold"><Check size={17} className="text-purple-300" /> Complete task</span><span className="mt-1 block text-xs text-white/50">+1 spin for each completed Social or Game task</span></span><span className="text-white/45">›</span>
-          </button>
-          <button type="button" onClick={() => setLocation("/affiliates")} className="angular-cut-control flex w-full items-center justify-between p-3 text-left" style={{ background: "rgba(255,255,255,.055)" }}>
-            <span><span className="flex items-center gap-2 text-sm font-extrabold"><Users size={17} className="text-purple-300" /> Invite your friends</span><span className="mt-1 block text-xs text-white/50">+1 spin when a friend meets the Admin ad-watch rule</span></span><span className="text-white/45">›</span>
-          </button>
+            {!providers.length && <p className="mb-0 mt-1 ml-[60px] text-[10px] text-amber-200/70">No Spin ad network is configured right now.</p>}
+          </section>
+
+          <section aria-label="Complete a task for a spin" className="mb-3">
+            <div className="angular-page-card" style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68, boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18, background: "#1E1E26", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff" }}>
+              <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><Check size={22} strokeWidth={2.4} color="#fff" /></span>
+              <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+                <span style={{ color: "#fff", fontSize: 14, lineHeight: 1.05, fontWeight: 900 }}>Complete task</span>
+                <span style={{ color: "rgba(255,255,255,0.58)", fontSize: 11, lineHeight: 1.2 }}>1 spin for each Social or Game task</span>
+              </span>
+              <button type="button" onClick={() => setLocation("/?section=game-tasks")} className="angular-cut-control" style={{ flexShrink: 0, minWidth: 76, height: 38, padding: "0 10px", border: 0, color: "#fff", background: "linear-gradient(90deg, #3d1580, #6b21a8)", fontSize: 11, fontWeight: 900 }}>Start</button>
+            </div>
+          </section>
+
+          <section aria-label="Invite friends for spins">
+            <div className="angular-page-card" style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68, boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18, background: "#1E1E26", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff" }}>
+              <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><Users size={22} strokeWidth={2.2} color="#fff" /></span>
+              <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+                <span style={{ color: "#fff", fontSize: 14, lineHeight: 1.05, fontWeight: 900 }}>Invite your friends</span>
+                <span style={{ color: "rgba(255,255,255,0.58)", fontSize: 11, lineHeight: 1.2 }}>1 spin when an invited friend becomes active</span>
+              </span>
+              <button type="button" onClick={() => setLocation("/affiliates")} className="angular-cut-control" style={{ flexShrink: 0, minWidth: 76, height: 38, padding: "0 10px", border: 0, color: "#fff", background: "linear-gradient(90deg, #3d1580, #6b21a8)", fontSize: 11, fontWeight: 900 }}>Invite</button>
+            </div>
+          </section>
         </section>
       </main>
     </Layout>
