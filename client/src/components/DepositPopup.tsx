@@ -122,10 +122,11 @@ export default function DepositPopup({ open = true, onClose }: Props) {
               </header>
 
               {bonusPercent > 0 && <div className="angular-cut-control" style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 14, background: 'rgba(244,200,93,0.1)', color: '#f4c85d', fontSize: 12, fontWeight: 850, textAlign: 'center' }}>Deposit bonus +{bonusPercent}% · bonus is added after verification</div>}
-              <section aria-label="Deposit amount" style={{ padding: '12px 13px', marginBottom: 10, borderRadius: 21, background: 'linear-gradient(145deg, rgba(255,197,83,0.10), rgba(255,255,255,0.045) 72%)', border }}>
+              <section aria-label="Deposit amount" className="angular-cut-control" style={{ padding: '12px 13px', marginBottom: 10, background: 'linear-gradient(145deg, rgba(107,33,168,0.18), rgba(255,255,255,0.045) 72%)', border: '1px solid rgba(216,180,254,0.24)' }}>
                 <label htmlFor="deposit-ton-amount" style={{ display: 'block', textAlign: 'center', color: 'rgba(255,255,255,0.55)', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>AMOUNT, TON</label>
                 <input
                   id="deposit-ton-amount"
+                  className="angular-cut-control"
                   aria-label="Deposit amount in TON"
                   type="number"
                   inputMode="decimal"
@@ -135,12 +136,12 @@ export default function DepositPopup({ open = true, onClose }: Props) {
                   placeholder="Enter TON amount"
                   onChange={event => { setAmount(event.target.value); setStatus('idle'); setMessage(''); }}
                   disabled={busy || status === 'success'}
-                  style={{ display: 'block', width: '100%', height: 40, boxSizing: 'border-box', border: 0, outline: 0, background: 'transparent', color: '#fff', fontSize: 14, fontWeight: 700, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}
+                  style={{ display: 'block', width: '100%', height: 42, boxSizing: 'border-box', border: '1px solid rgba(216,180,254,0.18)', outline: 0, background: '#2B2B2B', color: '#fff', fontSize: 14, fontWeight: 700, textAlign: 'center', fontVariantNumeric: 'tabular-nums', clipPath: 'polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)' }}
                 />
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6, marginTop: 8 }}>
+                <div role="group" aria-label="Quick deposit amount" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', padding: 3, gap: 3, marginTop: 8, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(216,180,254,0.28)' }}>
                   {AMOUNT_PRESETS.map(preset => {
                     const selected = Number(amount) === preset;
-                    return <button key={preset} type="button" disabled={busy || status === 'success'} onClick={() => { setAmount(String(preset)); setStatus('idle'); setMessage(''); }} style={{ height: 40, padding: '0 4px', borderRadius: 12, border: selected ? '1px solid #f0bf4c' : border, background: selected ? 'rgba(240,191,76,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#f4c85d' : '#fff', fontSize: 14, fontWeight: 850 }}>{preset}</button>;
+                    return <button key={preset} className="angular-cut-control" type="button" aria-pressed={selected} disabled={busy || status === 'success'} onClick={() => { setAmount(String(preset)); setStatus('idle'); setMessage(''); }} style={{ minHeight: 36, padding: '0 4px', border: selected ? '1px solid rgba(216,180,254,0.38)' : 0, background: selected ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : 'transparent', color: selected ? '#fff' : 'rgba(216,180,254,0.8)', fontSize: 13, fontWeight: 850 }}>{preset} TON</button>;
                   })}
                 </div>
               </section>
