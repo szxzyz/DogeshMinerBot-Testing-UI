@@ -67,13 +67,11 @@ function TaskAvatar({ link, isBot }: { link: string | null; isBot: boolean }) {
 function TaskCard({
   task,
   onGo,
-  directPending,
   directReady,
   onClaimDirect,
 }: {
   task: UnifiedTask;
   onGo: (task: UnifiedTask) => void;
-  directPending?: boolean;
   directReady?: boolean;
   onClaimDirect?: () => void;
 }) {
@@ -82,7 +80,7 @@ function TaskCard({
   const currentClicks = Math.max(0, task.currentClicks ?? 0);
   const totalClicks = Math.max(0, task.totalClicksRequired ?? 0);
   const limitReached = totalClicks > 0 && currentClicks >= totalClicks;
-  const disabled = limitReached || Boolean(directPending);
+  const disabled = limitReached;
   return (
     <div
       onClick={() => onGo(task)}
@@ -107,7 +105,7 @@ function TaskCard({
         onClick={(event) => {
           event.stopPropagation();
           if (directReady && onClaimDirect) onClaimDirect();
-          else if (!directPending) onGo(task);
+          else onGo(task);
         }}
         disabled={disabled}
         className="angular-cut-control"
@@ -120,7 +118,7 @@ function TaskCard({
           boxShadow: disabled ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
         }}
       >
-        {limitReached ? "Done" : directPending ? "Wait" : directReady ? "Claim" : "Start"}
+        {limitReached ? "Done" : directReady ? "Claim" : "Start"}
       </button>
     </div>
   );
@@ -132,7 +130,6 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   const [directTaskId, setDirectTaskId] = React.useState<string | null>(null);
   const [directClaimReady, setDirectClaimReady] = React.useState(false);
   const [claimedTaskIds, setClaimedTaskIds] = React.useState<Set<string>>(new Set());
-  const directTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const taskType = requestedTaskType ?? (kind === "social" ? "channel" : kind === "game" ? "bot" : "partner");
 
   const { data, isLoading } = useQuery<{ success: boolean; tasks: UnifiedTask[] }>({
@@ -183,13 +180,41 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
 
   const tasks = (data?.tasks || []).filter((task) => task.taskType === taskType && !claimedTaskIds.has(task.id));
 
-  React.useEffect(() => () => {
-    if (directTimerRef.current) clearTimeout(directTimerRef.current);
-  }, []);
-
   const handleTaskSelect = (task: UnifiedTask) => {
-    // Open the instruction sheet first. The sheet owns the start/open/check
-    // sequence so a task is not counted until the user confirms completion.
+    if (kind === "social" || kind === "game") {
+      const rawLink = task.link?.trim();
+      if (!rawLink) {
+        showNotification("This task link is unavailable. Please try another task.", "error");
+        return;
+      }
+
+      let targetUrl: URL;
+      try {
+        targetUrl = new URL(/^https?:\/\//i.test(rawLink) ? rawLink : `https://${rawLink}`);
+        if (targetUrl.protocol !== "https:" && targetUrl.protocol !== "http:") throw new Error("Unsupported task link");
+      } catch {
+        showNotification("This task link is invalid. Please try another task.", "error");
+        return;
+      }
+
+      // Record the ready-to-claim state before handing control to the external app.
+      // The click and reward are still validated by the server only after Claim.
+      setDirectTaskId(task.id);
+      setDirectClaimReady(true);
+
+      const telegram = (window as any).Telegram?.WebApp;
+      if (telegram && targetUrl.hostname.toLowerCase().endsWith("t.me") && telegram.openTelegramLink) {
+        telegram.openTelegramLink(targetUrl.toString());
+      } else if (telegram?.openLink) {
+        telegram.openLink(targetUrl.toString(), { try_instant_view: false });
+      } else {
+        const opened = window.open(targetUrl.toString(), "_blank", "noopener,noreferrer");
+        if (!opened) window.location.assign(targetUrl.toString());
+      }
+      return;
+    }
+
+    // Partner tasks retain their existing instruction and verification sheet.
     setActiveTask(task);
   };
 
@@ -239,7 +264,6 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
               key={task.id}
               task={task}
               onGo={handleTaskSelect}
-              directPending={directTaskId === task.id && !directClaimReady}
               directReady={directTaskId === task.id && directClaimReady}
               onClaimDirect={() => handleDirectClaim(task.id)}
             />
@@ -247,14 +271,14 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
         </div>
       )}
 
-      <AdvertiserTaskSheet
+      {kind === "partner" && <AdvertiserTaskSheet
         open={!!activeTask}
         task={activeTask as any}
         reward={activeTask?.rewardUSD ?? activeTask?.rewardGems ?? 0}
         onClose={() => setActiveTask(null)}
         onClaim={(id) => clickTaskMutation.mutate({ taskId: id, reward: Number(activeTask?.rewardUSD ?? activeTask?.rewardGems ?? 0) })}
         claiming={clickTaskMutation.isPending}
-      />
+      />}
     </section>
   );
 }
