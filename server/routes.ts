@@ -4201,7 +4201,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     } catch (error) {
       console.error('Error fetching unified home tasks:', error);
-      res.json({ success: true, tasks: [], completedTaskIds: [], totalAvailableTasks: 0 });
+      res.status(500).json({ success: false, message: 'Home task feed is temporarily unavailable' });
     }
   });
 

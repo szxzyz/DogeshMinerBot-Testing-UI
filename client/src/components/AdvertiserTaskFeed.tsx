@@ -178,12 +178,18 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   const directTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const taskType = requestedTaskType ?? (kind === "social" ? "channel" : kind === "game" ? "bot" : kind === "website" ? "website" : "partner");
 
-  const { data, isLoading } = useQuery<{ success: boolean; tasks: UnifiedTask[] }>({
+  const { data, isLoading, isError } = useQuery<{ success: boolean; tasks: UnifiedTask[] }>({
     queryKey: ["/api/tasks/home/unified"],
     queryFn: async () => {
       const response = await fetch("/api/tasks/home/unified", { credentials: "include" });
-      if (!response.ok) return { success: true, tasks: [] };
-      return response.json();
+      if (!response.ok) {
+        throw new Error(`Home task feed request failed (${response.status})`);
+      }
+      const result = await response.json();
+      if (!result?.success || !Array.isArray(result.tasks)) {
+        throw new Error("Home task feed returned an invalid response");
+      }
+      return result;
     },
     refetchInterval: 15000,
     refetchIntervalInBackground: false,
@@ -268,6 +274,10 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
 
       {isLoading ? (
         <div style={{ display: "flex", justifyContent: "center", padding: "30px 0" }}><Loader2 className="animate-spin text-white/20" /></div>
+      ) : isError && !data ? (
+        <div role="status" aria-live="polite" className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}>
+          Tasks are temporarily unavailable. Retrying…
+        </div>
       ) : tasks.length === 0 ? hideEmptyState ? null : (
         <div
           role="status"
