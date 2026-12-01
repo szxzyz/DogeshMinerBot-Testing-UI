@@ -1342,7 +1342,7 @@ function buildCustomEmojiMessage(parts: Array<{ text: string; emojiId?: string }
 
 export async function formatWelcomeMessage(userId: string, referralCode?: string, displayName = 'there'): Promise<{ message: string; entities: any[]; inlineKeyboard: any }> {
   const safeDisplayName = displayName.trim() || 'there';
-  const greeting = `👋 Hey ${safeDisplayName}, welcome to AdzBux!`;
+  const greeting = `👋 Hey ${safeDisplayName}, welcome to Swag Bux!`;
   const message = `${greeting}
 
 💸 Get rewarded for completing tasks, viewing ads, and referring friends.
@@ -1352,7 +1352,7 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
   const brandPrefix = `${namePrefix}${safeDisplayName}, welcome to `;
   const entities = [
     { type: 'bold', offset: utf16Len(namePrefix), length: utf16Len(safeDisplayName) },
-    { type: 'bold', offset: utf16Len(brandPrefix), length: utf16Len('AdzBux') },
+    { type: 'bold', offset: utf16Len(brandPrefix), length: utf16Len('Swag Bux') },
   ];
 
   const botUsername = await getBotUsername();
@@ -1368,22 +1368,16 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
     : botAppUrl;
   const buttonRows: any[][] = [];
 
-  const newsUrl = normalizeTelegramLink(config.bot.updateUrl);
-  const chatUrl = normalizeTelegramLink(config.bot.discussUrl);
-  const payoutsUrl = normalizeTelegramLink(config.telegram.payoutChannelUrl);
-  const supportUrl = normalizeTelegramLink(config.support.link);
+  const newsUrl = 'https://t.me/SwagBux_channel';
+  const payoutsUrl = 'https://t.me/SwagBux_payment';
+  const supportUrl = 'https://t.me/szxzyz';
 
-  if (/^https?:\/\//i.test(appUrl)) {
-    buttonRows.push([{ text: 'Open AdzBux', url: appUrl }]);
-  }
-  if (newsUrl || chatUrl) buttonRows.push([
-    ...(newsUrl ? [{ text: '📣 News', url: newsUrl }] : []),
-    ...(chatUrl ? [{ text: '💬 Chat', url: chatUrl }] : []),
+  buttonRows.push([{ text: 'Open Swag Bux', url: appUrl }]);
+  buttonRows.push([
+    { text: '📣 News', url: newsUrl },
+    { text: '💸 Payouts', url: payoutsUrl },
   ]);
-  if (payoutsUrl || supportUrl) buttonRows.push([
-    ...(payoutsUrl ? [{ text: '💸 Payouts', url: payoutsUrl }] : []),
-    ...(supportUrl ? [{ text: '🛟 Support', url: supportUrl }] : []),
-  ]);
+  buttonRows.push([{ text: '🛟 Support', url: supportUrl }]);
 
   const inlineKeyboard = { inline_keyboard: buttonRows };
 
@@ -3156,11 +3150,11 @@ Share your unique referral link and earn GEM when your friends join:
           const botLink = `https://t.me/${botUsername}/MyWAdz`;
           const referralLink = user?.referralCode ? `${botLink}?startapp=${encodeURIComponent(user.referralCode)}` : botLink;
           const shareAmount = Number.isFinite(netUsdtAmount) ? netUsdtAmount.toFixed(2) : '0.00';
-          const shareText = `🤑 My withdrawal of ${shareAmount} USDT has just been successfully completed! 💰\n\nJoin AdzBux using my referral link and start earning together! 🚀`;
+          const shareText = `🤑 My withdrawal of ${shareAmount} USDT has just been successfully completed! 💰\n\nJoin Swag Bux using my referral link and start earning together! 🚀`;
           const shareUrl = `https://t.me/share/url?text=${encodeURIComponent(`${shareText}\n\n${referralLink}`)}`;
           const successKeyboard = {
             inline_keyboard: [
-              [{ text: '💸 Open AdzBux', url: referralLink }],
+              [{ text: '💸 Open Swag Bux', url: referralLink }],
               [{ text: '👥 Share with friends', url: shareUrl }],
             ],
           };

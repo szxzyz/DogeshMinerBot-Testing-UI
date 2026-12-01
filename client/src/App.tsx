@@ -18,7 +18,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
 import Withdraw from "@/pages/Withdraw";
-import AdzBux from "@/pages/AdzBux";
+import SwagBux from "@/pages/SwagBux";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
 
@@ -36,7 +36,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/withdraw" component={Withdraw} />
         <Route path="/mission" component={LegacyTaskRedirect} />
-        <Route path="/adzbux" component={AdzBux} />
+        <Route path="/swagbux" component={SwagBux} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/spin" component={Spin} />
@@ -371,13 +371,13 @@ function App() {
   if (isAuthenticating || !hasSplashElapsed) {
     return (
       <div className="app-theme-background fixed inset-0 z-[9999] flex min-h-screen items-center justify-center overflow-hidden px-6 text-center">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-purple-800/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-purple-500/20 blur-3xl" />
         <div className="relative flex flex-col items-center">
           <div className="rounded-full bg-gradient-to-br from-cyan-300 via-indigo-500 to-fuchsia-500 p-[2px] shadow-[0_0_70px_rgba(99,102,241,0.38)]">
-            <img src="/adzbux-logo.png" alt="AdzBux" className="h-32 w-32 rounded-full object-cover sm:h-40 sm:w-40" />
+            <img src="/swagbux-logo.png" alt="Swag Bux" className="h-32 w-32 rounded-full object-cover sm:h-40 sm:w-40" />
           </div>
-          <h1 className="mt-7 text-3xl font-black tracking-tight text-white">AdzBux</h1>
+          <h1 className="mt-7 text-3xl font-black tracking-tight text-white">Swag Bux</h1>
           <p className="mt-3 text-sm font-semibold tracking-[0.16em] text-cyan-200/80">WATCH · COMPLETE · EARN</p>
           <p className="mt-2 text-xs text-white/45">Your reward space is getting ready</p>
           <div className="mt-8 flex items-center gap-2" aria-label="Loading">

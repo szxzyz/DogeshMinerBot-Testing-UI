@@ -43,8 +43,8 @@ export default function MiniGamesSection() {
         className="angular-page-card active:scale-[0.99] transition-transform"
         style={cardStyle}
       >
-        <span aria-hidden="true" style={{ width: 56, height: 56, flex: "0 0 56px", display: "grid", placeItems: "center", borderRadius: 16, background: "rgba(255,255,255,0.09)" }}>
-          <Disc3 size={34} strokeWidth={1.9} color="#e9d5ff" />
+        <span aria-hidden="true" className="angular-cut-control" style={{ width: 44, height: 44, flex: "0 0 44px", display: "grid", placeItems: "center", background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}>
+          <Disc3 size={25} strokeWidth={2.2} color="#fff" />
         </span>
         <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0, flex: 1 }}>
           <span style={{ color: "#fff", fontSize: 15, lineHeight: 1.15, fontWeight: 900, letterSpacing: "-0.02em" }}>Wheel of Fortune</span>

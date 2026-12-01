@@ -110,8 +110,8 @@ app.get('/tonconnect-manifest.json', async (req, res) => {
 
   res.json({
     url: appOrigin,
-    name: "AdzBux",
-    iconUrl: `${appOrigin}/adzbux-logo.png`,
+    name: "Swag Bux",
+    iconUrl: `${appOrigin}/swagbux-logo.png`,
     termsOfUseUrl: `${appOrigin}/terms`,
     privacyPolicyUrl: `${appOrigin}/privacy`
   });

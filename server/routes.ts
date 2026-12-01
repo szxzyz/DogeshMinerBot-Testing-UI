@@ -12438,8 +12438,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null) ||
                     'https://vuuug.onrender.com';
 
-      const shareImageUrl = `${appUrl}/images/adzbux-invite-banner.jpg?v=adzbux`;
-      const shareCaption = '🚀 AdzBux - Earn USD right in telegram!\n\n✅ Earn USDT by Complete simple task & watching ads!\n\n👇🏻Sign up with my referral link!';
+      const shareImageUrl = `${appUrl}/images/swagbux-invite-banner.jpg?v=swagbux`;
+      const shareCaption = '🚀 Swag Bux - Earn USD right in telegram!\n\n✅ Earn USDT by Complete simple task & watching ads!\n\n👇🏻Sign up with my referral link!';
       const webAppUrl = referralLink;
 
       console.log(`📤 Preparing share message for user ${userId}`);
@@ -12455,7 +12455,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: `share_${user.referralCode}_${Date.now()}`,
         photo_url: shareImageUrl,
         thumbnail_url: shareImageUrl,
-        title: 'AdzBux - Earn USD in Telegram',
+        title: 'Swag Bux - Earn USD in Telegram',
         description: shareCaption,
         caption: shareCaption,
         parse_mode: 'HTML',
