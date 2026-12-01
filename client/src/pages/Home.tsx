@@ -71,12 +71,6 @@ export default function Home() {
           <AdvertiserTaskFeed kind="social" title="Social tasks" taskType="channel" hideTitle />
         </section>
 
-        <section id="website-tasks" aria-labelledby="website-tasks-title" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-          <h2 id="website-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Visit website</h2>
-          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Explore websites and earn rewards</p>
-          <AdvertiserTaskFeed kind="website" title="Visit website" hideTitle />
-        </section>
-
         <section id="available-tasks" aria-label="Ad Networks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <AdWatchingSection user={user} sectionTitle="Ad Networks" subtitle="Watch sponsored ads and earn free USDT" />
         </section>
