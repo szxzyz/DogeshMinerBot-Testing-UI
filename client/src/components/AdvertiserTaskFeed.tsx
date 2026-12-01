@@ -220,7 +220,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       directCooldownTimer.current = window.setTimeout(() => {
         setDirectCooling(false);
         setDirectClaimReady(true);
-      }, 15_000);
+      }, 3_000);
 
       const telegram = (window as any).Telegram?.WebApp;
       if (telegram && targetUrl.hostname.toLowerCase().endsWith("t.me") && telegram.openTelegramLink) {

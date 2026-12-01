@@ -8632,7 +8632,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const normalizedTaskType = String(task.taskType || "").toLowerCase();
       const requiresStartCooldown = ["channel", "social", "bot", "game"].includes(normalizedTaskType);
       const clickStartedAt = new Date((taskClick[0] as any).clickedAt || 0).getTime();
-      const cooldownRemaining = requiresStartCooldown ? 15_000 - (Date.now() - clickStartedAt) : 0;
+      const cooldownRemaining = requiresStartCooldown ? 3_000 - (Date.now() - clickStartedAt) : 0;
       if (requiresStartCooldown && (!Number.isFinite(clickStartedAt) || clickStartedAt <= 0 || cooldownRemaining > 0)) {
         return res.status(429).json({
           success: false,
