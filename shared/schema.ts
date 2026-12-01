@@ -405,28 +405,43 @@ export const moderationLogs = pgTable("moderation_logs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Spin data table - tracks user spin state for the Free Spin feature
+// Spin balance and counters for the Spin & win feature.
 export const spinData = pgTable("spin_data", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id).notNull().unique(),
   freeSpinUsed: boolean("free_spin_used").default(false), // Whether daily free spin was used
-  extraSpins: integer("extra_spins").default(0), // Extra spins earned from ads/invites
-  spinAdsWatched: integer("spin_ads_watched").default(0), // Ads watched for spins (0-50 per day)
+  extraSpins: integer("extra_spins").default(0), // Spins earned from verified ads, tasks, referrals, and prizes
+  spinAdsWatched: integer("spin_ads_watched").default(0), // Spin-page ads in the current app reset period (0-50)
   inviteSpinsEarned: integer("invite_spins_earned").default(0), // Total spins from verified invites
   lastSpinDate: varchar("last_spin_date"), // YYYY-MM-DD for daily reset tracking
+  spinPeriodKey: varchar("spin_period_key"), // Header/ad-watch reset period used for the Spin ad cap
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
-
-// Spin history table - tracks all spin results
+// Spin history table - tracks all spin results.
 export const spinHistory = pgTable("spin_history", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id).notNull(),
-  rewardType: varchar("reward_type").notNull(), // 'SWAG' or 'TON'
+  rewardType: varchar("reward_type").notNull(), // USD, TON, or SPINS
   rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).notNull(),
-  spinType: varchar("spin_type").notNull(), // 'free', 'ad', 'invite'
+  spinType: varchar("spin_type").notNull(), // paid spin result; retained for compatibility
+  requestId: varchar("request_id").unique(),
+  multiplier: integer("multiplier").default(1).notNull(),
+  prizeLabel: varchar("prize_label"),
   createdAt: timestamp("created_at").defaultNow(),
 });
+// Every earned spin is tied to a verified, unique source event.
+export const spinAwards = pgTable("spin_awards", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  source: varchar("source").notNull(), // ad | task | referral | prize
+  sourceEventId: varchar("source_event_id").notNull(),
+  spins: integer("spins").notNull().default(1),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  uniqueIndex("spin_awards_source_event_unique").on(table.source, table.sourceEventId),
+  index("spin_awards_user_created_idx").on(table.userId, table.createdAt),
+]);
 
 // Daily mission completion tracking
 export const dailyMissions = pgTable("daily_missions", {

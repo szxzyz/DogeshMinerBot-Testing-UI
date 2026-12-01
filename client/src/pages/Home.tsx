@@ -8,6 +8,7 @@ import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import GiveawaysSection from '@/components/GiveawaysSection';
+import MiniGamesSection from '@/components/MiniGamesSection';
 import Layout from '@/components/Layout';
 
 export default function Home() {
@@ -20,11 +21,16 @@ export default function Home() {
   });
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('section') !== 'ad-watch') return;
+    const section = new URLSearchParams(window.location.search).get('section');
+    const targetId = section === 'ad-watch' ? 'available-tasks'
+      : section === 'game-tasks' ? 'game-tasks'
+      : section === 'social-tasks' ? 'social-tasks'
+      : null;
+    if (!targetId) return;
     let frame = 0;
     let attempts = 0;
     const scrollToAdSection = () => {
-      const target = document.getElementById('available-tasks');
+      const target = document.getElementById(targetId);
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
@@ -40,6 +46,7 @@ export default function Home() {
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         <GiveawaysSection />
+        <MiniGamesSection />
 
         <section aria-label="Promo Code" style={{ marginBottom: 20 }}>
           <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Promo code</h2>
@@ -54,13 +61,13 @@ export default function Home() {
           <DailyMissionTasks />
           <StarterTasksSection hideTitle />
         </section>
-        <section aria-labelledby="game-tasks-title" style={{ marginBottom: 20 }}>
+        <section id="game-tasks" aria-labelledby="game-tasks-title" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <h2 id="game-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Game tasks</h2>
           <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Launch games and get rewards</p>
           <AdvertiserTaskFeed kind="game" title="Game tasks" hideTitle />
         </section>
 
-        <section aria-labelledby="social-tasks-title" style={{ marginBottom: 20 }}>
+        <section id="social-tasks" aria-labelledby="social-tasks-title" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <h2 id="social-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Social tasks</h2>
           <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete social tasks and get rewards</p>
           <AdvertiserTaskFeed kind="social" title="Social tasks" taskType="channel" hideTitle />

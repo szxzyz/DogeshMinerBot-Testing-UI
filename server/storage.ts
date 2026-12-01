@@ -45,6 +45,7 @@ import { db } from './db';
 import { eq, desc, and, gte, lt, sql, inArray } from "drizzle-orm";
 import crypto from "crypto";
 import { getResetPeriodKey, getPeriodStart } from "./resetPeriod";
+import { grantSpinsOnce } from "./spinRewards";
 
 export const ADSGRAM_AD_EARNING_DESCRIPTION = 'AdsGram ad';
 
@@ -1005,6 +1006,7 @@ export class DatabaseStorage implements IStorage {
               updatedAt: new Date(),
             }).where(eq(users.id, referral.referrerId));
           }
+          await grantSpinsOnce(tx, referral.referrerId, "referral", referral.id);
           return true;
         });
 

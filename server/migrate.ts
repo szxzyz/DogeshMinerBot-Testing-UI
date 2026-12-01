@@ -518,6 +518,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
         spin_ads_watched INTEGER DEFAULT 0,
         invite_spins_earned INTEGER DEFAULT 0,
         last_spin_date VARCHAR,
+        spin_period_key VARCHAR,
         created_at TIMESTAMP DEFAULT NOW(),
         updated_at TIMESTAMP DEFAULT NOW()
       )
@@ -530,9 +531,30 @@ export async function ensureDatabaseSchema(): Promise<void> {
         reward_type VARCHAR NOT NULL,
         reward_amount DECIMAL(30, 10) NOT NULL,
         spin_type VARCHAR NOT NULL,
+        request_id VARCHAR UNIQUE,
+        multiplier INTEGER NOT NULL DEFAULT 1,
+        prize_label VARCHAR,
         created_at TIMESTAMP DEFAULT NOW()
       )
     `);
+
+    await db.execute(sql`ALTER TABLE spin_data ADD COLUMN IF NOT EXISTS spin_period_key VARCHAR`);
+    await db.execute(sql`ALTER TABLE spin_history ADD COLUMN IF NOT EXISTS request_id VARCHAR`);
+    await db.execute(sql`ALTER TABLE spin_history ADD COLUMN IF NOT EXISTS multiplier INTEGER NOT NULL DEFAULT 1`);
+    await db.execute(sql`ALTER TABLE spin_history ADD COLUMN IF NOT EXISTS prize_label VARCHAR`);
+    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS spin_history_request_id_unique ON spin_history(request_id) WHERE request_id IS NOT NULL`);
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS spin_awards (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        source VARCHAR NOT NULL,
+        source_event_id VARCHAR NOT NULL,
+        spins INTEGER NOT NULL DEFAULT 1,
+        created_at TIMESTAMP DEFAULT NOW(),
+        UNIQUE(source, source_event_id)
+      )
+    `);
+    await db.execute(sql`CREATE INDEX IF NOT EXISTS spin_awards_user_created_idx ON spin_awards(user_id, created_at)`);
 
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS admin_roles (

@@ -26,6 +26,7 @@ import LivePayouts from "@/pages/LivePayouts";
 const Admin = lazy(() => import("@/pages/Admin"));
 const CountryControls = lazy(() => import("@/pages/CountryControls"));
 const Leaderboard = lazy(() => import("@/pages/Leaderboard"));
+const Spin = lazy(() => import("@/pages/Spin"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 function Router() {
@@ -38,6 +39,7 @@ function Router() {
         <Route path="/adzbux" component={AdzBux} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
+        <Route path="/spin" component={Spin} />
         <Route path="/ads" component={LegacyTaskRedirect} />
         <Route path="/game" component={LegacyTaskRedirect} />
         <Route path="/admin" component={Admin} />
