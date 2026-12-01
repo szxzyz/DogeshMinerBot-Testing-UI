@@ -296,12 +296,12 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
                   paddingTop: "env(safe-area-inset-top, 6px)",
                 }}>
                   <div style={{ padding: "10px 16px 12px" }}>
-                    <div className="w-full h-12 rounded-2xl flex items-center p-1" style={{ background: "rgba(255,255,255,0.12)" }}>
+                    <div className="angular-cut-control w-full h-12 flex items-center p-1" style={{ background: "#1b1722", border: "1px solid rgba(192,132,252,0.18)" }}>
                       <button
                         onClick={() => setAdvTab("add")}
-                        className="flex-1 h-full rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
+                        className="angular-cut-control flex-1 h-full flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         style={{
-                          background: advTab === "add" ? "rgba(255,255,255,0.14)" : "transparent",
+                          background: advTab === "add" ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent",
                           border: "none", cursor: "pointer",
                         }}
                       >
@@ -310,9 +310,9 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
                       </button>
                       <button
                         onClick={() => setAdvTab("mine")}
-                        className="flex-1 h-full rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
+                        className="angular-cut-control flex-1 h-full flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         style={{
-                          background: advTab === "mine" ? "rgba(255,255,255,0.14)" : "transparent",
+                          background: advTab === "mine" ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent",
                           border: "none", cursor: "pointer",
                         }}
                       >
@@ -348,7 +348,7 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
               <div style={{
                 flex: 1, overflowY: "auto", overflowX: "hidden",
                 WebkitOverflowScrolling: "touch",
-                padding: "14px 16px 8px",
+                padding: "10px 16px 8px",
               }}>
 
                 {/* ── Giveaway coming soon ── */}
@@ -384,22 +384,22 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
 
                 {/* ── Advertise form ── */}
                 {flow === "advertise" && advTab === "add" && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-                    <div className="angular-page-card" style={{ padding: 14, borderRadius: 18, background: "#15161c", border: "1px solid rgba(255,255,255,0.08)" }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
+                    <div className="angular-page-card angular-page-card--compact" style={{ padding: "10px 12px", background: "#15131a", border: "1px solid rgba(255,255,255,0.08)" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                         <div>
-                          <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 12, fontWeight: 700 }}>Available for advertising</p>
-                          <p style={{ color: "#fff", fontSize: 22, fontWeight: 900, marginTop: 3 }}>{tonBalance.toFixed(4)} TON</p>
-                          <p style={{ color: "rgba(255,255,255,0.38)", fontSize: 10.5, marginTop: 2 }}>Advertising balance only · Not withdrawable</p>
-                          {depositBonusPercent > 0 && <p style={{ color: "#f4ce48", fontSize: 11, fontWeight: 800, marginTop: 4 }}>Deposit bonus: +{depositBonusPercent}%</p>}
+                          <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 11, fontWeight: 750 }}>Available for advertising</p>
+                          <p style={{ color: "#fff", fontSize: 19, lineHeight: 1.1, fontWeight: 900, marginTop: 2 }}>{tonBalance.toFixed(4)} TON</p>
+                          <p style={{ color: "rgba(255,255,255,0.38)", fontSize: 9.5, marginTop: 2 }}>Advertising balance only · Not withdrawable{depositBonusPercent > 0 ? ` · +${depositBonusPercent}% deposit bonus` : ""}</p>
                         </div>
-                        <button className="angular-cut-control" type="button" onClick={() => setDepositOpen(true)} style={{ padding: "10px 14px", border: 0, borderRadius: 12, background: "#fff", color: "#15161c", fontWeight: 850 }}>Top up{depositBonusPercent > 0 ? ` +${depositBonusPercent}%` : ""}</button>
+                        <button className="angular-cut-control" type="button" onClick={() => setDepositOpen(true)} style={{ minHeight: 36, padding: "0 12px", border: 0, background: "linear-gradient(90deg, #3d1580, #6b21a8)", color: "#fff", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap" }}>Top up{depositBonusPercent > 0 ? ` +${depositBonusPercent}%` : ""}</button>
                       </div>
                     </div>
 
                     {/* TASK NAME */}
                     <Field label={t("task_name_label")} icon={<Type size={13} />}>
                       <input
+                        className="angular-cut-control"
                         type="text"
                         placeholder={category === "channel" ? "e.g. Join My Channel" : category === "website" ? "e.g. Explore our website" : "e.g. Start My Earning Bot"}
                         value={taskName}
@@ -430,6 +430,7 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
                       <Field label={t("channel_link_label")}>
                         <div style={{ display: "flex", gap: 8 }}>
                           <input
+                            className="angular-cut-control"
                             type="text"
                             placeholder="https://t.me/YourChannel"
                             value={channelLink}
@@ -440,7 +441,7 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
                             <button
                               onClick={verifyChannel}
                               disabled={chState === "checking" || chVerified || !channelLink.trim()}
-                              className="transition-colors"
+                              className="angular-cut-control transition-colors"
                               style={verifyBtnStyle(chState, !!channelLink.trim())}
                             >
                               {chState === "checking"
@@ -464,11 +465,11 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
                               style={{ overflow: "hidden" }}
                             >
                               <div style={warningBox}>
-                                <AlertTriangle size={13} style={{ color: "#eab308", flexShrink: 0, marginTop: 1 }} />
-                                <p style={{ color: "rgba(253,230,138,0.8)", fontSize: 12, lineHeight: 1.6 }}>
+                                <AlertTriangle size={13} style={{ color: "#c084fc", flexShrink: 0, marginTop: 1 }} />
+                                <p style={{ color: "rgba(233,213,255,0.9)", fontSize: 12, lineHeight: 1.6 }}>
                                   {chState === "err" && chError
                                     ? chError
-                                    : <>Add <strong style={{ color: "#fbbf24" }}>{getBotName(botInfo?.username)}</strong> as <strong>Admin</strong> in your channel, then tap <strong>Verify</strong>.</>
+                                    : <>Add <strong style={{ color: "#d8b4fe" }}>{getBotName(botInfo?.username)}</strong> as <strong style={{ color: "#d8b4fe" }}>Admin</strong> in your channel, then tap <strong style={{ color: "#d8b4fe" }}>Verify</strong>.</>
                                   }
                                 </p>
                               </div>
@@ -481,22 +482,22 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
 
                     {category === "bot" && (
                       <Field label="Link to the bot / app">
-                        <input type="url" placeholder="https://t.me/YourGameBot" value={botUser} onChange={e => setBotUser(e.target.value)} style={INPUT} />
+                        <input className="angular-cut-control" type="url" placeholder="https://t.me/YourGameBot" value={botUser} onChange={e => setBotUser(e.target.value)} style={INPUT} />
                         <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11.5, marginTop: 6, lineHeight: 1.6 }}>Use a Telegram bot or Telegram Mini App link only. External website URLs are not allowed for game tasks.</p>
                       </Field>
                     )}
                     {category === "website" && (
                       <Field label="Website URL">
-                        <input type="url" placeholder="https://example.com" value={botUser} onChange={e => setBotUser(e.target.value)} style={INPUT} />
+                        <input className="angular-cut-control" type="url" placeholder="https://example.com" value={botUser} onChange={e => setBotUser(e.target.value)} style={INPUT} />
                         <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11.5, marginTop: 6, lineHeight: 1.6 }}>Website tasks appear in the separate Visit website feed.</p>
                       </Field>
                     )}
 
                     {/* MANUAL EXECUTIONS */}
                     <Field label="Number of executions">
-                      <input type="number" inputMode="numeric" min="100" step="1" value={executionCount} onChange={e => setExecutionCount(e.target.value)} placeholder="Minimum 100" style={INPUT} />
+                      <input className="angular-cut-control" type="number" inputMode="numeric" min="100" step="1" value={executionCount} onChange={e => setExecutionCount(e.target.value)} placeholder="Minimum 100" style={INPUT} />
                       <p style={{ color: "rgba(255,255,255,0.42)", fontSize: 11.5, marginTop: 7 }}>Minimum 100 executions · 0.1 TON per 100 executions</p>
-                      <div style={{ marginTop: 10, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 13px", borderRadius: 14, background: "rgba(255,255,255,0.05)" }}>
+                      <div style={{ marginTop: 10, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 13px", borderRadius: 14, background: "#1a1720" }}>
                         <span style={{ color: "rgba(255,255,255,0.62)", fontSize: 13, fontWeight: 700 }}>Estimated cost</span>
                         <strong style={{ color: "#fff", fontSize: 16 }}>{cost ? `${cost} TON` : "— TON"}</strong>
                       </div>
@@ -511,8 +512,8 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
               {flow === "advertise" && (
                 <div style={{
                   flexShrink: 0,
-                  paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)",
-                  paddingLeft: 16, paddingRight: 16, paddingTop: 10,
+                  paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)",
+                  paddingLeft: 12, paddingRight: 12, paddingTop: 6,
                   display: "flex", alignItems: "center", justifyContent: "center",
                   gap: 12,
                   background: "transparent",
@@ -520,23 +521,25 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
                   {/* Nav pill: TON balance | [Pay] — identical to main app nav */}
                   <nav style={{
                     display: "flex", alignItems: "center",
-                    height: 64, borderRadius: 40,
-                    background: "rgba(28,28,30,0.9)",
+                    height: 56,
+                    background: "#1b1722",
                     backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
                     boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
+                    border: "1px solid rgba(192,132,252,0.2)",
+                    clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
                     overflow: "hidden",
                   }}>
                     {/* TON balance + top-up */}
                     <button
                       onClick={() => setDepositOpen(true)}
                       style={{
-                        display: "flex", alignItems: "center", gap: 6, padding: "0 9px 0 12px",
+                        display: "flex", alignItems: "center", gap: 6, padding: "0 10px",
                         background: "transparent", border: "none", cursor: "pointer"
                       }}
-                      className="active:opacity-70 transition-opacity"
+                      className="angular-cut-control active:opacity-70 transition-opacity"
                     >
                       <img src="/images/ton.png" alt="TON" style={{ width: 20, height: 20, objectFit: "cover", borderRadius: "50%", flexShrink: 0 }} />
-                      <span style={{ color: "#fff", fontSize: 13, fontWeight: 800, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>Top up{depositBonusPercent > 0 ? ` +${depositBonusPercent}%` : ""}</span>
+                      <span style={{ color: "#fff", fontSize: 12, fontWeight: 850, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>{tonBalance.toFixed(4)} TON</span>
                       <Plus size={14} color={BLUE} strokeWidth={3} />
                     </button>
 
@@ -556,6 +559,7 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
                             fontSize: 12, fontWeight: 750, letterSpacing: "0.01em",
                             whiteSpace: "nowrap", cursor: canSubmit ? "pointer" : "not-allowed",
                             display: "flex", alignItems: "center", gap: 7,
+                            clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
                             transition: "background 150ms, color 150ms",
                           }}
                         >
@@ -575,10 +579,11 @@ export default function CreatePanel({ open, onClose, onFlowChange, pageMode = fa
                     transition={{ type: "spring", stiffness: 380, damping: 22 }}
                     aria-label="Back"
                     style={{
-                      width: 56, height: 56, borderRadius: "50%", flexShrink: 0,
-                      background: "rgba(28,28,30,0.9)",
+                      width: 48, height: 48, flexShrink: 0,
+                      background: "#1b1722",
                       backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-                      border: "none",
+                      border: "1px solid rgba(192,132,252,0.2)",
+                      clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
                       boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
                       display: "flex", alignItems: "center", justifyContent: "center",
                       cursor: "pointer",
@@ -785,15 +790,15 @@ function PillToggle({ options, value, onChange }: {
   onChange: (v: string) => void;
 }) {
   return (
-    <div style={{ display: "flex", background: "#1a1a1a", borderRadius: 12, padding: 3, gap: 3 }}>
+    <div className="angular-cut-control" style={{ display: "flex", background: "#1b1722", border: "1px solid rgba(192,132,252,0.18)", padding: 3, gap: 3 }}>
       {options.map(opt => {
         const sel = value === opt.id;
         return (
           <button key={opt.id} onClick={() => onChange(opt.id)}
             style={{
-              flex: 1, padding: "9px 6px", borderRadius: 10, border: "none",
-              background: sel ? "rgba(255,255,255,0.11)" : "transparent",
-              color: sel ? "#fff" : "rgba(255,255,255,0.32)",
+              flex: 1, padding: "9px 6px", borderRadius: 0, border: "none",
+              background: sel ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent",
+              color: sel ? "#fff" : "rgba(255,255,255,0.52)",
               fontSize: 12.5, fontWeight: sel ? 600 : 400,
               cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
               transition: "background 100ms, color 100ms",
@@ -810,9 +815,9 @@ function PillToggle({ options, value, onChange }: {
 
 const INPUT: React.CSSProperties = {
   width: "100%", boxSizing: "border-box",
-  background: "#1a1a1a", border: "1px solid #2a2a2a",
-  borderRadius: 12, padding: "13px 14px",
-  color: "#fff", fontSize: 14, outline: "none", fontFamily: "Roboto Mono",
+  background: "#2B2B2B", border: "1px solid rgba(192,132,252,0.16)",
+  borderRadius: 0, padding: "13px 14px",
+  color: "#fff", fontSize: 14, outline: "none", fontFamily: "Roboto Mono", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
 };
 
 const closeBtnStyle: React.CSSProperties = {
@@ -836,17 +841,18 @@ const miniActionBtnStyle: React.CSSProperties = {
 };
 
 const warningBox: React.CSSProperties = {
-  marginTop: 8, background: "rgba(234,179,8,0.07)",
-  border: "1px solid rgba(234,179,8,0.22)", borderRadius: 10,
+  marginTop: 8, background: "rgba(107,33,168,0.16)",
+  border: "1px solid rgba(192,132,252,0.28)", borderRadius: 0,
+  clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
   padding: "9px 11px", display: "flex", gap: 8, alignItems: "flex-start",
 };
 
 function verifyBtnStyle(state: "idle" | "checking" | "ok" | "err", hasLink: boolean): React.CSSProperties {
   const ok = state === "ok";
   return {
-    flexShrink: 0, height: 46, padding: "0 14px", borderRadius: 12, border: "none",
-    background: ok ? "rgba(34,197,94,0.14)" : hasLink ? BLUE : "rgba(76,211,255,0.14)",
-    color: ok ? "#4ade80" : hasLink ? "#000" : BLUE,
+    flexShrink: 0, height: 46, padding: "0 14px", borderRadius: 0, border: "1px solid rgba(192,132,252,0.24)",
+    background: ok ? "linear-gradient(90deg, #3d1580, #6b21a8)" : hasLink ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "rgba(107,33,168,0.2)",
+    color: ok || hasLink ? "#fff" : "#c084fc", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
     fontSize: 12, fontWeight: 700, whiteSpace: "nowrap",
     display: "flex", alignItems: "center", gap: 5,
     cursor: state === "checking" || ok ? "default" : "pointer",
