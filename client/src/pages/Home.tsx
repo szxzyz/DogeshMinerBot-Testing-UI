@@ -8,7 +8,6 @@ import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import GiveawaysSection from '@/components/GiveawaysSection';
-import MiniGamesSection from '@/components/MiniGamesSection';
 import Layout from '@/components/Layout';
 
 export default function Home() {
@@ -46,7 +45,6 @@ export default function Home() {
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         <GiveawaysSection />
-        <MiniGamesSection />
 
         <section aria-label="Promo Code" style={{ marginBottom: 20 }}>
           <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Promo code</h2>
