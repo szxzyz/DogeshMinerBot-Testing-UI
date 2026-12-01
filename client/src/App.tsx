@@ -90,19 +90,44 @@ function AppContent() {
   const [seasonLockActive, setSeasonLockActive] = useState(false);
   const { isAdmin } = useAdmin();
   const popupRunning = useRef(false);
+  const lastPopupStartedAt = useRef(0);
   const { showMonetagAd } = useAdFlow();
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
 
-  // Monetag interstitial popup repeats every 15 seconds. Avoid concurrent
-  // SDK calls if a previous placement takes longer to settle.
+  // Keep at least 15 seconds between Monetag popup starts. Schedule the next
+  // attempt after the previous SDK call settles so a fast-resolving placement
+  // cannot cause the popup to repeat more frequently.
   useEffect(() => {
     if (isDevMode) return;
-    const timer = window.setInterval(() => {
-      if (popupRunning.current) return;
-      popupRunning.current = true;
-      void showMonetagAd(undefined, 'app_popup').finally(() => { popupRunning.current = false; });
-    }, 15_000);
-    return () => window.clearInterval(timer);
+    let cancelled = false;
+    let timer: number | undefined;
+    const scheduleNext = (minimumDelay = 0) => {
+      if (cancelled) return;
+      const elapsed = Date.now() - lastPopupStartedAt.current;
+      const delay = Math.max(minimumDelay, 15_000 - elapsed, lastPopupStartedAt.current === 0 ? 15_000 : 0);
+      timer = window.setTimeout(async () => {
+        if (cancelled) return;
+        if (popupRunning.current) {
+          scheduleNext(1_000);
+          return;
+        }
+        popupRunning.current = true;
+        lastPopupStartedAt.current = Date.now();
+        try {
+          await showMonetagAd(undefined, 'app_popup');
+        } catch (error) {
+          console.warn('Monetag popup failed:', error);
+        } finally {
+          popupRunning.current = false;
+          scheduleNext();
+        }
+      }, delay);
+    };
+    scheduleNext();
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, [isDevMode, showMonetagAd]);
 
   // Use React Query so app-settings is deduplicated with every other component
