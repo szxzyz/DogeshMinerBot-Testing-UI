@@ -372,7 +372,8 @@ function App() {
     return (
       <div className="fixed inset-0 z-[9999] flex min-h-screen items-center justify-center overflow-hidden bg-black px-6 text-center">
         <div className="relative flex flex-col items-center">
-          <h1 className="text-3xl font-black tracking-tight text-white">Swag bux</h1>
+          <img src="/swagbux-logo.png" alt="Swag bux" className="h-32 w-32 rounded-full object-cover" />
+          <h1 className="mt-7 text-3xl font-black tracking-tight text-white">Swag bux</h1>
         </div>
       </div>
     );
