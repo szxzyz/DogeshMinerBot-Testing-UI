@@ -9649,15 +9649,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // reference are exposed; user names are masked before leaving the server.
   app.get('/api/public/live-payouts', async (req, res) => {
     try {
-      const requestedHours = Number(req.query.hours);
-      const hours = [12, 24, 48].includes(requestedHours) ? requestedHours : 24;
+      const requestedHours = String(req.query.hours || '').toLowerCase();
+      const hours: number | 'all' = requestedHours === 'all' ? 'all' : [12, 48].includes(Number(requestedHours)) ? Number(requestedHours) : 12;
       const sort = req.query.sort === 'largest' ? 'largest' : 'newest';
       const now = new Date();
-      const cutoff = new Date(now.getTime() - hours * 60 * 60 * 1000);
+      const cutoff = hours === 'all' ? null : new Date(now.getTime() - hours * 60 * 60 * 1000);
       const completedStatus = sql`LOWER(TRIM(CAST(${withdrawals.status} AS TEXT))) IN ('approved', 'paid', 'success', 'completed', 'successfull')`;
       const hasPaymentReference = sql`NULLIF(TRIM(${withdrawals.transactionHash}), '') IS NOT NULL`;
       const wherePayout = and(
-        gte(withdrawals.updatedAt, cutoff),
+        ...(cutoff ? [gte(withdrawals.updatedAt, cutoff)] : []),
         completedStatus,
         hasPaymentReference,
       );
@@ -9686,7 +9686,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .orderBy(asc(sql`COALESCE(${withdrawals.createdAt}, 'epoch'::timestamp)`), asc(withdrawals.id)),
       ]);
       const payoutOrdinals = new Map(payoutOrdinalRows.map((row, index) => [row.id, index + 1]));
-      const bucketSeconds = (hours * 60 * 60) / 12;
+      const bucketSeconds = hours === 'all' ? 24 * 60 * 60 : (hours * 60 * 60) / 12;
       const buckets = Array.from({ length: 12 }, (_, index) => ({ index, payoutCount: 0, totalUsd: 0 }));
       const maskName = (value: string) => {
         const clean = value.replace(/^@/, '').trim();
@@ -9722,8 +9722,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const bucketIndex = Math.min(11, Math.max(0, Math.floor(ageSeconds / bucketSeconds)));
         buckets[bucketIndex].payoutCount += 1;
         buckets[bucketIndex].totalUsd += payout.amountUsd;
+        if (Number.isFinite(paidAtMs) && new Date(paidAtMs).toDateString() === now.toDateString()) {
+          aggregate.todayPayoutCount += 1;
+          aggregate.todayTotalUsd += payout.amountUsd;
+        }
         return aggregate;
-      }, { payoutCount: 0, totalUsd: 0, people: new Set<string>(), latestAt: null as Date | null });
+      }, { payoutCount: 0, totalUsd: 0, people: new Set<string>(), latestAt: null as Date | null, todayPayoutCount: 0, todayTotalUsd: 0 });
       const publicPayouts = payouts.map((payout) => ({
         paymentNumber: payout.paymentNumber,
         name: payout.name,
@@ -9743,6 +9747,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           totalUsd: summary.totalUsd,
           peoplePaid: summary.people.size,
           latestAt: summary.latestAt,
+          todayPayoutCount: summary.todayPayoutCount,
+          todayTotalUsd: summary.todayTotalUsd,
         },
         buckets,
         payouts: publicPayouts,

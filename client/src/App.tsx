@@ -370,21 +370,9 @@ function App() {
 
   if (isAuthenticating || !hasSplashElapsed) {
     return (
-      <div className="app-theme-background fixed inset-0 z-[9999] flex min-h-screen items-center justify-center overflow-hidden px-6 text-center">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-purple-800/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-purple-500/20 blur-3xl" />
+      <div className="fixed inset-0 z-[9999] flex min-h-screen items-center justify-center overflow-hidden bg-black px-6 text-center">
         <div className="relative flex flex-col items-center">
-          <div className="rounded-full bg-gradient-to-br from-cyan-300 via-indigo-500 to-fuchsia-500 p-[2px] shadow-[0_0_70px_rgba(99,102,241,0.38)]">
-            <img src="/swagbux-logo.png" alt="Swag Bux" className="h-32 w-32 rounded-full object-cover sm:h-40 sm:w-40" />
-          </div>
-          <h1 className="mt-7 text-3xl font-black tracking-tight text-white">Swag Bux</h1>
-          <p className="mt-3 text-sm font-semibold tracking-[0.16em] text-cyan-200/80">WATCH · COMPLETE · EARN</p>
-          <p className="mt-2 text-xs text-white/45">Your reward space is getting ready</p>
-          <div className="mt-8 flex items-center gap-2" aria-label="Loading">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" />
-            <span className="h-2 w-2 animate-pulse rounded-full bg-indigo-400 [animation-delay:150ms]" />
-            <span className="h-2 w-2 animate-pulse rounded-full bg-fuchsia-400 [animation-delay:300ms]" />
-          </div>
+          <h1 className="text-3xl font-black tracking-tight text-white">Swag bux</h1>
         </div>
       </div>
     );

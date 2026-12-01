@@ -43,7 +43,6 @@ export default function DailyMissionTasks() {
     else next.delete(type);
     return next;
   });
-  const { data: appConfig } = useQuery<any>({ queryKey: ["/api/config/app"], staleTime: 300000, retry: false });
   const { data: missionStatus } = useQuery<any>({ queryKey: ["/api/missions/status"], retry: false, refetchInterval: 30000 });
   const claimMutation = useMutation({
     mutationFn: async ({ type, goalType }: { type: string; goalType?: string }) => {
@@ -78,8 +77,7 @@ export default function DailyMissionTasks() {
       claimMutation.mutate({ type: "check_for_updates" });
       return;
     }
-    const url = appConfig?.updateUrl || appConfig?.devChannelUrl || appConfig?.channelUrl;
-    if (!url) return showNotification("Update link is not configured yet", "info");
+    const url = "https://t.me/SwagBux_channel";
     try {
       const telegram = window.Telegram?.WebApp;
       if (/^https?:\/\/(?:www\.)?t\.me\//i.test(url) && telegram?.openTelegramLink) telegram.openTelegramLink(url);

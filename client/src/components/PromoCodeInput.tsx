@@ -124,12 +124,8 @@ export default function PromoCodeInput() {
     }
   };
 
-  const handleOpenCodesChat = () => {
-    const channelLink = appConfig?.updateUrl || appConfig?.devChannelUrl || appConfig?.channelUrl;
-    if (!channelLink) {
-      showNotification("Promo code chat link is not configured yet.", "info");
-      return;
-    }
+  const handleOpenCodesChannel = () => {
+    const channelLink = "https://t.me/GamzCode";
     const tg = (window as any).Telegram?.WebApp;
     if (/^https?:\/\/(?:www\.)?t\.me\//i.test(channelLink) && tg?.openTelegramLink) tg.openTelegramLink(channelLink);
     else if (tg?.openLink) tg.openLink(channelLink);
@@ -169,8 +165,8 @@ export default function PromoCodeInput() {
       </form>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <button type="button" onClick={handleOpenCodesChat} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: 0, border: 0, background: "transparent", color: "#f3d15b", fontSize: 12, lineHeight: 1.2, fontWeight: 800, cursor: "pointer", textAlign: "left" }}>
-          <MessageSquare size={16} strokeWidth={2} aria-hidden="true" />Get codes in our chat<ChevronRight size={16} strokeWidth={2.5} aria-hidden="true" />
+        <button type="button" onClick={handleOpenCodesChannel} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: 0, border: 0, background: "transparent", color: "#f3d15b", fontSize: 12, lineHeight: 1.2, fontWeight: 800, cursor: "pointer", textAlign: "left" }}>
+          <MessageSquare size={16} strokeWidth={2} aria-hidden="true" />Get codes in our channel<ChevronRight size={16} strokeWidth={2.5} aria-hidden="true" />
         </button>
       </div>
 
