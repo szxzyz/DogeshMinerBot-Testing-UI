@@ -1,9 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Award, ArrowRight, FileText, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import ContestSponsorshipCard, { type ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
+import type { ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
 import { useLocation } from 'wouter';
+
+const ContestSponsorshipCard = lazy(() => import('@/components/ContestSponsorshipCard'));
+
+function hasPendingSponsorship(contestType: 'weekly' | 'referral') {
+  try {
+    return typeof window !== 'undefined' && !!window.sessionStorage.getItem(`cloverbounty-sponsor-${contestType}`);
+  } catch {
+    return false;
+  }
+}
 
 interface ReferralEntry {
   userId: string;
@@ -151,7 +161,7 @@ export default function ReferralContestSection({ highlighted = false }: { highli
               </div>}
       </section>
 
-      <ContestSponsorshipCard contestType="referral" sponsorship={data?.sponsorship} hideNewOffer />
+      {(data?.sponsorship?.sponsor || hasPendingSponsorship('referral')) && <Suspense fallback={null}><ContestSponsorshipCard contestType="referral" sponsorship={data?.sponsorship} hideNewOffer /></Suspense>}
 
       {showPlayerList && <><ReferralPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Referral contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
         {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <ReferralParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}

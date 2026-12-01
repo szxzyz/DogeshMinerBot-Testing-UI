@@ -1,9 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Award, ArrowRight, FileText, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import ContestSponsorshipCard, { type ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
+import type { ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
 import { useLocation } from 'wouter';
+
+const ContestSponsorshipCard = lazy(() => import('@/components/ContestSponsorshipCard'));
+
+function hasPendingSponsorship(contestType: 'weekly' | 'referral') {
+  try {
+    return typeof window !== 'undefined' && !!window.sessionStorage.getItem(`cloverbounty-sponsor-${contestType}`);
+  } catch {
+    return false;
+  }
+}
 
 interface AdEntry {
   userId: string;
@@ -154,7 +164,7 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
               </div>}
       </section>
 
-      <ContestSponsorshipCard contestType="weekly" sponsorship={data?.sponsorship} hideNewOffer />
+      {(data?.sponsorship?.sponsor || hasPendingSponsorship('weekly')) && <Suspense fallback={null}><ContestSponsorshipCard contestType="weekly" sponsorship={data?.sponsorship} hideNewOffer /></Suspense>}
       {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
         {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}
         {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>Watch ads to earn stars and climb!</p>}

@@ -137,6 +137,13 @@ function AppContent() {
 
   const shouldShowSeasonEnd = showSeasonEnd && !isAdmin;
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void import("@/pages/Leaderboard").catch(() => {});
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <SeasonEndContext.Provider value={{ showSeasonEnd: shouldShowSeasonEnd }}>
       <AppNotification />
