@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Disc3, Gift, Loader2, Play, RotateCcw, Users, Zap } from "lucide-react";
+import { Check, Disc3, Loader2, Play, RotateCcw, Users, Zap } from "lucide-react";
 import { useLocation } from "wouter";
 import Layout from "@/components/Layout";
 import { apiRequest } from "@/lib/queryClient";
@@ -9,7 +9,7 @@ import { useAdSession } from "@/hooks/useAdSession";
 import { useAdFlow } from "@/hooks/useAdFlow";
 import { cancelRegisteredAdSession, confirmProviderCompletion, postWithAdVerification } from "@/lib/adRewardClaim";
 
-const COLORS = ["#7c3aed", "#4f46e5", "#9333ea", "#6d28d9", "#2563eb", "#8b5cf6", "#5b21b6"];
+const COLORS = ["#24252d", "#363741", "#1c1d24", "#2f3039", "#202127", "#3a3b45", "#292a32"];
 const MULTIPLIERS = [1, 5, 10, 50, 100];
 const SLICE = 360 / 7;
 const WHEEL_MS = 4300;
@@ -207,36 +207,34 @@ export default function SpinPage() {
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-3 pb-28 text-white">
-        <button type="button" onClick={() => setLocation("/")} aria-label="Back home" className="mb-4 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-white/75" style={{ background: "rgba(255,255,255,.07)" }}>
-          <ArrowLeft size={17} /> Home
-        </button>
-
         <header className="mb-5 flex items-start justify-between gap-3">
           <div>
             <h1 className="m-0 text-[28px] font-black leading-tight tracking-tight">Spin &amp; win</h1>
             <p className="mt-1 text-sm text-white/60">Every spin is a prize</p>
           </div>
-          <div className="rounded-2xl px-4 py-2 text-right" style={{ background: "linear-gradient(140deg,#3d1580,#6b21a8)", boxShadow: "0 8px 20px rgba(0,0,0,.25)" }}>
+          <div className="angular-cut-control px-4 py-2 text-right" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))", border: "1px solid rgba(255,255,255,0.13)", boxShadow: "0 8px 20px rgba(0,0,0,.25)" }}>
             <div className="text-[10px] font-extrabold uppercase tracking-[.14em] text-white/65">Spins</div>
             <div className="text-2xl font-black tabular-nums">{status ? availableSpins : "—"}</div>
           </div>
         </header>
 
-        <section aria-label="Wheel of Fortune" className="mb-5 rounded-[28px] p-4" style={{ background: "linear-gradient(145deg,rgba(45,24,78,.95),rgba(20,13,39,.97))", boxShadow: "0 14px 34px rgba(0,0,0,.3)" }}>
+        <section aria-label="Wheel of Fortune" className="angular-page-card withdraw-history mb-5 p-4" style={{ overflow: "hidden", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 18, background: "var(--history-surface)", boxShadow: "0 8px 22px rgba(0,0,0,0.22)" }}>
           <div className="relative mx-auto mb-4" style={{ width: "min(82vw, 330px)", aspectRatio: "1" }}>
             <div className="absolute left-1/2 top-[-6px] z-20 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: "15px solid transparent", borderRight: "15px solid transparent", borderTop: "28px solid #f5d0fe", filter: "drop-shadow(0 3px 4px rgba(0,0,0,.5))" }} />
-            <div className="absolute inset-0 rounded-full p-[9px]" style={{ background: "linear-gradient(145deg,#f0abfc,#7c3aed 45%,#2e1065)", boxShadow: "0 0 0 2px rgba(255,255,255,.15),0 14px 28px rgba(0,0,0,.45)" }}>
+            <div className="absolute inset-0 rounded-full p-[9px]" style={{ background: "linear-gradient(145deg,#85868f,#4d4e57 45%,#202127)", boxShadow: "0 0 0 2px rgba(255,255,255,.15),0 14px 28px rgba(0,0,0,.45)" }}>
               <div
                 className="relative h-full w-full rounded-full"
                 style={{ background: wheelBackground, transform: `rotate(${rotation}deg)`, transition: isSpinning ? `transform ${WHEEL_MS}ms cubic-bezier(.08,.75,.12,1)` : "none", boxShadow: "inset 0 0 0 2px rgba(255,255,255,.45), inset 0 0 30px rgba(0,0,0,.32)" }}
               >
                 {status?.prizes?.map((prize, index) => {
                   const angle = index * SLICE + SLICE / 2;
-                  return <div key={`${prize.label}-${index}`} className="absolute left-1/2 top-1/2 flex w-[75px] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center" style={{ transform: `translate(-50%,-50%) rotate(${angle}deg) translateY(-91px) rotate(${-angle}deg)` }}>
-                    <span className="rounded-md px-1 py-[3px] text-[9px] font-black leading-tight text-white" style={{ background: "rgba(13,9,28,.58)", textShadow: "0 1px 3px #000" }}>{prize.label}</span>
+                  const readableAngle = angle > 90 && angle < 270 ? angle + 180 : angle;
+                  const wheelLabel = displayMoney(prize.type, prize.amount * multiplier);
+                  return <div key={`${prize.label}-${index}`} className="absolute left-1/2 top-1/2 flex w-[92px] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center" style={{ transform: `translate(-50%,-50%) rotate(${angle}deg) translateY(-105px) rotate(${readableAngle - angle}deg)` }}>
+                    <span className="whitespace-nowrap text-[13px] font-black leading-none text-white" style={{ textShadow: "0 2px 4px rgba(0,0,0,.95), 0 0 7px rgba(0,0,0,.9)" }}>{wheelLabel}</span>
                   </div>;
                 })}
-                <div className="absolute left-1/2 top-1/2 z-10 grid h-[58px] w-[58px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-white/70" style={{ background: "radial-gradient(circle at 35% 25%,#a78bfa,#4c1d95 70%)", boxShadow: "0 5px 12px rgba(0,0,0,.45)" }}>
+                <div className="absolute left-1/2 top-1/2 z-10 grid h-[58px] w-[58px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-white/70" style={{ background: "radial-gradient(circle at 35% 25%,#696a73,#24252d 70%)", boxShadow: "0 5px 12px rgba(0,0,0,.55)" }}>
                   <Disc3 size={28} strokeWidth={2.3} />
                 </div>
               </div>
@@ -244,38 +242,25 @@ export default function SpinPage() {
             </div>
           </div>
 
-          {lastPrize && <div role="status" className="mb-3 rounded-xl px-3 py-2 text-center text-sm font-black text-fuchsia-100" style={{ background: "rgba(126,34,206,.28)" }}>You won {lastPrize}</div>}
-          <div className="mb-3 flex flex-wrap justify-center gap-2" aria-label="Bet multiplier">
+          {lastPrize && <div role="status" className="angular-cut-control mb-3 px-3 py-2 text-center text-sm font-black text-fuchsia-100" style={{ background: "rgba(126,34,206,.28)" }}>You won {lastPrize}</div>}
+          <div className="withdraw-history-tabs mb-3 grid grid-cols-5 gap-[3px] p-[3px]" role="tablist" aria-label="Bet multiplier" style={{ background: "rgba(13,13,26,0.72)", border: "1px solid rgba(216,180,254,0.28)" }}>
             {MULTIPLIERS.map((value) => (
-              <button key={value} type="button" aria-pressed={multiplier === value} disabled={isSpinning || autoRunning} onClick={() => setMultiplier(value)} className="rounded-xl px-3 py-2 text-sm font-black transition-transform active:scale-95 disabled:opacity-50" style={{ background: multiplier === value ? "linear-gradient(135deg,#9333ea,#6d28d9)" : "rgba(255,255,255,.08)", color: "#fff", boxShadow: multiplier === value ? "0 5px 15px rgba(124,58,237,.4)" : "none" }}>{value}x</button>
+              <button key={value} type="button" role="tab" aria-selected={multiplier === value} disabled={isSpinning || autoRunning} onClick={() => setMultiplier(value)} className="angular-cut-control px-1 text-[11px] font-extrabold transition-transform active:scale-95 disabled:opacity-50" style={{ minWidth: 0, minHeight: 34, border: multiplier === value ? "1px solid rgba(216,180,254,0.38)" : 0, background: multiplier === value ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent", color: multiplier === value ? "#fff" : "rgba(216,180,254,0.8)" }}>{value}x</button>
             ))}
           </div>
           <p className="mb-3 text-center text-xs text-white/55">This spin uses {multiplier} {multiplier === 1 ? "spin" : "spins"}; the prize is multiplied by {multiplier}x.</p>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => void performSpin()} disabled={!canSpin || isSpinning || autoRunning || !status} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl px-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-45" style={{ background: "linear-gradient(135deg,#a855f7,#6d28d9)", boxShadow: "0 8px 20px rgba(109,40,217,.3)" }}>
+            <button type="button" onClick={() => void performSpin()} disabled={!canSpin || isSpinning || autoRunning || !status} className="angular-cut-control flex min-h-12 items-center justify-center gap-2 px-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-45" style={{ background: "linear-gradient(90deg, #3d1580, #6b21a8)", boxShadow: "0 8px 20px rgba(109,40,217,.3)" }}>
               {isSpinning ? <Loader2 size={17} className="animate-spin" /> : <Play size={17} fill="currentColor" />} Spin ({multiplier}x)
             </button>
-            <button type="button" onClick={() => void toggleAuto()} disabled={(!autoRunning && (!canSpin || isSpinning || !status))} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl px-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-45" style={{ background: autoRunning ? "linear-gradient(135deg,#c2410c,#9a3412)" : "rgba(255,255,255,.1)" }}>
+            <button type="button" onClick={() => void toggleAuto()} disabled={(!autoRunning && (!canSpin || isSpinning || !status))} className="angular-cut-control flex min-h-12 items-center justify-center gap-2 px-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-45" style={{ background: autoRunning ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "rgba(255,255,255,.1)", border: "1px solid rgba(255,255,255,0.1)" }}>
               {autoRunning ? <RotateCcw size={16} /> : <Zap size={16} />} {autoRunning ? "Stop auto" : "Auto"}
             </button>
           </div>
           {!canSpin && <p className="mb-0 mt-3 text-center text-xs font-semibold text-white/45">Need {multiplier} spins for {multiplier}x. Earn more below.</p>}
         </section>
 
-        <section aria-labelledby="prizes-title" className="mb-5 rounded-[24px] p-4" style={{ background: "rgba(255,255,255,.055)" }}>
-          <h2 id="prizes-title" className="mb-3 flex items-center gap-2 text-base font-black"><Gift size={18} className="text-fuchsia-300" /> Rewards and odds</h2>
-          <div className="space-y-2">
-            {(status?.prizes || []).map((prize, index) => (
-              <div key={`${prize.label}-${index}`} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2" style={{ background: "rgba(255,255,255,.045)" }}>
-                <span className="flex min-w-0 items-center gap-2 text-sm font-bold"><span className="h-2.5 w-2.5 flex-none rounded-sm" style={{ background: COLORS[index] }} />{prize.label}</span>
-                <span className="flex-none text-xs font-bold tabular-nums text-white/55">{prize.oddsPercent.toFixed(4)}%</span>
-              </div>
-            ))}
-          </div>
-          <p className="mb-0 mt-3 text-[11px] leading-relaxed text-white/45">Odds are proportionally normalized from the original prize weights. Reward selection is performed securely on the server.</p>
-        </section>
-
-        <section aria-labelledby="get-spins-title" className="rounded-[24px] p-4" style={{ background: "linear-gradient(145deg,rgba(45,24,78,.88),rgba(20,13,39,.95))" }}>
+        <section aria-labelledby="get-spins-title" className="angular-page-card withdraw-history p-4" style={{ overflow: "hidden", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 18, background: "var(--history-surface)", boxShadow: "0 8px 22px rgba(0,0,0,0.22)" }}>
           <h2 id="get-spins-title" className="mb-3 text-lg font-black">Get more spin</h2>
           <div className="mb-3 rounded-2xl p-3" style={{ background: "rgba(255,255,255,.055)" }}>
             <div className="mb-1 flex items-center justify-between gap-3">
@@ -283,16 +268,16 @@ export default function SpinPage() {
               <span className="text-xs font-bold text-white/55">+1 spin · {status?.spinAdsWatched ?? 0}/{status?.maxAdsPerPeriod ?? 50}</span>
             </div>
             <p className="mb-3 text-xs text-white/50">One spin for each verified ad; the limit resets with the app header timer.</p>
-            {providers.length > 1 && <div className="mb-3 flex flex-wrap gap-2">{providers.map((item) => <button key={item} type="button" aria-pressed={provider === item} onClick={() => setProvider(item)} className="rounded-lg px-2.5 py-1.5 text-[11px] font-bold capitalize" style={{ background: provider === item ? "rgba(168,85,247,.42)" : "rgba(255,255,255,.07)" }}>{item === "uslads" ? "USL Ads" : item}</button>)}</div>}
-            <button type="button" onClick={() => void watchSpinAd()} disabled={adBusy || !providers.length || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50)} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-black disabled:opacity-45" style={{ background: "linear-gradient(135deg,#9333ea,#6d28d9)" }}>
+            {providers.length > 1 && <div className="mb-3 flex flex-wrap gap-1.5">{providers.map((item) => <button key={item} type="button" aria-pressed={provider === item} onClick={() => setProvider(item)} className="angular-cut-control px-2.5 py-1.5 text-[11px] font-bold capitalize" style={{ border: provider === item ? "1px solid rgba(216,180,254,0.38)" : 0, color: provider === item ? "#fff" : "rgba(216,180,254,0.8)", background: provider === item ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "rgba(255,255,255,.045)" }}>{item === "uslads" ? "USL Ads" : item}</button>)}</div>}
+            <button type="button" onClick={() => void watchSpinAd()} disabled={adBusy || !providers.length || (status?.spinAdsWatched ?? 0) >= (status?.maxAdsPerPeriod ?? 50)} className="angular-cut-control flex min-h-11 w-full items-center justify-center gap-2 text-sm font-black disabled:opacity-45" style={{ background: "linear-gradient(90deg, #3d1580, #6b21a8)" }}>
               {adBusy ? <><Loader2 size={16} className="animate-spin" /> {adStep === "verifying" ? "Verifying ad…" : "Opening ad…"}</> : <><Play size={16} fill="currentColor" /> Watch</>}
             </button>
             {!providers.length && <p className="mb-0 mt-2 text-[11px] text-amber-200/70">No Spin ad network is configured right now.</p>}
           </div>
-          <button type="button" onClick={() => setLocation("/?section=game-tasks")} className="mb-2 flex w-full items-center justify-between rounded-2xl p-3 text-left" style={{ background: "rgba(255,255,255,.055)" }}>
+          <button type="button" onClick={() => setLocation("/?section=game-tasks")} className="angular-cut-control mb-2 flex w-full items-center justify-between p-3 text-left" style={{ background: "rgba(255,255,255,.055)" }}>
             <span><span className="flex items-center gap-2 text-sm font-extrabold"><Check size={17} className="text-purple-300" /> Complete task</span><span className="mt-1 block text-xs text-white/50">+1 spin for each completed Social or Game task</span></span><span className="text-white/45">›</span>
           </button>
-          <button type="button" onClick={() => setLocation("/affiliates")} className="flex w-full items-center justify-between rounded-2xl p-3 text-left" style={{ background: "rgba(255,255,255,.055)" }}>
+          <button type="button" onClick={() => setLocation("/affiliates")} className="angular-cut-control flex w-full items-center justify-between p-3 text-left" style={{ background: "rgba(255,255,255,.055)" }}>
             <span><span className="flex items-center gap-2 text-sm font-extrabold"><Users size={17} className="text-purple-300" /> Invite your friends</span><span className="mt-1 block text-xs text-white/50">+1 spin when a friend meets the Admin ad-watch rule</span></span><span className="text-white/45">›</span>
           </button>
         </section>
