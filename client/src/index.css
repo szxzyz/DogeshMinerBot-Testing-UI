@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --history-surface: #111216;
+  --history-surface: #1C1C1E;
   --app-section-surface: var(--history-surface);
-  --background: #100719;
+  --background: #000000;
   --foreground: #FFFFFF;
   --card: var(--app-section-surface);
   --giveaway-card-surface: var(--app-section-surface);
@@ -52,18 +52,13 @@
   html {
     overflow: hidden;
     height: 100dvh; /* Dynamic viewport height */
-    background: #100719;
+    background: #000000;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply font-sans antialiased text-foreground;
-    background:
-      linear-gradient(135deg, rgba(59, 8, 120, 0.20) 0%, transparent 34%),
-      linear-gradient(315deg, rgba(109, 24, 181, 0.16) 0%, transparent 38%),
-      radial-gradient(ellipse at top left, rgba(139, 43, 226, 0.17), transparent 42%),
-      radial-gradient(ellipse at bottom right, rgba(59, 8, 120, 0.20), transparent 46%),
-      #100719;
+    background: #000000;
     font-family: "Roboto Mono";
     font-weight: 400;
     overflow: hidden;
@@ -162,30 +157,25 @@
 }
 
 .app-theme-background {
-  background:
-    linear-gradient(135deg, rgba(59, 8, 120, 0.22) 0%, transparent 34%),
-    linear-gradient(315deg, rgba(109, 24, 181, 0.18) 0%, transparent 38%),
-    radial-gradient(ellipse at top left, rgba(139, 43, 226, 0.18), transparent 42%),
-    radial-gradient(ellipse at bottom right, rgba(59, 8, 120, 0.22), transparent 46%),
-    #100719;
+  background: #000000;
 }
 
 /* Minimal Dark Theme Card Styling */
 .minimal-card {
-  background: #1E1E26;
+  background: #1C1C1E;
   border-radius: 20px;
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.5);
   border: none !important;
 }
 
 .minimal-card-inner {
-  background: #1E1E26;
+  background: #1C1C1E;
   border-radius: 16px;
 }
 
 /* Task Box Styling (like reference image) */
 .task-box {
-  background: #1E1E26;
+  background: #1C1C1E;
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 12px;
@@ -374,6 +364,11 @@
     0 100%,
     0 var(--section-cut)
   );
+}
+
+.create-task-input::placeholder {
+  font-size: 12px !important;
+  opacity: 0.72;
 }
 
 .angular-page-card--compact {

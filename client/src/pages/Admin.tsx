@@ -763,7 +763,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
       const res = await apiRequest('POST', `/api/admin/users/${user.id}/adjust-balance`, balanceForm);
       const data = await res.json();
       if (data.success) {
-        showNotification(`Balance updated: ${data.previous} → ${data.newBalance}`, 'success');
+        showNotification(`${balanceForm.currency.toUpperCase()} balance updated: ${data.previous} → ${data.newBalance}`, 'success');
         setBalanceForm({ ...balanceForm, amount: '', reason: '' });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/balance-log", user.id] });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
@@ -1237,8 +1237,9 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
         <div className="space-y-3">
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2 font-semibold">Current Balances</p>
-            <div className="grid grid-cols-1 gap-2 text-center">
+            <div className="grid grid-cols-2 gap-2 text-center">
               <div><p className="text-xs text-muted-foreground">USD</p><p className="font-bold text-green-400">${parseFloat(user.usdBalance || '0').toFixed(4)}</p></div>
+              <div><p className="text-xs text-muted-foreground">TON</p><p className="font-bold text-sky-300">{parseFloat(user.tonBalance || '0').toFixed(4)} TON</p></div>
             </div>
           </div>
 
@@ -1253,8 +1254,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                 </Button>
               ))}
             </div>
-            <div className="grid grid-cols-3 gap-1">
-              {(['usd'] as const).map(c => (
+            <div className="grid grid-cols-2 gap-1">
+              {(['usd', 'ton'] as const).map(c => (
                 <Button key={c} size="sm" variant={balanceForm.currency === c ? 'default' : 'outline'}
                   onClick={() => setBalanceForm(f => ({ ...f, currency: c }))}
                   className="h-7 text-xs">
@@ -1262,7 +1263,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                 </Button>
               ))}
             </div>
-            <Input type="number" placeholder="Amount" value={balanceForm.amount} min="0"
+            <Input type="number" placeholder={`Amount (${balanceForm.currency.toUpperCase()})`} value={balanceForm.amount} min="0"
               step={balanceForm.currency === 'ton' ? '0.0001' : balanceForm.currency === 'usd' ? '0.01' : '1'}
               onChange={e => setBalanceForm(f => ({ ...f, amount: e.target.value }))} className="h-8 text-sm" />
             <Input placeholder="Reason (optional)" value={balanceForm.reason}
