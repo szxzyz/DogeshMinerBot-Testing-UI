@@ -10014,6 +10014,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             .limit(1);
           const configuredRequiredAds = Number.parseInt(referralAdsSetting?.settingValue || '15', 10);
           const requiredAds = Number.isFinite(configuredRequiredAds) && configuredRequiredAds >= 0 ? configuredRequiredAds : 15;
+          const [adsgramEnabledSetting] = await tx
+            .select({ settingValue: adminSettings.settingValue })
+            .from(adminSettings)
+            .where(eq(adminSettings.settingKey, 'adsgram_enabled'))
+            .limit(1);
+          const qualifyingNetwork = (adsgramEnabledSetting?.settingValue || 'true') === 'true' ? 'AdsGram' : 'Monetag';
           const [activeReferralRow] = await tx
             .select({ count: sql<number>`count(DISTINCT ${referrals.refereeId})` })
             .from(referrals)
@@ -10025,7 +10031,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             ));
           activeReferralCount = Number(activeReferralRow?.count ?? 0);
           if (activeReferralCount < 1) {
-            throw new Error(`You need at least 1 active referral to withdraw. New referrals become active after ${requiredAds} AdsGram ads.`);
+            throw new Error(`You need at least 1 active referral to withdraw. New referrals become active after ${requiredAds} ${qualifyingNetwork} ads.`);
           }
         }
 

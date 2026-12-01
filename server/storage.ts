@@ -945,12 +945,15 @@ export class DatabaseStorage implements IStorage {
             ))
         : [];
 
-      // Only rewarded AdsGram watches qualify a referral for activation.
+      // The configured primary ad provider is the referral activation requirement.
+      // AdsGram stays the requirement while enabled; when disabled, Monetag watches qualify.
+      const adsgramEnabled = (await this.getAppSetting('adsgram_enabled', 'true')) === 'true';
+      const qualifyingAdDescription = adsgramEnabled ? ADSGRAM_AD_EARNING_DESCRIPTION : 'Monetag ad';
       const configuredAdsRequired = Number.parseInt(await this.getAppSetting('referral_ads_required', '15'), 10);
       const referralAdsRequired = Number.isFinite(configuredAdsRequired) && configuredAdsRequired >= 0
         ? configuredAdsRequired
         : 15;
-      const [[allAdCount], [adsgramAdCount]] = await Promise.all([
+      const [[allAdCount], [qualifyingAdCount]] = await Promise.all([
         db.select({ count: sql<number>`count(*)` })
           .from(earnings)
           .where(and(eq(earnings.userId, userId), eq(earnings.source, 'ad_watch'))),
@@ -959,11 +962,11 @@ export class DatabaseStorage implements IStorage {
           .where(and(
             eq(earnings.userId, userId),
             eq(earnings.source, 'ad_watch'),
-            eq(earnings.description, ADSGRAM_AD_EARNING_DESCRIPTION),
+            eq(earnings.description, qualifyingAdDescription),
           )),
       ]);
       const adsWatched = Number(allAdCount?.count || 0);
-      const adsgramAdsWatched = Number(adsgramAdCount?.count || 0);
+      const qualifyingAdsWatched = Number(qualifyingAdCount?.count || 0);
 
       // Mark first ad watched if not already done
       if (!user.firstAdWatched && adsWatched >= 1) {
@@ -976,7 +979,7 @@ export class DatabaseStorage implements IStorage {
       // No pending referrals — nothing else to credit
       if (pendingReferrals.length === 0) return activatedReferrerIds;
 
-      if (adsgramAdsWatched < referralAdsRequired) return activatedReferrerIds;
+      if (qualifyingAdsWatched < referralAdsRequired) return activatedReferrerIds;
 
       // Read the explicit USD setting; legacy Gold values are converted only as a fallback.
       const explicitReward = await this.getAppSetting('referral_reward_active_usd', '');
@@ -3852,29 +3855,28 @@ export class DatabaseStorage implements IStorage {
             .limit(1);
           if (anyExisting.length > 0) continue;
 
-          // Check whether the referee already watched enough AdsGram ads — insert as completed
-          // to avoid re-triggering a reward for users who were already paid
-          const [adCountRow] = await db
-            .select({ count: sql<number>`count(*)` })
-            .from(earnings)
-            .where(and(
-              eq(earnings.userId, u.userId),
-              eq(earnings.source, 'ad_watch'),
-              eq(earnings.description, ADSGRAM_AD_EARNING_DESCRIPTION),
-            ));
-          const adsGramAlreadyWatched = Number(adCountRow?.count || 0);
-          const repairAdsRequired = Math.max(0, parseInt(await this.getAppSetting('referral_ads_required', '15')) || 0);
-
-          const insertStatus = adsGramAlreadyWatched >= repairAdsRequired ? 'completed' : 'pending';
-          await db.insert(referrals).values({
-            referrerId: referrer.id,
-            refereeId: u.userId,
-            rewardAmount: '0.01',
-            status: insertStatus,
+          // Create as pending and run the normal activation path so rewards are
+          // granted consistently if this friend already meets the current threshold.
+          const joinExplicit = await this.getAppSetting('referral_reward_join_usd', '');
+          const joinLegacy = Number(await this.getAppSetting('referral_reward_join_gold', ''));
+          const joinRewardUSD = Math.max(0, joinExplicit !== '' ? Number(joinExplicit) || 0 : (Number.isFinite(joinLegacy) && joinLegacy > 0 ? joinLegacy / 100000 : 0.005));
+          await db.transaction(async (tx) => {
+            await tx.insert(referrals).values({
+              referrerId: referrer.id,
+              refereeId: u.userId,
+              rewardAmount: '0',
+              usdRewardAmount: '0',
+              status: 'pending',
+            });
+            if (joinRewardUSD > 0) {
+              await tx.update(users).set({
+                pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${joinRewardUSD}`,
+                updatedAt: new Date(),
+              }).where(eq(users.id, referrer.id));
+            }
           });
-          if (insertStatus === 'completed') {
-            console.log(`  ℹ️ Inserted referral as 'completed' (referee already watched ${adsGramAlreadyWatched} AdsGram ads — no duplicate reward)`);
-          }
+          if (joinRewardUSD > 0) await this.creditPendingReferralBonus(referrer.id);
+          await this.checkAndActivateReferralBonus(u.userId);
           stats.referralsCreated++;
           stats.usersLinked++;
           console.log(`  ✅ Created missing referral: ${referrer.id} → ${u.userId}`);
@@ -3884,7 +3886,9 @@ export class DatabaseStorage implements IStorage {
         }
       }
 
-      // ── PASS 2: Activate pending referrals whose referee watched enough AdsGram ads ─
+      // ── PASS 2: Activate referrals using the currently required ad provider ─
+      const repairAdsgramEnabled = (await this.getAppSetting('adsgram_enabled', 'true')) === 'true';
+      const repairAdDescription = repairAdsgramEnabled ? ADSGRAM_AD_EARNING_DESCRIPTION : 'Monetag ad';
       const referralAdsRequired = Math.max(0, parseInt(await this.getAppSetting('referral_ads_required', '15')) || 0);
 
       const pendingRows = await db
@@ -3906,15 +3910,15 @@ export class DatabaseStorage implements IStorage {
             .where(and(
               eq(earnings.userId, ref.refereeId),
               eq(earnings.source, 'ad_watch'),
-              eq(earnings.description, ADSGRAM_AD_EARNING_DESCRIPTION),
+              eq(earnings.description, repairAdDescription),
             ));
-          const adsGramAdsWatched = Number(adCount?.count || 0);
-          if (adsGramAdsWatched < referralAdsRequired) continue;
+          const qualifyingAdsWatched = Number(adCount?.count || 0);
+          if (qualifyingAdsWatched < referralAdsRequired) continue;
 
           // Use the existing per-user activation path so reward logic stays in one place
           await this.checkAndActivateReferralBonus(ref.refereeId);
           stats.referralsActivated++;
-          console.log(`  ✅ Activated referral ${ref.id} (referee ${ref.refereeId} has ${adsGramAdsWatched} AdsGram ads)`);
+          console.log(`  ✅ Activated referral ${ref.id} (referee ${ref.refereeId} has ${qualifyingAdsWatched} qualifying ads)`);
         } catch (err) {
           stats.errors++;
           console.error(`  ⚠️ Pass 2 error for referral ${ref.id}:`, err);

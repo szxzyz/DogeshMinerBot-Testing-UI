@@ -3071,7 +3071,7 @@ function SettingsSection() {
                 step="1"
               />
               <p className="text-xs text-muted-foreground">
-                Pending referrals need this many rewarded AdsGram ads to activate. Previously completed referrals stay active if this setting changes. Current: {settingsData?.referralAdsRequired ?? 15}
+                Pending referrals need this many rewarded ads from AdsGram while AdsGram is enabled, or Monetag while AdsGram is disabled. Previously completed referrals stay active if this setting changes. Current: {settingsData?.referralAdsRequired ?? 15}
               </p>
             </div>
           </div>
