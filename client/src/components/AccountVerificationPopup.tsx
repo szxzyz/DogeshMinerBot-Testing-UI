@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, AlertTriangle, Check, CircleHelp, Eye, Globe2, Loader2, PlayCircle, ShieldCheck, TrendingUp } from 'lucide-react';
 
-type CheckState = 'checking' | 'passed' | 'review' | 'unavailable';
+type CheckState = 'pending' | 'checking' | 'passed' | 'review' | 'unavailable';
 type CheckItem = { id: string; title: string; detail: string; state: CheckState; icon: typeof PlayCircle };
 
 const providerDefinitions = [
@@ -32,11 +32,9 @@ function StatusMark({ state }: { state: CheckState }) {
 }
 
 export default function AccountVerificationPopup({ open, onContinue }: { open: boolean; onContinue: () => void }) {
-  const [minimumScanElapsed, setMinimumScanElapsed] = useState(false);
+  const [completedStep, setCompletedStep] = useState(0);
   useEffect(() => {
-    if (!open) { setMinimumScanElapsed(false); return; }
-    const timer = window.setTimeout(() => setMinimumScanElapsed(true), 1_800);
-    return () => window.clearTimeout(timer);
+    if (!open) setCompletedStep(0);
   }, [open]);
 
   const { data: user, isLoading: userLoading, isError: userError } = useQuery<any>({
@@ -67,7 +65,7 @@ export default function AccountVerificationPopup({ open, onContinue }: { open: b
         signal?.removeEventListener('abort', abortFromQuery);
       }
     },
-    retry: false, staleTime: 30_000, enabled: open,
+    retry: false, staleTime: 30_000, enabled: open && completedStep >= 2,
   });
 
   const quota = useMemo(() => {
@@ -91,8 +89,13 @@ export default function AccountVerificationPopup({ open, onContinue }: { open: b
   const userResolved = !userLoading && (Boolean(user) || userError);
   const settingsResolved = !settingsLoading && (Boolean(settings) || settingsError);
   const networkResolved = (networkFetched && !networkLoading) || networkError;
-  const readyCount = [userResolved && settingsResolved, userResolved, networkResolved, userResolved && settingsResolved].filter(Boolean).length;
-  const scanDone = readyCount === 4 && minimumScanElapsed;
+  const stepReady = [userResolved && settingsResolved, userResolved, networkResolved, userResolved && settingsResolved];
+  useEffect(() => {
+    if (!open || completedStep >= 4 || !stepReady[completedStep]) return;
+    const timer = window.setTimeout(() => setCompletedStep((step) => Math.min(step + 1, 4)), 650);
+    return () => window.clearTimeout(timer);
+  }, [open, completedStep, userResolved, settingsResolved, networkResolved]);
+  const scanDone = completedStep >= 4;
 
   const botFlag = telegramUser?.is_bot;
   const activityDetail = userError
@@ -102,7 +105,7 @@ export default function AccountVerificationPopup({ open, onContinue }: { open: b
       : botFlag === true
         ? 'Bot profile detected; age unavailable'
         : `${accountDays ?? 0} app days · ${Number(user?.adsWatched) || 0} ads watched`;
-  const activityState: CheckState = userLoading ? 'checking' : userError ? 'unavailable' : user?.flagged || botFlag === true ? 'review' : 'passed';
+  const activityState: CheckState = userLoading ? 'checking' : userError ? 'unavailable' : user?.flagged || botFlag === true || botFlag === undefined ? 'review' : 'passed';
 
   const duplicateFlag = Boolean(user?.secondaryAccountBlocked) || user?.isPrimaryAccount === false;
   const networkKnown = Boolean(network && network.country);
@@ -124,7 +127,7 @@ export default function AccountVerificationPopup({ open, onContinue }: { open: b
         ? 'unavailable'
         : 'passed';
 
-  const items: CheckItem[] = [
+  const resultItems: CheckItem[] = [
     {
       id: 'availability', title: 'Ads availability', icon: PlayCircle,
       detail: settingsLoading || userLoading ? 'Checking…' : settingsError || userError ? 'Could not check' : `${quota?.activeCount ?? 0} providers available`,
@@ -138,6 +141,11 @@ export default function AccountVerificationPopup({ open, onContinue }: { open: b
       state: settingsLoading || userLoading ? 'checking' : settingsError || userError ? 'unavailable' : (quota?.remaining ?? 0) > 0 ? 'passed' : 'review',
     },
   ];
+  const items = resultItems.map((item, index) => {
+    if (index < completedStep) return item;
+    if (index === completedStep) return { ...item, state: 'checking' as const };
+    return { ...item, state: 'pending' as const };
+  });
 
   if (!open || typeof document === 'undefined') return null;
 
@@ -152,21 +160,21 @@ export default function AccountVerificationPopup({ open, onContinue }: { open: b
           </div>
           <h2 id="av-title">{scanDone ? 'All set' : 'Account verification'}</h2>
           <p>{scanDone ? 'Your account is fine, you can watch' : 'It will take no more than 30 seconds'}</p>
-          <div className="av-count">{scanDone ? '4 of 4' : `${Math.min(readyCount, 3)} of 4`}</div>
+          <div className="av-count">{scanDone ? '4 of 4' : `${completedStep} of 4`}</div>
         </div>
 
         <div className="av-grid">
           {items.map((item) => {
             const Icon = item.icon;
-            const tone = item.state === 'passed' ? 'passed' : item.state === 'review' ? 'review' : item.state === 'unavailable' ? 'unavailable' : 'checking';
+            const tone = item.state === 'passed' ? 'passed' : item.state === 'review' ? 'review' : item.state === 'unavailable' ? 'unavailable' : item.state === 'checking' ? 'checking' : 'pending';
             return (
-              <div className="av-card" key={item.id}>
+              <div className={`av-card av-card-${tone}`} key={item.id}>
                 <div className="av-card-top">
-                  <span className="av-icon-box"><Icon size={22} strokeWidth={2.2} /></span>
+                  <span className={`av-icon-box av-icon-${tone}`}><Icon size={22} strokeWidth={2.2} /></span>
                   <span className={`av-status av-status-${tone}`}><StatusMark state={item.state} /></span>
                 </div>
                 <div className="av-card-title">{item.title}</div>
-                <div className="av-card-detail">{item.state === 'passed' ? 'Checked' : item.state === 'checking' ? 'Checking…' : item.state === 'review' ? item.detail : 'Could not verify'}</div>
+                <div className="av-card-detail">{item.state === 'passed' ? 'Checked' : item.state === 'checking' ? 'Checking…' : item.state === 'pending' ? 'Waiting…' : item.state === 'review' ? item.detail : 'Could not verify'}</div>
                 {(item.id === 'daily' || item.state !== 'passed' && item.state !== 'checking') && item.id !== 'daily' && <div className="av-card-extra">{item.detail}</div>}
               </div>
             );
@@ -183,35 +191,42 @@ export default function AccountVerificationPopup({ open, onContinue }: { open: b
         @keyframes av-pulse { 0%,100% { transform: scale(.94); opacity:.45 } 50% { transform:scale(1.06); opacity:.9 } }
         @keyframes av-scan { 0% { transform:rotate(0deg); } 100% { transform:rotate(360deg); } }
         .av-overlay { position:fixed; inset:0; z-index:2147483000; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.77); backdrop-filter:blur(2px); }
-        .av-sheet { box-sizing:border-box; width:100%; max-width:700px; max-height:calc(100dvh - 18px); overflow-y:auto; overscroll-behavior:contain; padding:12px 12px calc(15px + env(safe-area-inset-bottom, 0px)); border-radius:32px 32px 0 0; background:#202024; box-shadow:0 -8px 34px rgba(0,0,0,.45); color:#fff; }
-        .av-hero { min-height:244px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:22px 12px 19px; border-radius:28px; background:#030303; text-align:center; }
-        .av-emblem { position:relative; width:94px; height:94px; margin:0 auto 19px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.12); border-radius:50%; background:radial-gradient(circle,rgba(62,30,94,.33),rgba(3,3,3,.1) 67%); }
-        .av-orbit { position:absolute; inset:6px; border:1px solid rgba(142,91,202,.13); border-radius:50%; }
-        .av-orbit-two { inset:-5px; border-color:rgba(255,255,255,.08); }
+        .av-sheet { box-sizing:border-box; width:100%; max-width:600px; max-height:calc(100dvh - 12px); overflow-y:auto; overscroll-behavior:contain; padding:8px 9px calc(10px + env(safe-area-inset-bottom, 0px)); border-radius:28px 28px 0 0; background:#202024; box-shadow:0 -8px 34px rgba(0,0,0,.45); color:#fff; }
+        .av-hero { min-height:176px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px 10px 11px; border-radius:24px; background:#030303; text-align:center; }
+        .av-emblem { position:relative; width:72px; height:72px; margin:0 auto 10px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.12); border-radius:50%; background:radial-gradient(circle,rgba(62,30,94,.33),rgba(3,3,3,.1) 67%); }
+        .av-orbit { position:absolute; inset:4px; border:1px solid rgba(142,91,202,.13); border-radius:50%; }
+        .av-orbit-two { inset:-4px; border-color:rgba(255,255,255,.08); }
         .av-emblem-scanning .av-orbit-one { border-color:rgba(183,99,241,.26); border-top-color:#eb3da6; border-right-color:#883ff0; animation:av-scan 1.2s linear infinite; }
         .av-emblem-scanning .av-orbit-two { border-top-color:rgba(215,68,185,.7); animation:av-rotate 2.4s linear infinite reverse; }
         .av-emblem-scanning .av-emblem-core { animation:av-pulse 1.5s ease-in-out infinite; }
-        .av-emblem-core { position:relative; z-index:1; width:56px; height:56px; display:grid; place-items:center; border-radius:50%; color:#fff; background:linear-gradient(145deg,#7024ba,#e72d94); box-shadow:0 0 23px rgba(186,49,193,.28); }
-        .av-emblem-done .av-emblem-core { width:54px; height:54px; background:#13a975; box-shadow:none; }
-        .av-hero h2 { margin:0; font-size:24px; font-weight:850; line-height:1.2; letter-spacing:-.035em; }
-        .av-hero p { margin:7px 0 0; color:#b5b3bd; font-size:15px; line-height:1.35; }
-        .av-count { min-width:58px; margin-top:18px; padding:5px 11px; border-radius:18px; background:#202024; color:#fff; font-size:12px; font-weight:800; line-height:1.35; }
-        .av-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:10px; }
-        .av-card { box-sizing:border-box; min-height:114px; padding:11px 13px 10px; border-radius:17px; background:#252529; }
-        .av-card-top { display:flex; align-items:center; justify-content:space-between; min-height:34px; margin-bottom:7px; }
-        .av-icon-box { width:36px; height:36px; display:grid; place-items:center; border-radius:12px; background:#17171a; color:#4bd0ad; }
+        .av-emblem-core { position:relative; z-index:1; width:46px; height:46px; display:grid; place-items:center; border-radius:50%; color:#fff; background:linear-gradient(145deg,#7024ba,#e72d94); box-shadow:0 0 23px rgba(186,49,193,.28); }
+        .av-emblem-done .av-emblem-core { width:46px; height:46px; background:#13a975; box-shadow:none; }
+        .av-hero h2 { margin:0; font-size:21px; font-weight:850; line-height:1.2; letter-spacing:-.035em; }
+        .av-hero p { margin:5px 0 0; color:#b5b3bd; font-size:13px; line-height:1.35; }
+        .av-count { min-width:52px; margin-top:10px; padding:4px 10px; border-radius:18px; background:#202024; color:#fff; font-size:12px; font-weight:800; line-height:1.35; }
+        .av-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:8px; }
+        .av-card { position:relative; isolation:isolate; box-sizing:border-box; min-height:94px; padding:8px 10px 7px; background:transparent; }
+        .av-card::before { content:''; position:absolute; z-index:-1; inset:0; border:1px solid rgba(255,255,255,.08); background:#252529; clip-path:polygon(0 9px,9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%); }
+        .av-card-top { display:flex; align-items:center; justify-content:space-between; min-height:29px; margin-bottom:4px; }
+        .av-icon-box { width:31px; height:31px; display:grid; place-items:center; border-radius:12px; background:#17171a; color:#4bd0ad; }
+        .av-icon-pending,.av-icon-checking { background:#1b1b1e; color:#888790; }
+        .av-icon-review { color:#e8bb68; }
+        .av-icon-unavailable { color:#92919a; }
         .av-status { min-width:23px; height:26px; display:grid; place-items:center; color:#53d5b4; }
         .av-status-review { color:#f4c26d; }
         .av-status-unavailable { color:#9e9da7; }
-        .av-status-checking { color:#a98af2; }
-        .av-card-title { overflow:hidden; color:#f7f7f8; font-size:13px; font-weight:750; line-height:1.3; text-overflow:ellipsis; white-space:nowrap; }
-        .av-card-detail { overflow:hidden; margin-top:2px; color:#b7b6bf; font-size:11px; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
+        .av-status-checking { color:#9b9aa3; }
+        .av-status-pending { color:#74737b; }
+        .av-card-title { overflow:hidden; color:#f7f7f8; font-size:12px; font-weight:750; line-height:1.3; text-overflow:ellipsis; white-space:nowrap; }
+        .av-card-detail { overflow:hidden; margin-top:2px; color:#b7b6bf; font-size:10px; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
+        .av-card-pending .av-card-title,.av-card-checking .av-card-title { color:#aaa9b1; }
+        .av-card-pending .av-card-detail,.av-card-checking .av-card-detail { color:#85848d; }
         .av-card-extra { display:-webkit-box; overflow:hidden; margin-top:2px; color:#888791; font-size:9px; line-height:1.25; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
-        .av-button { box-sizing:border-box; width:calc(100% - 16px); height:51px; margin:16px 8px 0; display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:28px; background:#f7f7f9; color:#17171a; font-size:15px; font-weight:800; box-shadow:none; }
+        .av-button { box-sizing:border-box; width:calc(100% - 14px); height:44px; margin:10px 7px 0; display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:28px; background:#f7f7f9; color:#17171a; font-size:15px; font-weight:800; box-shadow:none; }
         .av-button:disabled { background:#bbb9bf; color:#2d2c31; }
-        .av-note { margin:7px 3px 0; color:#77757e; text-align:center; font-size:8px; line-height:1.25; }
+        .av-note { margin:5px 3px 0; color:#77757e; text-align:center; font-size:8px; line-height:1.25; }
         .av-spin { animation:av-rotate .9s linear infinite; }
-        @media (max-height:700px) { .av-hero { min-height:205px; padding:13px 10px; } .av-emblem { width:76px;height:76px;margin-bottom:10px; } .av-emblem-core { width:48px;height:48px; } .av-card { min-height:100px;padding:9px 11px; } .av-grid { gap:7px;margin-top:8px; } .av-button { margin-top:10px;height:46px; } }
+        @media (max-height:620px) { .av-hero { min-height:148px; } .av-emblem { width:58px;height:58px;margin-bottom:6px; } .av-emblem-core,.av-emblem-done .av-emblem-core { width:38px;height:38px; } .av-card { min-height:84px;padding:6px 8px; } .av-button { margin-top:7px;height:40px; } }
       `}</style>
     </div>,
     document.body,
