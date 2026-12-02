@@ -122,18 +122,16 @@ export default function DailyActivityBonus({ user }: { user: any }) {
   const nextLevelIndex = milestones.findIndex((_, index) => !claimedIndices.has(index));
   const currentMilestoneIndex = Number(bonusStatus?.currentMilestoneIndex ?? -1);
   const currentMilestone = currentMilestoneIndex >= 0 ? milestones[currentMilestoneIndex] : null;
-  const canClaim = !!bonusStatus && !isLoading && currentMilestoneIndex === nextLevelIndex &&
-    !!currentMilestone && adsWatched >= currentMilestone.ads;
   const adsRemaining = nextLevelIndex >= 0
     ? Math.max(0, milestones[nextLevelIndex].ads - adsWatched)
     : 0;
 
   return (
-    <section className="angular-page-card angular-page-card--compact mb-4 p-4 text-white" aria-label="Daily Activity Bonus">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-extrabold tracking-wide">Daily Activity Bonus</h2>
-          <p className="mt-1 text-xs font-medium text-white/55">
+    <section className="mb-4 text-white" aria-label="Daily Activity Bonus">
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 style={{ margin: '0 0 3px 4px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Daily Activity Bonus</h2>
+          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>
             Watch more ads — earn extra rewards daily
           </p>
         </div>
@@ -143,6 +141,7 @@ export default function DailyActivityBonus({ user }: { user: any }) {
         </div>
       </div>
 
+      <div className="angular-page-card angular-page-card--compact p-3 text-white" style={{ background: '#1E1E26', boxShadow: '0 5px 14px rgba(0,0,0,0.16)' }}>
       <div className="mb-3 flex items-center justify-between text-xs">
         <span className="font-semibold text-white/75">{adsWatched} / 500 verified ads</span>
         {nextLevelIndex >= 0 ? (
@@ -173,9 +172,10 @@ export default function DailyActivityBonus({ user }: { user: any }) {
           return (
             <div
               key={`${milestone.ads}-${milestone.currency}`}
-              className={`angular-cut-control bg-white/[0.035] px-3 py-2.5 ${
+              className={`angular-page-card ${
                 isNext || isReady ? "opacity-100" : isClaimed ? "opacity-65" : "opacity-50"
               }`}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '11px 12px', background: '#24242D', border: 'none', borderRadius: 18, boxShadow: '0 5px 14px rgba(0,0,0,0.16)' }}
             >
               <div className="flex items-center gap-2.5">
                 <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold ${
@@ -216,6 +216,17 @@ export default function DailyActivityBonus({ user }: { user: any }) {
                   {stateLabel}
                 </span>
               </div>
+              {isReady && !isClaimed && (
+                <button
+                  type="button"
+                  onClick={() => claimMutation.mutate()}
+                  disabled={claimMutation.isPending || isLoading}
+                  className="angular-cut-control mt-2.5 flex w-full items-center justify-center px-4 py-2.5 text-xs font-extrabold tracking-[0.08em] transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                  style={{ background: '#34d399', color: '#101114' }}
+                >
+                  {claimMutation.isPending ? 'CLAIMING...' : `CLAIM ${milestone.label}`}
+                </button>
+              )}
             </div>
           );
         })}
@@ -225,25 +236,7 @@ export default function DailyActivityBonus({ user }: { user: any }) {
         <span>App reset in {countdown}</span>
         <span>Claim each level once per reset</span>
       </div>
-
-      <button
-        type="button"
-        onClick={() => claimMutation.mutate()}
-        disabled={!canClaim || claimMutation.isPending}
-        className={`angular-cut-control mt-3 flex w-full items-center justify-center px-4 py-3 text-xs font-extrabold tracking-[0.08em] transition active:scale-[0.99] ${
-          canClaim
-            ? "bg-emerald-400 text-[#101114] hover:bg-emerald-300"
-            : "cursor-not-allowed bg-white/[0.06] text-white/40"
-        }`}
-      >
-        {claimMutation.isPending
-          ? "CLAIMING..."
-          : canClaim && currentMilestone
-            ? `CLAIM ${currentMilestone.label}`
-            : nextLevelIndex < 0
-              ? "ALL LEVELS CLAIMED"
-              : `WATCH ${adsRemaining} MORE ADS`}
-      </button>
+      </div>
     </section>
   );
 }

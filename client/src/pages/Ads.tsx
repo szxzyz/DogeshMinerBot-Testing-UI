@@ -9,14 +9,14 @@ export default function Ads() {
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
-        <header className="mb-5 px-2 text-center">
-          <h1 className="m-0 text-xl font-extrabold tracking-wide">Viewing Ads</h1>
-          <p className="m-0 mt-1 text-sm text-white/50">Get paid for watching short Ads on telegram</p>
+        <header className="mb-3 text-center">
+          <h1 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Viewing Ads</h1>
+          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Get paid for watching short Ads on telegram</p>
         </header>
-        <DailyActivityBonus user={user} />
         <section id="available-tasks" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <AdWatchingSection user={user} hideTitle />
         </section>
+        <DailyActivityBonus user={user} />
       </main>
     </Layout>
   );
