@@ -3,9 +3,6 @@ import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
 import BalanceDashboard from '@/components/BalanceDashboard';
-import PromoCodeInput from '@/components/PromoCodeInput';
-import GiveawaysSection from '@/components/GiveawaysSection';
-import MiniGamesSection from '@/components/MiniGamesSection';
 import Layout from '@/components/Layout';
 import DailyActivityBonus from '@/components/DailyActivityBonus';
 import AdWatchingSection from '@/components/AdWatchingSection';
@@ -69,7 +66,6 @@ export default function Home() {
         <div style={{ marginBottom: 20 }}>
           <BalanceDashboard onFindTasks={() => setLocation('/mission')} />
         </div>
-        <DailyActivityBonus user={user} />
         <section id="home-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <header className="mb-3 text-center">
             <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Viewing Ads</h2>
@@ -78,14 +74,7 @@ export default function Home() {
           <AdWatchingSection user={user} hideTitle />
         </section>
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
-        <GiveawaysSection />
-
-        <section aria-label="Promo Code" style={{ marginBottom: 20 }}>
-          <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Promo code</h2>
-          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Enter promo codes and get rewards.</p>
-          <PromoCodeInput />
-        </section>
-        <MiniGamesSection />
+        <DailyActivityBonus user={user} />
 
       </main>
       <AccountVerificationPopup

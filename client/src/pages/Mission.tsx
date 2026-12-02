@@ -8,6 +8,8 @@ import DailyMissionTasks from '@/components/DailyMissionTasks';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import CreatePanel from '@/components/CreatePanel';
+import GiveawaysSection from '@/components/GiveawaysSection';
+import MiniGamesSection from '@/components/MiniGamesSection';
 
 export default function Mission() {
   const [location] = useLocation();
@@ -39,9 +41,14 @@ export default function Mission() {
             </button>
         </header>
 
-        <div style={{ marginBottom: 12 }}>
+        <GiveawaysSection />
+        <MiniGamesSection />
+
+        <section aria-label="Promo Code" style={{ marginBottom: 20 }}>
+          <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Promo code</h2>
+          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Enter promo codes and get rewards.</p>
           <PromoCodeInput />
-        </div>
+        </section>
 
         <section id="daily-quests" aria-labelledby="daily-quests-title" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <h2 id="daily-quests-title" style={{ margin: '0 0 8px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Daily Tasks</h2>
