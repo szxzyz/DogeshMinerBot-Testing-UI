@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Clock, Gem } from "lucide-react";
+import { BarChart3, Clock } from "lucide-react";
 import { useLocation } from "wouter";
 import { formatLargeSWAG } from "@/lib/utils";
 
@@ -93,7 +93,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
           <div aria-label={`${formatLargeSWAG(swagBalance, false)} SWAG`} title="SWAG balance" className="angular-cut-control" style={{ height: 36, maxWidth: 112, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 5, padding: "0 8px", border: 0, borderRadius: 18, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)" }}>
-            <Gem size={15} strokeWidth={2.5} color="#f4ce48" aria-hidden="true" />
+            <img src="/swagbux-logo.png" alt="" aria-hidden="true" width={17} height={17} style={{ flexShrink: 0, borderRadius: "50%", objectFit: "cover" }} />
             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 12, fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{formatLargeSWAG(swagBalance, false)}</span>
             <span style={{ fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.5)" }}>SWAG</span>
           </div>

@@ -10,9 +10,9 @@ const cardStyle = {
   minHeight: 78,
   boxSizing: "border-box" as const,
   padding: "8px 10px",
-  border: "1px solid rgba(216,180,254,0.16)",
+  border: 0,
   borderRadius: 18,
-  background: "linear-gradient(145deg, #1c1922 0%, #15141a 100%)",
+  background: "linear-gradient(90deg, #21113c 0%, #1a0d3d 35%, #3d1580 65%, #6b21a8 100%)",
   boxShadow: "0 8px 22px rgba(0,0,0,0.23)",
   color: "#fff",
   textAlign: "left" as const,
@@ -43,7 +43,7 @@ export default function MiniGamesSection() {
         className="angular-page-card active:scale-[0.99] transition-transform"
         style={cardStyle}
       >
-        <span aria-hidden="true" className="angular-cut-control" style={{ width: 44, height: 44, flex: "0 0 44px", display: "grid", placeItems: "center", background: "linear-gradient(145deg, #9657f5, #e143a7)", boxShadow: "0 4px 12px rgba(150,87,245,0.24)" }}>
+        <span aria-hidden="true" className="angular-cut-control" style={{ width: 44, height: 44, flex: "0 0 44px", display: "grid", placeItems: "center", background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}>
           <SpinIcon />
         </span>
         <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0, flex: 1 }}>
