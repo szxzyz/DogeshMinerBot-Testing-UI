@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
-import BalanceSection from '@/components/BalanceSection';
+import BalanceDashboard from '@/components/BalanceDashboard';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import PromoCodeInput from '@/components/PromoCodeInput';
@@ -96,7 +96,7 @@ export default function Home() {
           </div>
         </section>
         <div style={{ marginBottom: 20 }}>
-          <BalanceSection />
+          <BalanceDashboard onFindTasks={() => document.getElementById('available-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
         </div>
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         <GiveawaysSection />
