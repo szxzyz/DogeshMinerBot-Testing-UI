@@ -374,27 +374,27 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                 {card.adType === "monetag" && (
                   <div
                     onClick={(e) => e.stopPropagation()}
-                    style={{ margin: "0 12px 11px", padding: "4px 8px 6px", border: "1px solid rgba(255,255,255,0.07)", background: "rgba(13,13,26,0.42)", display: "grid", gap: 0 }}
+                    style={{ margin: "0 12px 13px", padding: "8px 11px 10px", border: "1px solid rgba(255,255,255,0.07)", background: "rgba(13,13,26,0.42)", display: "grid", gap: 0 }}
                   >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 23, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-                      <span style={{ fontSize: 10, color: "rgba(255,255,255,0.65)", fontWeight: 600 }}>No income boost active</span>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 34, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                      <span style={{ fontSize: 12, color: "rgba(255,255,255,0.72)", fontWeight: 650 }}>No income boost active</span>
                       <button
                         type="button"
                         onClick={() => showNotification("Income boost purchases aren't available yet.", "error")}
-                        style={{ border: 0, padding: 0, background: "transparent", color: "#c084fc", fontSize: 11, fontWeight: 800, cursor: "pointer" }}
+                        style={{ border: 0, padding: "3px 0 3px 8px", background: "transparent", color: "#c084fc", fontSize: 13, fontWeight: 850, cursor: "pointer" }}
                       >
                         Buy
                       </button>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 22, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-                      <span style={{ fontSize: 10, color: "rgba(255,255,255,0.52)" }}>Total per view</span>
-                      <span style={{ fontSize: 10, color: "#f4ce48", fontWeight: 750, fontVariantNumeric: "tabular-nums" }}>${reward.toFixed(5)}</span>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 32, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                      <span style={{ fontSize: 12, color: "rgba(255,255,255,0.62)" }}>Total per view</span>
+                      <span style={{ fontSize: 13, color: "#f4ce48", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>${reward.toFixed(5)}</span>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 22 }}>
-                      <span style={{ fontSize: 10, color: "rgba(255,255,255,0.52)" }}>Swag per view</span>
-                      <span style={{ fontSize: 10, color: "#fff", fontWeight: 750 }}>+15</span>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 31 }}>
+                      <span style={{ fontSize: 12, color: "rgba(255,255,255,0.62)" }}>Swag per view</span>
+                      <span style={{ fontSize: 13, color: "#fff", fontWeight: 800 }}>+15</span>
                     </div>
-                    <p style={{ margin: "4px 0 0", color: "rgba(255,255,255,0.36)", fontSize: 8, lineHeight: 1.3 }}>
+                    <p style={{ margin: "6px 0 0", color: "rgba(255,255,255,0.42)", fontSize: 10, lineHeight: 1.45 }}>
                       The rate is set for your account by the country of registration. An income boost raises the dollar pay; Swag stay the same.
                     </p>
                   </div>
