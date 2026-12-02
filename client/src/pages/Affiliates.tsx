@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Copy, Users, CheckCircle2, Clock3, UserRoundPlus, Percent, Sparkles } from 'lucide-react';
+import { Copy, Users, CheckCircle2, Clock3, UserRoundPlus, Send } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { showNotification } from '@/components/AppNotification';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -63,6 +63,17 @@ export default function Affiliates() {
     staleTime: 15000,
     refetchInterval: 30000,
   });
+  const { data: referralStats } = useQuery<any>({ queryKey: ['/api/referrals/stats'], retry: false });
+  const { data: referralEarningsChart } = useQuery<{ date: string; amount: number }[]>({
+    queryKey: ['/api/referrals/earnings/chart', '2weeks'],
+    queryFn: async () => {
+      const response = await fetch('/api/referrals/earnings/chart?period=2weeks', { credentials: 'include' });
+      if (!response.ok) throw new Error('Could not load referral earnings');
+      return response.json();
+    },
+    staleTime: 30000,
+    refetchInterval: 60000,
+  });
   const commissionPercent = Math.max(0, Number(appSettings?.l1CommissionPercent ?? 5) || 0);
   const joinRewardGems = Math.max(0, Number(appSettings?.referralJoinRewardGold ?? 500) || 0);
   const activeRewardGems = Math.max(0, Number(appSettings?.referralActiveRewardGold ?? 2000) || 0);
@@ -72,6 +83,9 @@ export default function Affiliates() {
   const activeFriends = friends.filter((friend) => friend.status === 'active').length;
   const pendingFriends = friends.filter((friend) => friend.status === 'pending').length;
   const visibleFriends = useMemo(() => friendTab === 'all' ? friends : friends.filter((friend) => friend.status === 'active'), [friendTab, friends]);
+  const todayUtc = new Date().toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: '2-digit' }).replace('/', '.');
+  const earnedToday = Number(referralEarningsChart?.find((entry) => entry.date === todayUtc)?.amount ?? 0);
+  const totalReferralEarnings = Number(referralStats?.totalL1Earned ?? 0);
 
   const prepareShareMessage = () => {
     if (!referralLink) return Promise.resolve(null);
@@ -101,35 +115,28 @@ export default function Affiliates() {
   return (
     <Layout>
       <main className="friends-page max-w-md mx-auto min-h-full px-3 pt-2 pb-24 text-white">
-        <header style={{ margin: '0 0 10px' }}>
-          <h1 style={{ margin: 0, color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>FRIENDS</h1>
-          <p style={{ margin: 0, color: 'rgba(255,255,255,0.48)', fontSize: 12, lineHeight: 1.25 }}>Invited: {totalFriends.toLocaleString()}</p>
+        <header style={{ margin: '0 0 12px' }}>
+          <h1 style={{ margin: 0, color: '#fff', fontSize: 26, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.035em' }}>Friends</h1>
         </header>
 
-        <section aria-label="Your commission" className="angular-page-card" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 112, boxSizing: 'border-box', overflow: 'hidden', marginBottom: 10, padding: '12px 13px', border: '1px solid rgba(255,255,255,0.035)', borderRadius: 20, background: FRIENDS_CARD_BACKGROUND, boxShadow: '0 8px 20px rgba(0,0,0,0.22)', color: '#fff', textAlign: 'left' }}>
-          <span aria-hidden="true" style={{ position: 'absolute', right: -24, bottom: -65, width: 160, height: 160, borderRadius: '50%', background: 'radial-gradient(circle, rgba(238,104,39,0.2), rgba(238,104,39,0.035) 60%, transparent 72%)' }} />
-          <div style={{ position: 'relative', zIndex: 1, flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-            <div style={{ marginBottom: 5, color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em' }}>YOUR COMMISSION</div>
-            <p style={{ margin: 0, color: 'rgba(230,232,241,0.58)', fontSize: 11, lineHeight: 1.35, fontWeight: 500 }}>
-              Earn {commissionPercent}% from eligible earnings by active friends.
-            </p>
-          </div>
-          <div aria-hidden="true" style={{ position: 'relative', zIndex: 1, flex: '0 0 auto', width: 'min(82px, 27%)', minWidth: 68, height: 76 }}>
-            <div style={{ position: 'absolute', right: '4%', top: 4, width: '88%', aspectRatio: '1 / 1', display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'linear-gradient(145deg, #f6d65f 0%, #f39b3f 64%, #e9692d 100%)', border: '3px solid rgba(255,255,255,0.14)', boxSizing: 'border-box', boxShadow: '0 6px 14px rgba(0,0,0,0.28), inset 0 0 0 2px rgba(255,255,255,0.12)' }}>
-              <Percent size={38} strokeWidth={3} color="#302318" />
+        <section aria-label="Your team and referral earnings" className="angular-page-card" style={{ position: 'relative', overflow: 'hidden', marginBottom: 12, padding: 18, border: '1px solid rgba(216,180,254,0.16)', borderRadius: 24, background: 'linear-gradient(145deg, #19181f 0%, #17161d 72%, #21182a 100%)', boxShadow: '0 10px 28px rgba(0,0,0,0.28)', color: '#fff' }}>
+          <span aria-hidden="true" style={{ position: 'absolute', right: -48, bottom: -80, width: 190, height: 190, borderRadius: '50%', background: 'radial-gradient(circle, rgba(151,65,230,0.18), transparent 70%)' }} />
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, color: '#c084fc', fontSize: 15, fontWeight: 850 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: 'linear-gradient(135deg,#a855f7,#ec4899)' }} />Your team</div>
+            <h2 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 36px)', lineHeight: 1.08, fontWeight: 950, letterSpacing: '-0.045em' }}>Friends watch —<br /><span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>you get a share</span></h2>
+            <p style={{ margin: '12px 0 18px', color: 'rgba(235,232,242,0.68)', fontSize: 14, lineHeight: 1.5 }}>A share of your friends’ income. Their own earnings don’t go down.</p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, marginBottom: 10, padding: '7px 7px 7px 14px', borderRadius: 999, background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.04)' }}>
+              <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', color: '#fff', fontSize: 13, fontWeight: 750, textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{referralLink || 'Your invite link will appear here'}</span>
+              <button type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy referral link" title="Copy referral link" style={{ width: 42, height: 42, flexShrink: 0, display: 'grid', placeItems: 'center', border: 0, borderRadius: 999, background: '#f7f6fa', color: '#17151c', cursor: 'pointer' }}><Copy size={19} /></button>
             </div>
-            <div style={{ position: 'absolute', left: 0, bottom: 3, minWidth: 48, padding: '5px 7px', boxSizing: 'border-box', borderRadius: 11, border: '1px solid rgba(255,255,255,0.12)', background: '#1E1E26', color: '#fff', fontSize: 13, lineHeight: 1, fontWeight: 950, textAlign: 'center', boxShadow: '0 5px 12px rgba(0,0,0,0.3)' }}>{commissionPercent}%</div>
-            <Sparkles size={15} style={{ position: 'absolute', right: 0, top: 0, color: '#fff5d6', filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.25))' }} />
-            <span style={{ position: 'absolute', left: 8, top: 7, width: 7, height: 7, borderRadius: '50%', background: '#ee8c54' }} />
+            <button type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} className="active:scale-[0.99] transition-transform disabled:opacity-50" style={{ width: '100%', height: 46, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, border: 0, borderRadius: 999, background: 'linear-gradient(95deg,#8b42e8,#ce3f9f)', color: '#fff', fontSize: 14, fontWeight: 900, cursor: 'pointer' }}><Send size={17} />{isSharing ? 'Opening…' : 'Invite friends'}</button>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9, marginTop: 16 }}>
+              <div style={{ minWidth: 0, padding: '13px 14px', borderRadius: 20, background: 'rgba(255,255,255,0.055)' }}><div style={{ color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 700 }}>In your team</div><div style={{ marginTop: 7, color: '#fff', fontSize: 28, lineHeight: 1, fontWeight: 950 }}>{totalFriends.toLocaleString()}</div></div>
+              <div style={{ minWidth: 0, padding: '13px 14px', borderRadius: 20, background: 'rgba(255,255,255,0.055)' }}><div style={{ color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 700 }}>Earned today</div><div style={{ marginTop: 7, color: '#fff', fontSize: 24, lineHeight: 1, fontWeight: 950 }}>{formatReward(earnedToday)}</div></div>
+              <div style={{ gridColumn: '1 / -1', minWidth: 0, padding: '13px 14px', borderRadius: 20, background: 'rgba(255,255,255,0.055)' }}><div style={{ color: 'rgba(255,255,255,0.58)', fontSize: 13, fontWeight: 700 }}>Total from referrals</div><div style={{ marginTop: 7, background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', fontSize: 28, lineHeight: 1, fontWeight: 950 }}>{formatReward(totalReferralEarnings)}</div></div>
+            </div>
           </div>
         </section>
-
-        <div style={{ display: 'flex', alignItems: 'stretch', gap: 8, marginBottom: 12 }}>
-          <button type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" style={{ flex: 1, height: 52, border: 0, borderRadius: 20, background: '#f0eff6', color: '#171820', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
-            <UserRoundPlus size={17} strokeWidth={2.3} /><span style={{ fontSize: 13, fontWeight: 950, letterSpacing: '-0.025em' }}>{isSharing ? 'OPENING…' : 'INVITE A FRIEND'}</span>
-          </button>
-          <button type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" className="angular-cut-control active:scale-95 transition-transform disabled:opacity-50" style={{ width: 54, height: 52, flexShrink: 0, border: '2px solid rgba(255,255,255,0.55)', borderRadius: 19, background: '#111216', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}><Copy size={20} /></button>
-        </div>
 
         <section aria-label="Per-invite rewards" style={{ marginBottom: 12 }}>
           <h2 style={{ margin: '0 4px 8px', color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em' }}>PER-INVITE REWARDS</h2>
