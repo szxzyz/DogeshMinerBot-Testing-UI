@@ -134,11 +134,11 @@ export default function PromoCodeInput() {
   const isLoading  = busy || redeemPromoMutation.isPending;
 
   return (
-    <div className="angular-page-card" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 18, background: "#1E1E26", boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}>
+    <div className="angular-page-card" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 18, background: "linear-gradient(145deg, #1c1922 0%, #15141a 100%)", border: "1px solid rgba(216,180,254,0.14)", boxShadow: "0 7px 18px rgba(0,0,0,0.22)" }}>
       {inlineError && <p role="alert" style={{ margin: "0 0 2px", fontSize: 11, fontWeight: 700, color: "#f87171" }}>{inlineError}</p>}
 
       <form onSubmit={(event) => { event.preventDefault(); if (!isDisabled) handleSubmit(); }} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span aria-hidden="true" className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 13, background: "linear-gradient(145deg, #4285f4, #5b4be7)", color: "#fff", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><Ticket size={21} strokeWidth={2.1} /></span>
+        <span aria-hidden="true" className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 13, background: "linear-gradient(145deg, #9657f5, #e143a7)", color: "#fff", boxShadow: "0 4px 12px rgba(150,87,245,0.24)" }}><Ticket size={21} strokeWidth={2.1} /></span>
         <input
           className="angular-cut-control"
           value={promoCode}
@@ -150,12 +150,12 @@ export default function PromoCodeInput() {
           autoCorrect="off"
           autoCapitalize="characters"
           spellCheck={false}
-          style={{ flex: 1, minWidth: 0, height: 40, padding: "0 14px", border: 0, borderRadius: 20, outline: "none", background: "#2B2B2B", color: "#fff", fontSize: 14, fontWeight: 700, letterSpacing: "0.02em" }}
+          style={{ flex: 1, minWidth: 0, height: 40, padding: "0 14px", border: "1px solid rgba(216,180,254,0.14)", borderRadius: 20, outline: "none", background: "#211d29", color: "#fff", fontSize: 14, fontWeight: 700, letterSpacing: "0.02em" }}
         />
         <button
           type="submit"
           disabled={isDisabled}
-          style={{ width: 76, height: 38, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: isDisabled ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #3d1580, #6b21a8)", color: isDisabled ? "rgba(255,255,255,0.3)" : "#fff", fontSize: 12, fontWeight: 800, letterSpacing: "0.03em", cursor: isDisabled ? "not-allowed" : "pointer", boxShadow: isDisabled ? "none" : "0 2px 12px rgba(61,21,128,0.4)" }}
+          style={{ width: 76, height: 38, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: isDisabled ? "rgba(255,255,255,0.06)" : "linear-gradient(95deg, #8b42e8, #ce3f9f)", color: isDisabled ? "rgba(255,255,255,0.3)" : "#fff", fontSize: 12, fontWeight: 800, letterSpacing: "0.03em", cursor: isDisabled ? "not-allowed" : "pointer", boxShadow: isDisabled ? "none" : "0 3px 13px rgba(139,66,232,0.32)" }}
           className={`angular-cut-control ${isDisabled ? "" : "active:scale-95 transition-transform"}`}
         >
           {isLoading ? <span style={{ width: 12, height: 12, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.2)", borderTopColor: "#fff", display: "inline-block", animation: "spin 0.7s linear infinite" }} /> : "APPLY"}

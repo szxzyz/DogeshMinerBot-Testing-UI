@@ -45,14 +45,14 @@ export default function BalanceSection() {
                 <span style={{ color: 'rgba(228,231,238,0.55)', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>Gold</span>
               </div>
             </div>
-            <button type="button" onClick={() => setWithdrawOpen(true)} disabled={!hasUserData} aria-label="Withdraw Gold" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 116, height: 42, padding: '0 14px', border: 0, borderRadius: 999, background: '#f7f8fa', color: '#191a20', fontSize: 14, fontWeight: 800, cursor: hasUserData ? 'pointer' : 'not-allowed', flexShrink: 0, opacity: hasUserData ? 1 : 0.65 }}>
+            <button type="button" onClick={() => setWithdrawOpen(true)} disabled={!hasUserData} aria-label="Withdraw Gold" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 116, height: 42, padding: '0 14px', border: 0, borderRadius: 999, background: 'linear-gradient(100deg, #8b42e8, #ce3f9f)', color: '#fff', fontSize: 14, fontWeight: 800, cursor: hasUserData ? 'pointer' : 'not-allowed', flexShrink: 0, opacity: hasUserData ? 1 : 0.65 }}>
               <ArrowUpFromLine size={18} strokeWidth={2.2} aria-hidden="true" />Withdraw
             </button>
           </div>
           <p style={{ margin: '6px 0 0', color: 'rgba(236,239,246,0.72)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>≈ {tonEquivalent.toFixed(4)} TON</p>
           <div style={{ height: 1, margin: '10px 0 2px', background: 'rgba(255,255,255,0.08)' }} />
           <button type="button" onClick={() => setTransactionsOpen(true)} aria-label="Open transactions" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minHeight: 30, padding: '0 2px', border: 0, background: 'transparent', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 14, fontWeight: 800 }}><Receipt size={18} color="#facc15" />Transactions</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 14, fontWeight: 800 }}><Receipt size={18} color="#c084fc" />Transactions</span>
             <ChevronRight size={18} color="rgba(255,255,255,0.48)" />
           </button>
           {!hasUserData && <span aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Loading balance</span>}

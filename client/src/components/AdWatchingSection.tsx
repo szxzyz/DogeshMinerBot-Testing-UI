@@ -301,7 +301,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             return (
               <div key={card.id}
                 className="angular-page-card"
-                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", background: "#1E1E26", border: "none", cursor: "pointer", boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}
+                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", background: "linear-gradient(145deg, #211a2b, #17151e)", border: "1px solid rgba(150,87,245,0.16)", cursor: "pointer", boxShadow: "0 8px 22px rgba(0,0,0,0.24)" }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -312,7 +312,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                 <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px" }}>
                   <div className="angular-cut-control" style={{
                     width: 40, height: 40, borderRadius: 10, flexShrink: 0,
-                    overflow: "hidden", background: `${card.accentColor}18`,
+                    overflow: "hidden", background: "linear-gradient(145deg, rgba(150,87,245,0.22), rgba(225,67,167,0.14))",
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
                     <img src={card.logo} alt="" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -342,7 +342,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     <p style={{ fontSize: 9, color: "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>
                       Reward
                     </p>
-                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48" }}>
+                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#e9c8ff" }}>
                       ${reward.toFixed(4)}
                     </span>
                   </div>
@@ -361,7 +361,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
                       fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
                       letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #8b42e8, #ce3f9f)",
                       color:      limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.48)" : "#fff",
                       transition: "opacity 0.2s",
                     }}
@@ -375,7 +375,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             );
           })}
           {visibleCards.length === 0 && (
-            <div className="angular-page-card" style={{ boxSizing: "border-box", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
+            <div className="angular-page-card" style={{ boxSizing: "border-box", background: "linear-gradient(145deg, #211a2b, #17151e)", border: "1px solid rgba(150,87,245,0.16)", boxShadow: "0 8px 22px rgba(0,0,0,0.24)", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
               Ads are temporarily unavailable. Please try again shortly.
             </div>
           )}
