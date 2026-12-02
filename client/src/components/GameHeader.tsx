@@ -68,9 +68,8 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
     >
       <div style={{ display: "flex", alignItems: "center", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minWidth: 0 }}>
-          <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-cut-control" style={{ minWidth: 104, height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 10px", border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#c084fc", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer", fontSize: 11, fontWeight: 850, whiteSpace: "nowrap" }}>
+          <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#a855f7", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
             <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
-            Statistics
           </button>
           <div aria-label={`Balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} className="angular-cut-control" style={{ flex: "1 1 0%", minWidth: 0, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "0 12px", border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 14, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
             <span style={{ color: "rgba(255,255,255,0.62)", fontSize: 11, fontWeight: 750 }}>Balance</span>
