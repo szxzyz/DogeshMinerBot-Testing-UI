@@ -17,7 +17,6 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
-import Ads from "@/pages/Ads";
 import Mission from "@/pages/Mission";
 import SwagBux from "@/pages/SwagBux";
 import Affiliates from "@/pages/Affiliates";
@@ -40,8 +39,8 @@ function Router() {
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/spin" component={Spin} />
-        <Route path="/ad-surfing" component={Ads} />
-        <Route path="/ads" component={Ads} />
+        <Route path="/ad-surfing" component={LegacyAdsRedirect} />
+        <Route path="/ads" component={LegacyAdsRedirect} />
         <Route path="/game" component={LegacyTaskRedirect} />
         <Route path="/admin" component={Admin} />
         <Route path="/admin/country-controls" component={CountryControls} />
@@ -59,6 +58,16 @@ function LegacyTaskRedirect() {
 
   useEffect(() => {
     setLocation("/");
+  }, [setLocation]);
+
+  return null;
+}
+
+function LegacyAdsRedirect() {
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    setLocation("/?section=ad-watch");
   }, [setLocation]);
 
   return null;
