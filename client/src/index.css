@@ -3,41 +3,41 @@
 @tailwind utilities;
 
 :root {
-  --history-surface: #1C1C1E;
+  --history-surface: #28272C;
   --app-section-surface: var(--history-surface);
-  --background: #000000;
-  --foreground: #FFFFFF;
+  --background: #17161B;
+  --foreground: #F1F1F3;
   --card: var(--app-section-surface);
   --giveaway-card-surface: var(--app-section-surface);
-  --card-foreground: #FFFFFF;
-  --popover: #1E1E26;
-  --popover-foreground: #FFFFFF;
-  --primary: #6b21a8;
-  --primary-foreground: #FFFFFF;
-  --secondary: #2B2B2B;
-  --secondary-foreground: #CCCCCC;
-  --muted: #1E1E26;
-  --muted-foreground: #AAAAAA;
-  --accent: #1E1E26;
-  --accent-foreground: #FFFFFF;
+  --card-foreground: #F1F1F3;
+  --popover: #28272C;
+  --popover-foreground: #F1F1F3;
+  --primary: #9092DA;
+  --primary-foreground: #17161B;
+  --secondary: #28272C;
+  --secondary-foreground: #F1F1F3;
+  --muted: #28272C;
+  --muted-foreground: #B9B9C2;
+  --accent: #9092DA;
+  --accent-foreground: #17161B;
   --destructive: #ef4444;
   --destructive-foreground: #FFFFFF;
-  --border: #2B2B2B;
-  --input: #2B2B2B;
-  --ring: #6b21a8;
-  --chart-1: #6b21a8;
+  --border: #3B3A42;
+  --input: #28272C;
+  --ring: #9092DA;
+  --chart-1: #9092DA;
   --chart-2: #00A8E8;
   --chart-3: #00C9A7;
-  --chart-4: #6b21a8;
+  --chart-4: #9092DA;
   --chart-5: #00A8E8;
   --sidebar: #070711;
   --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #6b21a8;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #1A1A1A;
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #2A2A2A;
-  --sidebar-ring: #6b21a8;
+  --sidebar-primary: #9092DA;
+  --sidebar-primary-foreground: #17161B;
+  --sidebar-accent: #28272C;
+  --sidebar-accent-foreground: #F1F1F3;
+  --sidebar-border: #3B3A42;
+  --sidebar-ring: #9092DA;
   --font-sans: "Roboto Mono";
   --font-serif: "Roboto Mono";
   --font-mono: "Roboto Mono";
@@ -52,13 +52,13 @@
   html {
     overflow: hidden;
     height: 100dvh; /* Dynamic viewport height */
-    background: #000000;
+    background: #17161B;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply font-sans antialiased text-foreground;
-    background: #000000;
+    background: #17161B;
     font-family: "Roboto Mono";
     font-weight: 400;
     overflow: hidden;
@@ -74,15 +74,15 @@
   
   h1, h2, h3, h4, h5, h6 {
     font-weight: 700;
-    color: #FFFFFF;
+    color: #F1F1F3;
   }
 
   input, textarea, select {
     font-family: "Roboto Mono";
-    background-color: #2B2B2B !important;
-    border: 1px solid #333333 !important;
+    background-color: #28272C !important;
+    border: 1px solid #3B3A42 !important;
     outline: none !important;
-    color: #FFFFFF !important;
+    color: #F1F1F3 !important;
     border-radius: 12px !important;
     /* The global `body` rule above disables selection + the long-press
        callout menu for the whole app (inherited by every child element).
@@ -121,7 +121,7 @@
   }
 
   input:focus, textarea:focus, select:focus {
-    border: 1px solid #6b21a8 !important;
+    border: 1px solid #9092DA !important;
     box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1) !important;
     outline: none !important;
   }
@@ -157,9 +157,7 @@
 }
 
 .app-theme-background {
-  background:
-    radial-gradient(circle at 50% -15%, rgba(74, 54, 126, 0.24), transparent 42%),
-    linear-gradient(180deg, #080811 0%, #000000 68%);
+  background: #17161B;
 }
 
 /* Lightweight decorative snowfall kept behind the app content. */
@@ -470,4 +468,42 @@
 #root [class*="tabs"] {
   border: 0 !important;
   outline: 0 !important;
+}
+
+/* The app now uses regular rounded surfaces instead of the former angular cut style. */
+.angular-page-card,
+.angular-page-card--compact,
+.angular-cut-control,
+.angular-header-control,
+.angular-contest-tabs,
+.angular-contest-panel,
+.angular-contest-stats,
+.angular-contest-timer-cell,
+.angular-podium,
+.angular-podium > div,
+.angular-contest article,
+.angular-contest-list-avatar,
+.angular-contest-icon,
+.friends-page .angular-nested-card {
+  clip-path: none !important;
+  border-radius: 12px !important;
+}
+
+.angular-contest-avatar {
+  clip-path: none !important;
+}
+
+/* Verification sheets used their own inline polygon shapes; keep them consistent too. */
+.av-sheet,
+.av-emblem,
+.av-emblem-core,
+.av-card,
+.av-button {
+  clip-path: none !important;
+  border-radius: 16px !important;
+}
+
+.av-card::before {
+  clip-path: none !important;
+  border-radius: inherit;
 }
