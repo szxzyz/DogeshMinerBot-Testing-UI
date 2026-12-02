@@ -371,6 +371,34 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "Watch"}
                   </button>
                 </div>
+                {card.adType === "monetag" && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ margin: "0 12px 11px", paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.08)", display: "grid", gap: 5 }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 17 }}>
+                      <span style={{ fontSize: 10, color: "rgba(255,255,255,0.65)", fontWeight: 600 }}>No income boost active</span>
+                      <button
+                        type="button"
+                        onClick={() => showNotification("Income boost purchases aren't available yet.", "error")}
+                        style={{ border: 0, padding: 0, background: "transparent", color: "#c084fc", fontSize: 11, fontWeight: 800, cursor: "pointer" }}
+                      >
+                        Buy
+                      </button>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontSize: 10, color: "rgba(255,255,255,0.52)" }}>Total per view</span>
+                      <span style={{ fontSize: 10, color: "#f4ce48", fontWeight: 750, fontVariantNumeric: "tabular-nums" }}>${reward.toFixed(5)}</span>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontSize: 10, color: "rgba(255,255,255,0.52)" }}>Swag per view</span>
+                      <span style={{ fontSize: 10, color: "#fff", fontWeight: 750 }}>+15</span>
+                    </div>
+                    <p style={{ margin: "2px 0 0", color: "rgba(255,255,255,0.36)", fontSize: 8, lineHeight: 1.35 }}>
+                      The rate is set for your account by the country of registration. An income boost raises the dollar pay; Swag stay the same.
+                    </p>
+                  </div>
+                )}
               </div>
             );
           })}
