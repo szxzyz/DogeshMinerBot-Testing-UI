@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, memo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Eye, Play, Zap } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
 import { useAdSession } from "@/hooks/useAdSession";
@@ -278,9 +277,6 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
 
   const isCardLimitReached = (adType: string) =>
     getCardWatched(adType) >= getCardLimit(adType);
-  const totalViewLimit = visibleCards.reduce((sum, card) => sum + getCardLimit(card.adType), 0);
-  const totalViewsWatched = visibleCards.reduce((sum, card) => sum + getCardWatched(card.adType), 0);
-  const viewProgress = totalViewLimit > 0 ? Math.min(100, (totalViewsWatched / totalViewLimit) * 100) : 0;
 
   return (
     <>
@@ -341,96 +337,71 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   </div>
                 </div>
 
-                {card.adType === "monetag" ? (
-                  <>
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "14px 16px 10px", textAlign: "center" }}>
-                      <div style={{ width: 96, height: 96, border: "5px solid #7449eb", borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", boxSizing: "border-box", boxShadow: "0 0 0 7px rgba(116,73,235,0.08)" }}>
-                        <strong style={{ color: "#fff", fontSize: 34, lineHeight: 1, fontWeight: 900 }}>5</strong>
-                        <span style={{ marginTop: 3, color: "rgba(255,255,255,0.66)", fontSize: 12, lineHeight: 1, fontWeight: 700 }}>sec min</span>
-                      </div>
-                      <h3 style={{ margin: "16px 0 0", color: "#f5f5f7", fontSize: 18, lineHeight: 1.25, fontWeight: 850 }}>Watch until the timer ends</h3>
-                      <p style={{ maxWidth: 360, margin: "5px 0 12px", color: "rgba(255,255,255,0.58)", fontSize: 13, lineHeight: 1.45 }}>
-                        Finish the ad and its timer before coming back here. A minimum 5-second session is required.
-                      </p>
+                <div style={{ padding: "0 12px 12px", display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ fontSize: 9, color: "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>
+                      Reward
+                    </p>
+                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48" }}>
+                      ${reward.toFixed(4)}
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (isShowingAds) return;
+                      if (!isProviderConfigured(card.adType)) return;
+                      if (index !== activeIndex) { setActiveIndex(index); return; }
+                      handleStartEarning(card.id);
+                    }}
+                    disabled={isLoading || limitReached || !isProviderConfigured(card.adType)}
+                    className="angular-cut-control"
+                    style={{
+                      height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
+                      fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
+                      letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
+                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+                      color:      limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.48)" : "#fff",
+                      transition: "opacity 0.2s",
+                    }}
+                  >
+                    {isLoading ? (
+                      <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.35)", borderTopColor: "#fff", animation: "spin 0.8s linear infinite" }} aria-label="Loading" />
+                    ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "Watch"}
+                  </button>
+                </div>
+                {card.adType === "monetag" && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ margin: "0 12px 13px", padding: "8px 11px 10px", border: "1px solid rgba(255,255,255,0.07)", background: "rgba(13,13,26,0.42)", display: "grid", gap: 0 }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 34, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                      <span style={{ fontSize: 12, color: "rgba(255,255,255,0.72)", fontWeight: 650 }}>No income boost active</span>
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (isShowingAds || limitReached || !isProviderConfigured(card.adType)) return;
-                          runAdFlowForCard(card.id);
-                        }}
-                        disabled={isLoading || isShowingAds || limitReached || !isProviderConfigured(card.adType)}
-                        style={{ width: "100%", minHeight: 58, padding: "7px 9px 7px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, border: 0, borderRadius: 999, background: "#f7f7f9", color: "#151519", fontSize: 17, fontWeight: 850, textAlign: "left", cursor: isLoading || isShowingAds || limitReached ? "not-allowed" : "pointer", opacity: isShowingAds || limitReached ? 0.55 : 1 }}
+                        onClick={() => showNotification("Income boost purchases aren't available yet.", "error")}
+                        style={{ border: 0, padding: "3px 0 3px 8px", background: "transparent", color: "#c084fc", fontSize: 13, fontWeight: 850, cursor: "pointer" }}
                       >
-                        <span>{isLoading ? "Opening ad…" : limitReached ? "Limit reached" : "Watch Monetag ad"}</span>
-                        <span style={{ width: 42, height: 42, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: "50%", background: "linear-gradient(135deg,#7b36d8,#e23a87)", color: "#fff" }}>
-                          {isLoading ? <span style={{ width: 18, height: 18, border: "2px solid rgba(255,255,255,.4)", borderTopColor: "#fff", borderRadius: "50%", animation: "spin .8s linear infinite" }} /> : <Play size={21} fill="currentColor" />}
-                        </span>
+                        Buy
                       </button>
                     </div>
-                    <div style={{ margin: "0 14px 14px", padding: "7px 13px 9px", borderTop: "1px solid rgba(255,255,255,0.09)" }}>
-                      <h4 style={{ margin: "5px 0 4px", color: "#f5f5f7", fontSize: 15, lineHeight: 1.2, fontWeight: 850 }}>Pay per view</h4>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 34, gap: 8, borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-                        <span style={{ color: "rgba(255,255,255,0.58)", fontSize: 13 }}>Rate per view</span>
-                        <span style={{ color: "#f5f5f7", fontSize: 13, fontWeight: 750, fontVariantNumeric: "tabular-nums" }}>${reward.toFixed(5)}</span>
-                      </div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 34, gap: 8, borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-                        <span style={{ display: "flex", alignItems: "center", gap: 7, color: "rgba(255,255,255,0.55)", fontSize: 13 }}><Zap size={15} />No income boost active</span>
-                        <button type="button" onClick={(e) => { e.stopPropagation(); showNotification("Income boost purchases aren't available yet.", "error"); }} style={{ border: 0, padding: "4px 0 4px 8px", background: "transparent", color: "#b794ff", fontSize: 13, fontWeight: 850, cursor: "pointer" }}>Buy</button>
-                      </div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 38, gap: 8, borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-                        <strong style={{ color: "#f5f5f7", fontSize: 15, fontWeight: 850 }}>Total per view</strong>
-                        <strong style={{ color: "#f5f5f7", fontSize: 15, fontWeight: 850, fontVariantNumeric: "tabular-nums" }}>${reward.toFixed(5)}</strong>
-                      </div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 34, gap: 8 }}>
-                        <span style={{ color: "rgba(255,255,255,0.58)", fontSize: 13 }}>Tickets per view</span>
-                        <strong style={{ color: "#e879b9", fontSize: 13, fontWeight: 850 }}>+15</strong>
-                      </div>
-                      <p style={{ margin: "3px 0 0", color: "rgba(255,255,255,0.55)", fontSize: 11, lineHeight: 1.45 }}>
-                        The rate is set for your account by the country of registration. An income boost raises the dollar pay; tickets stay the same.
-                      </p>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 32, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                      <span style={{ fontSize: 12, color: "rgba(255,255,255,0.62)" }}>Total per view</span>
+                      <span style={{ fontSize: 13, color: "#f4ce48", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>${reward.toFixed(5)}</span>
                     </div>
-                  </>
-                ) : (
-                  <div style={{ padding: "0 12px 12px", display: "flex", alignItems: "center", gap: 10 }}>
-                    <div style={{ flex: 1 }}>
-                      <p style={{ fontSize: 9, color: "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>Reward</p>
-                      <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48" }}>${reward.toFixed(4)}</span>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 31 }}>
+                      <span style={{ fontSize: 12, color: "rgba(255,255,255,0.62)" }}>Swag per view</span>
+                      <span style={{ fontSize: 13, color: "#fff", fontWeight: 800 }}>+15</span>
                     </div>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (isShowingAds) return;
-                        if (!isProviderConfigured(card.adType)) return;
-                        if (index !== activeIndex) { setActiveIndex(index); return; }
-                        handleStartEarning(card.id);
-                      }}
-                      disabled={isLoading || limitReached || !isProviderConfigured(card.adType)}
-                      className="angular-cut-control"
-                      style={{ height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92, fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer", letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center", background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #3d1580, #6b21a8)", color: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.48)" : "#fff", transition: "opacity 0.2s" }}
-                    >
-                      {isLoading ? <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.35)", borderTopColor: "#fff", animation: "spin 0.8s linear infinite" }} aria-label="Loading" /> : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "Watch"}
-                    </button>
+                    <p style={{ margin: "6px 0 0", color: "rgba(255,255,255,0.42)", fontSize: 10, lineHeight: 1.45 }}>
+                      The rate is set for your account by the country of registration. An income boost raises the dollar pay; Swag stay the same.
+                    </p>
                   </div>
                 )}
               </div>
             );
           })}
-          {visibleCards.length > 0 && (
-            <section className="angular-page-card" aria-label="Views today" style={{ boxSizing: "border-box", padding: "17px 18px 20px", background: "#1E1E26", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 22, boxShadow: "0 6px 18px rgba(0,0,0,0.18)" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
-                <span className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, color: "#a9d7ff", background: "linear-gradient(145deg,#194f9c,#163a78)" }}><Eye size={22} /></span>
-                <span style={{ color: "rgba(255,255,255,0.62)", fontSize: 16, fontWeight: 700 }}>Views today</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 9, marginTop: 17 }}>
-                <strong style={{ color: "#f7f7f8", fontSize: 38, lineHeight: 1, fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{totalViewsWatched}</strong>
-                <span style={{ color: "rgba(255,255,255,0.48)", fontSize: 18, fontWeight: 700 }}>of {totalViewLimit}</span>
-              </div>
-              <div role="progressbar" aria-label="Ad views today" aria-valuemin={0} aria-valuemax={totalViewLimit} aria-valuenow={Math.min(totalViewsWatched, totalViewLimit)} style={{ height: 6, marginTop: 13, overflow: "hidden", borderRadius: 999, background: "rgba(255,255,255,0.1)" }}>
-                <div style={{ width: `${viewProgress}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg,#8b5cf6,#d84bcb)" }} />
-              </div>
-            </section>
-          )}
           {visibleCards.length === 0 && (
             <div className="angular-page-card" style={{ boxSizing: "border-box", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
               Ads are temporarily unavailable. Please try again shortly.
