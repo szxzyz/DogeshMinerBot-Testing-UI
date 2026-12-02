@@ -2,11 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
-import AdWatchingSection from '@/components/AdWatchingSection';
-import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import BalanceDashboard from '@/components/BalanceDashboard';
-import DailyCheckinCard from '@/components/DailyCheckinCard';
-import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import GiveawaysSection from '@/components/GiveawaysSection';
 import Layout from '@/components/Layout';
@@ -25,7 +21,7 @@ function toCount(value: unknown) {
 }
 
 export default function Home() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const [now, setNow] = useState(() => new Date());
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({
@@ -52,24 +48,12 @@ export default function Home() {
 
   useEffect(() => {
     const section = new URLSearchParams(window.location.search).get('section');
-    const targetId = section === 'ad-watch' ? 'available-tasks'
-      : section === 'game-tasks' ? 'game-tasks'
-      : section === 'social-tasks' ? 'social-tasks'
-      : null;
-    if (!targetId) return;
-    let frame = 0;
-    let attempts = 0;
-    const scrollToAdSection = () => {
-      const target = document.getElementById(targetId);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-      if (attempts++ < 60) frame = window.requestAnimationFrame(scrollToAdSection);
-    };
-    frame = window.requestAnimationFrame(scrollToAdSection);
-    return () => window.cancelAnimationFrame(frame);
-  }, [location]);
+    if (section === 'ad-watch') {
+      setLocation('/ad-surfing');
+    } else if (section === 'daily-quests' || section === 'game-tasks' || section === 'social-tasks') {
+      setLocation(`/mission?section=${section}`);
+    }
+  }, [location, setLocation]);
 
   return (
     <Layout>
@@ -96,7 +80,7 @@ export default function Home() {
           </div>
         </section>
         <div style={{ marginBottom: 20 }}>
-          <BalanceDashboard onFindTasks={() => document.getElementById('available-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+          <BalanceDashboard onFindTasks={() => setLocation('/mission')} />
         </div>
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         <GiveawaysSection />
@@ -107,28 +91,6 @@ export default function Home() {
           <PromoCodeInput />
         </section>
 
-        <section id="daily-quests" aria-labelledby="daily-quests-title" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-          <h2 id="daily-quests-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Daily tasks</h2>
-          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily tasks and get rewards.</p>
-          <DailyCheckinCard />
-          <DailyMissionTasks />
-          <StarterTasksSection hideTitle />
-        </section>
-        <section id="game-tasks" aria-labelledby="game-tasks-title" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-          <h2 id="game-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Game tasks</h2>
-          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Launch games and get rewards</p>
-          <AdvertiserTaskFeed kind="game" title="Game tasks" hideTitle />
-        </section>
-
-        <section id="social-tasks" aria-labelledby="social-tasks-title" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-          <h2 id="social-tasks-title" style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Social tasks</h2>
-          <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete social tasks and get rewards</p>
-          <AdvertiserTaskFeed kind="social" title="Social tasks" taskType="channel" hideTitle />
-        </section>
-
-        <section id="available-tasks" aria-label="Ad Networks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-          <AdWatchingSection user={user} sectionTitle="Ad Watch" />
-        </section>
       </main>
     </Layout>
   );

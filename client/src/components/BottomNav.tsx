@@ -8,6 +8,9 @@ const DIM = "rgba(255,255,255,0.48)";
 type TabKind = "home" | "mission" | "cash" | "game" | "friends" | "wallet";
 
 function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; color: string }) {
+  if (kind === "home") {
+    return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3.5 10.4 8.5-6.8 8.5 6.8v8.1a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-8.1Z" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M9.1 20v-5.8h5.8V20M3.8 10.3 12 3.8l8.2 6.5" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+  }
   if (kind === "mission") {
     return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill={active ? color : "none"} opacity={active ? 0.15 : 1} stroke={color} strokeWidth="1.8"/><path d="M8 9h8M8 13h5M8 17h3" stroke={color} strokeWidth="1.8" strokeLinecap="round"/></svg>;
   }
@@ -27,7 +30,8 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
 }
 
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
-  { id: "home", label: "Earnings", path: "/", kind: "mission" },
+  { id: "home", label: "Home", path: "/", kind: "home" },
+  { id: "mission", label: "Task", path: "/mission", kind: "mission" },
   { id: "game", label: "Spin", path: "/spin", kind: "game" },
   { id: "cash", label: "Ad Surfing", path: "/ad-surfing", kind: "cash" },
   { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },

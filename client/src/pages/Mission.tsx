@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'wouter';
 import { Plus } from 'lucide-react';
 import Layout from '@/components/Layout';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
@@ -9,12 +10,24 @@ import PromoCodeInput from '@/components/PromoCodeInput';
 import CreatePanel from '@/components/CreatePanel';
 
 export default function Mission() {
+  const [location] = useLocation();
   const [createTaskOpen, setCreateTaskOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'create');
+
+  useEffect(() => {
+    const section = new URLSearchParams(window.location.search).get('section');
+    const targetId = section === 'daily-quests' ? 'daily-quests'
+      : section === 'game-tasks' ? 'game-tasks'
+      : section === 'social-tasks' ? 'social-tasks'
+      : null;
+    if (!targetId) return;
+    window.requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, [location]);
+
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-2 pb-24 text-white">
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: '0 0 10px' }}>
-          <h1 style={{ margin: 0, color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>TASKS</h1>
+          <h1 style={{ margin: 0, color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>TASK</h1>
             <button
               type="button"
               aria-label="Add Task"
@@ -30,19 +43,21 @@ export default function Mission() {
           <PromoCodeInput />
         </div>
 
-        <section aria-labelledby="daily-quests-title" style={{ marginBottom: 16 }}>
-          <h2 id="daily-quests-title" style={{ margin: '0 0 8px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Daily Quests</h2>
+        <section id="daily-quests" aria-labelledby="daily-quests-title" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+          <h2 id="daily-quests-title" style={{ margin: '0 0 8px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Daily Tasks</h2>
           <DailyCheckinCard />
           <DailyMissionTasks />
           <StarterTasksSection hideTitle />
         </section>
 
-        <section aria-labelledby="community-tasks-title" style={{ marginBottom: 12 }}>
-          <h2 id="community-tasks-title" style={{ margin: '0 0 10px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Community Tasks</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <AdvertiserTaskFeed kind="game" title="Bot Tasks" hideTitle />
-            <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />
-          </div>
+        <section id="game-tasks" aria-labelledby="game-tasks-title" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+          <h2 id="game-tasks-title" style={{ margin: '0 0 8px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Game Tasks</h2>
+          <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />
+        </section>
+
+        <section id="social-tasks" aria-labelledby="social-tasks-title" style={{ marginBottom: 12, scrollMarginTop: 12 }}>
+          <h2 id="social-tasks-title" style={{ margin: '0 0 8px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Social Tasks</h2>
+          <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />
         </section>
 
         <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />

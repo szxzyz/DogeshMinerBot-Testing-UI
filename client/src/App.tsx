@@ -18,6 +18,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 import Home from "@/pages/Home";
 import Ads from "@/pages/Ads";
 import Withdraw from "@/pages/Withdraw";
+import Mission from "@/pages/Mission";
 import SwagBux from "@/pages/SwagBux";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
@@ -35,7 +36,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/withdraw" component={Withdraw} />
-        <Route path="/mission" component={LegacyTaskRedirect} />
+        <Route path="/mission" component={Mission} />
         <Route path="/swagbux" component={SwagBux} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
