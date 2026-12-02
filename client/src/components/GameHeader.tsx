@@ -10,7 +10,7 @@ interface GameHeaderProps {
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const { data: user } = useQuery<any>({
     queryKey: ["/api/auth/user"],
     retry: false,
@@ -19,6 +19,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
     refetchOnWindowFocus: false,
     placeholderData: (previous: any) => previous,
   });
+  const showHeaderBalance = location.split("?")[0] !== "/";
   useImperativeHandle(ref, () => innerRef.current!);
 
   useEffect(() => {
@@ -60,7 +61,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       className="fixed top-0 left-0 right-0 z-[1200]"
       style={{
         background: "#000000",
-        paddingTop: `${overlayTop + 27}px`,
+        paddingTop: `${overlayTop + 30}px`,
         borderBottomLeftRadius: 28,
         borderBottomRightRadius: 28,
         boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
@@ -71,10 +72,11 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
           <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#a855f7", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
             <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
           </button>
-          <div aria-label={`Balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} className="angular-cut-control" style={{ flex: "1 1 0%", minWidth: 0, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "0 12px", border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 14, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-            <span style={{ color: "rgba(255,255,255,0.62)", fontSize: 11, fontWeight: 750 }}>Balance</span>
-            <span>${Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance).toFixed(4) : "0.0000"}</span>
-          </div>
+          {showHeaderBalance && (
+            <div aria-label={`Balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} className="angular-cut-control" style={{ minWidth: 92, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 15, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+              ${Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance).toFixed(4) : "0.0000"}
+            </div>
+          )}
         </div>
       </div>
       <ResetCountdownBanner />
