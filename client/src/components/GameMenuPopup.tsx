@@ -19,6 +19,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { showNotification } from "@/components/AppNotification";
 import { useLocation } from "wouter";
 import { LanguagePreferenceControl } from "@/components/SettingsPopup";
+import { getTransactionUrl } from "@/lib/transactionUrl";
 
 interface MenuPopupProps {
   onClose: () => void;
@@ -311,12 +312,13 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                       const grm = Number(w.grmAmount ?? w.goldAmount ?? details.grmAmount ?? details.goldAmount ?? w.amount ?? 0);
                       const ton = Number(details.tonAmount ?? w.cryptoAmount ?? details.cryptoAmount ?? (tonPrice ? Number(w.usdValue ?? details.usdValue ?? 0) / tonPrice : NaN));
                       const date = w.createdAt ? new Date(w.createdAt).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+                      const transactionUrl = getTransactionUrl(w.transactionHash);
                       return <div key={w.id} style={{ padding: "13px 16px", borderBottom: "1px solid rgba(255,255,255,.05)" }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 7, minWidth: 0 }}><img src="/assets/gold.svg" alt="Gold" style={{ width: 22, height: 22, objectFit: "contain" }} /><span style={{ color: "#fff", fontSize: 13, fontWeight: 800 }}>{grm.toLocaleString()} Gold</span></div>
                           <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}><TonIcon size={20} /><span style={{ color: "#fff", fontSize: 13, fontWeight: 800 }}>{Number.isFinite(ton) && ton > 0 ? ton.toFixed(6) : "—"} TON</span></div>
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 7, color: "rgba(255,255,255,.35)", fontSize: 10 }}><span>{date}</span><span style={{ fontSize: 9, fontWeight: 800, padding: "3px 9px", borderRadius: 50, background: `${color}18`, border: `1px solid ${color}40`, color, textTransform: "uppercase", letterSpacing: ".04em" }}>{w.status || "pending"}</span></div>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 7, color: "rgba(255,255,255,.35)", fontSize: 10 }}><span>{date}</span><span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><span style={{ fontSize: 9, fontWeight: 800, padding: "3px 9px", borderRadius: 50, background: `${color}18`, border: `1px solid ${color}40`, color, textTransform: "uppercase", letterSpacing: ".04em" }}>{w.status || "pending"}</span>{transactionUrl && <a href={transactionUrl} target="_blank" rel="noreferrer" style={{ color: "#c4b5fd", fontSize: 10, fontWeight: 800, textDecoration: "none" }}>View</a>}</span></div>
                       </div>;
                     })}
                   </div>

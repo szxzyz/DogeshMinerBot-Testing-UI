@@ -982,7 +982,7 @@ export async function sendWithdrawalApprovedNotification(withdrawal: any, target
 📛 <b>${userTelegramUsername} (${escapeHtml(String(userTelegramId || 'N/A'))})</b>
 💵 <b>Amount:</b> <code>${netUsdAmount.toFixed(6)} USDT</code>
 🌐 <b>Wallet:</b> <code>${escapeHtml(walletAddress)}</code>
-🧾 <b>Payment reference:</b> <code>${escapeHtml(transactionHash)}</code>
+🧾 <b>Payment reference:</b> <a href="${escapeHtml(transactionUrl)}">${escapeHtml(transactionHash)}</a>
 🕐 <b>Time:</b> ${currentDate}
 ✅ USD payout approved`
       : `🎉 <b>New Withdrawal Success!</b>

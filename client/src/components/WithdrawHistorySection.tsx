@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Clock3, FileText, Sparkles, Wallet } from 'lucide-react';
 import { formatUserReward } from '@/lib/rewardFormat';
+import { getTransactionUrl } from '@/lib/transactionUrl';
 
 type HistoryTab = 'all' | 'earnings' | 'payouts';
 type HistoryEntry = {
@@ -14,6 +15,7 @@ type HistoryEntry = {
   withdrawalNumber?: number | null;
   method?: string | null;
   status?: string | null;
+  transactionHash?: string | null;
   details?: Record<string, unknown> | null;
   source?: string | null;
   description?: string | null;
@@ -121,6 +123,7 @@ export default function WithdrawHistorySection() {
                 const status = isPayout ? payoutStatus(entry.status) : null;
                 const payoutId = isPayout && entry.withdrawalNumber != null ? ` #${entry.withdrawalNumber}` : '';
                 const payoutDescription = isPayout ? `${date.date} · ${String(entry.payoutCurrency || entry.method || 'USD').toUpperCase()}` : (entry.description || date.date);
+                const transactionUrl = isPayout ? getTransactionUrl(entry.transactionHash) : '';
                 return (
                   <article key={entry.id} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 9, padding: '9px 11px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>
                     {isPayout ? <span className="angular-cut-control" aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#d1fae5', background: 'linear-gradient(145deg, #149b7b, #08775f)' }}><Wallet size={19} /></span>
@@ -128,6 +131,7 @@ export default function WithdrawHistorySection() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ overflow: 'hidden', color: '#f5f5f7', fontSize: 13, lineHeight: 1.2, fontWeight: 800, textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{getTitle(entry)}{payoutId && <span style={{ color: 'rgba(255,255,255,0.42)', fontWeight: 650 }}>{payoutId}</span>}</div>
                       <div style={{ overflow: 'hidden', marginTop: 4, color: 'rgba(203,207,220,0.58)', fontSize: 10, lineHeight: 1.2, textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{payoutDescription}</div>
+                      {transactionUrl && <a href={transactionUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 5, color: '#c4b5fd', fontSize: 10, lineHeight: 1, fontWeight: 800, textDecoration: 'none' }}>View</a>}
                     </div>
                     <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
                       <strong style={{ color: isPayout ? '#f3f4f6' : '#4ade80', fontSize: 13, lineHeight: 1.1, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{amount}</strong>

@@ -3625,6 +3625,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           method: withdrawals.method,
           status: withdrawals.status,
           details: withdrawals.details,
+          transactionHash: withdrawals.transactionHash,
           createdAt: withdrawals.createdAt,
         }).from(withdrawals).where(eq(withdrawals.userId, userId)).orderBy(desc(withdrawals.createdAt)).limit(200),
         db.select({ id: withdrawals.id }).from(withdrawals)

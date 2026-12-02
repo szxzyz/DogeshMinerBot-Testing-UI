@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { History as HistoryIcon } from 'lucide-react';
+import { getTransactionUrl } from '@/lib/transactionUrl';
 
 interface HistoryDialogProps {
   open: boolean;
@@ -75,6 +76,11 @@ export default function HistoryDialog({ open, onOpenChange }: HistoryDialogProps
                     <div className="text-xs text-[#c0c0c0] bg-[#1a1a1a] p-2 rounded">
                       Note: {withdrawal.adminNotes}
                     </div>
+                  )}
+                  {getTransactionUrl(withdrawal.transactionHash) && (
+                    <a href={getTransactionUrl(withdrawal.transactionHash)} target="_blank" rel="noreferrer" className="inline-block text-xs font-bold text-[#c4b5fd] no-underline">
+                      View
+                    </a>
                   )}
                 </div>
               ))}
