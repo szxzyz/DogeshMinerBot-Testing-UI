@@ -17,7 +17,6 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
 import Ads from "@/pages/Ads";
-import Withdraw from "@/pages/Withdraw";
 import Mission from "@/pages/Mission";
 import SwagBux from "@/pages/SwagBux";
 import Affiliates from "@/pages/Affiliates";
@@ -35,7 +34,6 @@ function Router() {
     <Suspense fallback={null}>
       <Switch>
         <Route path="/" component={Home} />
-        <Route path="/withdraw" component={Withdraw} />
         <Route path="/mission" component={Mission} />
         <Route path="/swagbux" component={SwagBux} />
         <Route path="/statistics" component={LivePayouts} />
@@ -72,7 +70,7 @@ function DeepLinkRedirector() {
     if (!param) return;
     if (param === "page_withdraw") {
       localStorage.removeItem("tg_start_param");
-      setLocation("/withdraw");
+      setLocation("/");
     } else if (param === "page_referral") {
       localStorage.removeItem("tg_start_param");
       setLocation("/affiliates");

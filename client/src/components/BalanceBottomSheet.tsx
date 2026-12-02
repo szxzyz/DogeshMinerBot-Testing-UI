@@ -1,9 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation } from "wouter";
 import { useLanguage } from "@/hooks/useLanguage";
+import GameWithdrawPopup from "@/components/GameWithdrawPopup";
 
 interface User {
   id?: string;
@@ -22,7 +22,7 @@ interface BalanceBottomSheetProps {
 
 export default function BalanceBottomSheet({ open, onClose }: BalanceBottomSheetProps) {
   const { user, isFetching, dataUpdatedAt } = useAuth();
-  const [, setLocation] = useLocation();
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const { t } = useLanguage();
   // Prevent body scroll when sheet is open
   useEffect(() => {
@@ -155,7 +155,7 @@ export default function BalanceBottomSheet({ open, onClose }: BalanceBottomSheet
                 {/* Action buttons */}
                 <div style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
                   <button
-                    onClick={() => setLocation('/withdraw')}
+                    onClick={() => { onClose(); setWithdrawOpen(true); }}
                     className="btn-primary active:scale-95 transition-transform"
                     style={{
                       flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -177,7 +177,7 @@ export default function BalanceBottomSheet({ open, onClose }: BalanceBottomSheet
         )}
       </AnimatePresence>
 
-
+      <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={balanceUSD} />
     </>
   );
 }

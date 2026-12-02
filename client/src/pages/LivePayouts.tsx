@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, BarChart3, CircleDollarSign, Clock3, UsersRound } from "lucide-react";
 import Layout from "@/components/Layout";
+import WithdrawHistorySection from "@/components/WithdrawHistorySection";
 
 type Payout = {
   paymentNumber: string;
@@ -19,6 +20,11 @@ type Feed = {
   buckets: Array<{ index: number; payoutCount: number; totalUsd: number }>;
   payouts: Payout[];
 };
+type PayoutTab = "live" | "history";
+
+function getPayoutTab(): PayoutTab {
+  return new URLSearchParams(window.location.search).get("tab") === "history" ? "history" : "live";
+}
 
 function timeAgo(value?: string | null) {
   if (!value) return "—";
@@ -40,9 +46,21 @@ const money = (amount: number) => `$${(Number.isFinite(amount) ? amount : 0).toL
 const compactHash = (hash: string) => hash.length > 15 ? `${hash.slice(0, 6)}…${hash.slice(-5)}` : hash;
 
 export default function LivePayouts() {
+  const [activeTab, setActiveTab] = useState<PayoutTab>(getPayoutTab);
   const [hours, setHours] = useState<"all" | 12 | 48>(12);
   const [sort, setSort] = useState<"newest" | "largest">("newest");
   const [selectedBucket, setSelectedBucket] = useState(0);
+  useEffect(() => {
+    const syncFromUrl = () => setActiveTab(getPayoutTab());
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, []);
+  const selectTab = (tab: PayoutTab) => {
+    setActiveTab(tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    window.history.pushState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  };
   const { data, isLoading, isError, dataUpdatedAt } = useQuery<Feed>({
     queryKey: ["/api/public/live-payouts", hours, sort],
     queryFn: async () => {
@@ -53,6 +71,7 @@ export default function LivePayouts() {
     retry: 2,
     refetchOnWindowFocus: true,
     refetchInterval: 30_000,
+    enabled: activeTab === "live",
   });
   const displayedPayouts = data?.payouts ?? [];
   const chartBars = [...(data?.buckets ?? [])].sort((a, b) => a.index - b.index);
@@ -66,9 +85,16 @@ export default function LivePayouts() {
     <Layout>
       <main className="max-w-md mx-auto min-h-full px-3 pt-2 pb-28 text-white">
         <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
-          <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1, fontWeight: 950, letterSpacing: "-.04em" }}>LIVE PAYOUTS</h1>
+          <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1, fontWeight: 950, letterSpacing: "-.04em" }}>{activeTab === "live" ? "LIVE PAYOUTS" : "MY HISTORY"}</h1>
         </div>
 
+        <div className="angular-contest-tabs" role="tablist" aria-label="Payout pages" style={{ display: "flex", gap: 3, overflow: "hidden", margin: "0 0 10px", padding: 3, background: "rgba(13,13,26,0.72)", border: "1px solid rgba(216,180,254,0.28)" }}>
+          {([['live', 'Live Payout'], ['history', 'My History']] as const).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => selectTab(id)} className="angular-contest-tab angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 34, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 8px", color: activeTab === id ? "#fff" : "rgba(216,180,254,0.8)", background: activeTab === id ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent", border: activeTab === id ? "1px solid rgba(216,180,254,0.38)" : 0, fontSize: 11, fontWeight: 800, whiteSpace: "nowrap", cursor: "pointer" }}>{label}</button>
+          ))}
+        </div>
+
+        {activeTab === "live" ? <>
         <section className="angular-page-card" aria-label="Payout statistics" style={{ overflow: "hidden", marginBottom: 10, padding: "12px 11px 10px", background: "#111216", border: "1px solid rgba(255,255,255,.07)", boxShadow: "0 8px 22px rgba(0,0,0,.25)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <span style={{ color: "rgba(255,255,255,.6)", fontSize: 11, fontWeight: 900, letterSpacing: ".18em" }}>PAYOUTS</span>
@@ -124,6 +150,7 @@ export default function LivePayouts() {
             })}
         </section>
         <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 10, color: "rgba(255,255,255,.35)", fontSize: 10 }}><BarChart3 size={12} /><span>Showing approved TON and USDT payouts</span><UsersRound size={12} /></div>
+        </> : <WithdrawHistorySection />}
       </main>
     </Layout>
   );
