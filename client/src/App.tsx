@@ -4,15 +4,13 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import AppNotification from "@/components/AppNotification";
-import { useEffect, lazy, Suspense, useState, memo, useCallback, useRef } from "react";
+import { useEffect, lazy, Suspense, useState, useCallback } from "react";
 import { setupDeviceTracking } from "@/lib/deviceId";
 import BanScreen from "@/components/BanScreen";
 import CountryBlockedScreen from "@/components/CountryBlockedScreen";
 import SeasonEndOverlay from "@/components/SeasonEndOverlay";
 import { SeasonEndContext } from "@/lib/SeasonEndContext";
 import { useAdmin } from "@/hooks/useAdmin";
-import BottomNav from "@/components/BottomNav";
-import { useAdFlow } from "@/hooks/useAdFlow";
 
 import { LanguageProvider } from "@/hooks/useLanguage";
 
@@ -89,46 +87,7 @@ function AppContent() {
   const [showSeasonEnd, setShowSeasonEnd] = useState(false);
   const [seasonLockActive, setSeasonLockActive] = useState(false);
   const { isAdmin } = useAdmin();
-  const popupRunning = useRef(false);
-  const lastPopupStartedAt = useRef(0);
-  const { showMonetagAd } = useAdFlow();
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
-
-  // Keep at least 15 seconds between Monetag popup starts. Schedule the next
-  // attempt after the previous SDK call settles so a fast-resolving placement
-  // cannot cause the popup to repeat more frequently.
-  useEffect(() => {
-    if (isDevMode) return;
-    let cancelled = false;
-    let timer: number | undefined;
-    const scheduleNext = (minimumDelay = 0) => {
-      if (cancelled) return;
-      const elapsed = Date.now() - lastPopupStartedAt.current;
-      const delay = Math.max(minimumDelay, 15_000 - elapsed, lastPopupStartedAt.current === 0 ? 15_000 : 0);
-      timer = window.setTimeout(async () => {
-        if (cancelled) return;
-        if (popupRunning.current) {
-          scheduleNext(1_000);
-          return;
-        }
-        popupRunning.current = true;
-        lastPopupStartedAt.current = Date.now();
-        try {
-          await showMonetagAd(undefined, 'app_popup');
-        } catch (error) {
-          console.warn('Monetag popup failed:', error);
-        } finally {
-          popupRunning.current = false;
-          scheduleNext();
-        }
-      }, delay);
-    };
-    scheduleNext();
-    return () => {
-      cancelled = true;
-      if (timer !== undefined) window.clearTimeout(timer);
-    };
-  }, [isDevMode, showMonetagAd]);
 
   // Use React Query so app-settings is deduplicated with every other component
   // fetching the same key, and the 10 s interval is replaced by a 30 s refetch
