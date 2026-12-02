@@ -4,48 +4,59 @@ import { apiRequest } from "@/lib/queryClient";
 import { Clock } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
 
-const MILESTONES = [
-  { ads: 100, bugReward: 100,  usdReward: null,  label: "100 STAR",  isBug: true },
-  { ads: 200, bugReward: 500,  usdReward: null,  label: "500 STAR",  isBug: true },
-  { ads: 300, bugReward: 1000, usdReward: null,  label: "1000 STAR", isBug: true },
-  { ads: 400, bugReward: null, usdReward: 0.05,  label: "$0.05",     isBug: false },
-  { ads: 500, bugReward: null, usdReward: 0.10,  label: "$0.10",     isBug: false },
+type BonusMilestone = {
+  ads: number;
+  reward: string;
+  currency: "SWAG" | "USD";
+  label: string;
+};
+
+const FALLBACK_MILESTONES: BonusMilestone[] = [
+  { ads: 100, reward: "100", currency: "SWAG", label: "100 SWAG" },
+  { ads: 200, reward: "500", currency: "SWAG", label: "500 SWAG" },
+  { ads: 300, reward: "1000", currency: "SWAG", label: "1000 SWAG" },
+  { ads: 400, reward: "0.005", currency: "USD", label: "$0.005 USD" },
+  { ads: 500, reward: "0.01", currency: "USD", label: "$0.01 USD" },
 ];
 
 function useCountdown(targetIso: string | undefined, onReset?: () => void) {
-  const [timeStr, setTimeStr] = useState("--:--:--");
+  const [timeLeft, setTimeLeft] = useState("--:--:--");
   const hasFiredRef = useRef(false);
+  const onResetRef = useRef(onReset);
+
+  useEffect(() => {
+    onResetRef.current = onReset;
+  }, [onReset]);
 
   useEffect(() => {
     if (!targetIso) return;
     hasFiredRef.current = false;
-
     const targetMs = new Date(targetIso).getTime();
 
     const tick = () => {
-      const diff = targetMs - Date.now();
-      if (diff <= 1000) {
-        setTimeStr("00:00:00");
+      const difference = targetMs - Date.now();
+      if (difference <= 1000) {
+        setTimeLeft("00:00:00");
         if (!hasFiredRef.current) {
           hasFiredRef.current = true;
-          onReset?.();
+          onResetRef.current?.();
         }
         return;
       }
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      setTimeStr(
-        `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+      const hours = Math.floor(difference / 3600000);
+      const minutes = Math.floor((difference % 3600000) / 60000);
+      const seconds = Math.floor((difference % 60000) / 1000);
+      setTimeLeft(
+        `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
       );
     };
 
     tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
+    const intervalId = window.setInterval(tick, 1000);
+    return () => window.clearInterval(intervalId);
   }, [targetIso]);
 
-  return timeStr;
+  return timeLeft;
 }
 
 export default function DailyActivityBonus({ user }: { user: any }) {
@@ -60,183 +71,179 @@ export default function DailyActivityBonus({ user }: { user: any }) {
     refetchInterval: 60000,
   });
 
-  const countdown = useCountdown(bonusStatus?.nextResetAt, () => {
+  const refreshBonusData = () => {
     queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
     queryClient.invalidateQueries({ queryKey: ["/api/daily-bonus/status"] });
     queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
-  });
+  };
+  const countdown = useCountdown(bonusStatus?.nextResetAt, refreshBonusData);
 
   const claimMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/daily-bonus/claim");
-      if (!res.ok) {
-        const err = await res.json();
-        throw err;
-      }
+      if (!res.ok) throw await res.json();
       return res.json();
     },
     onSuccess: (data) => {
-      // Immediately patch the user cache with fresh star balance from response
-      if (data.newStarBalance !== undefined) {
-        queryClient.setQueryData(['/api/auth/user'], (oldUser: any) => {
-          if (!oldUser) return oldUser;
-          return {
-            ...oldUser,
-            starBalance: data.newStarBalance,
-            weeklyStars: data.newWeeklyStars ?? oldUser.weeklyStars,
-          };
-        });
+      refreshBonusData();
+      queryClient.invalidateQueries({ queryKey: ["/api/leaderboard/weekly"] });
+      const milestone = data?.milestone as BonusMilestone | undefined;
+      const rewardLabel = milestone?.label || (
+        milestone?.currency === "USD"
+          ? `$${milestone.reward} USD`
+          : `${milestone?.reward} ${milestone?.currency || "SWAG"}`
+      );
+      showNotification(`${rewardLabel} added to your balance!`, "success");
+    },
+    onError: (error: any) => {
+      if (error?.alreadyClaimed) {
+        showNotification("This level has already been claimed in this reset period.", "error");
+      } else if (error?.noMilestone) {
+        showNotification("Watch more verified ads to unlock the next reward.", "error");
+      } else {
+        showNotification(error?.message || "Failed to claim bonus.", "error");
       }
       queryClient.invalidateQueries({ queryKey: ["/api/daily-bonus/status"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/leaderboard/weekly"] });
-      const m = MILESTONES[data.milestoneIndex];
-      if (m) {
-        showNotification(
-          m.isBug ? `+${m.bugReward} STAR added to your balance!` : `+${m.usdReward} USD earned!`,
-          "success"
-        );
-      }
-    },
-    onError: (err: any) => {
-      if (err.alreadyClaimed) {
-        showNotification("Bonus already claimed today.", "error");
-      } else if (err.noMilestone) {
-        showNotification("Watch at least 100 ads to earn a bonus.", "error");
-      } else {
-        showNotification(err.message || "Failed to claim bonus.", "error");
-      }
     },
   });
 
-  const adsWatched = bonusStatus?.adsWatchedToday ?? (user?.adsWatchedToday || 0);
-  const currentMilestoneIndex: number = bonusStatus?.currentMilestoneIndex ?? -1;
-
-  const currentMilestone = currentMilestoneIndex >= 0 ? MILESTONES[currentMilestoneIndex] : null;
-  const canClaim = !!currentMilestone;
+  const milestones: BonusMilestone[] = bonusStatus?.milestones?.length
+    ? bonusStatus.milestones
+    : FALLBACK_MILESTONES;
+  const fallbackCount =
+    Number(user?.adsWatchedToday || 0) +
+    Number(user?.monetagAdsWatchedToday || 0) +
+    Number(user?.gigapubAdsWatchedToday || 0) +
+    Number(user?.usladsAdsWatchedToday || 0);
+  const adsWatched = Number(bonusStatus?.adsWatchedToday ?? fallbackCount);
+  const claimedIndices = new Set<number>(
+    (bonusStatus?.claimedMilestones || []).map((index: number) => Number(index)),
+  );
+  const nextLevelIndex = milestones.findIndex((_, index) => !claimedIndices.has(index));
+  const currentMilestoneIndex = Number(bonusStatus?.currentMilestoneIndex ?? -1);
+  const currentMilestone = currentMilestoneIndex >= 0 ? milestones[currentMilestoneIndex] : null;
+  const canClaim = !!bonusStatus && !isLoading && currentMilestoneIndex === nextLevelIndex &&
+    !!currentMilestone && adsWatched >= currentMilestone.ads;
+  const adsRemaining = nextLevelIndex >= 0
+    ? Math.max(0, milestones[nextLevelIndex].ads - adsWatched)
+    : 0;
 
   return (
-    <div className="mb-3 px-1">
-      <p style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.85)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 4 }}>
-        Daily Activity Bonus
-      </p>
-      <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)', fontWeight: 500, marginBottom: 14 }}>
-        Watch more ads — earn extra rewards daily
-      </p>
+    <section className="angular-page-card angular-page-card--compact mb-4 p-4 text-white" aria-label="Daily Activity Bonus">
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-extrabold tracking-wide">Daily Activity Bonus</h2>
+          <p className="mt-1 text-xs font-medium text-white/55">
+            Watch more ads — earn extra rewards daily
+          </p>
+        </div>
+        <div className="angular-cut-control flex shrink-0 items-center gap-1.5 bg-white/[0.05] px-2.5 py-1.5 text-[11px] font-semibold text-white/65">
+          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{countdown}</span>
+        </div>
+      </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {MILESTONES.map((m, i) => {
-          const reached = adsWatched >= m.ads;
-          const isNext = i === currentMilestoneIndex + 1;
-          const progress = Math.min(100, (adsWatched / m.ads) * 100);
+      <div className="mb-3 flex items-center justify-between text-xs">
+        <span className="font-semibold text-white/75">{adsWatched} / 500 verified ads</span>
+        {nextLevelIndex >= 0 ? (
+          <span className="text-white/45">{adsRemaining} to next level</span>
+        ) : (
+          <span className="text-emerald-400">All levels claimed</span>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        {milestones.map((milestone, index) => {
+          const isClaimed = claimedIndices.has(index);
+          const isNext = index === nextLevelIndex;
+          const isReady = index === currentMilestoneIndex && adsWatched >= milestone.ads;
+          const previousThreshold = index === 0 ? 0 : milestones[index - 1].ads;
+          const levelProgress = Math.max(
+            0,
+            Math.min(100, ((adsWatched - previousThreshold) / (milestone.ads - previousThreshold)) * 100),
+          );
+          const stateLabel = isClaimed
+            ? "CLAIMED"
+            : isReady
+              ? "READY"
+              : isNext
+                ? `${Math.max(0, milestone.ads - adsWatched)} ADS LEFT`
+                : "LOCKED";
 
           return (
             <div
-              key={i}
-              style={{
-                background: '#1C1C1E',
-                borderRadius: 12,
-                padding: '10px 14px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                opacity: reached ? 1 : isNext ? 1 : 0.55,
-              }}
+              key={`${milestone.ads}-${milestone.currency}`}
+              className={`angular-cut-control bg-white/[0.035] px-3 py-2.5 ${
+                isNext || isReady ? "opacity-100" : isClaimed ? "opacity-65" : "opacity-50"
+              }`}
             >
-              <div
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  flexShrink: 0,
-                  background: reached
-                    ? '#22c55e'
-                    : isNext
-                    ? 'rgba(255,255,255,0.3)'
-                    : 'rgba(255,255,255,0.12)',
-                }}
-              />
-
-              <span style={{ fontSize: 13, fontWeight: 700, color: reached ? '#22c55e' : isNext ? '#fff' : 'rgba(255,255,255,0.5)', minWidth: 46 }}>
-                {m.ads} ads
-              </span>
-
-              {isNext && (
-                <div style={{ flex: 1, height: 3, background: 'rgba(255,255,255,0.08)', borderRadius: 99, overflow: 'hidden' }}>
-                  <div
-                    style={{ width: `${progress}%`, height: '100%', background: '#22c55e', borderRadius: 99, transition: 'width 0.5s ease' }}
-                  />
+              <div className="flex items-center gap-2.5">
+                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold ${
+                  isClaimed
+                    ? "bg-emerald-400/15 text-emerald-400"
+                    : isReady
+                      ? "bg-emerald-400 text-[#101114]"
+                      : "bg-white/[0.08] text-white/65"
+                }`}>
+                  {isClaimed ? "✓" : index + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-white/90">
+                      Level {index + 1} · {milestone.ads} ads
+                    </span>
+                    <span className="text-xs font-extrabold text-white">{milestone.label}</span>
+                  </div>
+                  {isNext && (
+                    <div
+                      className="mt-2 h-1 overflow-hidden bg-white/[0.08]"
+                      role="progressbar"
+                      aria-label={`Level ${index + 1} progress`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(levelProgress)}
+                    >
+                      <div
+                        className="h-full bg-emerald-400 transition-[width] duration-300"
+                        style={{ width: `${levelProgress}%` }}
+                      />
+                    </div>
+                  )}
                 </div>
-              )}
-
-              {!isNext && <div style={{ flex: 1 }} />}
-
-              <span style={{
-                fontSize: 13,
-                fontWeight: 800,
-                color: reached ? '#22c55e' : isNext ? '#fff' : 'rgba(255,255,255,0.4)',
-                letterSpacing: '-0.2px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 3,
-              }}>
-                {m.isBug && (
-                  <img src="/star-bug.png" alt="STAR" style={{ width: 16, height: 16, flexShrink: 0, objectFit: 'contain' }} />
-                )}
-                {m.label}
-              </span>
-
-              {reached && (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                  <path d="M5 13l4 4L19 7" />
-                </svg>
-              )}
+                <span className={`shrink-0 text-[9px] font-extrabold tracking-wide ${
+                  isClaimed || isReady ? "text-emerald-400" : "text-white/40"
+                }`}>
+                  {stateLabel}
+                </span>
+              </div>
             </div>
           );
         })}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 4, paddingLeft: 2, paddingRight: 2 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Clock style={{ width: 13, height: 13, color: 'rgba(255,255,255,0.3)' }} />
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.45)', fontFamily: 'Roboto Mono', letterSpacing: '0.05em' }}>
-            {countdown}
-          </span>
-          <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.2)', fontWeight: 500 }}>resets at 12:00 UTC</span>
-        </div>
-        {currentMilestone && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', fontWeight: 500 }}>Bonus</span>
-            <span style={{ fontSize: 13, fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 3 }}>
-              {currentMilestone.isBug && <img src="/star-bug.png" alt="STAR" style={{ width: 16, height: 16, objectFit: 'contain' }} />}
-              {currentMilestone.label}
-            </span>
-          </div>
-        )}
+      <div className="mt-3 flex items-center justify-between gap-2 text-[10px] font-medium text-white/40">
+        <span>App reset in {countdown}</span>
+        <span>Claim each level once per reset</span>
       </div>
 
       <button
+        type="button"
         onClick={() => claimMutation.mutate()}
-        disabled={claimMutation.isPending || isLoading || !canClaim}
-        className={`btn-primary active:scale-95 transition-transform ${
-          !canClaim ? 'opacity-40 cursor-not-allowed' : ''
+        disabled={!canClaim || claimMutation.isPending}
+        className={`angular-cut-control mt-3 flex w-full items-center justify-center px-4 py-3 text-xs font-extrabold tracking-[0.08em] transition active:scale-[0.99] ${
+          canClaim
+            ? "bg-emerald-400 text-[#101114] hover:bg-emerald-300"
+            : "cursor-not-allowed bg-white/[0.06] text-white/40"
         }`}
-        style={{
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '12px 0',
-          borderRadius: 12,
-          fontSize: 14,
-          fontWeight: 700,
-          cursor: !canClaim ? 'not-allowed' : 'pointer',
-          letterSpacing: '0.03em',
-          marginTop: 10,
-        }}
       >
-        {claimMutation.isPending ? "CLAIMING..." : "GET BONUS"}
+        {claimMutation.isPending
+          ? "CLAIMING..."
+          : canClaim && currentMilestone
+            ? `CLAIM ${currentMilestone.label}`
+            : nextLevelIndex < 0
+              ? "ALL LEVELS CLAIMED"
+              : `WATCH ${adsRemaining} MORE ADS`}
       </button>
-    </div>
+    </section>
   );
 }

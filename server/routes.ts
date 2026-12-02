@@ -2551,25 +2551,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Daily Activity Bonus endpoints
   const DAILY_BONUS_MILESTONES = [
-    { ads: 100, usdReward: 0.01  },
-    { ads: 200, usdReward: 0.02  },
-    { ads: 300, usdReward: 0.03  },
-    { ads: 400, usdReward: 0.05  },
-    { ads: 500, usdReward: 0.10  },
+    { ads: 100, reward: '100', currency: 'SWAG', label: '100 SWAG' },
+    { ads: 200, reward: '500', currency: 'SWAG', label: '500 SWAG' },
+    { ads: 300, reward: '1000', currency: 'SWAG', label: '1000 SWAG' },
+    { ads: 400, reward: '0.005', currency: 'USD', label: '$0.005 USD' },
+    { ads: 500, reward: '0.01', currency: 'USD', label: '$0.01 USD' },
   ];
-
-  function getISOWeek(): string {
-    const now = new Date();
-    const year = now.getUTCFullYear();
-    const startOfYear = new Date(Date.UTC(year, 0, 1));
-    const dayOfYear = Math.floor((now.getTime() - startOfYear.getTime()) / 86400000);
-    const week = Math.ceil((dayOfYear + startOfYear.getUTCDay() + 1) / 7);
-    return `${year}-W${String(week).padStart(2, '0')}`;
-  }
-
-  function getDailyResetDateStr(): string {
-    return getResetPeriodKey();
-  }
 
   app.get('/api/daily-bonus/status', authenticateTelegram, async (req: any, res) => {
     try {
@@ -2577,20 +2564,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(userId);
       if (!user) return res.status(404).json({ message: 'User not found' });
 
-      const adsWatchedToday = user.adsWatchedToday || 0;
-      const today = getDailyResetDateStr();
+      const now = new Date();
+      const today = getResetPeriodKey(now);
+      const periodStart = getPeriodStart(now);
+      const nextReset = getNextResetTime(now);
 
-      // Get which milestones were already claimed today
+      // Every provider's successful, server-verified ad reward creates one
+      // ad_watch earning. Counting these rows avoids provider-specific counters
+      // and remains correct if the periodic counter reset ran late.
+      const [adCount] = await db.select({ count: sql<number>`COUNT(*)::int` })
+        .from(earnings)
+        .where(and(
+          eq(earnings.userId, String(userId)),
+          eq(earnings.source, 'ad_watch'),
+          gte(earnings.createdAt, periodStart),
+          lt(earnings.createdAt, nextReset),
+        ));
+      const adsWatchedToday = Number(adCount?.count || 0);
+
+      // Each level can be claimed once in the current app reset period.
       const claimedRows = await db.select({ missionType: dailyMissions.missionType })
         .from(dailyMissions)
         .where(
           and(
             eq(dailyMissions.userId, String(userId)),
             eq(dailyMissions.resetDate, today),
-            sql`${dailyMissions.missionType} LIKE 'ad_milestone_%'`
+            sql`${dailyMissions.missionType} LIKE 'ad_milestone_%'`,
           )
         );
-      const claimedIndices: number[] = claimedRows.map(r => parseInt(r.missionType.replace('ad_milestone_', ''))).filter(n => !isNaN(n));
+      const claimedIndices: number[] = claimedRows
+        .map((row) => Number(row.missionType.replace('ad_milestone_', '')))
+        .filter((index) => Number.isInteger(index) && index >= 0 && index < DAILY_BONUS_MILESTONES.length);
 
       // Next claimable = lowest unclaimed milestone the user qualifies for
       let nextClaimableIndex = -1;
@@ -2600,9 +2604,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           break;
         }
       }
-
-      // Calculate exact next reset time: 06:30/18:30 UTC
-      const nextReset = getNextResetTime();
 
       res.json({
         adsWatchedToday,
@@ -2627,128 +2628,153 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(userId);
       if (!user) return res.status(404).json({ message: 'User not found' });
 
-      const adsWatchedToday = user.adsWatchedToday || 0;
-      const today = getDailyResetDateStr();
-      const currentWeek = getISOWeek();
+      const now = new Date();
+      const resetPeriod = getResetPeriodKey(now);
+      const periodStart = getPeriodStart(now);
+      const nextReset = getNextResetTime(now);
 
-      // Get which milestones were already claimed today
-      const claimedRows = await db.select({ missionType: dailyMissions.missionType })
-        .from(dailyMissions)
-        .where(
-          and(
+      const claimResult = await db.transaction(async (tx) => {
+        const [adCount] = await tx.select({ count: sql<number>`COUNT(*)::int` })
+          .from(earnings)
+          .where(and(
+            eq(earnings.userId, String(userId)),
+            eq(earnings.source, 'ad_watch'),
+            gte(earnings.createdAt, periodStart),
+            lt(earnings.createdAt, nextReset),
+          ));
+        const adsWatchedToday = Number(adCount?.count || 0);
+
+        const claimedRows = await tx.select({ missionType: dailyMissions.missionType })
+          .from(dailyMissions)
+          .where(and(
             eq(dailyMissions.userId, String(userId)),
-            eq(dailyMissions.resetDate, today),
-            sql`${dailyMissions.missionType} LIKE 'ad_milestone_%'`
-          )
-        );
-      const claimedIndices = new Set<number>(
-        claimedRows.map(r => parseInt(r.missionType.replace('ad_milestone_', ''))).filter(n => !isNaN(n))
-      );
+            eq(dailyMissions.resetDate, resetPeriod),
+            sql`${dailyMissions.missionType} LIKE 'ad_milestone_%'`,
+          ));
+        const claimedIndices = new Set<number>(claimedRows
+          .map((row) => Number(row.missionType.replace('ad_milestone_', '')))
+          .filter((index) => Number.isInteger(index) && index >= 0 && index < DAILY_BONUS_MILESTONES.length));
 
-      // Find the LOWEST unclaimed milestone the user qualifies for (must claim in order)
-      let milestoneIndex = -1;
-      for (let i = 0; i < DAILY_BONUS_MILESTONES.length; i++) {
-        if (adsWatchedToday >= DAILY_BONUS_MILESTONES[i].ads && !claimedIndices.has(i)) {
-          milestoneIndex = i;
-          break;
+        let milestoneIndex = -1;
+        for (let i = 0; i < DAILY_BONUS_MILESTONES.length; i++) {
+          if (adsWatchedToday >= DAILY_BONUS_MILESTONES[i].ads && !claimedIndices.has(i)) {
+            milestoneIndex = i;
+            break;
+          }
         }
-      }
 
-      if (milestoneIndex < 0) {
-        // Check whether user hasn't reached any milestone vs all claimed
-        const anyReached = DAILY_BONUS_MILESTONES.some(m => adsWatchedToday >= m.ads);
-        if (!anyReached) {
-          return res.status(400).json({ message: 'No milestone reached yet', noMilestone: true });
+        if (milestoneIndex < 0) {
+          const anyReached = DAILY_BONUS_MILESTONES.some((milestone) => adsWatchedToday >= milestone.ads);
+          return anyReached
+            ? { outcome: 'allClaimed' as const }
+            : { outcome: 'noMilestone' as const };
         }
-        return res.status(400).json({ message: 'All reached milestones already claimed today', alreadyClaimed: true });
-      }
 
-      const milestone = DAILY_BONUS_MILESTONES[milestoneIndex];
+        const milestone = DAILY_BONUS_MILESTONES[milestoneIndex];
+        const [claim] = await tx.insert(dailyMissions).values({
+          userId: String(userId),
+          missionType: `ad_milestone_${milestoneIndex}`,
+          completed: true,
+          claimedAt: new Date(),
+          resetDate: resetPeriod,
+        }).onConflictDoNothing().returning({ id: dailyMissions.id });
 
-      // STEP 1: Atomically claim the milestone slot FIRST (prevents race condition / double-claim)
-      // ON CONFLICT means another concurrent request already claimed it — return error immediately
-      const inserted = await db.insert(dailyMissions).values({
-        userId: String(userId),
-        missionType: `ad_milestone_${milestoneIndex}`,
-        completed: true,
-        claimedAt: new Date(),
-        resetDate: today,
-        createdAt: new Date(),
-      }).onConflictDoNothing().returning({ id: dailyMissions.id });
+        if (!claim) return { outcome: 'alreadyClaimed' as const };
 
-      if (inserted.length === 0) {
-        // Slot was already taken — another request beat us to it
-        return res.status(400).json({ message: 'Milestone already claimed', alreadyClaimed: true });
-      }
+        const description = `Daily activity bonus: ${milestone.label} (${milestone.ads} ads milestone)`;
+        let earningId: number | undefined;
 
-      // STEP 2: Give the reward (safe — slot is already locked above)
-      if (milestone.usdReward) {
-        // Credit USD directly to usd_balance — do NOT convert to Gold
-        await db
-          .update(users)
-          .set({
-            usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${milestone.usdReward}`,
-            totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${String(milestone.usdReward)}`,
+        if (milestone.currency === 'SWAG') {
+          await tx.update(users).set({
+            balance: sql`COALESCE(${users.balance}, 0) + ${milestone.reward}`,
             updatedAt: new Date(),
-          })
-          .where(eq(users.id, userId));
-        // Log transaction for audit trail
-        await db.insert(transactions).values({
-          userId,
-          amount: String(milestone.usdReward),
-          type: 'addition',
-          source: 'daily_bonus_usd',
-          description: `Daily activity bonus: $${milestone.usdReward} (${milestone.ads} ads milestone)`,
-          metadata: { rewardType: 'USD', milestone: milestoneIndex, adsRequired: milestone.ads },
-          createdAt: new Date(),
-        });
-        console.log(`💰 Milestone ${milestoneIndex} (${milestone.ads} ads): +$${milestone.usdReward} USD credited to usd_balance for ${userId}`);
-      }
+          }).where(eq(users.id, userId));
 
-      // STEP 3: Update last_bonus_claimed_index to highest claimed (keeps legacy column in sync)
-      try {
-        await db.execute(sql`
-          UPDATE users
-          SET last_bonus_claimed_index = GREATEST(COALESCE(last_bonus_claimed_index, -1), ${milestoneIndex}),
-              updated_at = NOW()
-          WHERE id = ${userId}
-        `);
-      } catch (_) { /* non-critical legacy column */ }
+          // Keep the legacy balance mirror aligned, creating it if this account
+          // does not have a user_balances row yet.
+          await tx.insert(userBalances).values({
+            userId: String(userId),
+            balance: milestone.reward,
+            updatedAt: new Date(),
+          }).onConflictDoUpdate({
+            target: userBalances.userId,
+            set: {
+              balance: sql`COALESCE(${userBalances.balance}, 0) + ${milestone.reward}`,
+              updatedAt: new Date(),
+            },
+          });
+        } else {
+          await tx.update(users).set({
+            usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${milestone.reward}`,
+            totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${milestone.reward}`,
+            totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${milestone.reward}`,
+            updatedAt: new Date(),
+          }).where(eq(users.id, userId));
 
-      // STEP 4: Figure out the next unclaimed milestone for the UI
-      const updatedClaimedIndices = new Set([...claimedIndices, milestoneIndex]);
-      let nextMilestone: { index: number; ads: number; reward: string } | null = null;
-      for (let i = milestoneIndex + 1; i < DAILY_BONUS_MILESTONES.length; i++) {
-        if (!updatedClaimedIndices.has(i)) {
-          const m = DAILY_BONUS_MILESTONES[i];
-          nextMilestone = {
-            index: i,
-            ads: m.ads,
-            reward: `${m.usdReward} USD`,
-          };
-          break;
+          const [earning] = await tx.insert(earnings).values({
+            userId: String(userId),
+            amount: milestone.reward,
+            source: 'daily_activity_bonus',
+            description,
+            currency: 'USD',
+          }).returning({ id: earnings.id });
+          earningId = earning?.id;
         }
-      }
 
-      // STEP 5: Fetch updated user and push real-time balance update
-      try {
-        const updatedUser = await storage.getUser(userId);
-        sendRealtimeUpdate(userId, {
-          type: 'balance_update',
-          balance: updatedUser?.balance,
-          usdBalance: updatedUser?.usdBalance,
+        await tx.insert(transactions).values({
+          userId: String(userId),
+          amount: milestone.reward,
+          type: 'addition',
+          source: 'daily_activity_bonus',
+          description,
+          metadata: {
+            currency: milestone.currency,
+            milestoneIndex,
+            adsRequired: milestone.ads,
+            resetPeriod,
+            claimId: claim.id,
+            ...(earningId !== undefined ? { earningId } : {}),
+          },
         });
-        return res.json({
-          success: true,
+
+        const nextMilestoneIndex = DAILY_BONUS_MILESTONES.findIndex((_, index) =>
+          index > milestoneIndex && !claimedIndices.has(index));
+        const nextMilestone = nextMilestoneIndex >= 0
+          ? { index: nextMilestoneIndex, ...DAILY_BONUS_MILESTONES[nextMilestoneIndex] }
+          : null;
+
+        return {
+          outcome: 'success' as const,
           milestoneIndex,
           milestone,
+          claimId: claim.id,
+          adsWatchedToday,
           nextMilestone,
-        });
-      } catch (_) {
-        // non-critical — still return success
+        };
+      });
+
+      if (claimResult.outcome === 'noMilestone') {
+        return res.status(400).json({ message: 'No milestone reached yet', noMilestone: true });
+      }
+      if (claimResult.outcome === 'allClaimed' || claimResult.outcome === 'alreadyClaimed') {
+        return res.status(400).json({ message: 'All reached milestones already claimed in this reset period', alreadyClaimed: true });
       }
 
-      res.json({ success: true, milestoneIndex, milestone, nextMilestone });
+      const updatedUser = await storage.getUser(userId);
+      sendRealtimeUpdate(userId, {
+        type: 'balance_update',
+        balance: updatedUser?.balance,
+        usdBalance: updatedUser?.usdBalance,
+      });
+
+      res.json({
+        success: true,
+        milestoneIndex: claimResult.milestoneIndex,
+        milestone: claimResult.milestone,
+        nextMilestone: claimResult.nextMilestone,
+        adsWatchedToday: claimResult.adsWatchedToday,
+        claimId: claimResult.claimId,
+      });
     } catch (error) {
       console.error('Daily bonus claim error:', error);
       res.status(500).json({ message: 'Internal server error' });

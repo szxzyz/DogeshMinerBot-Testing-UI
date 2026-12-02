@@ -29,7 +29,7 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
   { id: "home", label: "Home", path: "/", kind: "home" },
   { id: "mission", label: "Task", path: "/mission", kind: "mission" },
-  { id: "cash", label: "Surfing", path: "/ad-surfing", kind: "cash" },
+  { id: "cash", label: "WATCH", path: "/ad-surfing", kind: "cash" },
   { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
   { id: "game", label: "Spin", path: "/spin", kind: "game" },
 ];
