@@ -79,10 +79,7 @@ export default function Home() {
       </main>
       <AccountVerificationPopup
         open={verificationOpen}
-        onContinue={() => {
-          setVerificationOpen(false);
-          window.requestAnimationFrame(() => document.getElementById('home-ad-watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-        }}
+        onContinue={() => setVerificationOpen(false)}
       />
     </Layout>
   );
