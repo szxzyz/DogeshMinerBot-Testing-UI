@@ -6,7 +6,6 @@ import GameHeader from "@/components/GameHeader";
 import { useSeasonEnd } from "@/lib/SeasonEndContext";
 import BanScreen from "@/components/BanScreen";
 import BottomNav from "@/components/BottomNav";
-import Snowfall from "@/components/Snowfall";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -86,7 +85,6 @@ function LayoutShell({ children, hideWalletSummary = false }: LayoutProps) {
   return (
     <SharedLayoutContext.Provider value={true}>
       <div className="app-theme-background relative h-[100dvh] w-full flex flex-col overflow-hidden">
-      <Snowfall />
       <div className="relative z-[3] flex h-full min-h-0 w-full flex-col">
       {/* Fixed header — always visible on all pages */}
       <GameHeader hideWalletSummary={hideWalletSummary} />

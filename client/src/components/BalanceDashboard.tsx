@@ -35,22 +35,22 @@ export default function BalanceDashboard({ onFindTasks }: BalanceDashboardProps)
 
   return (
     <>
-      <section className="angular-page-card" aria-label="Balance dashboard" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '14px 12px 7px', background: '#1E1E26', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
+      <section className="angular-page-card" aria-label="Balance dashboard" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '14px 12px 7px', background: '#1C1C1E', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7 }}>
           <span style={{ fontSize: 11, letterSpacing: '0.16em', fontWeight: 850, color: 'rgba(238,238,244,0.78)' }}>BALANCE</span>
           <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#e8e5f2', fontSize: 11, fontWeight: 750 }}><Flame size={13} fill="#ef4444" color="#ef4444" />1 day in a row</span>
         </div>
 
         <div style={{ fontSize: 'clamp(42px, 12vw, 54px)', lineHeight: 1, fontWeight: 950, letterSpacing: '-0.065em', fontVariantNumeric: 'tabular-nums', marginBottom: 10 }}>{formatUserReward(balance)}</div>
-        <div style={{ height: 7, overflow: 'hidden', background: 'rgba(255,255,255,0.13)', marginBottom: 7 }}><div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg, #7c3aed 0%, #a855f7 100%)', boxShadow: '0 0 12px rgba(168,85,247,0.35)' }} /></div>
+        <div style={{ height: 7, overflow: 'hidden', background: 'rgba(144,145,150,0.2)', marginBottom: 7, borderRadius: 999 }}><div style={{ width: `${progress}%`, height: '100%', background: '#9092DA', boxShadow: '0 0 12px rgba(144,146,218,0.35)', borderRadius: 999 }} /></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 11, color: 'rgba(234,232,237,0.7)', fontSize: 11, lineHeight: 1.3, fontWeight: 600 }}>
           <span>You can withdraw from <strong style={{ color: '#fff' }}>{formatUserReward(withdrawalMinimum)}</strong></span>
           <span style={{ whiteSpace: 'nowrap' }}><strong style={{ color: '#fff' }}>{formatUserReward(Math.max(0, withdrawalMinimum - balance))}</strong> to go</span>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
-          <button type="button" onClick={() => onFindTasks ? onFindTasks() : setLocation('/')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(255,255,255,0.92)', background: 'linear-gradient(180deg, #fff, #e8e8ec)', color: '#17171b', fontSize: 13, fontWeight: 900, boxShadow: '0 3px 0 rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>Find tasks <ArrowRight size={18} /></button>
-          <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: 'linear-gradient(135deg, #3d1580, #6b21a8)', color: '#fff', fontSize: 13, fontWeight: 850, boxShadow: '0 6px 16px rgba(109,40,217,0.28)' }}>Withdraw</button>
+          <button type="button" onClick={() => onFindTasks ? onFindTasks() : setLocation('/')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(144,146,218,0.55)', background: 'transparent', color: '#9092DA', fontSize: 13, fontWeight: 900, boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>Find tasks <ArrowRight size={18} /></button>
+          <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#9092DA', color: '#000', fontSize: 13, fontWeight: 850, boxShadow: '0 6px 16px rgba(144,146,218,0.24)' }}>Withdraw</button>
         </div>
 
         <div style={{ margin: '0 -12px -7px', padding: '9px 12px 11px', borderTop: '1px solid rgba(216,180,254,0.2)', background: 'linear-gradient(90deg, #21113c 0%, #1a0d3d 35%, #3d1580 65%, #6b21a8 100%)' }}>

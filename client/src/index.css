@@ -3,27 +3,27 @@
 @tailwind utilities;
 
 :root {
-  --history-surface: #28272C;
+  --history-surface: #1C1C1E;
   --app-section-surface: var(--history-surface);
-  --background: #17161B;
-  --foreground: #F1F1F3;
+  --background: #000000;
+  --foreground: #909196;
   --card: var(--app-section-surface);
   --giveaway-card-surface: var(--app-section-surface);
-  --card-foreground: #F1F1F3;
-  --popover: #28272C;
-  --popover-foreground: #F1F1F3;
+  --card-foreground: #909196;
+  --popover: #1C1C1E;
+  --popover-foreground: #909196;
   --primary: #9092DA;
   --primary-foreground: #17161B;
-  --secondary: #28272C;
-  --secondary-foreground: #F1F1F3;
-  --muted: #28272C;
-  --muted-foreground: #B9B9C2;
+  --secondary: #1C1C1E;
+  --secondary-foreground: #909196;
+  --muted: #1C1C1E;
+  --muted-foreground: #909196;
   --accent: #9092DA;
   --accent-foreground: #17161B;
   --destructive: #ef4444;
   --destructive-foreground: #FFFFFF;
   --border: #3B3A42;
-  --input: #28272C;
+  --input: #1C1C1E;
   --ring: #9092DA;
   --chart-1: #9092DA;
   --chart-2: #00A8E8;
@@ -34,8 +34,8 @@
   --sidebar-foreground: #FFFFFF;
   --sidebar-primary: #9092DA;
   --sidebar-primary-foreground: #17161B;
-  --sidebar-accent: #28272C;
-  --sidebar-accent-foreground: #F1F1F3;
+  --sidebar-accent: #1C1C1E;
+  --sidebar-accent-foreground: #909196;
   --sidebar-border: #3B3A42;
   --sidebar-ring: #9092DA;
   --font-sans: "Roboto Mono";
@@ -52,13 +52,13 @@
   html {
     overflow: hidden;
     height: 100dvh; /* Dynamic viewport height */
-    background: #17161B;
+    background: #000000;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply font-sans antialiased text-foreground;
-    background: #17161B;
+    background: #000000;
     font-family: "Roboto Mono";
     font-weight: 400;
     overflow: hidden;
@@ -79,10 +79,10 @@
 
   input, textarea, select {
     font-family: "Roboto Mono";
-    background-color: #28272C !important;
+    background-color: #1C1C1E !important;
     border: 1px solid #3B3A42 !important;
     outline: none !important;
-    color: #F1F1F3 !important;
+    color: #909196 !important;
     border-radius: 12px !important;
     /* The global `body` rule above disables selection + the long-press
        callout menu for the whole app (inherited by every child element).
@@ -157,54 +157,7 @@
 }
 
 .app-theme-background {
-  background: #17161B;
-}
-
-/* Lightweight decorative snowfall kept behind the app content. */
-.snowfall {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
-.snowfall-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 0%, rgba(190, 210, 255, 0.13), transparent 48%);
-}
-
-.snowflake {
-  position: absolute;
-  top: -2rem;
-  color: rgba(232, 242, 255, 0.9);
-  line-height: 1;
-  text-shadow: 0 0 8px rgba(180, 210, 255, 0.55);
-  will-change: transform;
-  animation-name: snowfall-drift;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-@keyframes snowfall-drift {
-  0% {
-    transform: translate3d(0, -8vh, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(var(--snow-drift), 52vh, 0) rotate(180deg);
-  }
-  100% {
-    transform: translate3d(calc(var(--snow-drift) * -0.7), 112vh, 0) rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .snowflake {
-    animation: none;
-    opacity: 0.18 !important;
-  }
+  background: #000000;
 }
 
 /* Minimal Dark Theme Card Styling */
@@ -487,6 +440,14 @@
 .friends-page .angular-nested-card {
   clip-path: none !important;
   border-radius: 12px !important;
+}
+
+.angular-page-card,
+.angular-page-card--compact,
+.minimal-card,
+.minimal-card-inner,
+.task-box {
+  background: #1C1C1E !important;
 }
 
 .angular-contest-avatar {

@@ -3,8 +3,8 @@ import { useLocation } from "wouter";
 import { useLanguage } from "@/hooks/useLanguage";
 import { Gamepad2 } from "lucide-react";
 
-const ACTIVE = "#ffffff";
-const DIM = "rgba(255,255,255,0.48)";
+const ACTIVE = "#9092DA";
+const DIM = "#909196";
 
 type TabKind = "home" | "mission" | "cash" | "game" | "friends" | "contest";
 
@@ -64,12 +64,12 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
     setLocation(tab.path);
   };
 
-  return <nav aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(380px, calc(100% - 16px))", height: 58, boxSizing: "border-box", padding: 5, zIndex: 600, display: "flex", alignItems: "stretch", borderRadius: 0, clipPath: "polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px)", background: "linear-gradient(180deg, rgba(31,32,39,0.98), rgba(17,18,23,0.98))", border: "1px solid rgba(255,255,255,0.13)", boxShadow: "0 12px 30px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.05)", backdropFilter: "blur(18px) saturate(150%)", WebkitBackdropFilter: "blur(18px) saturate(150%)", transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
+  return <nav aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(380px, calc(100% - 16px))", height: 64, boxSizing: "border-box", padding: 5, zIndex: 600, display: "flex", alignItems: "stretch", borderRadius: 32, background: "#1C1C1E", border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 12px 30px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.05)", backdropFilter: "blur(18px) saturate(150%)", WebkitBackdropFilter: "blur(18px) saturate(150%)", transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
     {tabs.map((tab) => {
       const active = currentPath === tab.path;
       const color = active ? ACTIVE : DIM;
       const label = tab.id === "friends" ? t("referral_tab") : tab.label;
-      return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 0, clipPath: "polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px)", background: active ? "linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(255,255,255,0.08)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
+      return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 28, background: active ? "rgba(144,146,218,0.16)" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(144,146,218,0.18)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
         <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 28 }}><TabIcon kind={tab.kind} active={active} color={color} /></span>
         <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 750 : 550, color, lineHeight: 1, whiteSpace: "nowrap" }}>{label}</span>
       </button>;
