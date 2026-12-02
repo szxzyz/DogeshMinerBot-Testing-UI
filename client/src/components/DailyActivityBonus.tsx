@@ -121,65 +121,65 @@ export default function DailyActivityBonus({ user }: { user: any }) {
   );
   const nextLevelIndex = milestones.findIndex((_, index) => !claimedIndices.has(index));
   const currentMilestoneIndex = Number(bonusStatus?.currentMilestoneIndex ?? -1);
-  const currentMilestone = currentMilestoneIndex >= 0 ? milestones[currentMilestoneIndex] : null;
-  const adsRemaining = nextLevelIndex >= 0
-    ? Math.max(0, milestones[nextLevelIndex].ads - adsWatched)
-    : 0;
-
-  const nextMilestone = nextLevelIndex >= 0 ? milestones[nextLevelIndex] : null;
-  const previousThreshold = nextLevelIndex <= 0 ? 0 : milestones[nextLevelIndex - 1].ads;
-  const levelProgress = nextMilestone
-    ? Math.max(0, Math.min(100, ((adsWatched - previousThreshold) / (nextMilestone.ads - previousThreshold)) * 100))
-    : 100;
-  const isReady = !!nextMilestone && currentMilestoneIndex === nextLevelIndex && adsWatched >= nextMilestone.ads;
 
   return (
-    <section className="mb-4 text-white" aria-label="Daily bonus">
+    <section className="mb-4 text-white" aria-label="Daily Bonus">
       <div className="mb-2">
-        <h2 style={{ margin: '0 0 3px 4px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em' }}>Daily bonus</h2>
+        <h2 style={{ margin: '0 0 3px 4px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Daily Bonus</h2>
         <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>
-          {nextMilestone ? `${adsRemaining} views to the next level` : 'All daily bonus levels claimed'}
+          Watch more ads - earn extra rewards daily
         </p>
       </div>
 
-      <div className="angular-page-card p-4 text-white" style={{ background: '#1E1E26', boxShadow: '0 5px 14px rgba(0,0,0,0.16)' }}>
-        <div className="flex items-center gap-3">
-          <div className="flex h-[76px] w-[76px] shrink-0 flex-col items-center justify-center rounded-full border-[7px] border-white/[0.07] text-center">
-            <span className="text-lg font-extrabold leading-none">Lv. {nextLevelIndex < 0 ? milestones.length : nextLevelIndex}</span>
-            <span className="mt-1 text-[10px] text-white/45">of {milestones.length}</span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <span className="inline-flex rounded-full bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-white/85">
-              {nextMilestone ? `Next: ${nextMilestone.ads} views` : 'Complete'}
-            </span>
-            {nextMilestone && <p className="mt-2 mb-0 text-xs font-semibold text-white/55">Reward: {nextMilestone.label}</p>}
-          </div>
-        </div>
+      <div aria-label="Daily bonus milestones" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {milestones.map((milestone, index) => {
+          const isClaimed = claimedIndices.has(index);
+          const isNext = index === nextLevelIndex;
+          const isReady = !!bonusStatus && !isLoading && index === currentMilestoneIndex && adsWatched >= milestone.ads && !isClaimed;
+          const previousThreshold = index === 0 ? 0 : milestones[index - 1].ads;
+          const progress = Math.max(0, Math.min(100,
+            ((adsWatched - previousThreshold) / Math.max(1, milestone.ads - previousThreshold)) * 100,
+          ));
 
-        {nextMilestone && (
-          <div className="mt-4 flex gap-1.5" role="progressbar" aria-label="Daily bonus progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(levelProgress)}>
-            {milestones.map((_, index) => (
-              <span key={index} className="h-1.5 flex-1 rounded-full" style={{ background: index < nextLevelIndex ? '#a855f7' : index === nextLevelIndex ? `linear-gradient(90deg, #a855f7 ${levelProgress}%, rgba(255,255,255,0.08) ${levelProgress}%)` : 'rgba(255,255,255,0.08)' }} />
-            ))}
-          </div>
-        )}
+          return (
+            <article
+              key={`${milestone.ads}-${milestone.currency}`}
+              className="angular-page-card"
+              style={{ width: '100%', boxSizing: 'border-box', padding: '11px 12px', background: '#1E1E26', border: 'none', borderRadius: 18, boxShadow: '0 5px 14px rgba(0,0,0,0.16)' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 800, lineHeight: 1.2 }}>LEVEL {index + 1}</div>
+                  <div style={{ color: '#fff', fontSize: 15, fontWeight: 850, lineHeight: 1.2, marginTop: 3 }}>Watch {milestone.ads} Ads</div>
+                  <div className="card-reward-amount" style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, color: '#f4ce48' }}>{milestone.label}</div>
+                </div>
+                {isReady ? (
+                  <button
+                    type="button"
+                    onClick={() => claimMutation.mutate()}
+                    disabled={claimMutation.isPending}
+                    className="angular-cut-control"
+                    style={{ background: claimMutation.isPending ? 'rgba(255,255,255,0.12)' : 'linear-gradient(90deg, #3d1580, #6b21a8)', color: claimMutation.isPending ? 'rgba(255,255,255,0.48)' : '#fff', border: 'none', minWidth: 92, height: 38, padding: '0 10px', borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: claimMutation.isPending ? 'not-allowed' : 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}
+                  >
+                    {claimMutation.isPending ? '...' : 'CLAIM'}
+                  </button>
+                ) : (
+                  <span style={{ flexShrink: 0, color: isClaimed ? '#34d399' : isNext ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.35)', fontSize: 10, fontWeight: 800 }}>
+                    {isClaimed ? 'CLAIMED' : isNext ? `${Math.max(0, milestone.ads - adsWatched)} LEFT` : 'LOCKED'}
+                  </span>
+                )}
+              </div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.08]" role="progressbar" aria-label={`Level ${index + 1} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+                <div className="h-full rounded-full bg-emerald-400 transition-[width] duration-300" style={{ width: `${progress}%` }} />
+              </div>
+            </article>
+          );
+        })}
+      </div>
 
-        {isReady && nextMilestone && (
-          <button
-            type="button"
-            onClick={() => claimMutation.mutate()}
-            disabled={claimMutation.isPending || isLoading}
-            className="angular-cut-control mt-3 flex w-full items-center justify-center px-4 py-2.5 text-xs font-extrabold tracking-[0.08em] transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-            style={{ background: '#34d399', color: '#101114' }}
-          >
-            {claimMutation.isPending ? 'CLAIMING...' : `CLAIM ${nextMilestone.label}`}
-          </button>
-        )}
-
-        <div className="mt-4 flex items-center gap-2 text-xs font-medium text-white/55">
-          <Clock className="h-4 w-4" aria-hidden="true" />
-          <span>Progress resets in {countdown}</span>
-        </div>
+      <div className="mt-3 flex items-center gap-2 text-xs font-medium text-white/45">
+        <Clock className="h-4 w-4" aria-hidden="true" />
+        <span>Progress resets in {countdown}</span>
       </div>
     </section>
   );
