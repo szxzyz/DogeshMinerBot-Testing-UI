@@ -10,6 +10,7 @@ interface GameHeaderProps {
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
+  const [profilePhotoFailed, setProfilePhotoFailed] = useState(false);
   const [location, setLocation] = useLocation();
   const { data: user } = useQuery<any>({
     queryKey: ["/api/auth/user"],
@@ -20,7 +21,17 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
     placeholderData: (previous: any) => previous,
   });
   const showHeaderBalance = location.split("?")[0] !== "/";
+  const telegramUser = typeof window !== "undefined"
+    ? (window as any).Telegram?.WebApp?.initDataUnsafe?.user
+    : null;
+  const profilePhotoUrl = telegramUser?.photo_url || user?.profileImageUrl || null;
+  const displayName = user?.firstName || telegramUser?.first_name || "User";
+  const profileInitial = displayName.trim().charAt(0).toUpperCase() || "U";
   useImperativeHandle(ref, () => innerRef.current!);
+
+  useEffect(() => {
+    setProfilePhotoFailed(false);
+  }, [profilePhotoUrl]);
 
   useEffect(() => {
     const tg = (window as any).Telegram?.WebApp;
@@ -68,7 +79,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 auto", minWidth: 0 }}>
           <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#a855f7", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
             <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
           </button>
@@ -76,6 +87,13 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
             <div aria-label={`Balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} className="angular-cut-control" style={{ minWidth: 92, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 15, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
               ${Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance).toFixed(4) : "0.0000"}
             </div>
+          )}
+        </div>
+        <div role="img" aria-label="Your profile photo" style={{ width: 40, height: 40, flexShrink: 0, overflow: "hidden", display: "grid", placeItems: "center", borderRadius: "50%", border: "1px solid rgba(255,255,255,0.22)", background: "linear-gradient(145deg, #292a34, #17181f)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 14, fontWeight: 800 }}>
+          {profilePhotoUrl && !profilePhotoFailed ? (
+            <img src={profilePhotoUrl} alt="" onError={() => setProfilePhotoFailed(true)} style={{ width: "100%", height: "100%", display: "block", objectFit: "cover" }} />
+          ) : (
+            <span aria-hidden="true">{profileInitial}</span>
           )}
         </div>
       </div>

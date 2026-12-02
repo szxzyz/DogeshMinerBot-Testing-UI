@@ -147,6 +147,34 @@ function App() {
     return () => window.clearTimeout(splashTimer);
   }, []);
 
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg) return;
+
+    const expandToAvailableHeight = () => {
+      try {
+        tg.expand?.();
+      } catch {}
+    };
+    const handleFullscreenFailed = () => expandToAvailableHeight();
+
+    tg.onEvent?.("fullscreenFailed", handleFullscreenFailed);
+    try {
+      tg.ready();
+      if (!tg.isFullscreen) {
+        if (typeof tg.requestFullscreen === "function") {
+          tg.requestFullscreen();
+        } else {
+          expandToAvailableHeight();
+        }
+      }
+    } catch {
+      expandToAvailableHeight();
+    }
+
+    return () => tg.offEvent?.("fullscreenFailed", handleFullscreenFailed);
+  }, []);
+
   const checkCountry = useCallback(async () => {
     try {
       const headers: Record<string, string> = {};
@@ -254,8 +282,6 @@ function App() {
     
     const tg = window.Telegram?.WebApp;
     if (tg) {
-      tg.ready();
-      
       if (tg.initDataUnsafe?.user) {
         localStorage.setItem("tg_user", JSON.stringify(tg.initDataUnsafe.user));
         setTelegramId(tg.initDataUnsafe.user.id.toString());
