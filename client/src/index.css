@@ -157,7 +157,56 @@
 }
 
 .app-theme-background {
-  background: #000000;
+  background:
+    radial-gradient(circle at 50% -15%, rgba(74, 54, 126, 0.24), transparent 42%),
+    linear-gradient(180deg, #080811 0%, #000000 68%);
+}
+
+/* Lightweight decorative snowfall kept behind the app content. */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.snowfall-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(190, 210, 255, 0.08), transparent 48%);
+}
+
+.snowflake {
+  position: absolute;
+  top: -2rem;
+  color: rgba(232, 242, 255, 0.9);
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(180, 210, 255, 0.55);
+  will-change: transform;
+  animation-name: snowfall-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowfall-drift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift), 52vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift) * -0.7), 112vh, 0) rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+    opacity: 0.18 !important;
+  }
 }
 
 /* Minimal Dark Theme Card Styling */
