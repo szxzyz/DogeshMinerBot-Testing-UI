@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Clock, Plus } from "lucide-react";
+import { BarChart3, Clock } from "lucide-react";
 import { useLocation } from "wouter";
-import CreatePanel from "@/components/CreatePanel";
-import DepositPopup from "@/components/DepositPopup";
-import { TonIcon } from "@/components/TonIcon";
 
 interface GameHeaderProps {
   hideWalletSummary?: boolean;
@@ -13,9 +10,7 @@ interface GameHeaderProps {
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
-  const [createTaskOpen, setCreateTaskOpen] = useState(false);
-  const [depositOpen, setDepositOpen] = useState(false);
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
   const { data: user } = useQuery<any>({
     queryKey: ["/api/auth/user"],
     retry: false,
@@ -65,35 +60,25 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       className="fixed top-0 left-0 right-0 z-[1200]"
       style={{
         background: "#000000",
-        paddingTop: `${overlayTop + 2}px`,
+        paddingTop: `${overlayTop + 27}px`,
         borderBottomLeftRadius: 28,
         borderBottomRightRadius: 28,
         boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
-          {location !== "/statistics" && (
-            <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, borderRadius: 10, background: "linear-gradient(145deg, #191a22, #101116)", color: "#a855f7", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
-              <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
-            </button>
-          )}
-          <div aria-label={`USD balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} style={{ minWidth: 92, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", border: 0, borderRadius: 10, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 15, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-            ${Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance).toFixed(4) : "0.0000"}
+      <div style={{ display: "flex", alignItems: "center", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minWidth: 0 }}>
+          <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-cut-control" style={{ minWidth: 104, height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 10px", border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#c084fc", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer", fontSize: 11, fontWeight: 850, whiteSpace: "nowrap" }}>
+            <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
+            Statistics
+          </button>
+          <div aria-label={`Balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} className="angular-cut-control" style={{ flex: "1 1 0%", minWidth: 0, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "0 12px", border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 14, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+            <span style={{ color: "rgba(255,255,255,0.62)", fontSize: 11, fontWeight: 750 }}>Balance</span>
+            <span>${Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance).toFixed(4) : "0.0000"}</span>
           </div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-          <button type="button" aria-label="Deposit TON" title="Deposit TON" onClick={() => setDepositOpen(true)} style={{ height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4, flexShrink: 0, padding: "0 9px", border: 0, borderRadius: 11, background: "linear-gradient(145deg, #243b62, #15233d)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", cursor: "pointer" }}>
-            <TonIcon size={18} />+ TON
-          </button>
-          <button type="button" aria-label="Add Task" onClick={() => setCreateTaskOpen(true)} style={{ height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, flexShrink: 0, padding: "0 10px", border: 0, borderRadius: 11, background: "linear-gradient(145deg, #252730, #17181f)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", cursor: "pointer" }}>
-            <Plus size={17} strokeWidth={2.7} aria-hidden="true" />Add Task
-          </button>
         </div>
       </div>
       <ResetCountdownBanner />
-      <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
-      <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
     </div>
   );
 });
