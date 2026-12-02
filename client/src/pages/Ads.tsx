@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import AdWatchingSection from '@/components/AdWatchingSection';
+import AccountVerificationPopup from '@/components/AccountVerificationPopup';
 import Layout from '@/components/Layout';
 import DailyActivityBonus from '@/components/DailyActivityBonus';
 
 export default function Ads() {
+  const [verificationOpen, setVerificationOpen] = useState(true);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
 
   return (
@@ -18,6 +21,7 @@ export default function Ads() {
         </section>
         <DailyActivityBonus user={user} />
       </main>
+      <AccountVerificationPopup open={verificationOpen} onContinue={() => setVerificationOpen(false)} />
     </Layout>
   );
 }
