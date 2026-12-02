@@ -6,6 +6,7 @@ import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import AppNotification from "@/components/AppNotification";
 import { useEffect, lazy, Suspense, useState, useCallback } from "react";
 import { setupDeviceTracking } from "@/lib/deviceId";
+import Layout from "@/components/Layout";
 import BanScreen from "@/components/BanScreen";
 import CountryBlockedScreen from "@/components/CountryBlockedScreen";
 import SeasonEndOverlay from "@/components/SeasonEndOverlay";
@@ -122,7 +123,9 @@ function AppContent() {
       <AppNotification />
       <DeepLinkRedirector />
       {shouldShowSeasonEnd && <SeasonEndOverlay onClose={handleCloseSeasonEnd} isLocked={seasonLockActive} />}
-      <Router />
+      <Layout>
+        <Router />
+      </Layout>
     </SeasonEndContext.Provider>
   );
 }

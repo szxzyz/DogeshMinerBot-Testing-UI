@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import GameHeader from "@/components/GameHeader";
 import { useSeasonEnd } from "@/lib/SeasonEndContext";
@@ -13,8 +12,17 @@ interface LayoutProps {
   hideWalletSummary?: boolean;
 }
 
-export default function Layout({ children, hideWalletSummary = false }: LayoutProps) {
+const SharedLayoutContext = createContext(false);
+
+export default function Layout(props: LayoutProps) {
+  const isInsideSharedLayout = useContext(SharedLayoutContext);
+  if (isInsideSharedLayout) return <>{props.children}</>;
+  return <LayoutShell {...props} />;
+}
+
+function LayoutShell({ children, hideWalletSummary = false }: LayoutProps) {
   const [location] = useLocation();
+  const currentPath = location.split("?")[0];
   const { isConnected } = useWebSocket();
   const { showSeasonEnd } = useSeasonEnd();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -60,14 +68,23 @@ export default function Layout({ children, hideWalletSummary = false }: LayoutPr
       scrollContainer.removeEventListener("scroll", handleScroll);
       if (scrollStopTimerRef.current) clearTimeout(scrollStopTimerRef.current);
     };
-  }, [location]);
+  }, []);
+
+  useLayoutEffect(() => {
+    const scrollContainer = scrollContainerRef.current;
+    if (!scrollContainer) return;
+    scrollContainer.scrollTop = 0;
+    lastScrollTopRef.current = 0;
+    setIsNavHidden(false);
+  }, [currentPath]);
 
   if (user?.banned) {
     return <BanScreen reason={user.bannedReason} />;
   }
 
   return (
-    <div className="app-theme-background h-[100dvh] w-full flex flex-col overflow-hidden">
+    <SharedLayoutContext.Provider value={true}>
+      <div className="app-theme-background h-[100dvh] w-full flex flex-col overflow-hidden">
       {/* Fixed header — always visible on all pages */}
       <GameHeader hideWalletSummary={hideWalletSummary} />
 
@@ -80,19 +97,13 @@ export default function Layout({ children, hideWalletSummary = false }: LayoutPr
           WebkitOverflowScrolling: 'touch',
         }}
       >
-        <motion.div
-          key={location.split("?")[0]}
-          initial={{ opacity: 0.92 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.14, ease: "easeOut" }}
-          className="min-h-full"
-          style={{ willChange: "opacity" }}
-        >
+        <div key={currentPath} className="min-h-full">
           {children}
-        </motion.div>
+        </div>
       </div>
 
       {!showSeasonEnd && <BottomNav hidden={isNavHidden} />}
-    </div>
+      </div>
+    </SharedLayoutContext.Provider>
   );
 }
