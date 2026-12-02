@@ -87,7 +87,7 @@ function LayoutShell({ children, hideWalletSummary = false }: LayoutProps) {
     <SharedLayoutContext.Provider value={true}>
       <div className="app-theme-background relative h-[100dvh] w-full flex flex-col overflow-hidden">
       <Snowfall />
-      <div className="relative z-[1] flex h-full min-h-0 w-full flex-col">
+      <div className="relative z-[3] flex h-full min-h-0 w-full flex-col">
       {/* Fixed header — always visible on all pages */}
       <GameHeader hideWalletSummary={hideWalletSummary} />
 
