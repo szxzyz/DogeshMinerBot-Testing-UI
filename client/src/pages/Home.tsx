@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
-import DailyActivityBonus from '@/components/DailyActivityBonus';
+import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import AccountVerificationPopup from '@/components/AccountVerificationPopup';
 
@@ -66,6 +66,7 @@ export default function Home() {
         <div style={{ marginBottom: 20 }}>
           <BalanceDashboard onFindTasks={() => setLocation('/mission')} />
         </div>
+        <FeaturedTasksSection />
         <section id="home-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <header className="mb-3 text-center">
             <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Viewing Ads</h2>
@@ -74,7 +75,6 @@ export default function Home() {
           <AdWatchingSection user={user} hideTitle />
         </section>
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
-        <DailyActivityBonus user={user} />
 
       </main>
       <AccountVerificationPopup

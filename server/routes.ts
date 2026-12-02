@@ -4189,6 +4189,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get ALL approved public tasks (admin-created AND user-created after admin approval)
       // Task eligibility: status = 'running' (approved/active), user hasn't completed, not their own task
       const advertiserTasks = await storage.getActiveTasksForUser(userId);
+      const creatorIds = [...new Set(advertiserTasks.map((task: any) => String(task.advertiserId || '')).filter(Boolean))];
+      const creatorRows = creatorIds.length
+        ? await db.select({ id: users.id, telegramId: users.telegram_id }).from(users).where(inArray(users.id, creatorIds))
+        : [];
+      const creatorTelegramIds = creatorRows.map((creator) => creator.telegramId).filter((id): id is string => Boolean(id));
+      const databaseAdminRows = creatorTelegramIds.length
+        ? await db.select({ telegramId: adminRoles.telegramId }).from(adminRoles).where(inArray(adminRoles.telegramId, creatorTelegramIds))
+        : [];
+      const databaseAdminTelegramIds = new Set(databaseAdminRows.map((row) => row.telegramId));
+      const adminTaskCreatorIds = new Set(creatorRows
+        .filter((creator) => Boolean(creator.telegramId) && (
+          isAdmin(creator.telegramId!) || databaseAdminTelegramIds.has(creator.telegramId!) ||
+          (process.env.NODE_ENV === 'development' && creator.telegramId === process.env.DEV_ADMIN_ID)
+        ))
+        .map((creator) => creator.id));
 
       // Format advertiser tasks — reward calculation mirrors recordTaskClick exactly
       const formattedTasks = advertiserTasks.map(task => {
@@ -4214,7 +4229,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           rewardType: 'GEM',
           currentClicks: task.currentClicks ?? 0,
           totalClicksRequired: task.totalClicksRequired ?? 0,
-          isAdminTask: false,
+          isAdminTask: adminTaskCreatorIds.has(String(task.advertiserId)),
           isAdvertiserTask: true,
           priority: 1
         };

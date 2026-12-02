@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/hooks/useLanguage";
+import { Gamepad2 } from "lucide-react";
 
 const ACTIVE = "#ffffff";
 const DIM = "rgba(255,255,255,0.48)";
@@ -17,9 +18,7 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
   if (kind === "cash") {
     return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.8" y="5" width="16.2" height="14" rx="4" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7"/><path d="M9.2 9.1 14 12l-4.8 2.9V9.1Z" fill={color} stroke={color} strokeWidth="1.1" strokeLinejoin="round"/><path d="m19 9 2.2-1.5v9L19 15" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
   }
-  if (kind === "game") {
-    return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7"/><path d="M12 3.6v3.1M12 17.3v3.1M3.6 12h3.1M17.3 12h3.1M6.05 6.05l2.2 2.2M15.75 15.75l2.2 2.2M17.95 6.05l-2.2 2.2M8.25 15.75l-2.2 2.2" stroke={color} strokeWidth="1.45" strokeLinecap="round"/><path d="m12 8.2 1.05 2.15 2.37.35-1.71 1.67.4 2.36L12 13.62l-2.11 1.11.4-2.36-1.71-1.67 2.37-.35L12 8.2Z" fill={color}/></svg>;
-  }
+  if (kind === "game") return <Gamepad2 size={25} color={color} strokeWidth={1.8} aria-hidden="true" />;
   if (kind === "friends") {
     return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2 14.1 8l5.2.55-3.9 3.5 1.1 5.1L12 14.5l-4.5 2.65 1.1-5.1-3.9-3.5L9.9 8 12 3.2Z" fill={active ? color : "none"} opacity={active ? 0.16 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M4 19.5c1.1-1.5 2.6-2.25 4.5-2.25M20 19.5c-1.1-1.5-2.6-2.25-4.5-2.25" stroke={color} strokeWidth="1.7" strokeLinecap="round"/><circle cx="4" cy="19.5" r="1.2" fill={color}/><circle cx="20" cy="19.5" r="1.2" fill={color}/></svg>;
   }
@@ -32,8 +31,9 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
   { id: "home", label: "Home", path: "/", kind: "home" },
   { id: "mission", label: "Mission", path: "/mission", kind: "mission" },
-  { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
+  { id: "friends", label: "Referral", path: "/affiliates", kind: "friends" },
   { id: "contest", label: "Contest", path: "/leaderboard", kind: "contest" },
+  { id: "game", label: "Game", path: "/spin", kind: "game" },
 ];
 
 export const TasksIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="mission" active={active} color={c} />;
@@ -68,7 +68,7 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
     {tabs.map((tab) => {
       const active = currentPath === tab.path;
       const color = active ? ACTIVE : DIM;
-      const label = tab.id === "friends" ? t("nav_friends") : tab.label;
+      const label = tab.id === "friends" ? t("referral_tab") : tab.label;
       return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 0, clipPath: "polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px)", background: active ? "linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045))" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(255,255,255,0.08)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
         <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 28 }}><TabIcon kind={tab.kind} active={active} color={color} /></span>
         <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 750 : 550, color, lineHeight: 1, whiteSpace: "nowrap" }}>{label}</span>

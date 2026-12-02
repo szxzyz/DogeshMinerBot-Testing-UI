@@ -8,7 +8,6 @@ import DailyMissionTasks from '@/components/DailyMissionTasks';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import CreatePanel from '@/components/CreatePanel';
-import MiniGamesSection from '@/components/MiniGamesSection';
 
 export default function Mission() {
   const [location] = useLocation();
@@ -27,8 +26,6 @@ export default function Mission() {
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-2 pb-24 text-white">
-        <MiniGamesSection />
-
         <section aria-label="Promo Code" style={{ marginBottom: 20 }}>
           <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Promo code</h2>
           <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Enter promo codes and get rewards.</p>
