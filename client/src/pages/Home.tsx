@@ -7,6 +7,7 @@ import PromoCodeInput from '@/components/PromoCodeInput';
 import GiveawaysSection from '@/components/GiveawaysSection';
 import MiniGamesSection from '@/components/MiniGamesSection';
 import Layout from '@/components/Layout';
+import DailyActivityBonus from '@/components/DailyActivityBonus';
 
 function getTimeOfDay(date: Date) {
   const hour = date.getHours();
@@ -83,6 +84,7 @@ export default function Home() {
         <div style={{ marginBottom: 20 }}>
           <BalanceDashboard onFindTasks={() => setLocation('/mission')} />
         </div>
+        <DailyActivityBonus user={user} />
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         <GiveawaysSection />
 

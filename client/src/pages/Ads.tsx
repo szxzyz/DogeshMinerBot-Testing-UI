@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import AccountVerificationPopup from '@/components/AccountVerificationPopup';
+import AdWatchGuide from '@/components/AdWatchGuide';
 import Layout from '@/components/Layout';
-import DailyActivityBonus from '@/components/DailyActivityBonus';
 
 export default function Ads() {
   const [verificationOpen, setVerificationOpen] = useState(true);
@@ -19,7 +19,7 @@ export default function Ads() {
         <section id="available-tasks" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <AdWatchingSection user={user} hideTitle />
         </section>
-        <DailyActivityBonus user={user} />
+        <AdWatchGuide />
       </main>
       <AccountVerificationPopup open={verificationOpen} onContinue={() => setVerificationOpen(false)} />
     </Layout>
