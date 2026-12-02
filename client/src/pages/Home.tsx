@@ -5,6 +5,7 @@ import AutumnEventCard from '@/components/AutumnEventCard';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import GiveawaysSection from '@/components/GiveawaysSection';
+import MiniGamesSection from '@/components/MiniGamesSection';
 import Layout from '@/components/Layout';
 
 function getTimeOfDay(date: Date) {
@@ -90,6 +91,7 @@ export default function Home() {
           <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Enter promo codes and get rewards.</p>
           <PromoCodeInput />
         </section>
+        <MiniGamesSection />
 
       </main>
     </Layout>

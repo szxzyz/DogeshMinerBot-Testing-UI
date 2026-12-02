@@ -31,12 +31,12 @@ const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
   { id: "mission", label: "Task", path: "/mission", kind: "mission" },
   { id: "cash", label: "WATCH", path: "/ad-surfing", kind: "cash" },
   { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
-  { id: "game", label: "Spin", path: "/spin", kind: "game" },
 ];
 
 export const TasksIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="mission" active={active} color={c} />;
 export const FriendsIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="friends" active={active} color={c} />;
 export const AdsIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="cash" active={active} color={c} />;
+export const SpinIcon = () => <TabIcon kind="game" active color="#fff" />;
 
 export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const [location, setLocation] = useLocation();
