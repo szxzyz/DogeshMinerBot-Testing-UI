@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Clock } from "lucide-react";
+import { Clock, Medal } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
 
 type BonusMilestone = {
@@ -18,6 +18,11 @@ const FALLBACK_MILESTONES: BonusMilestone[] = [
   { ads: 400, reward: "0.005", currency: "USD", label: "$0.005 USD" },
   { ads: 500, reward: "0.01", currency: "USD", label: "$0.01 USD" },
 ];
+
+function formatBonusReward(milestone: BonusMilestone) {
+  if (milestone.currency === "USD") return `$${milestone.reward}`;
+  return milestone.label || `${milestone.reward} SWAG`;
+}
 
 function useCountdown(targetIso: string | undefined, onReset?: () => void) {
   const [timeLeft, setTimeLeft] = useState("--:--:--");
@@ -88,11 +93,7 @@ export default function DailyActivityBonus({ user }: { user: any }) {
       refreshBonusData();
       queryClient.invalidateQueries({ queryKey: ["/api/leaderboard/weekly"] });
       const milestone = data?.milestone as BonusMilestone | undefined;
-      const rewardLabel = milestone?.label || (
-        milestone?.currency === "USD"
-          ? `$${milestone.reward} USD`
-          : `${milestone?.reward} ${milestone?.currency || "SWAG"}`
-      );
+      const rewardLabel = milestone ? formatBonusReward(milestone) : "Daily bonus";
       showNotification(`${rewardLabel} added to your balance!`, "success");
     },
     onError: (error: any) => {
@@ -148,10 +149,13 @@ export default function DailyActivityBonus({ user }: { user: any }) {
               style={{ width: '100%', boxSizing: 'border-box', padding: '11px 12px', background: '#1E1E26', border: 'none', borderRadius: 18, boxShadow: '0 5px 14px rgba(0,0,0,0.16)' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div aria-label={`LV ${index + 1}`} style={{ width: 42, height: 42, flexShrink: 0, position: 'relative', display: 'grid', placeItems: 'center', color: '#c4b5fd' }}>
+                  <Medal size={42} strokeWidth={1.8} aria-hidden="true" />
+                  <span style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', marginTop: 2, fontSize: 8, lineHeight: 1, fontWeight: 950, color: '#fff', whiteSpace: 'nowrap' }}>LV {index + 1}</span>
+                </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 800, lineHeight: 1.2 }}>LEVEL {index + 1}</div>
-                  <div style={{ color: '#fff', fontSize: 15, fontWeight: 850, lineHeight: 1.2, marginTop: 3 }}>Watch {milestone.ads} Ads</div>
-                  <div className="card-reward-amount" style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, color: '#f4ce48' }}>{milestone.label}</div>
+                  <div style={{ color: '#fff', fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>Watch {milestone.ads} Ads</div>
+                  <div className="card-reward-amount" style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, color: '#f4ce48' }}>{formatBonusReward(milestone)}</div>
                 </div>
                 {isReady ? (
                   <button

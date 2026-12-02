@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Clock } from "lucide-react";
+import { BarChart3, Clock, Gem } from "lucide-react";
 import { useLocation } from "wouter";
+import { formatLargeSWAG } from "@/lib/utils";
 
 interface GameHeaderProps {
   hideWalletSummary?: boolean;
@@ -27,6 +28,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const profilePhotoUrl = telegramUser?.photo_url || user?.profileImageUrl || null;
   const displayName = user?.firstName || telegramUser?.first_name || "User";
   const profileInitial = displayName.trim().charAt(0).toUpperCase() || "U";
+  const swagBalance = user?.balance ?? user?.balanceGold ?? user?.balance_gold ?? user?.gemBalance ?? 0;
   useImperativeHandle(ref, () => innerRef.current!);
 
   useEffect(() => {
@@ -89,12 +91,19 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
             </div>
           )}
         </div>
-        <div role="img" aria-label="Your profile photo" style={{ width: 40, height: 40, flexShrink: 0, overflow: "hidden", display: "grid", placeItems: "center", borderRadius: "50%", border: "1px solid rgba(255,255,255,0.22)", background: "linear-gradient(145deg, #292a34, #17181f)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 14, fontWeight: 800 }}>
-          {profilePhotoUrl && !profilePhotoFailed ? (
-            <img src={profilePhotoUrl} alt="" onError={() => setProfilePhotoFailed(true)} style={{ width: "100%", height: "100%", display: "block", objectFit: "cover" }} />
-          ) : (
-            <span aria-hidden="true">{profileInitial}</span>
-          )}
+        <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
+          <div aria-label={`${formatLargeSWAG(swagBalance, false)} SWAG`} title="SWAG balance" className="angular-cut-control" style={{ height: 36, maxWidth: 112, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 5, padding: "0 8px", border: 0, borderRadius: 18, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)" }}>
+            <Gem size={15} strokeWidth={2.5} color="#f4ce48" aria-hidden="true" />
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 12, fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{formatLargeSWAG(swagBalance, false)}</span>
+            <span style={{ fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.5)" }}>SWAG</span>
+          </div>
+          <div role="img" aria-label="Your profile photo" style={{ width: 40, height: 40, flexShrink: 0, overflow: "hidden", display: "grid", placeItems: "center", borderRadius: "50%", border: "1px solid rgba(255,255,255,0.22)", background: "linear-gradient(145deg, #292a34, #17181f)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 14, fontWeight: 800 }}>
+            {profilePhotoUrl && !profilePhotoFailed ? (
+              <img src={profilePhotoUrl} alt="" onError={() => setProfilePhotoFailed(true)} style={{ width: "100%", height: "100%", display: "block", objectFit: "cover" }} />
+            ) : (
+              <span aria-hidden="true">{profileInitial}</span>
+            )}
+          </div>
         </div>
       </div>
       <ResetCountdownBanner />
