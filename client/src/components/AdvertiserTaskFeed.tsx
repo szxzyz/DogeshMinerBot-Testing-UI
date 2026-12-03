@@ -7,7 +7,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { formatUserReward } from "@/lib/rewardFormat";
 import { showNotification } from "@/components/AppNotification";
 
-export type AdvertiserTaskKind = "partner" | "social" | "game";
+export type AdvertiserTaskKind = "partner" | "social" | "game" | "all";
 
 interface UnifiedTask {
   id: string;
@@ -135,7 +135,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   const directCooldownTimer = React.useRef<number | null>(null);
   React.useEffect(() => () => { if (directCooldownTimer.current) window.clearTimeout(directCooldownTimer.current); }, []);
   const [claimedTaskIds, setClaimedTaskIds] = React.useState<Set<string>>(new Set());
-  const taskType = requestedTaskType ?? (kind === "social" ? "channel" : kind === "game" ? "bot" : "partner");
+  const taskType = requestedTaskType ?? (kind === "social" ? "channel" : kind === "game" ? "bot" : kind === "all" ? "all" : "partner");
 
   const { data, isLoading } = useQuery<{ success: boolean; tasks: UnifiedTask[] }>({
     queryKey: ["/api/tasks/home/unified"],
@@ -182,11 +182,17 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
     },
   });
 
-  const tasks = (data?.tasks || []).filter((task) => task.taskType === taskType && !claimedTaskIds.has(task.id));
+  const tasks = (data?.tasks || []).filter((task) => {
+    const matchesFilter = kind === "all"
+      ? task.taskType === "bot" || task.taskType === "channel"
+      : task.taskType === taskType;
+    return matchesFilter && !claimedTaskIds.has(task.id);
+  });
 
   const handleTaskSelect = (task: UnifiedTask) => {
-    if ((kind === "social" || kind === "game") && directTaskId === task.id) return;
-    if (kind === "social" || kind === "game") {
+    const isDirectTask = task.taskType === "bot" || task.taskType === "channel";
+    if (isDirectTask && directTaskId === task.id) return;
+    if (isDirectTask) {
       const rawLink = task.link?.trim();
       if (!rawLink) {
         showNotification("This task link is unavailable. Please try another task.", "error");
@@ -274,7 +280,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
           className="angular-page-card"
           style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
         >
-          {kind === "social" || kind === "game" ? "No task available" : "No partner tasks are available right now."}
+          {kind === "all" ? "No game or social tasks are available right now." : kind === "social" || kind === "game" ? "No task available" : "No partner tasks are available right now."}
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
