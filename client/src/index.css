@@ -157,10 +157,7 @@
 }
 
 .app-theme-background {
-  background:
-    radial-gradient(ellipse 75% 58% at 82% 38%, rgba(147, 3, 197, 0.92), transparent 70%),
-    radial-gradient(ellipse 90% 58% at 8% 86%, rgba(79, 0, 128, 0.8), transparent 68%),
-    linear-gradient(165deg, #160025 0%, #3b0061 34%, #9303C5 60%, #26003f 82%, #02060E 100%);
+  background: #000000;
 }
 
 /* Minimal Dark Theme Card Styling */
