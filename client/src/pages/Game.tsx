@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Gamepad2, Users, Clock3 } from "lucide-react";
+import { Clock3, LoaderCircle, Users } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import SpinSheet from "@/components/SpinSheet";
@@ -19,13 +19,21 @@ export default function GamePage() {
         <h1 className="m-0 text-[26px] font-black tracking-tight">Game</h1>
         <p className="mt-1 text-sm text-white/55">Play and win rewards.</p>
       </header>
+
       <section aria-label="Games" className="mb-4">
-        <button type="button" onClick={() => setSpinOpen(true)} className="flex min-h-[92px] w-full items-center gap-3 rounded-[20px] border-0 bg-gradient-to-r from-[#21113c] via-[#32175f] to-[#176da8] px-3 text-left text-white shadow-[0_8px_22px_rgba(0,0,0,.23)]">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15"><Gamepad2 size={25} /></span>
-          <span className="min-w-0 flex-1"><strong className="block text-[17px] font-black">Spin</strong><span className="mt-1 block text-xs font-semibold text-white/65">One free spin every 4 hours</span></span>
-          <span className="rounded-full bg-[#168cff] px-4 py-2 text-sm font-black">{canSpin ? "Spin" : "View"}</span>
-        </button>
+        <div className="flex min-h-[76px] w-full items-center gap-3 rounded-[18px] bg-[#1e1e26] px-3 py-2 text-left shadow-[0_8px_22px_rgba(0,0,0,.22)]">
+          <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-gradient-to-br from-[#4285f4] to-[#5b4be7] shadow-[0_4px_12px_rgba(66,133,244,.22)]"><LoaderCircle size={23} strokeWidth={2.2} /></span>
+          <span className="min-w-0 flex-1">
+            <strong className="block text-[15px] font-black leading-tight">SZN</strong>
+            <span className="mt-1 block text-xs font-semibold text-white/55">Spin</span>
+            <span className="mt-1 block text-[11px] font-semibold leading-tight text-white/45">Up to 0.05 USD or $TON</span>
+          </span>
+          <button type="button" onClick={() => setSpinOpen(true)} className="min-w-[76px] rounded-[12px] border-0 bg-gradient-to-r from-[#168cff] to-[#2878df] px-3 py-2.5 text-sm font-black text-white shadow-[0_5px_13px_rgba(22,140,255,.24)] disabled:cursor-not-allowed disabled:opacity-45" disabled={Boolean(status && !canSpin)}>
+            Spin
+          </button>
+        </div>
       </section>
+
       <section className="rounded-[18px] bg-[#1c1c1f] p-4 text-sm text-white/65">
         <div className="mb-3 flex items-center gap-2 font-bold text-white"><Clock3 size={16} /> Free spin cooldown</div>
         <p className="m-0 leading-relaxed">Every active friend makes the four-hour cooldown 0.3% faster.</p>
