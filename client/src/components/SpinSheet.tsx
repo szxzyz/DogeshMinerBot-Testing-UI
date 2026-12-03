@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { X, Loader2, Users, Clock3 } from "lucide-react";
+import { X, Loader2, Users } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
@@ -131,11 +131,7 @@ export default function SpinSheet({ open, onClose, status }: Props) {
         <h2 id="spin-sheet-title" className="m-0 pr-12 text-[23px] font-black tracking-tight">Spin</h2>
         <p className="mb-3 mt-2 max-w-[320px] text-[13px] leading-[1.35] text-white/65">{description}</p>
 
-        <div className="mb-3 flex items-center gap-2 text-[11px] font-bold text-white/55">
-          <Clock3 size={14} />
-          <span>{status?.freeSpinAvailable ? "Free spin ready" : `Next free spin in ${remaining}`}</span>
-          {Number(status?.referralSpins || 0) > 0 && <><span className="text-white/25">·</span><Users size={15} /><span>{status?.referralSpins} invite spin{status?.referralSpins === 1 ? "" : "s"}</span></>}
-        </div>
+        {Number(status?.referralSpins || 0) > 0 && <div className="mb-3 flex items-center gap-2 text-[11px] font-bold text-white/55"><Users size={14} /><span>{status?.referralSpins} invite spin{status?.referralSpins === 1 ? "" : "s"}</span></div>}
 
         <div ref={viewportRef} className="relative -mx-4 mb-4 w-[calc(100%+32px)] overflow-hidden py-1">
           <div className="pointer-events-none absolute left-0 top-0 z-30 h-full w-16 bg-gradient-to-r from-[#242427] via-[#242427]/55 to-transparent" />
@@ -153,7 +149,7 @@ export default function SpinSheet({ open, onClose, status }: Props) {
         </div>
 
         <button type="button" onClick={() => void spin()} disabled={busy || !canSpin} className="flex min-h-[48px] w-full items-center justify-center rounded-full border-0 bg-[#168cff] text-[16px] font-black text-white shadow-[0_7px_18px_rgba(22,140,255,.28)] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/45 disabled:shadow-none">
-          {busy ? <><Loader2 size={22} className="mr-2 animate-spin" />Spinning…</> : "Spin"}
+          {busy ? <><Loader2 size={22} className="mr-2 animate-spin" />Spinning…</> : canSpin ? "Spin" : status?.nextFreeSpinAt ? `Next spin in ${remaining}` : "Spin"}
         </button>
       </section>
     </div>
