@@ -26,8 +26,7 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
 }
 
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
-  { id: "home", label: "Home", path: "/", kind: "home" },
-  { id: "mission", label: "Mission", path: "/mission", kind: "mission" },
+  { id: "home", label: "Earnings", path: "/", kind: "mission" },
   { id: "friends", label: "Referral", path: "/affiliates", kind: "friends" },
   { id: "game", label: "Game", path: "/spin", kind: "game" },
 ];

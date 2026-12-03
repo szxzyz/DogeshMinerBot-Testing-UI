@@ -30,7 +30,7 @@ export default function FeaturedTasksSection() {
 
   const openTasks = (taskType?: string) => {
     const section = taskType === 'channel' ? 'social-tasks' : taskType === 'bot' ? 'game-tasks' : undefined;
-    setLocation(section ? `/mission?section=${section}` : '/mission');
+    setLocation(section ? `/?section=${section}` : '/?section=daily-quests');
   };
 
   return (

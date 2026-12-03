@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
@@ -7,6 +8,11 @@ import GameFarmingSection from '@/components/GameFarmingSection';
 import Layout from '@/components/Layout';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import AdWatchingSection from '@/components/AdWatchingSection';
+import PromoCodeInput from '@/components/PromoCodeInput';
+import DailyCheckinCard from '@/components/DailyCheckinCard';
+import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
+import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
+import CreatePanel from '@/components/CreatePanel';
 import AccountVerificationPopup from '@/components/AccountVerificationPopup';
 
 function getTimeOfDay(date: Date) {
@@ -18,9 +24,10 @@ function getTimeOfDay(date: Date) {
 }
 
 export default function Home() {
-  const [location, setLocation] = useLocation();
+  const [location] = useLocation();
   const [now, setNow] = useState(() => new Date());
   const [verificationOpen, setVerificationOpen] = useState(false);
+  const [createTaskOpen, setCreateTaskOpen] = useState(false);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({
     queryKey: ['/api/app-settings'],
@@ -48,18 +55,22 @@ export default function Home() {
 
   useEffect(() => {
     const section = new URLSearchParams(window.location.search).get('section');
-    if (section === 'ad-watch') {
-      window.requestAnimationFrame(() => document.getElementById('home-ad-watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-    } else if (section === 'daily-quests' || section === 'game-tasks' || section === 'social-tasks') {
-      setLocation(`/mission?section=${section}`);
+    const targetId = section === 'ad-watch' ? 'home-ad-watch'
+      : section === 'promo-code' ? 'promo-code'
+      : section === 'daily-quests' ? 'daily-quests'
+      : section === 'game-tasks' ? 'game-tasks'
+      : section === 'social-tasks' ? 'social-tasks'
+      : null;
+    if (targetId) {
+      window.requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
-  }, [location, setLocation]);
+  }, [location]);
 
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         <section aria-label="Home overview" style={{ marginBottom: 16 }}>
-          <h1 style={{ margin: '0 0 5px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Home</h1>
+          <h1 style={{ margin: '0 0 5px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Earnings</h1>
           <p style={{ margin: '0 0 11px', color: 'rgba(255,255,255,0.78)', fontSize: 15, lineHeight: 1.4, fontWeight: 700 }}>
             Good {getTimeOfDay(now)}, {displayName}!
           </p>
@@ -69,6 +80,29 @@ export default function Home() {
         </div>
         <FeaturedTasksSection />
         <GameFarmingSection />
+        <section id="promo-code" aria-label="Promo code" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Enter promo codes and get rewards.</p>
+          <PromoCodeInput />
+        </section>
+        <section id="daily-quests" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
+          <DailyCheckinCard />
+          <DailyMissionTasks />
+          <StarterTasksSection hideTitle />
+        </section>
+        <section id="game-tasks" aria-label="Game tasks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>
+            <p style={{ margin: '0 0 0 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Launch games and get rewards.</p>
+            <button type="button" aria-label="Add task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control" style={{ minHeight: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexShrink: 0, padding: '0 12px', color: '#fff', background: 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)', border: '1px solid rgba(255,255,255,0.08)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
+              <Plus size={15} strokeWidth={3} aria-hidden="true" />Add Task
+            </button>
+          </div>
+          <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />
+        </section>
+        <section id="social-tasks" aria-label="Social tasks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete social tasks and get rewards.</p>
+          <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />
+        </section>
         <section id="home-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <header className="mb-3 text-center">
             <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Get paid for watching short Ads on telegram</p>
@@ -77,6 +111,7 @@ export default function Home() {
         </section>
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
 
+        <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
       </main>
       <AccountVerificationPopup
         open={verificationOpen}
