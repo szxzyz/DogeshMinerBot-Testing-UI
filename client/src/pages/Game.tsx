@@ -23,9 +23,7 @@ export default function GamePage() {
         <div role="button" tabIndex={0} onClick={() => setSpinOpen(true)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSpinOpen(true); } }} className="flex min-h-[70px] w-full cursor-pointer items-center gap-3 rounded-[18px] bg-[#1e1e26] px-3 py-2 text-left shadow-[0_8px_22px_rgba(0,0,0,.22)]">
           <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-gradient-to-br from-[#4285f4] to-[#5b4be7] shadow-[0_4px_12px_rgba(66,133,244,.22)]"><LoaderCircle size={21} strokeWidth={2.2} /></span>
           <span className="min-w-0 flex-1">
-            <strong className="block text-[14px] font-black leading-tight">SZN</strong>
-            <span className="mt-1 block text-[11px] font-semibold text-white/55">Spin</span>
-            <span className="mt-1 block text-[10px] font-semibold leading-tight text-white/45">Up to 0.05 USD or $TON</span>
+            <span className="block text-[10px] font-semibold leading-tight text-white/45">Up to 0.05 USD or $TON</span>
           </span>
           <button type="button" onClick={() => setSpinOpen(true)} className="min-w-[70px] rounded-[12px] border-0 bg-gradient-to-r from-[#168cff] to-[#2878df] px-3 py-2 text-[13px] font-black text-white shadow-[0_5px_13px_rgba(22,140,255,.24)]">
             Spin

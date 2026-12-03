@@ -15,7 +15,7 @@ type SpinStatus = {
 };
 
 type Props = { open: boolean; onClose: () => void; status?: SpinStatus };
-const CARD_WIDTH = 116;
+const CARD_WIDTH = 142;
 const CARD_GAP = 12;
 const ANIMATION_MS = 2400;
 
@@ -137,12 +137,14 @@ export default function SpinSheet({ open, onClose, status }: Props) {
           {Number(status?.referralSpins || 0) > 0 && <><span className="text-white/25">·</span><Users size={15} /><span>{status?.referralSpins} invite spin{status?.referralSpins === 1 ? "" : "s"}</span></>}
         </div>
 
-        <div ref={viewportRef} className="relative mb-4 overflow-hidden rounded-[16px] bg-[#17171a] py-1">
-          <div className="pointer-events-none absolute left-1/2 top-0 z-20 h-full w-[2px] -translate-x-1/2 bg-[#168cff] shadow-[0_0_12px_rgba(22,140,255,.75)]" />
+        <div ref={viewportRef} className="relative -mx-4 mb-4 w-[calc(100%+32px)] overflow-hidden py-1">
+          <div className="pointer-events-none absolute left-0 top-0 z-30 h-full w-16 bg-gradient-to-r from-[#242427] via-[#242427]/80 to-transparent backdrop-blur-[3px]" />
+          <div className="pointer-events-none absolute right-0 top-0 z-30 h-full w-16 bg-gradient-to-l from-[#242427] via-[#242427]/80 to-transparent backdrop-blur-[3px]" />
+          <div className="pointer-events-none absolute left-1/2 top-0 z-40 h-full w-[2px] -translate-x-1/2 bg-[#168cff] shadow-[0_0_12px_rgba(22,140,255,.75)]" />
           <div className="pointer-events-none absolute left-1/2 top-[-1px] z-20 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: "9px solid transparent", borderRight: "9px solid transparent", borderTop: "13px solid #168cff" }} />
           <div className="pointer-events-none absolute bottom-[-1px] left-1/2 z-20 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: "9px solid transparent", borderRight: "9px solid transparent", borderBottom: "13px solid #168cff" }} />
           <div className="flex" style={{ gap: CARD_GAP, transform: `translate3d(${trackOffset}px,0,0)`, transition: trackTransition, willChange: "transform", paddingTop: 4, paddingBottom: 4 }}>
-            {repeatedPrizes.map(({ prize, index, loop }) => <div key={`${loop}-${prize.label}-${index}`} className="flex h-[112px] w-[116px] shrink-0 flex-col items-center justify-center rounded-2xl border text-center" style={{ borderColor: "rgba(255,255,255,.08)", background: prize.type === "TON" ? "#24333d" : "#343438" }}>
+            {repeatedPrizes.map(({ prize, index, loop }) => <div key={`${loop}-${prize.label}-${index}`} className="flex h-[120px] w-[142px] shrink-0 flex-col items-center justify-center rounded-2xl border text-center" style={{ borderColor: "rgba(255,255,255,.08)", background: prize.type === "TON" ? "#24333d" : "#343438" }}>
               <span className="mb-2 grid h-9 w-9 place-items-center rounded-full bg-white/15 text-[11px] font-black text-white/90">{prize.type === "TON" ? "$TON" : "USD"}</span>
               <span className="text-[18px] font-black leading-none">{formatMoney(prize.type, prize.amount)}</span>
               <span className="mt-1 text-[10px] font-semibold text-white/55">{prize.oddsPercent}% chance</span>
