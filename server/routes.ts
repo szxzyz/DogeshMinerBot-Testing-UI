@@ -141,7 +141,7 @@ export async function settleExpiredAdContest(): Promise<void> {
 }
 
 const MINING_DURATION_SECONDS = 8 * 60 * 60;
-const MINING_CYCLE_REWARD_USD = 0.001;
+const MINING_CYCLE_REWARD_USD = 0.01;
 const MINING_BASE_RATE_PER_HOUR = MINING_CYCLE_REWARD_USD / 8;
 
 // Store WebSocket connections for real-time updates

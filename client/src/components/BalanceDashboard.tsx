@@ -31,7 +31,7 @@ export default function BalanceDashboard() {
 
   return (
     <>
-      <section className="angular-page-card" aria-label="Balance dashboard" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '14px 12px', background: '#1C1C1E', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
+      <section className="angular-page-card home-card-surface" aria-label="Balance dashboard" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '14px 12px', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7 }}>
           <span style={{ fontSize: 11, letterSpacing: '0.16em', fontWeight: 850, color: 'rgba(238,238,244,0.78)' }}>BALANCE</span>
           <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#e8e5f2', fontSize: 11, fontWeight: 750 }}><Flame size={13} fill="#ef4444" color="#ef4444" />1 day in a row</span>
@@ -50,7 +50,7 @@ export default function BalanceDashboard() {
         </div>
 
       </section>
-      <section className="angular-page-card" aria-label="Recent earnings" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '10px 12px 11px', background: 'linear-gradient(110deg, #21113c 0%, #1a0d3d 35%, #3d1580 65%, #6b21a8 100%)', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
+      <section className="angular-page-card home-card-surface" aria-label="Recent earnings" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '10px 12px 11px', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 7 }}>
             <div style={{ minWidth: 0 }}>
               <div style={{ color: 'rgba(216,180,254,0.85)', fontSize: 10, fontWeight: 850, letterSpacing: '0.15em' }}>LAST {period} DAYS</div>

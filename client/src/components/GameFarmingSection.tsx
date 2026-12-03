@@ -5,7 +5,7 @@ import { showNotification } from "@/components/AppNotification";
 import { apiRequest } from "@/lib/queryClient";
 
 const CYCLE_SECONDS = 8 * 60 * 60;
-const CYCLE_REWARD_USD = 0.001;
+const CYCLE_REWARD_USD = 0.01;
 
 function formatCountdown(seconds: number) {
   const safe = Math.max(0, Math.floor(seconds));
@@ -51,7 +51,7 @@ export default function GameFarmingSection() {
       return data;
     },
     onSuccess: () => {
-      showNotification("USD farming started. Come back in 8 hours to claim $0.001.", "success");
+      showNotification("USD farming started. Come back in 8 hours to claim $0.01.", "success");
       queryClient.invalidateQueries({ queryKey: ["/api/farming/state"] });
     },
     onError: (error: any) => showNotification(error?.message || "Could not start Farming", "error"),
@@ -65,7 +65,7 @@ export default function GameFarmingSection() {
       return data;
     },
     onSuccess: (data) => {
-      showNotification(`$${Number(data.amount || 0).toFixed(3)} USD claimed from Farming`, "success");
+      showNotification(`$${Number(data.amount || 0).toFixed(2)} USD claimed from Farming`, "success");
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/farming/state"] });
     },
@@ -80,17 +80,16 @@ export default function GameFarmingSection() {
   const actionEnabled = canStart || canClaim;
 
   return (
-    <section style={{ maxWidth: 680, width: "100%", margin: "18px auto 0" }} aria-labelledby="farming-title">
-      <h2 id="farming-title" style={{ margin: "0 0 10px", color: "#fff", fontSize: 16, lineHeight: 1.2, fontWeight: 900 }}>Farming</h2>
-      <div style={{ background: "#141414", borderRadius: 28, padding: "22px 20px 20px", boxShadow: "0 8px 24px rgba(0,0,0,0.24)" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 24 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
-            <div aria-hidden="true" style={{ width: 56, height: 56, flex: "0 0 56px", display: "grid", placeItems: "center", borderRadius: 16, background: "linear-gradient(145deg, #ffd84a, #f2a900)", color: "#fff", boxShadow: "0 5px 16px rgba(0,0,0,0.24)" }}>
-              <DollarSign size={30} strokeWidth={3} />
+    <section style={{ maxWidth: 680, width: "100%", margin: "10px auto 0" }} aria-labelledby="farming-title">
+      <div className="home-card-surface" style={{ borderRadius: 22, padding: "13px 14px 12px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+            <div aria-hidden="true" style={{ width: 40, height: 40, flex: "0 0 40px", display: "grid", placeItems: "center", borderRadius: 12, background: "linear-gradient(145deg, #ffd84a, #f2a900)", color: "#fff", boxShadow: "0 5px 16px rgba(0,0,0,0.24)" }}>
+              <DollarSign size={23} strokeWidth={3} />
             </div>
             <div style={{ minWidth: 0 }}>
-              <div style={{ color: "#f7f7f7", fontSize: 23, lineHeight: 1.15, fontWeight: 500 }}>USD Farming</div>
-              <div style={{ marginTop: 4, color: "#98989d", fontSize: 14, lineHeight: 1.3 }}>$0.001 every 8 hours</div>
+              <div style={{ color: "#f7f7f7", fontSize: 18, lineHeight: 1.15, fontWeight: 500 }}>USD Farming</div>
+              <div style={{ marginTop: 2, color: "rgba(255,255,255,0.68)", fontSize: 12, lineHeight: 1.3 }}>$0.01 every 8 hours</div>
             </div>
           </div>
           <button
@@ -99,16 +98,16 @@ export default function GameFarmingSection() {
             disabled={!actionEnabled}
             aria-label={isComplete ? "Claim USD farming reward" : isActive ? "USD farming in progress" : "Start USD farming"}
             className="active:scale-[0.98] transition-transform"
-            style={{ minWidth: 102, height: 48, padding: "0 20px", display: "flex", flex: "0 0 auto", alignItems: "center", justifyContent: "center", gap: 7, border: 0, borderRadius: 999, background: actionEnabled ? "#087ff5" : "rgba(8,127,245,0.4)", color: "#fff", opacity: actionEnabled ? 1 : 0.75, cursor: actionEnabled ? "pointer" : "not-allowed", fontSize: 17, fontWeight: 800 }}
+            style={{ minWidth: 82, height: 38, padding: "0 16px", display: "flex", flex: "0 0 auto", alignItems: "center", justifyContent: "center", gap: 7, border: 0, borderRadius: 999, background: actionEnabled ? "#087ff5" : "rgba(8,127,245,0.4)", color: "#fff", opacity: actionEnabled ? 1 : 0.75, cursor: actionEnabled ? "pointer" : "not-allowed", fontSize: 14, fontWeight: 800 }}
           >
             {pending && <Loader2 size={17} className="animate-spin" />}
             {actionLabel}
           </button>
         </div>
 
-        <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 17, fontVariantNumeric: "tabular-nums" }}>
-          <span aria-live="off" style={{ color: "#fff", fontSize: "clamp(32px, 10vw, 48px)", lineHeight: 1, fontWeight: 850, letterSpacing: "-0.04em" }}>${amount.toFixed(6)}</span>
-          <span style={{ color: "#9b9ba0", fontSize: 17, fontWeight: 600 }}>of $0.001</span>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 10, fontVariantNumeric: "tabular-nums" }}>
+          <span aria-live="off" style={{ color: "#fff", fontSize: "clamp(27px, 8vw, 36px)", lineHeight: 1, fontWeight: 850, letterSpacing: "-0.04em" }}>${amount.toFixed(6)}</span>
+          <span style={{ color: "#9b9ba0", fontSize: 14, fontWeight: 600 }}>of $0.01</span>
         </div>
 
         <div
@@ -117,11 +116,11 @@ export default function GameFarmingSection() {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress)}
-          style={{ height: 10, width: "100%", background: "#343438", borderRadius: 99, overflow: "hidden", marginBottom: 10 }}
+          style={{ height: 7, width: "100%", background: "rgba(255,255,255,0.16)", borderRadius: 99, overflow: "hidden", marginBottom: 7 }}
         >
           <div style={{ height: "100%", width: `${progress}%`, minWidth: isActive ? 8 : 0, background: "#ffc52e", borderRadius: 99, transition: "width 0.5s linear" }} />
         </div>
-        <div style={{ color: "#9b9ba0", fontSize: 15, lineHeight: 1.35, fontVariantNumeric: "tabular-nums" }}>
+        <div style={{ color: "rgba(255,255,255,0.68)", fontSize: 12, lineHeight: 1.3, fontVariantNumeric: "tabular-nums" }}>
           {isActive ? <><Clock size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 6 }} />{isComplete ? "Complete · Ready to claim" : `Full in ${formatCountdown(remainingSeconds)}`}</> : isLoading ? "Loading farming status…" : "Ready to start · 8-hour cycle"}
         </div>
       </div>

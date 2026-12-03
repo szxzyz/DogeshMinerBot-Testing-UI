@@ -300,8 +300,8 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
 
             return (
               <div key={card.id}
-                className="angular-page-card"
-                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", background: "#1E1E26", border: "none", cursor: "pointer", boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}
+                className="angular-page-card home-card-surface"
+                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", cursor: "pointer" }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -375,7 +375,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             );
           })}
           {visibleCards.length === 0 && (
-            <div className="angular-page-card" style={{ boxSizing: "border-box", background: "#1E1E26", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
+            <div className="angular-page-card home-card-surface" style={{ boxSizing: "border-box", padding: "20px 16px", textAlign: "center", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600 }}>
               Ads are temporarily unavailable. Please try again shortly.
             </div>
           )}

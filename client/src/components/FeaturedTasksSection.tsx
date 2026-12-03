@@ -47,7 +47,7 @@ export default function FeaturedTasksSection() {
             const isGame = task.taskType === 'bot';
             const reward = Number(task.rewardUSD ?? task.rewardGems ?? 0);
             return (
-              <button key={task.id} type="button" onClick={() => openTasks(task.taskType)} className="angular-page-card" style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 58, padding: '9px 11px', border: '1px solid rgba(255,255,255,0.06)', background: '#1E1E26', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
+              <button key={task.id} type="button" onClick={() => openTasks(task.taskType)} className="angular-page-card home-card-surface" style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 58, padding: '9px 11px', border: '1px solid rgba(255,255,255,0.06)', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
                 <span className="angular-cut-control" style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', background: isGame ? 'rgba(168,85,247,0.15)' : 'rgba(59,130,246,0.12)', color: isGame ? '#c084fc' : '#93c5fd' }}>
                   {isGame ? <Gamepad2 size={17} /> : <Send size={16} />}
                 </span>
@@ -61,7 +61,7 @@ export default function FeaturedTasksSection() {
           })}
         </div>
       ) : (
-        <div className="angular-page-card" style={{ padding: '13px 12px', background: '#1E1E26', color: 'rgba(255,255,255,0.48)', fontSize: 12, textAlign: 'center' }}>No featured tasks right now.</div>
+        <div className="angular-page-card home-card-surface" style={{ padding: '13px 12px', color: 'rgba(255,255,255,0.48)', fontSize: 12, textAlign: 'center' }}>No featured tasks right now.</div>
       )}
     </section>
   );

@@ -20,12 +20,10 @@ export default function AutumnEventCard() {
   return (
     <section aria-label="Santa's Treasure Hunt" style={{ marginBottom: 12 }}>
       <div
-        className="angular-page-card"
+        className="angular-page-card home-card-surface"
         style={{
           display: 'flex', alignItems: 'center', gap: 9, width: '100%', minHeight: 68,
-          boxSizing: 'border-box', padding: '8px 10px', border: '1px solid rgba(216,180,254,0.42)', borderRadius: 18,
-          background: 'linear-gradient(120deg, #3d1580 0%, #6b21a8 52%, #4c1d95 100%)',
-          boxShadow: '0 8px 22px rgba(107,33,168,0.32), inset 0 1px 0 rgba(255,255,255,0.16)',
+          boxSizing: 'border-box', padding: '8px 10px', borderRadius: 18,
           color: '#fff',
         }}
       >
