@@ -1,10 +1,9 @@
 import { useRef } from "react";
 import { useLocation } from "wouter";
-import { useLanguage } from "@/hooks/useLanguage";
 import { Gamepad2 } from "lucide-react";
 
-const ACTIVE = "#9092DA";
-const DIM = "#909196";
+const ACTIVE = "#00D9FF";
+const DIM = "#9298B5";
 
 type TabKind = "home" | "mission" | "cash" | "game" | "friends";
 
@@ -26,8 +25,9 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
 }
 
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
-  { id: "home", label: "Earnings", path: "/", kind: "mission" },
-  { id: "friends", label: "Referral", path: "/affiliates", kind: "friends" },
+  { id: "home", label: "Home", path: "/", kind: "home" },
+  { id: "mission", label: "Mission", path: "/mission", kind: "mission" },
+  { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
   { id: "game", label: "Game", path: "/game", kind: "game" },
 ];
 
@@ -40,7 +40,6 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const [location, setLocation] = useLocation();
   const lastHomeTapAt = useRef(0);
   const currentPath = location.split("?")[0];
-  const { t } = useLanguage();
   const tabs = TABS;
 
   const handleTabClick = (tab: typeof TABS[number]) => {
@@ -63,7 +62,7 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
     {tabs.map((tab) => {
       const active = currentPath === tab.path;
       const color = active ? ACTIVE : DIM;
-      const label = tab.id === "friends" ? t("referral_tab") : tab.label;
+      const label = tab.label;
       return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 28, background: active ? "rgba(144,146,218,0.16)" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(144,146,218,0.18)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
         <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 28 }}><TabIcon kind={tab.kind} active={active} color={color} /></span>
         <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 750 : 550, color, lineHeight: 1, whiteSpace: "nowrap" }}>{label}</span>

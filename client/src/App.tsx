@@ -17,6 +17,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
+import Mission from "@/pages/Mission";
 import SwagBux from "@/pages/SwagBux";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
@@ -33,7 +34,7 @@ function Router() {
     <Suspense fallback={null}>
       <Switch>
         <Route path="/" component={Home} />
-        <Route path="/mission" component={LegacyMissionRedirect} />
+        <Route path="/mission" component={Mission} />
         <Route path="/swagbux" component={SwagBux} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
@@ -52,14 +53,6 @@ function Router() {
   );
 }
 
-function LegacyMissionRedirect() {
-  const [, setLocation] = useLocation();
-  useEffect(() => {
-    setLocation("/?section=daily-quests");
-  }, [setLocation]);
-  return null;
-}
-
 function LegacySpinRedirect() {
   const [, setLocation] = useLocation();
 
@@ -74,7 +67,7 @@ function LegacyTaskRedirect() {
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    setLocation("/");
+    setLocation("/mission");
   }, [setLocation]);
 
   return null;
