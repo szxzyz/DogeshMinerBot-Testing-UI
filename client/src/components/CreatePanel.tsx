@@ -10,6 +10,7 @@ import {
 import { showNotification } from "@/components/AppNotification";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/hooks/useLanguage";
+import TopUpPopup from "@/components/TopUpPopup";
 
 // ─── Pricing ───────────────────────────────────────────────────
 const PACKAGES = [
@@ -71,6 +72,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
   const [advTab,       setAdvTab]       = useState<"add" | "mine">("add");
   const [addClicksTaskId, setAddClicksTaskId] = useState<string | null>(null);
   const [addClicksValue,  setAddClicksValue]  = useState("500");
+  const [topUpOpen, setTopUpOpen] = useState(false);
 
   const { data: botInfo } = useQuery<{ username?: string }>({
     queryKey: ['/api/bot-info'],
@@ -300,7 +302,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                 maxHeight: "88dvh",
                 boxSizing: "border-box",
                 overflow: "hidden",
-                background: "#000",
+                background: "#1E1E26",
                 border: "1px solid rgba(192,132,252,0.18)",
                 borderBottom: 0,
                 borderRadius: "26px 26px 0 0",
@@ -318,7 +320,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               {flow === "advertise" ? (
                 <div style={{
                   flexShrink: 0,
-                  background: "#000",
+                  background: "#1E1E26",
                   paddingTop: "env(safe-area-inset-top, 6px)",
                 }}>
                   <div style={{ padding: "10px 16px 12px" }}>
@@ -351,7 +353,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               ) : (
                 <div style={{
                   flexShrink: 0,
-                  background: "#000",
+                  background: "#1E1E26",
                   borderBottom: "1px solid rgba(255,255,255,0.06)",
                   paddingTop: 6,
                 }}>
@@ -569,7 +571,9 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                   }}>
                     {/* TON balance + top-up */}
                     <button
-                      onClick={() => undefined}
+                      type="button"
+                      aria-label="Deposit TON"
+                      onClick={() => setTopUpOpen(true)}
                       style={{
                         display: "flex", alignItems: "center", gap: 6, padding: "0 10px",
                         background: "transparent", border: "none", cursor: "pointer"
@@ -637,6 +641,8 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
           </>
         )}
       </AnimatePresence>
+
+      <TopUpPopup open={topUpOpen} onOpenChange={setTopUpOpen} />
 
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </>

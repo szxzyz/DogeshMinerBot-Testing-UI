@@ -3,6 +3,7 @@ import { TonConnectButton, useTonConnectUI, useTonAddress } from "@tonconnect/ui
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, CheckCircle2, AlertCircle, Clock } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
+import { createPortal } from "react-dom";
 
 const DEPOSIT_WALLET = "UQCW9LwFkPRsLOVsGfl-65t9AJsfPXs8fTpDDEJL_RQhwPvJ";
 const MIN_DEPOSIT = 0.1;
@@ -47,7 +48,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
             queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
             queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
             setStep("success");
-            showNotification("GRAM deposit confirmed!", "success");
+            showNotification("TON deposit confirmed!", "success");
           }
         } catch {
           // silently retry next tick
@@ -80,7 +81,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
   const handleDeposit = async () => {
     const amt = parseFloat(amount);
     if (isNaN(amt) || amt < MIN_DEPOSIT) {
-      showNotification(`Minimum deposit is ${MIN_DEPOSIT} GRAM`, "error");
+      showNotification(`Minimum deposit is ${MIN_DEPOSIT} TON`, "error");
       return;
     }
 
@@ -139,24 +140,28 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
     }
   };
 
-  return (
+  return createPortal((
     <div
-      className="fixed inset-0 z-[300] flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)" }}
+      className="fixed inset-0 flex items-center justify-center px-4"
+      role="presentation"
+      style={{ zIndex: 2147483001, background: "rgba(0,0,0,0.68)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-sm mx-5 rounded-3xl overflow-hidden"
+        className="w-full max-w-sm rounded-[26px] overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ton-deposit-title"
         style={{
-          background: "linear-gradient(180deg, #1a1a1e 0%, #111114 100%)",
-          border: "none",
-          boxShadow: "0 8px 48px rgba(0,0,0,0.7)",
+          background: "#1E1E26",
+          border: "1px solid rgba(255,255,255,0.10)",
+          boxShadow: "0 18px 55px rgba(0,0,0,0.5)",
         }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — no close button */}
         <div className="px-5 pt-5 pb-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-          <h2 className="text-white text-lg font-bold tracking-tight">GRAM Deposit</h2>
+          <h2 id="ton-deposit-title" className="text-white text-lg font-bold tracking-tight">Deposit TON</h2>
         </div>
 
         <div className="px-5 py-5">
@@ -182,7 +187,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                     className="bg-transparent text-white text-sm font-bold outline-none placeholder:text-white/20"
                     style={{ width: 0, flex: 1, minWidth: 0 }}
                   />
-                  <span className="text-white/40 text-sm font-semibold shrink-0">GRAM</span>
+                  <span className="text-white/40 text-sm font-semibold shrink-0">TON</span>
                 </div>
 
                 {/* Quick amounts */}
@@ -193,9 +198,9 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                       onClick={() => setAmount(v.toString())}
                       className="flex-1 py-2 rounded-xl text-xs font-bold transition-all active:scale-95"
                       style={{
-                        background: amount === v.toString() ? "rgba(61,21,128,0.25)" : "rgba(255,255,255,0.06)",
-                        color: amount === v.toString() ? "#6b21a8" : "rgba(255,255,255,0.5)",
-                        border: amount === v.toString() ? "1px solid rgba(76,211,255,0.3)" : "1px solid transparent",
+                        background: amount === v.toString() ? "rgba(107,33,168,0.28)" : "rgba(255,255,255,0.06)",
+                        color: amount === v.toString() ? "#d8b4fe" : "rgba(255,255,255,0.5)",
+                        border: amount === v.toString() ? "1px solid rgba(192,132,252,0.38)" : "1px solid transparent",
                       }}
                     >
                       {v}
@@ -210,7 +215,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                 disabled={!amount || !connectedAddress}
                 className="w-full py-3.5 rounded-2xl text-white font-bold text-sm tracking-wide transition-all active:scale-[0.98]"
                 style={{
-                  background: connectedAddress && amount ? "linear-gradient(135deg, #6b21a8, #6b21a8)" : "rgba(255,255,255,0.07)",
+                  background: connectedAddress && amount ? "linear-gradient(135deg, #3d1580, #6b21a8)" : "rgba(255,255,255,0.07)",
                   boxShadow: "0 4px 16px rgba(61,21,128,0.35)",
                 }}
               >
@@ -219,7 +224,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
 
               {/* Info + cancel */}
               <p className="text-white/30 text-xs text-center mt-3 leading-relaxed">
-                Minimum {MIN_DEPOSIT} GRAM · Credited within 5 minutes
+                Minimum {MIN_DEPOSIT} TON · Credited within 5 minutes
               </p>
               <button
                 onClick={handleClose}
@@ -259,7 +264,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
               <div className="text-center">
                 <p className="text-white font-bold text-base">Deposit Successful!</p>
                 <p className="text-white/40 text-xs mt-1">
-                  {amount} GRAM has been credited to your account.
+                  {amount} TON has been credited to your account.
                 </p>
               </div>
               <button
@@ -331,5 +336,5 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }
