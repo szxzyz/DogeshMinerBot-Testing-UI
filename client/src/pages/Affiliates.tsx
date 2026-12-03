@@ -150,13 +150,13 @@ export default function Affiliates() {
             <h2 style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 950, letterSpacing: '-0.035em' }}>MY FRIENDS</h2>
             <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: 800 }}>{totalFriends.toLocaleString()} total</span>
           </div>
-          <div className="filter-button-group" role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 6, margin: '0 0 10px' }}>
+          <div className="filter-button-group" role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 6, padding: 4, margin: '0 0 10px', background: '#1C1C1E', borderRadius: 16 }}>
             {([['all', 'All', friends.length], ['working', 'Working', activeFriends]] as const).map(([id, label, count]) => {
               const selected = friendTab === id;
               return (
-                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 7px', color: selected ? '#fff' : 'rgba(216,180,254,0.8)', background: selected ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : 'transparent', border: selected ? '1px solid rgba(216,180,254,0.38)' : 0, fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 8px', border: 0, borderRadius: 12, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : '#323136', fontSize: 13, fontWeight: 850, whiteSpace: 'nowrap', cursor: 'pointer' }}>
                   <span>{label}</span>
-                  <span style={{ minWidth: 23, height: 21, padding: '0 5px', display: 'inline-grid', placeItems: 'center', borderRadius: 999, color: selected ? '#fff' : 'rgba(216,180,254,0.8)', background: selected ? 'rgba(216,180,254,0.18)' : 'rgba(216,180,254,0.08)', fontSize: 10, fontWeight: 800, lineHeight: 1 }}>{count}</span>
+                  <span style={{ color: selected ? 'rgba(255,255,255,0.78)' : 'rgba(255,255,255,0.48)', fontSize: 11, fontWeight: 750, lineHeight: 1 }}>{count}</span>
                 </button>
               );
             })}
