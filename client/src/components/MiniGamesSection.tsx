@@ -38,7 +38,7 @@ export default function MiniGamesSection() {
       </p>
       <button
         type="button"
-        onClick={() => setLocation("/spin")}
+        onClick={() => setLocation("/game")}
         aria-label={`Open Wheel of Fortune, ${spins} ${spins === 1 ? "spin" : "spins"} available`}
         className="angular-page-card active:scale-[0.99] transition-transform"
         style={cardStyle}

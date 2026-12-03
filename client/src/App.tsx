@@ -37,10 +37,10 @@ function Router() {
         <Route path="/swagbux" component={SwagBux} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
-        <Route path="/spin" component={Spin} />
+        <Route path="/game" component={Spin} />
+        <Route path="/spin" component={LegacySpinRedirect} />
         <Route path="/ad-surfing" component={LegacyAdsRedirect} />
         <Route path="/ads" component={LegacyAdsRedirect} />
-        <Route path="/game" component={LegacyTaskRedirect} />
         <Route path="/admin" component={Admin} />
         <Route path="/admin/country-controls" component={CountryControls} />
         {/* Primary navigation destinations */}
@@ -57,6 +57,16 @@ function LegacyMissionRedirect() {
   useEffect(() => {
     setLocation("/?section=daily-quests");
   }, [setLocation]);
+  return null;
+}
+
+function LegacySpinRedirect() {
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    setLocation("/game");
+  }, [setLocation]);
+
   return null;
 }
 
