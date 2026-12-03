@@ -65,7 +65,6 @@ import { createBackup, listBackups, deleteBackup, restoreBackup, getBackupPath }
 import { getResetPeriodKey, getPeriodStart, getNextResetTime } from "./resetPeriod";
 import { WEEKLY_CONTEST_PRIZE_AMOUNTS_USD } from "../shared/constants";
 import { registerSpinRoutes } from "./spinRoutes";
-import { grantSpinsOnce } from "./spinRewards";
 
 // Telegram retries a webhook when the handler takes too long. Database-backed
 // commands can legitimately take longer than Telegram's webhook timeout, so
@@ -8713,7 +8712,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .returning({ id: taskClicks.id });
         const normalizedTaskType = String(task.taskType || "").toLowerCase();
         if (claimed && ["channel", "social", "partner", "bot", "game"].includes(normalizedTaskType)) {
-          await grantSpinsOnce(tx, userId, "task", claimed.id);
         }
         return claimed || null;
       });

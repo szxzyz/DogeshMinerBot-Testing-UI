@@ -22,7 +22,7 @@ export async function ensureSpinBalance(tx: any, userId: string) {
 export async function grantSpinsOnce(
   tx: any,
   userId: string,
-  source: "ad" | "task" | "referral" | "prize",
+  source: "referral" | "prize",
   sourceEventId: string,
   spins = 1,
 ) {

@@ -410,7 +410,7 @@ export const spinData = pgTable("spin_data", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id).notNull().unique(),
   freeSpinUsed: boolean("free_spin_used").default(false), // Whether daily free spin was used
-  extraSpins: integer("extra_spins").default(0), // Spins earned from verified ads, tasks, referrals, and prizes
+  extraSpins: integer("extra_spins").default(0), // Bonus spins earned from activated referrals
   spinAdsWatched: integer("spin_ads_watched").default(0), // Spin-page ads in the current app reset period (0-50)
   inviteSpinsEarned: integer("invite_spins_earned").default(0), // Total spins from verified invites
   lastSpinDate: varchar("last_spin_date"), // YYYY-MM-DD for daily reset tracking
@@ -424,7 +424,7 @@ export const spinHistory = pgTable("spin_history", {
   userId: varchar("user_id").references(() => users.id).notNull(),
   rewardType: varchar("reward_type").notNull(), // USD, TON, or SPINS
   rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).notNull(),
-  spinType: varchar("spin_type").notNull(), // paid spin result; retained for compatibility
+  spinType: varchar("spin_type").notNull(), // free or referral spin result
   requestId: varchar("request_id").unique(),
   multiplier: integer("multiplier").default(1).notNull(),
   prizeLabel: varchar("prize_label"),

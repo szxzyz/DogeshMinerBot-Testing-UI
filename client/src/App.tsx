@@ -21,7 +21,7 @@ import SwagBux from "@/pages/SwagBux";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
 import Leaderboard from "@/pages/Leaderboard";
-import Spin from "@/pages/Spin";
+import Game from "@/pages/Game";
 
 // Lazy-load heavy/rare pages only
 const Admin = lazy(() => import("@/pages/Admin"));
@@ -37,7 +37,7 @@ function Router() {
         <Route path="/swagbux" component={SwagBux} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
-        <Route path="/game" component={Spin} />
+        <Route path="/game" component={Game} />
         <Route path="/spin" component={LegacySpinRedirect} />
         <Route path="/ad-surfing" component={LegacyAdsRedirect} />
         <Route path="/ads" component={LegacyAdsRedirect} />
