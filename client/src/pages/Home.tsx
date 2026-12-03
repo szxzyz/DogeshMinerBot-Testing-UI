@@ -64,7 +64,7 @@ export default function Home() {
           </p>
         </section>
         <div style={{ marginBottom: 20 }}>
-          <BalanceDashboard onFindTasks={() => setLocation('/mission')} />
+          <BalanceDashboard />
         </div>
         <FeaturedTasksSection />
         <section id="home-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
