@@ -160,6 +160,35 @@
   background: #000000;
 }
 
+.snowfall-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12vh;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+  animation-name: snowfall-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes snowfall-drift {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift), 118vh, 0) rotate(360deg);
+  }
+}
+
 /* Minimal Dark Theme Card Styling */
 .minimal-card {
   background: linear-gradient(145deg, rgba(62, 62, 70, 0.76), rgba(27, 26, 33, 0.92));
