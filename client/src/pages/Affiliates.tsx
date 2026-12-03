@@ -116,13 +116,10 @@ export default function Affiliates() {
     <Layout>
       <main className="friends-page max-w-md mx-auto min-h-full px-3 pt-2 pb-24 text-white">
         <header style={{ margin: '2px 4px 14px' }}>
-          <h1 style={{ margin: '0 0 9px', color: '#fff', fontSize: 18, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.02em' }}>Your team</h1>
-          <h2 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>Friends earn —<br /><span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>you get a share</span></h2>
+          <h1 style={{ margin: '0 0 5px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Friends earn — you get a share</h1>
           <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>A share of your friends’ income. Their own earnings don’t go down.</p>
         </header>
-        <section aria-label="For each friend and referral earnings" className="angular-page-card angular-page-card--compact" style={{ position: 'relative', overflow: 'hidden', marginBottom: 12, padding: 13, border: '1px solid rgba(216,180,254,0.12)', background: 'linear-gradient(145deg, #19181f 0%, #17161d 72%, #21182a 100%)', boxShadow: '0 8px 20px rgba(0,0,0,0.24)', color: '#fff' }}>
-          <span aria-hidden="true" style={{ position: 'absolute', right: -48, bottom: -80, width: 170, height: 170, borderRadius: '50%', background: 'radial-gradient(circle, rgba(151,65,230,0.15), transparent 70%)' }} />
-          <div style={{ position: 'relative', zIndex: 1 }}>
+        <section aria-label="For each friend and referral earnings" style={{ marginBottom: 12, color: '#fff' }}>
             <h2 style={{ margin: '0 4px 9px', color: '#fff', fontSize: 15, lineHeight: 1.1, fontWeight: 950, letterSpacing: '0.04em' }}>FOR EACH FRIEND</h2>
             <div style={{ display: 'flex', gap: 6, marginBottom: 11 }}>
               {([
@@ -146,7 +143,6 @@ export default function Affiliates() {
               <div className="angular-nested-card" style={{ minWidth: 0, padding: '9px 10px', background: 'rgba(255,255,255,0.055)' }}><div style={{ color: 'rgba(255,255,255,0.58)', fontSize: 12, fontWeight: 700 }}>Earned today</div><div style={{ marginTop: 5, color: '#fff', fontSize: 21, lineHeight: 1, fontWeight: 950 }}>{formatReward(earnedToday)}</div></div>
               <div className="angular-nested-card" style={{ gridColumn: '1 / -1', minWidth: 0, padding: '9px 10px', background: 'rgba(255,255,255,0.055)' }}><div style={{ color: 'rgba(255,255,255,0.58)', fontSize: 12, fontWeight: 700 }}>Total from referrals</div><div style={{ marginTop: 5, background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', fontSize: 24, lineHeight: 1, fontWeight: 950 }}>{formatReward(totalReferralEarnings)}</div></div>
             </div>
-          </div>
         </section>
 
         <section aria-label="Your friends">
