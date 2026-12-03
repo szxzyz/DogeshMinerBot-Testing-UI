@@ -487,10 +487,12 @@
 
 .filter-button-group {
   align-items: center;
-  overflow: visible;
-  padding: 0;
-  background: transparent;
-  border: 0;
+  overflow: hidden;
+  padding: 3px;
+  background: rgba(13,13,26,0.72);
+  border: 1px solid rgba(216,180,254,0.28);
+  border-radius: 16px;
+  box-sizing: border-box;
 }
 
 #root .angular-page-card,
