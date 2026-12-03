@@ -155,7 +155,7 @@ export default function Affiliates() {
             <h2 style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 950, letterSpacing: '-0.035em' }}>MY FRIENDS</h2>
             <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: 800 }}>{totalFriends.toLocaleString()} total</span>
           </div>
-          <div role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 3, overflow: 'hidden', margin: '0 0 10px', padding: 3, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(216,180,254,0.28)' }}>
+          <div className="filter-button-group" role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 6, margin: '0 0 10px' }}>
             {([['all', 'All', friends.length], ['working', 'Working', activeFriends]] as const).map(([id, label, count]) => {
               const selected = friendTab === id;
               return (

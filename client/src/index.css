@@ -485,6 +485,14 @@
   border-radius: 999px !important;
 }
 
+.filter-button-group {
+  align-items: center;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
 #root .angular-page-card,
 #root .angular-contest-panel,
 #root .angular-contest-tabs,

@@ -56,7 +56,7 @@ export default function BalanceDashboard() {
               <div style={{ color: 'rgba(216,180,254,0.85)', fontSize: 10, fontWeight: 850, letterSpacing: '0.15em' }}>LAST {period} DAYS</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}><strong style={{ color: '#fff', fontSize: 21, lineHeight: 1.1, letterSpacing: '-0.045em' }}>+{formatUserReward(periodEarned)}</strong><span style={{ color: 'rgba(233,213,255,0.78)', fontSize: 10 }}>earned</span></div>
             </div>
-            <div style={{ display: 'flex', padding: 3, gap: 3, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(216,180,254,0.28)' }}>
+            <div className="filter-button-group" style={{ display: 'flex', gap: 6 }}>
               {([7, 30] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 30, padding: '0 8px', border: period === days ? '1px solid rgba(216,180,254,0.38)' : 0, background: period === days ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : 'transparent', color: period === days ? '#fff' : 'rgba(216,180,254,0.8)', fontSize: 11, fontWeight: 800 }}>{days} days</button>)}
             </div>
           </div>
