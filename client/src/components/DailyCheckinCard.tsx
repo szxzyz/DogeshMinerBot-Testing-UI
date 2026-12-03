@@ -1,12 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { showNotification } from "@/components/AppNotification";
-import { apiRequest } from "@/lib/queryClient";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatUserReward } from "@/lib/rewardFormat";
 import { CalendarCheck } from "lucide-react";
+import DailyCheckinSheet from "@/components/DailyCheckinSheet";
 
 const DAILY_BONUS_USD = 0.005;
 
 export default function DailyCheckinCard() {
+  const [sheetOpen, setSheetOpen] = useState(false);
   const queryClient = useQueryClient();
   const { data: status } = useQuery<any>({
     queryKey: ["/api/daily-checkin/status"],
@@ -18,62 +19,60 @@ export default function DailyCheckinCard() {
     retry: false,
   });
 
-  const claimMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/missions/daily-checkin/claim", {});
-      return response.json();
-    },
-    onSuccess: (data) => {
-      showNotification(data.message || `$${Number(data.reward).toFixed(4)} USD claimed`, "success");
-      try {
-        const telegram = window.Telegram?.WebApp as any;
-        telegram?.HapticFeedback?.notificationOccurred?.("success");
-      } catch {
-        // Haptics are optional outside Telegram.
-      }
-      queryClient.invalidateQueries({ queryKey: ["/api/daily-checkin/status"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
-    },
-    onError: (error: any) => {
-      showNotification(error?.error || error?.message || "Unable to claim daily bonus", "error");
-    },
-  });
-
   const claimed = Boolean(status?.alreadyClaimedToday);
-  const isPending = claimMutation.isPending;
+  const openSheet = () => {
+    if (status && !claimed) setSheetOpen(true);
+  };
+  const refreshCheckin = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/daily-checkin/status"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
+  };
 
   return (
-    <section aria-label="Daily Bonus" style={{ marginBottom: 12 }}>
-      <button
-        type="button"
-        onClick={() => claimMutation.mutate()}
-        disabled={!status || claimed || isPending}
-        aria-label={claimed ? "Daily Bonus completed" : "Claim Daily Bonus"}
-        className="angular-page-card active:scale-[0.99] transition-transform"
-        style={{
-          display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
-          boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,
-          background: "#1E1E26",
-          boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", textAlign: "left",
-          cursor: !status || claimed || isPending ? "not-allowed" : "pointer",
-        }}
-      >
-        <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><CalendarCheck size={23} strokeWidth={2.2} color="#fff" /></span>
-        <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-          <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</span>
-          <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#f4ce48" }}>
-            ${formatUserReward(DAILY_BONUS_USD)}
+    <>
+      <section aria-label="Daily Bonus" style={{ marginBottom: 12 }}>
+        <button
+          type="button"
+          onClick={openSheet}
+          disabled={!status || claimed}
+          aria-label={claimed ? "Daily Bonus completed" : "Open Daily Bonus"}
+          className="angular-page-card active:scale-[0.99] transition-transform"
+          style={{
+            display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
+            boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,
+            background: "#1E1E26",
+            boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", textAlign: "left",
+            cursor: !status || claimed ? "not-allowed" : "pointer",
+          }}
+        >
+          <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><CalendarCheck size={23} strokeWidth={2.2} color="#fff" /></span>
+          <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+            <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</span>
+            <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#f4ce48" }}>
+              ${formatUserReward(DAILY_BONUS_USD)}
+            </span>
           </span>
-        </span>
-        <span className="angular-cut-control" style={{
-          background: claimed || isPending ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
-          color: claimed || isPending ? "rgba(255,255,255,0.55)" : "#fff",
-          border: "none", minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
-          flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed || isPending ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-        }}>{claimed ? "Claimed" : isPending ? "Claiming" : "Claim"}</span>
-      </button>
-    </section>
+          <span className="angular-cut-control" style={{
+            background: claimed ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+            color: claimed ? "rgba(255,255,255,0.55)" : "#fff",
+            border: "none", minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
+            flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+          }}>{claimed ? "Claimed" : "Watch & claim"}</span>
+        </button>
+      </section>
+      <DailyCheckinSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        streak={Math.max(0, Number(status?.streak) || 0)}
+        dayIndex={Math.min(6, Math.max(0, Number(status?.dayIndex) || 0))}
+        alreadyClaimedToday={claimed}
+        onClaimed={() => {
+          setSheetOpen(false);
+          refreshCheckin();
+        }}
+      />
+    </>
   );
 }

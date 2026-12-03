@@ -62,6 +62,7 @@ export default function DailyMissionTasks() {
     onError: (error: any) => {
       if (error.requiresChannelJoin) {
         showNotification("Join the update channel, then tap Verify again.", "info");
+        setUpdatesOpened(true);
         if (error.channelUrl) {
           const telegram = window.Telegram?.WebApp;
           if (telegram?.openTelegramLink) telegram.openTelegramLink(error.channelUrl);
@@ -73,21 +74,9 @@ export default function DailyMissionTasks() {
     },
   });
   const openUpdates = () => {
-    if (updatesOpened) {
-      claimMutation.mutate({ type: "check_for_updates" });
-      return;
-    }
-    const url = "https://t.me/SwagBux_channel";
-    try {
-      const telegram = window.Telegram?.WebApp;
-      if (/^https?:\/\/(?:www\.)?t\.me\//i.test(url) && telegram?.openTelegramLink) telegram.openTelegramLink(url);
-      else if (telegram?.openLink) telegram.openLink(url);
-      else if (!window.open(url, "_blank", "noopener,noreferrer")) window.location.assign(url);
-      setUpdatesOpened(true);
-    } catch {
-      window.location.assign(url);
-      setUpdatesOpened(true);
-    }
+    // Verify first so the server can return the exact configured channel URL
+    // when membership is missing; don't send users to a stale hard-coded link.
+    claimMutation.mutate({ type: "check_for_updates" });
   };
   const shareFriends = async (claimType: "share_referral" | "invite_friend") => {
     if (busyTaskTypes.has(claimType)) return;

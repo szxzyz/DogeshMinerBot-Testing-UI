@@ -3,31 +3,26 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   X, Loader2, AlertTriangle, ClipboardList,
-  CheckCircle2, Plus, ChevronLeft,
+  CheckCircle2, Plus,
   Type, LayoutGrid, ArrowUpRight, Trash2, Pause, Play,
-  Radio, Rocket, Wallet,
+  Radio, Rocket,
 } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/hooks/useLanguage";
-import TopUpPopup from "@/components/TopUpPopup";
+import TopUpSheet from "@/components/TopUpSheet";
 
 // ─── Pricing ───────────────────────────────────────────────────
 const PACKAGES = [
-  { clicks: 100,   price: 0.1500, verified: 0.2000 },
-  { clicks: 500,   price: 0.7500, verified: 1.0000 },
-  { clicks: 1000,  price: 1.5000, verified: 2.0000 },
-  { clicks: 2000,  price: 3.0000, verified: 4.0000 },
-  { clicks: 5000,  price: 7.5000, verified: 10.000 },
-  { clicks: 10000, price: 15.000, verified: 20.000 },
+  { clicks: 100,   price: 0.1,  verified: 0.1 },
+  { clicks: 500,   price: 0.5,  verified: 0.5 },
+  { clicks: 1000,  price: 1,    verified: 1 },
+  { clicks: 2000,  price: 2,    verified: 2 },
+  { clicks: 5000,  price: 5,    verified: 5 },
+  { clicks: 10000, price: 10,   verified: 10 },
 ];
 
-// Bot advertising starts at 200 clicks for 0.2 TON. Channel pricing above
-// is intentionally kept separate and unchanged.
-const BOT_PACKAGES = [
-  { clicks: 200,   price: 0.2000, verified: 0.2000 },
-  ...PACKAGES.slice(1),
-];
+const BOT_PACKAGES = PACKAGES;
 
 type Flow       = "advertise" | "giveaway" | null;
 type Category   = "channel" | "bot";
@@ -46,14 +41,10 @@ const getBotName = (appConfigBotName?: string) => {
   return name ? `@${name}` : 'your bot';
 };
 
-// spring preset — very fast, no bounce (pill stack)
-const SPRING = { type: "spring" as const, stiffness: 500, damping: 42, mass: 0.9 };
-
 // native iOS-style sheet easing (matches vaul's drawer feel used elsewhere in the app)
 const SHEET_TRANSITION = { type: "tween" as const, duration: 0.28, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
 
-const BLUE = "#2563eb";
-const BLUE_HOVER = "#6ddeff";
+const BLUE = "#c4b5fd";
 
 export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
   const queryClient = useQueryClient();
@@ -72,7 +63,6 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
   const [advTab,       setAdvTab]       = useState<"add" | "mine">("add");
   const [addClicksTaskId, setAddClicksTaskId] = useState<string | null>(null);
   const [addClicksValue,  setAddClicksValue]  = useState("500");
-  const [topUpOpen, setTopUpOpen] = useState(false);
 
   const { data: botInfo } = useQuery<{ username?: string }>({
     queryKey: ['/api/bot-info'],
@@ -298,7 +288,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                 right: 0,
                 margin: "0 auto",
                 width: "min(100%, 430px)",
-                height: "min(88dvh, 760px)",
+                height: "auto",
                 maxHeight: "88dvh",
                 boxSizing: "border-box",
                 overflow: "hidden",
@@ -374,7 +364,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
 
               {/* ════ SCROLLABLE BODY ════ */}
               <div style={{
-                flex: 1, overflowY: "auto", overflowX: "hidden",
+                flex: "0 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden",
                 WebkitOverflowScrolling: "touch",
                 padding: "10px 16px 8px",
               }}>
@@ -536,7 +526,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                                 {pkg.clicks >= 1000 ? `${pkg.clicks / 1000}K` : pkg.clicks}
                               </p>
                               <p style={{ color: sel ? "#d8b4fe" : "rgba(255,255,255,0.52)", fontSize: 10.5, marginTop: 4, fontWeight: 500 }}>
-                                {price.toFixed(4)} TON
+                                {price.toFixed(4).replace(/\.?0+$/, "")} TON
                               </p>
                             </button>
                           );
@@ -548,92 +538,32 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                 )}
               </div>
 
-              {/* ════ BOTTOM NAV — matches exact floating nav style from Layout.tsx ════ */}
+              {/* ════ COMPACT STICKY ACTION BAR ════ */}
               {flow === "advertise" && (
-                <div style={{
-                  flexShrink: 0,
-                  paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)",
-                  paddingLeft: 12, paddingRight: 12, paddingTop: 6,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  gap: 12,
-                  background: "transparent",
-                }}>
-                  {/* Nav pill: TON balance | [Pay] — identical to main app nav */}
-                  <nav style={{
-                    display: "flex", alignItems: "center",
-                    height: 56,
-                    background: "#1b1722",
-                    backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-                    boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
-                    border: "1px solid rgba(192,132,252,0.2)",
-                    clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
-                    overflow: "hidden",
-                  }}>
-                    {/* TON balance + top-up */}
-                    <button
-                      type="button"
-                      aria-label="Deposit TON"
-                      onClick={() => setTopUpOpen(true)}
-                      style={{
-                        display: "flex", alignItems: "center", gap: 6, padding: "0 10px",
-                        background: "transparent", border: "none", cursor: "pointer"
-                      }}
-                      className="angular-cut-control active:opacity-70 transition-opacity"
-                    >
-                      <img src="/images/ton.png" alt="TON" style={{ width: 20, height: 20, objectFit: "cover", borderRadius: "50%", flexShrink: 0 }} />
-                      <span style={{ color: "#fff", fontSize: 13, fontWeight: 800, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>{tonFormatted}</span>
-                      <Plus size={14} color={BLUE} strokeWidth={3} />
+                <footer style={{ flexShrink: 0, padding: "10px 14px calc(env(safe-area-inset-bottom, 0px) + 8px)", display: "flex", alignItems: "center", gap: 8, background: "#1E1E26", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                  <TopUpSheet trigger={
+                    <button type="button" aria-label="Deposit TON" style={{ height: 46, display: "flex", alignItems: "center", gap: 7, padding: "0 11px", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, background: "rgba(255,255,255,0.045)", color: "#fff", cursor: "pointer", flexShrink: 0 }}>
+                      <img src="/images/ton.png" alt="TON" style={{ width: 19, height: 19, objectFit: "cover", borderRadius: "50%" }} />
+                      <span style={{ fontSize: 12, fontWeight: 850, fontVariantNumeric: "tabular-nums" }}>{tonFormatted}</span>
+                      <Plus size={14} color="#c4b5fd" strokeWidth={2.8} />
                     </button>
-
-                    {/* Divider + Pay — only on Add Missions tab */}
-                    {advTab === "add" && (
-                      <>
-                        <div style={{ width: 1, height: 28, background: "rgba(255,255,255,0.10)", flexShrink: 0 }} />
-                        <motion.button
-                          onClick={() => canSubmit && createMutation.mutate()}
-                          disabled={!canSubmit}
-                          whileTap={{ scale: canSubmit ? 0.94 : 1 }}
-                          transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                          style={{
-                            height: "100%", padding: "0 12px", border: "none",
-                            background: canSubmit ? BLUE : "transparent",
-                            color: canSubmit ? "#000" : "rgba(255,255,255,0.25)",
-                            fontSize: 12, fontWeight: 750, letterSpacing: "0.01em",
-                            whiteSpace: "nowrap", cursor: canSubmit ? "pointer" : "not-allowed",
-                            display: "flex", alignItems: "center", gap: 7,
-                            clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
-                            transition: "background 150ms, color 150ms",
-                          }}
-                        >
-                          {createMutation.isPending
-                            ? <><Loader2 size={14} style={{ animation: "spin 0.8s linear infinite" }} /> {t("creating_ellipsis")}</>
-                            : <>Pay {cost ? `${cost} TON` : "—"}</>
-                          }
-                        </motion.button>
-                      </>
-                    )}
-                  </nav>
-
-                  {/* Back button — same size, position, and style as the + button in Layout.tsx */}
-                  <motion.button
-                    onClick={handleClose}
-                    whileTap={{ scale: 0.88 }}
-                    transition={{ type: "spring", stiffness: 380, damping: 22 }}
-                    aria-label="Back"
-                    style={{
-                      width: 48, height: 48, flexShrink: 0,
-                      background: "#1b1722",
-                      backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-                      border: "1px solid rgba(192,132,252,0.2)",
-                      clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
-                      boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      cursor: "pointer",
-                    }}
+                  } />
+                  {advTab === "add" && <motion.button
+                    type="button"
+                    onClick={() => canSubmit && createMutation.mutate()}
+                    disabled={!canSubmit}
+                    whileTap={{ scale: canSubmit ? 0.98 : 1 }}
+                    style={{ minWidth: 0, flex: 1, height: 46, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 14px", border: 0, borderRadius: 16, background: canSubmit ? "linear-gradient(100deg, #5b21a8, #7c3aed)" : "rgba(255,255,255,0.08)", color: canSubmit ? "#fff" : "rgba(255,255,255,0.42)", fontSize: 13, fontWeight: 900, cursor: canSubmit ? "pointer" : "not-allowed", boxShadow: canSubmit ? "0 5px 16px rgba(107,33,168,0.24)" : "none" }}
                   >
-                    <ChevronLeft style={{ width: 22, height: 22, color: "rgba(255,255,255,0.85)", strokeWidth: 2.2 }} />
-                  </motion.button>
-                </div>
+                    {createMutation.isPending
+                      ? <><Loader2 size={15} style={{ animation: "spin 0.8s linear infinite" }} /> {t("creating_ellipsis")}</>
+                      : <>Create task <span style={{ padding: "4px 7px", borderRadius: 9, background: "rgba(255,255,255,0.14)", fontSize: 11, fontWeight: 850 }}>{cost ? `${cost} TON` : "— TON"}</span></>
+                    }
+                  </motion.button>}
+                  <button type="button" onClick={handleClose} aria-label="Close task creation" style={{ width: 42, height: 42, flexShrink: 0, display: "grid", placeItems: "center", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 15, background: "rgba(255,255,255,0.045)", color: "rgba(255,255,255,0.76)" }}>
+                    <X size={17} />
+                  </button>
+                </footer>
               )}
 
 
@@ -641,8 +571,6 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
           </>
         )}
       </AnimatePresence>
-
-      <TopUpPopup open={topUpOpen} onOpenChange={setTopUpOpen} />
 
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </>

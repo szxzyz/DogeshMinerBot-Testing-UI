@@ -8417,7 +8417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // accepted regardless of the generic admin minimum — that setting is meant
       // to guard arbitrary/manual click counts, not the official package sizes.
       const CHANNEL_PACKAGE_SIZES = [100, 500, 1000, 2000, 5000, 10000];
-      const BOT_PACKAGE_SIZES = [200, 500, 1000, 2000, 5000, 10000];
+      const BOT_PACKAGE_SIZES = [100, 500, 1000, 2000, 5000, 10000];
       const minClicksSetting = await db.select().from(adminSettings).where(eq(adminSettings.settingKey, 'minimum_clicks')).limit(1);
       const minClicksFromSettings = parseInt(minClicksSetting[0]?.settingValue || '500');
       const minClicks = taskType === "partner" ? 1 : minClicksFromSettings;
@@ -8505,20 +8505,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Regular users: TON-based costs from package pricing table
         console.log('👤 Regular user task creation - using package pricing (TON)');
 
-        // Channel pricing remains unchanged. Bots use a separate 200-click
-        // entry package priced at 0.2 TON.
+        // Advertiser packages use the same TON pricing for channel and bot tasks.
         const CHANNEL_PACKAGES = [
-          { clicks: 100,   price: 0.1500, verified: 0.2000 },
-          { clicks: 500,   price: 0.7500, verified: 1.0000 },
-          { clicks: 1000,  price: 1.5000, verified: 2.0000 },
-          { clicks: 2000,  price: 3.0000, verified: 4.0000 },
-          { clicks: 5000,  price: 7.5000, verified: 10.000 },
-          { clicks: 10000, price: 15.000, verified: 20.000 },
+          { clicks: 100,   price: 0.1, verified: 0.1 },
+          { clicks: 500,   price: 0.5, verified: 0.5 },
+          { clicks: 1000,  price: 1,   verified: 1 },
+          { clicks: 2000,  price: 2,   verified: 2 },
+          { clicks: 5000,  price: 5,   verified: 5 },
+          { clicks: 10000, price: 10,  verified: 10 },
         ];
-        const BOT_PACKAGES = [
-          { clicks: 200,   price: 0.2000, verified: 0.2000 },
-          ...CHANNEL_PACKAGES.slice(1),
-        ];
+        const BOT_PACKAGES = CHANNEL_PACKAGES;
 
         const pkg = (taskType === 'bot' ? BOT_PACKAGES : CHANNEL_PACKAGES).find(p => p.clicks === parsedClicksRequired);
         const totalCostTON = pkg
@@ -8814,12 +8810,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Package pricing — mirrors frontend CreatePanel.tsx PACKAGES
       const ADD_CLICKS_PACKAGES = [
-        { clicks: 100,   price: 0.1500, verified: 0.2000 },
-        { clicks: 500,   price: 0.7500, verified: 1.0000 },
-        { clicks: 1000,  price: 1.5000, verified: 2.0000 },
-        { clicks: 2000,  price: 3.0000, verified: 4.0000 },
-        { clicks: 5000,  price: 7.5000, verified: 10.000 },
-        { clicks: 10000, price: 15.000, verified: 20.000 },
+        { clicks: 100,   price: 0.1, verified: 0.1 },
+        { clicks: 500,   price: 0.5, verified: 0.5 },
+        { clicks: 1000,  price: 1,   verified: 1 },
+        { clicks: 2000,  price: 2,   verified: 2 },
+        { clicks: 5000,  price: 5,   verified: 5 },
+        { clicks: 10000, price: 10,  verified: 10 },
       ];
 
       const isVerifiedTask = task.verificationRequired === true;
