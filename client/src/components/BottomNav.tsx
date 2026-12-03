@@ -1,9 +1,8 @@
 import { useRef } from "react";
 import { useLocation } from "wouter";
-import { Gamepad2 } from "lucide-react";
 
-const ACTIVE = "#00D9FF";
-const DIM = "#9298B5";
+const ACTIVE = "#F5F5FF";
+const DIM = "rgba(255,255,255,0.52)";
 
 type TabKind = "home" | "mission" | "cash" | "game" | "friends";
 
@@ -17,7 +16,7 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
   if (kind === "cash") {
     return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.8" y="5" width="16.2" height="14" rx="4" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7"/><path d="M9.2 9.1 14 12l-4.8 2.9V9.1Z" fill={color} stroke={color} strokeWidth="1.1" strokeLinejoin="round"/><path d="m19 9 2.2-1.5v9L19 15" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
   }
-  if (kind === "game") return <Gamepad2 size={25} color={color} strokeWidth={1.8} aria-hidden="true" />;
+  if (kind === "game") return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.4 7.2h9.2c1.7 0 2.9 1.1 3.5 2.7l1.5 4.3c.6 1.8-.3 3.8-2 4.3-1.2.4-2.3-.1-3.1-1l-1.5-1.7H9l-1.5 1.7c-.8.9-1.9 1.4-3.1 1-1.7-.5-2.6-2.5-2-4.3l1.5-4.3c.6-1.6 1.8-2.7 3.5-2.7Z" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M7 10.5v4M5 12.5h4" stroke={color} strokeWidth="1.7" strokeLinecap="round"/><circle cx="16.4" cy="11.4" r="1" fill={color}/><circle cx="18.4" cy="13.5" r="1" fill={color}/></svg>;
   if (kind === "friends") {
     return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2 14.1 8l5.2.55-3.9 3.5 1.1 5.1L12 14.5l-4.5 2.65 1.1-5.1-3.9-3.5L9.9 8 12 3.2Z" fill={active ? color : "none"} opacity={active ? 0.16 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M4 19.5c1.1-1.5 2.6-2.25 4.5-2.25M20 19.5c-1.1-1.5-2.6-2.25-4.5-2.25" stroke={color} strokeWidth="1.7" strokeLinecap="round"/><circle cx="4" cy="19.5" r="1.2" fill={color}/><circle cx="20" cy="19.5" r="1.2" fill={color}/></svg>;
   }
@@ -63,7 +62,7 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
       const active = currentPath === tab.path;
       const color = active ? ACTIVE : DIM;
       const label = tab.label;
-      return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 28, background: active ? "rgba(144,146,218,0.16)" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(144,146,218,0.18)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
+      return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 28, background: active ? "rgba(255,255,255,0.10)" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(255,255,255,0.12)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
         <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 28 }}><TabIcon kind={tab.kind} active={active} color={color} /></span>
         <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 750 : 550, color, lineHeight: 1, whiteSpace: "nowrap" }}>{label}</span>
       </button>;

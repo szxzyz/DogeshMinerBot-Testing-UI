@@ -3,9 +3,7 @@ import { Plus } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
-import GameFarmingSection from '@/components/GameFarmingSection';
 import Layout from '@/components/Layout';
-import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
@@ -52,9 +50,6 @@ export default function Mission() {
           <DailyMissionTasks />
           <StarterTasksSection hideTitle />
         </section>
-
-        <FeaturedTasksSection />
-        <GameFarmingSection />
 
         <section id="game-tasks" aria-label="Game and social tasks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <span id="social-tasks" style={{ display: 'block', height: 0, scrollMarginTop: 12 }} />
