@@ -26,7 +26,7 @@ export default function FeaturedTasksSection() {
   });
   const tasks = (data?.tasks || [])
     .filter((task) => task.isAdminTask && (task.taskType === 'channel' || task.taskType === 'bot'))
-    .slice(0, 3);
+    .slice(0, 1);
 
   const openTasks = (taskType?: string) => {
     const section = taskType === 'channel' ? 'social-tasks' : taskType === 'bot' ? 'game-tasks' : undefined;

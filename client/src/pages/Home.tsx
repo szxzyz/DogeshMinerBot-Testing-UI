@@ -3,6 +3,7 @@ import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
 import BalanceDashboard from '@/components/BalanceDashboard';
+import GameFarmingSection from '@/components/GameFarmingSection';
 import Layout from '@/components/Layout';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import AdWatchingSection from '@/components/AdWatchingSection';
@@ -66,6 +67,7 @@ export default function Home() {
         <div style={{ marginBottom: 20 }}>
           <BalanceDashboard />
         </div>
+        <GameFarmingSection />
         <FeaturedTasksSection />
         <section id="home-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <header className="mb-3 text-center">
