@@ -102,12 +102,7 @@ export default function Home() {
         </section>
         <section id="game-tasks" aria-label="Game and social tasks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <span id="social-tasks" style={{ display: 'block', height: 0, scrollMarginTop: 12 }} />
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>
-            <p style={{ margin: '0 0 0 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete game and social tasks to get rewards.</p>
-            <button type="button" aria-label="Add task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control" style={{ minHeight: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexShrink: 0, padding: '0 12px', color: '#fff', background: 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)', border: '1px solid rgba(255,255,255,0.08)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
-              <Plus size={15} strokeWidth={3} aria-hidden="true" />Add Task
-            </button>
-          </div>
+          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete game and social tasks to get rewards.</p>
           <div role="tablist" aria-label="Task category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 12, background: '#1C1C1E', borderRadius: 16 }}>
             {(['all', 'game', 'social'] as const).map((tab) => {
               const selected = activeTaskTab === tab;
@@ -118,6 +113,9 @@ export default function Home() {
           {activeTaskTab === 'all' && <AdvertiserTaskFeed kind="all" title="All Tasks" hideTitle />}
           {activeTaskTab === 'game' && <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />}
           {activeTaskTab === 'social' && <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />}
+          <button type="button" aria-label="Add your task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control" style={{ width: '100%', minHeight: 44, marginTop: 4, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', background: 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)', border: '1px solid rgba(255,255,255,0.08)', fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', cursor: 'pointer' }}>
+            <Plus size={16} strokeWidth={3} aria-hidden="true" />ADD YOUR TASK
+          </button>
         </section>
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
 
