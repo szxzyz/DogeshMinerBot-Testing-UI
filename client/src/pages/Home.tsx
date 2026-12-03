@@ -84,6 +84,12 @@ export default function Home() {
           <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Enter promo codes and get rewards.</p>
           <PromoCodeInput />
         </section>
+        <section id="home-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+          <header className="mb-3">
+            <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Get paid for watching short Ads on telegram</p>
+          </header>
+          <AdWatchingSection user={user} hideTitle />
+        </section>
         <section id="daily-quests" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
           <DailyCheckinCard />
@@ -102,12 +108,6 @@ export default function Home() {
         <section id="social-tasks" aria-label="Social tasks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete social tasks and get rewards.</p>
           <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />
-        </section>
-        <section id="home-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-          <header className="mb-3 text-center">
-            <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Get paid for watching short Ads on telegram</p>
-          </header>
-          <AdWatchingSection user={user} hideTitle />
         </section>
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
 
