@@ -138,8 +138,8 @@ export default function SpinSheet({ open, onClose, status }: Props) {
         </div>
 
         <div ref={viewportRef} className="relative -mx-4 mb-4 w-[calc(100%+32px)] overflow-hidden py-1">
-          <div className="pointer-events-none absolute left-0 top-0 z-30 h-full w-16 bg-gradient-to-r from-[#242427] via-[#242427]/80 to-transparent backdrop-blur-[3px]" />
-          <div className="pointer-events-none absolute right-0 top-0 z-30 h-full w-16 bg-gradient-to-l from-[#242427] via-[#242427]/80 to-transparent backdrop-blur-[3px]" />
+          <div className="pointer-events-none absolute left-0 top-0 z-30 h-full w-16 bg-gradient-to-r from-[#242427] via-[#242427]/55 to-transparent" />
+          <div className="pointer-events-none absolute right-0 top-0 z-30 h-full w-16 bg-gradient-to-l from-[#242427] via-[#242427]/55 to-transparent" />
           <div className="pointer-events-none absolute left-1/2 top-0 z-40 h-full w-[2px] -translate-x-1/2 bg-[#168cff] shadow-[0_0_12px_rgba(22,140,255,.75)]" />
           <div className="pointer-events-none absolute left-1/2 top-[-1px] z-20 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: "9px solid transparent", borderRight: "9px solid transparent", borderTop: "13px solid #168cff" }} />
           <div className="pointer-events-none absolute bottom-[-1px] left-1/2 z-20 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: "9px solid transparent", borderRight: "9px solid transparent", borderBottom: "13px solid #168cff" }} />
@@ -153,7 +153,7 @@ export default function SpinSheet({ open, onClose, status }: Props) {
         </div>
 
         <button type="button" onClick={() => void spin()} disabled={busy || !canSpin} className="flex min-h-[48px] w-full items-center justify-center rounded-full border-0 bg-[#168cff] text-[16px] font-black text-white shadow-[0_7px_18px_rgba(22,140,255,.28)] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/45 disabled:shadow-none">
-          {busy ? <><Loader2 size={22} className="mr-2 animate-spin" />Spinning…</> : canSpin ? "Spin" : status?.nextFreeSpinAt ? `Next spin in ${remaining}` : "Spin unavailable"}
+          {busy ? <><Loader2 size={22} className="mr-2 animate-spin" />Spinning…</> : "Spin"}
         </button>
       </section>
     </div>
