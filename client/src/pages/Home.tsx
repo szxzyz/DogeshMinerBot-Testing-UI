@@ -67,8 +67,8 @@ export default function Home() {
         <div style={{ marginBottom: 20 }}>
           <BalanceDashboard />
         </div>
-        <GameFarmingSection />
         <FeaturedTasksSection />
+        <GameFarmingSection />
         <section id="home-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <header className="mb-3 text-center">
             <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Viewing Ads</h2>
