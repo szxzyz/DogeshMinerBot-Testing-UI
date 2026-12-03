@@ -9544,7 +9544,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? Math.max(0, Math.min(now, startedAt + MINING_DURATION_SECONDS * 1000) - lastAccrualAt) / 1000
         : 0;
       const minedUSD = startedAt
-        ? Math.min(MINING_CYCLE_REWARD_USD, Number(user.miningAccruedGold || 0) + (segmentSeconds / (MINING_DURATION_SECONDS / 3600)) * MINING_CYCLE_REWARD_USD)
+        ? Math.min(MINING_CYCLE_REWARD_USD, Number(user.miningAccruedGold || 0) + (segmentSeconds / MINING_DURATION_SECONDS) * MINING_CYCLE_REWARD_USD)
         : 0;
 
       return res.json({

@@ -23,30 +23,20 @@ export default function GameFarmingSection() {
     staleTime: 15_000,
     refetchInterval: 30_000,
   });
-  const [amount, setAmount] = useState(0);
-  const [remainingSeconds, setRemainingSeconds] = useState(CYCLE_SECONDS);
-
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    setAmount(Number(farm?.minedUSD ?? 0));
-    setRemainingSeconds(Number(farm?.remainingSeconds ?? CYCLE_SECONDS));
-  }, [farm]);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const isActive = Boolean(farm?.isActive);
+  const startedAtMs = farm?.startedAt ? new Date(farm.startedAt).getTime() : 0;
+  const elapsedSeconds = isActive && startedAtMs > 0
+    ? Math.min(CYCLE_SECONDS, Math.max(0, (now - startedAtMs) / 1000))
+    : 0;
+  const remainingSeconds = isActive ? Math.max(0, Math.ceil(CYCLE_SECONDS - elapsedSeconds)) : CYCLE_SECONDS;
+  const amount = isActive ? Math.min(CYCLE_REWARD_USD, (elapsedSeconds / CYCLE_SECONDS) * CYCLE_REWARD_USD) : 0;
   const isComplete = isActive && remainingSeconds <= 0;
-
-  useEffect(() => {
-    if (!isActive) return;
-    const countdownTimer = window.setInterval(() => {
-      setRemainingSeconds((seconds) => Math.max(0, seconds - 1));
-    }, 1000);
-    const amountTimer = window.setInterval(() => {
-      setAmount((current) => Math.min(CYCLE_REWARD_USD, current + CYCLE_REWARD_USD / CYCLE_SECONDS / 10));
-    }, 100);
-    return () => {
-      window.clearInterval(countdownTimer);
-      window.clearInterval(amountTimer);
-    };
-  }, [isActive]);
 
   const startMutation = useMutation({
     mutationFn: async () => {
