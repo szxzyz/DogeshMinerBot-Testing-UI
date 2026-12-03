@@ -71,7 +71,6 @@ export default function Home() {
         <GameFarmingSection />
         <section id="home-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <header className="mb-3 text-center">
-            <h2 style={{ margin: '0 0 3px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Viewing Ads</h2>
             <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Get paid for watching short Ads on telegram</p>
           </header>
           <AdWatchingSection user={user} hideTitle />

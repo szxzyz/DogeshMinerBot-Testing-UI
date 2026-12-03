@@ -36,11 +36,16 @@ export default function GameFarmingSection() {
 
   useEffect(() => {
     if (!isActive) return;
-    const timer = window.setInterval(() => {
+    const countdownTimer = window.setInterval(() => {
       setRemainingSeconds((seconds) => Math.max(0, seconds - 1));
-      setAmount((current) => Math.min(CYCLE_REWARD_USD, current + CYCLE_REWARD_USD / CYCLE_SECONDS));
     }, 1000);
-    return () => window.clearInterval(timer);
+    const amountTimer = window.setInterval(() => {
+      setAmount((current) => Math.min(CYCLE_REWARD_USD, current + CYCLE_REWARD_USD / CYCLE_SECONDS / 10));
+    }, 100);
+    return () => {
+      window.clearInterval(countdownTimer);
+      window.clearInterval(amountTimer);
+    };
   }, [isActive]);
 
   const startMutation = useMutation({
@@ -80,7 +85,7 @@ export default function GameFarmingSection() {
   const actionEnabled = canStart || canClaim;
 
   return (
-    <section style={{ maxWidth: 680, width: "100%", margin: "10px auto 0" }} aria-labelledby="farming-title">
+    <section style={{ maxWidth: 680, width: "100%", margin: "10px auto 20px" }} aria-label="USD farming">
       <div className="home-card-surface" style={{ borderRadius: 22, padding: "13px 14px 12px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
@@ -106,7 +111,7 @@ export default function GameFarmingSection() {
         </div>
 
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 10, fontVariantNumeric: "tabular-nums" }}>
-          <span aria-live="off" style={{ color: "#fff", fontSize: "clamp(27px, 8vw, 36px)", lineHeight: 1, fontWeight: 850, letterSpacing: "-0.04em" }}>${amount.toFixed(6)}</span>
+          <span aria-live="off" style={{ color: "#fff", fontSize: "clamp(27px, 8vw, 36px)", lineHeight: 1, fontWeight: 850, letterSpacing: "-0.04em" }}>${amount.toFixed(8)}</span>
           <span style={{ color: "#9b9ba0", fontSize: 14, fontWeight: 600 }}>of $0.01</span>
         </div>
 
