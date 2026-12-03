@@ -115,16 +115,16 @@ export default function Affiliates() {
   return (
     <Layout>
       <main className="friends-page max-w-md mx-auto min-h-full px-3 pt-2 pb-24 text-white">
-        <section aria-label="Referral earnings and invite link" className="angular-page-card angular-page-card--compact" style={{ position: 'relative', overflow: 'hidden', marginBottom: 12, padding: 13, border: '1px solid rgba(216,180,254,0.12)', background: 'linear-gradient(145deg, #19181f 0%, #17161d 72%, #21182a 100%)', boxShadow: '0 8px 20px rgba(0,0,0,0.24)', color: '#fff' }}>
+        <section aria-label="Your team and referral earnings" className="angular-page-card angular-page-card--compact" style={{ position: 'relative', overflow: 'hidden', marginBottom: 12, padding: 13, border: '1px solid rgba(216,180,254,0.12)', background: 'linear-gradient(145deg, #19181f 0%, #17161d 72%, #21182a 100%)', boxShadow: '0 8px 20px rgba(0,0,0,0.24)', color: '#fff' }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -48, bottom: -80, width: 170, height: 170, borderRadius: '50%', background: 'radial-gradient(circle, rgba(151,65,230,0.15), transparent 70%)' }} />
           <div style={{ position: 'relative', zIndex: 1 }}>
-            <h2 style={{ margin: 0, color: '#fff', fontSize: 'clamp(24px, 6.3vw, 31px)', lineHeight: 1.06, fontWeight: 950, letterSpacing: '-0.045em' }}>Friends watch —<br /><span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>you get a share</span></h2>
-            <p style={{ margin: '8px 0 12px', color: 'rgba(235,232,242,0.68)', fontSize: 13, lineHeight: 1.4 }}>A share of your friends’ income. Their own earnings don’t go down.</p>
-            <div className="angular-nested-card" style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0, marginBottom: 8, padding: '4px 5px 4px 10px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.04)' }}>
-              <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', color: '#fff', fontSize: 12, fontWeight: 750, textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{referralLink || 'Your invite link will appear here'}</span>
-              <button className="angular-cut-control" type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy referral link" title="Copy referral link" style={{ width: 34, height: 32, flexShrink: 0, display: 'grid', placeItems: 'center', border: 0, background: '#f7f6fa', color: '#17151c', cursor: 'pointer' }}><Copy size={17} /></button>
+            <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(24px, 6.3vw, 31px)', lineHeight: 1.06, fontWeight: 950, letterSpacing: '-0.045em' }}>Your team</h1>
+            <p style={{ margin: '6px 0 0', background: 'linear-gradient(90deg,#c4b5fd,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', fontSize: 16, lineHeight: 1.25, fontWeight: 850 }}>Friends earn — you get a share</p>
+            <p style={{ margin: '6px 0 12px', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>A share of your friends’ income. Their own earnings don’t go down.</p>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+              <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} style={{ flex: 1, minWidth: 0, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, background: 'linear-gradient(135deg, #3d1580, #6b21a8)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 16px rgba(109,40,217,0.28)' }}><Send size={16} />{isSharing ? 'Opening…' : 'Invite friends'}</button>
+              <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" style={{ minWidth: 104, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '0 12px', border: '1px solid rgba(255,255,255,0.12)', background: '#323136', color: '#fff', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}><Copy size={15} />Copy</button>
             </div>
-            <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} style={{ width: '100%', height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, background: 'linear-gradient(135deg, #3d1580, #6b21a8)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 16px rgba(109,40,217,0.28)' }}><Send size={16} />{isSharing ? 'Opening…' : 'Invite friends'}</button>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7, marginTop: 11 }}>
               <div className="angular-nested-card" style={{ minWidth: 0, padding: '9px 10px', background: 'rgba(255,255,255,0.055)' }}><div style={{ color: 'rgba(255,255,255,0.58)', fontSize: 12, fontWeight: 700 }}>In your team</div><div style={{ marginTop: 5, color: '#fff', fontSize: 24, lineHeight: 1, fontWeight: 950 }}>{totalFriends.toLocaleString()}</div></div>
               <div className="angular-nested-card" style={{ minWidth: 0, padding: '9px 10px', background: 'rgba(255,255,255,0.055)' }}><div style={{ color: 'rgba(255,255,255,0.58)', fontSize: 12, fontWeight: 700 }}>Earned today</div><div style={{ marginTop: 5, color: '#fff', fontSize: 21, lineHeight: 1, fontWeight: 950 }}>{formatReward(earnedToday)}</div></div>
@@ -134,7 +134,7 @@ export default function Affiliates() {
         </section>
 
         <section aria-label="Per-invite rewards" style={{ marginBottom: 12 }}>
-          <h2 style={{ margin: '0 4px 8px', color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em' }}>PER-INVITE REWARDS</h2>
+          <h2 style={{ margin: '0 4px 8px', color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.035em' }}>FOR EACH FRIEND</h2>
           <div style={{ display: 'flex', gap: 6 }}>
             {([
               { key: 'join', amount: `+${formatReward(joinRewardGems)}`, label: 'ON JOIN' },
