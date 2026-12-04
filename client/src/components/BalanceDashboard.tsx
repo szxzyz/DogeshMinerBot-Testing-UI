@@ -46,7 +46,7 @@ export default function BalanceDashboard() {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
           <button type="button" onClick={() => setLocation('/statistics')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(144,146,218,0.55)', background: 'transparent', color: '#9092DA', fontSize: 13, fontWeight: 900, boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}><BarChart3 size={17} /> Statistics</button>
-          <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#9092DA', color: '#000', fontSize: 13, fontWeight: 850, boxShadow: '0 6px 16px rgba(144,146,218,0.24)' }}>Withdraw</button>
+          <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: 'linear-gradient(to right, #168cff, #2878df)', color: '#fff', fontSize: 13, fontWeight: 850, boxShadow: '0 5px 13px rgba(22,140,255,.24)' }}>Withdraw</button>
         </div>
 
       </section>
