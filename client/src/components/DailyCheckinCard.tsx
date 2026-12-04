@@ -53,7 +53,7 @@ export default function DailyCheckinCard() {
               ${formatUserReward(DAILY_BONUS_USD)}
             </span>
           </span>
-          <span className="angular-cut-control liquid-glass-button" style={{
+          <span className="angular-cut-control" style={{
             background: claimed ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #168cff, #2878df)",
             color: claimed ? "rgba(255,255,255,0.55)" : "#fff",
             border: "none", minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
