@@ -26,12 +26,12 @@ function formatMoney(type: string, amount: number) {
 }
 
 function formatRemaining(nextFreeSpinAt: string | null) {
-  if (!nextFreeSpinAt) return "Ready now";
-  const remaining = Math.max(0, new Date(nextFreeSpinAt).getTime() - Date.now());
-  const totalMinutes = Math.ceil(remaining / 60_000);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+  if (!nextFreeSpinAt) return "00:00:00";
+  const totalSeconds = Math.max(0, Math.floor((new Date(nextFreeSpinAt).getTime() - Date.now()) / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 export default function SpinSheet({ open, onClose, status }: Props) {
@@ -57,7 +57,7 @@ export default function SpinSheet({ open, onClose, status }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    const timer = window.setInterval(() => setRemaining(formatRemaining(status?.nextFreeSpinAt ?? null)), 30_000);
+    const timer = window.setInterval(() => setRemaining(formatRemaining(status?.nextFreeSpinAt ?? null)), 1_000);
     setRemaining(formatRemaining(status?.nextFreeSpinAt ?? null));
     return () => window.clearInterval(timer);
   }, [open, status?.nextFreeSpinAt]);
@@ -149,7 +149,7 @@ export default function SpinSheet({ open, onClose, status }: Props) {
         </div>
 
         <button type="button" onClick={() => void spin()} disabled={busy || !canSpin} className="flex min-h-[48px] w-full items-center justify-center rounded-full border-0 bg-[#168cff] text-[16px] font-black text-white shadow-[0_7px_18px_rgba(22,140,255,.28)] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/45 disabled:shadow-none">
-          {busy ? <><Loader2 size={22} className="mr-2 animate-spin" />Spinning…</> : canSpin ? "Spin" : status?.nextFreeSpinAt ? `Next spin in ${remaining}` : "Spin"}
+          {busy ? <><Loader2 size={22} className="mr-2 animate-spin" />Spinning…</> : canSpin ? "Spin" : status?.nextFreeSpinAt ? remaining : "Spin"}
         </button>
       </section>
     </div>

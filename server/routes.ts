@@ -857,7 +857,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         db.select({ count: sql<number>`count(*)` }).from(earnings).where(inArray(earnings.source, [
           'task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community',
           'gigapub_short_link', 'mission_check_for_updates', 'mission_daily_checkin',
-          'mission_share_referral', 'mission_share_story', 'mission_ad',
+          'mission_share_referral', 'mission_share_story', 'mission_ad', 'mission_name_tag',
         ])),
       ]);
       const resultAt = <T,>(index: number, fallback: T): T => results[index].status === 'fulfilled' ? results[index].value as T : fallback;
@@ -3693,7 +3693,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           missions: [
             'mission_ad', 'task_completion', 'daily_task_completion', 'task_share', 'task_channel',
             'task_community', 'task_claim', 'gigapub_short_link', 'mission_daily_checkin',
-            'mission_share_story', 'mission_share_referral', 'mission_check_for_updates',
+            'mission_share_story', 'mission_share_referral', 'mission_check_for_updates', 'mission_name_tag',
           ],
           friends: ['referral', 'referral_commission', 'referral_contest'],
         };
@@ -11772,6 +11772,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const dailyCheckinMission = missions.find(m => m.missionType === 'daily_checkin');
       const officialChannelCheckinMission = missions.find(m => m.missionType === 'official_channel_checkin');
       const checkForUpdatesMission = missions.find(m => m.missionType === 'check_for_updates');
+      const nameTagMission = missions.find(m => m.missionType === 'name_tag');
       const shareReferralMission = missions.find(m => m.missionType === 'share_referral');
       const checkAnnouncementMission = missions.find(m => m.missionType === 'check_announcement');
       const adsgramCheckinMission = missions.find(m => m.missionType === 'adsgram_checkin');
@@ -11828,6 +11829,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           completed: checkForUpdatesMission?.completed || false,
           claimed: !!checkForUpdatesMission?.claimedAt,
           reward: 200,
+        },
+        nameTag: {
+          completed: nameTagMission?.completed || false,
+          claimed: !!nameTagMission?.claimedAt,
+          rewardUSD: 0.001,
         },
         shareReferral: {
           completed: shareReferralMission?.completed || false,
@@ -12234,41 +12240,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const today = getResetPeriodKey();
       const rewardUSD = 0.001;
 
-      // Check if already claimed
-      const existingMission = await db.query.dailyMissions.findFirst({
-        where: and(
-          eq(dailyMissions.userId, userId),
-          eq(dailyMissions.missionType, 'share_referral'),
-          eq(dailyMissions.resetDate, today)
-        ),
-      });
-
-      if (existingMission?.claimedAt) {
-        return res.status(400).json({ error: 'Already claimed today' });
-      }
-
-      // Create or update mission record
-      if (existingMission) {
-        await db.update(dailyMissions).set({
-          completed: true,
-          claimedAt: new Date(),
-        }).where(eq(dailyMissions.id, existingMission.id));
-      } else {
-        await db.insert(dailyMissions).values({
-          userId,
-          missionType: 'share_referral',
-          completed: true,
-          claimedAt: new Date(),
-          resetDate: today,
+      const amount = rewardUSD.toFixed(8);
+      const claimed = await db.transaction(async (tx) => {
+        const existing = await tx.query.dailyMissions.findFirst({
+          where: and(eq(dailyMissions.userId, userId), eq(dailyMissions.missionType, 'share_referral'), eq(dailyMissions.resetDate, today)),
         });
-      }
-
-      await storage.addEarning({ userId, amount: rewardUSD.toFixed(8), source: 'mission_share_referral', description: 'Share Referral Mission Reward' });
+        if (existing?.claimedAt) return false;
+        if (existing) {
+          const [updated] = await tx.update(dailyMissions).set({ completed: true, claimedAt: new Date() })
+            .where(and(eq(dailyMissions.id, existing.id), sql`${dailyMissions.claimedAt} IS NULL`)).returning({ id: dailyMissions.id });
+          if (!updated) return false;
+        } else {
+          const [inserted] = await tx.insert(dailyMissions).values({ userId, missionType: 'share_referral', completed: true, claimedAt: new Date(), resetDate: today })
+            .onConflictDoNothing().returning({ id: dailyMissions.id });
+          if (!inserted) return false;
+        }
+        const [earning] = await tx.insert(earnings).values({ userId, amount, source: 'mission_share_referral', description: 'Share Referral Mission Reward', currency: 'USD' }).returning({ id: earnings.id });
+        await tx.insert(transactions).values({ userId, amount, type: 'addition', source: 'mission_share_referral', description: 'Share Referral Mission Reward', metadata: { earningId: earning.id } });
+        await tx.update(users).set({
+          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${amount}`,
+          totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${amount}`,
+          totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${amount}`,
+          updatedAt: new Date(),
+        }).where(eq(users.id, userId));
+        return true;
+      });
+      if (!claimed) return res.status(400).json({ error: 'Already claimed today' });
 
       res.json({ success: true, reward: rewardUSD, rewardUSD, currency: 'USD', message: `You earned $${rewardUSD.toFixed(4)} USD!` });
     } catch (error) {
       console.error('❌ Error claiming share referral reward:', error);
       res.status(500).json({ error: 'Failed to claim reward' });
+    }
+  });
+
+  // POST /api/missions/name-tag/claim - daily reward while @SwagBuxBot is in the user's Telegram display name
+  app.post('/api/missions/name-tag/claim', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user?.user?.id;
+      if (!userId) return res.status(401).json({ error: 'User not authenticated' });
+
+      const [profile] = await db.select({ firstName: users.firstName, lastName: users.lastName })
+        .from(users).where(eq(users.id, userId)).limit(1);
+      const displayName = `${profile?.firstName || ''} ${profile?.lastName || ''}`;
+      if (!/@swagbuxbot/i.test(displayName)) {
+        return res.status(403).json({
+          error: 'Add @SwagBuxBot to your Telegram first or last name, reopen the app, then check again.',
+          requiresNameTag: true,
+        });
+      }
+
+      const today = getResetPeriodKey();
+      const rewardUSD = 0.001;
+      const amount = rewardUSD.toFixed(8);
+      const claimed = await db.transaction(async (tx) => {
+        const existing = await tx.query.dailyMissions.findFirst({
+          where: and(eq(dailyMissions.userId, userId), eq(dailyMissions.missionType, 'name_tag'), eq(dailyMissions.resetDate, today)),
+        });
+        if (existing?.claimedAt) return false;
+        if (existing) {
+          const [updated] = await tx.update(dailyMissions).set({ completed: true, claimedAt: new Date() })
+            .where(and(eq(dailyMissions.id, existing.id), sql`${dailyMissions.claimedAt} IS NULL`)).returning({ id: dailyMissions.id });
+          if (!updated) return false;
+        } else {
+          const [inserted] = await tx.insert(dailyMissions).values({ userId, missionType: 'name_tag', completed: true, claimedAt: new Date(), resetDate: today })
+            .onConflictDoNothing().returning({ id: dailyMissions.id });
+          if (!inserted) return false;
+        }
+        const [earning] = await tx.insert(earnings).values({ userId, amount, source: 'mission_name_tag', description: 'Telegram Name Tag Mission Reward', currency: 'USD' }).returning({ id: earnings.id });
+        await tx.insert(transactions).values({ userId, amount, type: 'addition', source: 'mission_name_tag', description: 'Telegram Name Tag Mission Reward', metadata: { earningId: earning.id } });
+        await tx.update(users).set({
+          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${amount}`,
+          totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${amount}`,
+          totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${amount}`,
+          updatedAt: new Date(),
+        }).where(eq(users.id, userId));
+        return true;
+      });
+      if (!claimed) return res.status(400).json({ error: 'Name-tag reward already claimed today.' });
+      return res.json({ success: true, reward: rewardUSD, rewardUSD, currency: 'USD', message: `You earned $${rewardUSD.toFixed(4)} USD!` });
+    } catch (error) {
+      console.error('Error claiming name-tag mission reward:', error);
+      return res.status(500).json({ error: 'Failed to claim name-tag reward' });
     }
   });
 
@@ -13134,7 +13187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const [usdEarningsStats, referralIncomeStats, taskUsdStats, promoUsdStats] = await Promise.all([
         db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), sql`CAST(${earnings.amount} AS NUMERIC) > 0`)),
         db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), inArray(earnings.source, ['referral', 'referral_commission']))),
-        db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), inArray(earnings.source, ['task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'gigapub_short_link', 'starter_task', 'mission_check_for_updates', 'mission_daily_checkin']))),
+        db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), inArray(earnings.source, ['task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'gigapub_short_link', 'starter_task', 'mission_check_for_updates', 'mission_daily_checkin', 'mission_name_tag']))),
         db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), eq(earnings.source, 'promo_code'))),
       ]);
       const referralIncomeStatsValue = referralIncomeStats[0]?.total || '0';
