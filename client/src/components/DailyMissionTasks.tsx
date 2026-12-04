@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
-import { Copy, Gift, Send, Share2, Users, X } from "lucide-react";
+import { Copy, Gift, Link2, Send, Share2, Tag, Users, X } from "lucide-react";
 import { formatUserReward } from "@/lib/rewardFormat";
 
 function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction }: any) {
-  const Icon = type === "updates" ? Send : type === "share" ? Share2 : Users;
+  const Icon = type === "updates" ? Send : type === "share" ? Share2 : type === "name_tag" ? Tag : type === "referral_bio" ? Link2 : Users;
   const label = isClaimed ? "DONE" : isBusy ? "..." : type === "invite" && isCompleted ? "CLAIM" : buttonLabel;
   return <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "none", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <div className="angular-cut-control" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4285f4, #5b4be7)", color: "#fff", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}>
-        {type === "name_tag" ? <span aria-hidden="true" style={{ fontSize: 23, lineHeight: 1 }}>🏷️</span> : <Icon size={23} strokeWidth={2.2} aria-hidden="true" />}
+        <Icon size={23} strokeWidth={2.2} aria-hidden="true" />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
@@ -20,34 +20,38 @@ function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isComplete
     </div>
   </article>;
 }
-function NameTagPopup({ open, checking, missingTag, onClose, onCheck }: { open: boolean; checking: boolean; missingTag: boolean; onClose: () => void; onCheck: () => void }) {
+function ProfileMissionPopup({ mode, open, checking, missing, referralLink, onClose, onCheck }: { mode: "name_tag" | "referral_bio"; open: boolean; checking: boolean; missing: boolean; referralLink: string; onClose: () => void; onCheck: () => void }) {
+  const isBio = mode === "referral_bio";
+  const copyValue = isBio ? referralLink : "@SwagBuxBot";
   const copyTag = async () => {
     try {
-      await navigator.clipboard.writeText("@SwagBuxBot");
-      showNotification("Copied @SwagBuxBot", "success");
+      if (!copyValue) throw new Error("Referral link is not ready yet");
+      await navigator.clipboard.writeText(copyValue);
+      showNotification(isBio ? "Referral link copied" : "Copied @SwagBuxBot", "success");
     } catch {
       showNotification("Could not copy. Please enter @SwagBuxBot manually.", "error");
     }
   };
   if (!open) return null;
-  return <div role="dialog" aria-modal="true" aria-labelledby="name-tag-title" className="fixed inset-0 z-[950] flex items-end justify-center">
-    <button type="button" aria-label="Close name tag instructions" onClick={onClose} className="absolute inset-0 border-0 bg-black/65" />
+  return <div role="dialog" aria-modal="true" aria-labelledby={`${mode}-title`} className="fixed inset-0 z-[950] flex items-end justify-center">
+    <button type="button" aria-label={`Close ${isBio ? "bio link" : "name tag"} instructions`} onClick={onClose} className="absolute inset-0 border-0 bg-black/65" />
     <section className="relative max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-[24px] bg-[#242427] px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 text-white shadow-[0_-12px_40px_rgba(0,0,0,.48)]">
       <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/20" />
       <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border-0 bg-white/10 text-white/75"><X size={19} /></button>
-      <h2 id="name-tag-title" className="m-0 pr-12 text-[22px] font-black tracking-tight">Name tag</h2>
-      <p className="mb-3 mt-2 text-[13px] leading-[1.4] text-white/65">Put <strong className="text-white">@SwagBuxBot</strong> in your Telegram first or last name to earn <strong className="text-white">$0.0010</strong> each day.</p>
-      {missingTag && <p role="alert" className="mb-3 mt-0 text-[13px] leading-[1.4] text-[#ff625f]">@SwagBuxBot isn’t in your name yet. Add it in Telegram → Settings → Edit name, reopen the app, then tap Check.</p>}
-      <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl bg-white/[0.06] px-3 py-2.5">
-        <span className="text-[17px] font-bold">@SwagBuxBot</span>
-        <button type="button" onClick={() => void copyTag()} className="flex h-9 items-center gap-1.5 rounded-full border-0 bg-[#168cff] px-3 text-[12px] font-extrabold text-white"><Copy size={14} />Copy</button>
+      <h2 id={`${mode}-title`} className="m-0 pr-12 text-[22px] font-black tracking-tight">{isBio ? "Your link in bio" : "Name tag"}</h2>
+      <p className="mb-3 mt-2 text-[13px] leading-[1.4] text-white/65">{isBio ? <>Put your invite link in your Telegram bio. It pays <strong className="text-white">$0.0010</strong> every day while it is there.</> : <>Put <strong className="text-white">@SwagBuxBot</strong> in your Telegram name. It pays <strong className="text-white">$0.0010</strong> every day while it is there.</>}</p>
+      {missing && <p role="alert" className="mb-3 mt-0 text-[13px] leading-[1.4] text-[#ff625f]">{isBio ? "Your link is not in your bio yet. Copy it here and paste it into Telegram → Settings → Edit profile → Bio. Come back and tap Check; your bio must be visible to everyone." : "@SwagBuxBot isn’t in your name yet. Add it in Telegram → Settings → Edit name, then come back and tap Check."}</p>}
+      <div className={`mb-3 rounded-2xl bg-white/[0.06] px-3 py-2.5 ${isBio ? "" : "flex items-center justify-between gap-2"}`}>
+        <div className={`break-all text-[15px] font-bold ${isBio ? "mb-2 leading-[1.35]" : ""}`}>{copyValue || "Loading referral link…"}</div>
+        <button type="button" onClick={() => void copyTag()} disabled={!copyValue} className={`flex h-9 items-center justify-center gap-1.5 rounded-full border-0 bg-[#168cff] px-3 text-[12px] font-extrabold text-white disabled:opacity-50 ${isBio ? "w-full" : "shrink-0"}`}><Copy size={14} />{isBio ? "Copy link" : "Copy"}</button>
       </div>
       <div className="mb-3 rounded-2xl bg-white/[0.045] px-3">
-        {["Copy the text above", "Add it to your first or last name: Telegram → Settings → Edit name", "Reopen the app and tap Check"].map((step, index) => <div key={step} className="flex items-center gap-3 py-2.5" style={{ borderBottom: index < 2 ? "1px solid rgba(255,255,255,0.1)" : "none" }}>
+        {(isBio ? ["Copy your invite link", "Paste it into your bio: Telegram → Settings → Edit profile → Bio", "Come back and tap Check — your bio must be visible to everyone"] : ["Copy the text above", "Add it to your first or last name: Telegram → Settings → Edit name", "Come back and tap Check"]).map((step, index) => <div key={step} className="flex items-center gap-3 py-2.5" style={{ borderBottom: index < 2 ? "1px solid rgba(255,255,255,0.1)" : "none" }}>
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blue-500/20 text-[14px] font-black text-blue-400">{index + 1}</span>
           <span className="text-[13px] leading-[1.35] text-white/85">{step}</span>
         </div>)}
       </div>
+      {isBio && <p className="mb-3 mt-0 px-1 text-[12px] leading-[1.4] text-white/50">The link is checked live when you tap Check. You do not need to reopen the app.</p>}
       <button type="button" onClick={onCheck} disabled={checking} className="flex min-h-[48px] w-full items-center justify-center rounded-full border-0 bg-[#168cff] text-[15px] font-black text-white disabled:bg-white/15 disabled:text-white/45">{checking ? "Checking…" : "Check"}</button>
     </section>
   </div>;
@@ -71,6 +75,9 @@ export default function DailyMissionTasks() {
   const [updatesOpened, setUpdatesOpened] = useState(false);
   const [nameTagOpen, setNameTagOpen] = useState(false);
   const [nameTagMissing, setNameTagMissing] = useState(false);
+  const [referralBioOpen, setReferralBioOpen] = useState(false);
+  const [referralBioMissing, setReferralBioMissing] = useState(false);
+  const [referralLinkForBio, setReferralLinkForBio] = useState("");
   const setTaskBusy = (type: string, busy: boolean) => setBusyTaskTypes(previous => {
     const next = new Set(previous);
     if (busy) next.add(type);
@@ -83,7 +90,7 @@ export default function DailyMissionTasks() {
     mutationFn: async ({ type, goalType }: { type: string; goalType?: string }) => {
       const response = await fetch(`/api/missions/${type.replace(/_/g, "-")}/claim`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ goalType }), credentials: "include" });
       const data = await response.json();
-      if (!response.ok) throw Object.assign(new Error(data.error || "Failed to claim"), { requiresChannelJoin: data.requiresChannelJoin, channelUrl: data.channelUrl, requiresNameTag: data.requiresNameTag });
+      if (!response.ok) throw Object.assign(new Error(data.error || "Failed to claim"), { requiresChannelJoin: data.requiresChannelJoin, channelUrl: data.channelUrl, requiresNameTag: data.requiresNameTag, requiresReferralBio: data.requiresReferralBio, referralLink: data.referralLink });
       return data;
     },
     onSuccess: (data, variables) => {
@@ -92,6 +99,7 @@ export default function DailyMissionTasks() {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
       if (variables.type === "name_tag") setNameTagOpen(false);
+      if (variables.type === "referral_bio") setReferralBioOpen(false);
     },
     onMutate: ({ type }) => setTaskBusy(type, true),
     onSettled: (_data, _error, variables) => setTaskBusy(variables.type, false),
@@ -99,6 +107,12 @@ export default function DailyMissionTasks() {
       if (error.requiresNameTag) {
         setNameTagMissing(true);
         setNameTagOpen(true);
+        return;
+      }
+      if (error.requiresReferralBio) {
+        setReferralLinkForBio(error.referralLink || "");
+        setReferralBioMissing(true);
+        setReferralBioOpen(true);
         return;
       }
       if (error.requiresChannelJoin) {
@@ -169,13 +183,19 @@ export default function DailyMissionTasks() {
     setNameTagMissing(false);
     claimMutation.mutate({ type: "name_tag" });
   };
+  const checkReferralBio = () => {
+    setReferralBioMissing(false);
+    claimMutation.mutate({ type: "referral_bio" });
+  };
   return <>
   <div aria-label="Daily quests" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "0 0 4px" }}>
     <DailyTaskCard type="share" title="Share with friends" buttonLabel="Share" reward={0.001} isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={busyTaskTypes.has("share_referral")} onAction={() => void shareFriends("share_referral")} />
     <DailyTaskCard type="updates" title="Check for updates" buttonLabel={updatesOpened ? "VERIFY" : "START"} reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={busyTaskTypes.has("check_for_updates")} onAction={openUpdates} />
-    <DailyTaskCard type="name_tag" title="Name tag @SwagBuxBot" buttonLabel="Check" reward={0.001} isClaimed={!!missionStatus?.nameTag?.claimed} isBusy={busyTaskTypes.has("name_tag")} onAction={checkNameTag} />
+    <DailyTaskCard type="name_tag" title="Name tag" buttonLabel="Check" reward={0.001} isClaimed={!!missionStatus?.nameTag?.claimed} isBusy={busyTaskTypes.has("name_tag")} onAction={checkNameTag} />
+    <DailyTaskCard type="referral_bio" title="Your link in bio" buttonLabel="Check" reward={0.001} isClaimed={!!missionStatus?.referralBio?.claimed} isBusy={busyTaskTypes.has("referral_bio")} onAction={checkReferralBio} />
   </div>
-  <NameTagPopup open={nameTagOpen} checking={busyTaskTypes.has("name_tag")} missingTag={nameTagMissing} onClose={() => setNameTagOpen(false)} onCheck={checkNameTag} />
+  <ProfileMissionPopup mode="name_tag" open={nameTagOpen} checking={busyTaskTypes.has("name_tag")} missing={nameTagMissing} referralLink="" onClose={() => setNameTagOpen(false)} onCheck={checkNameTag} />
+  <ProfileMissionPopup mode="referral_bio" open={referralBioOpen} checking={busyTaskTypes.has("referral_bio")} missing={referralBioMissing} referralLink={referralLinkForBio} onClose={() => setReferralBioOpen(false)} onCheck={checkReferralBio} />
   </>;
 }
 export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean }) {

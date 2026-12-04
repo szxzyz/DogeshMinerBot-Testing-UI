@@ -15,7 +15,7 @@ interface EarningItem {
 const categories: Array<{ id: Category; label: string }> = [
   { id: 'all', label: 'All' }, { id: 'ads', label: 'Ads' }, { id: 'missions', label: 'Missions' }, { id: 'friends', label: 'Friends' },
 ];
-const missionSources = new Set(['mission_ad', 'task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'task_claim', 'gigapub_short_link', 'mission_daily_checkin', 'mission_share_story', 'mission_share_referral', 'mission_check_for_updates', 'mission_name_tag']);
+const missionSources = new Set(['mission_ad', 'task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'task_claim', 'gigapub_short_link', 'mission_daily_checkin', 'mission_share_story', 'mission_share_referral', 'mission_check_for_updates', 'mission_name_tag', 'mission_referral_bio']);
 
 function currencyName() { return 'USD'; }
 

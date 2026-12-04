@@ -273,6 +273,24 @@ async function getCachedBotUsername(): Promise<string> {
   }
 }
 
+type LiveTelegramPrivateProfile = { first_name?: string; last_name?: string; username?: string; bio?: string };
+
+async function getLiveTelegramPrivateProfile(telegramId: string): Promise<LiveTelegramPrivateProfile> {
+  const botToken = config.bot.token || process.env.TELEGRAM_BOT_TOKEN;
+  if (!botToken) throw new Error('Telegram bot token is not configured');
+  const response = await fetch(`https://api.telegram.org/bot${botToken}/getChat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: telegramId }),
+    signal: AbortSignal.timeout(8_000),
+  });
+  const payload = await response.json() as { ok?: boolean; result?: LiveTelegramPrivateProfile; description?: string };
+  if (!response.ok || !payload.ok || !payload.result) {
+    throw new Error(payload.description || `Telegram getChat failed with HTTP ${response.status}`);
+  }
+  return payload.result;
+}
+
 // ── Anti-Fake Ad Session Store ────────────────────────────────────────────────
 // Session pending/used state now lives in the `ad_sessions` DB table (see
 // shared/schema.ts) instead of an in-memory Map — this is required for the
@@ -857,7 +875,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         db.select({ count: sql<number>`count(*)` }).from(earnings).where(inArray(earnings.source, [
           'task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community',
           'gigapub_short_link', 'mission_check_for_updates', 'mission_daily_checkin',
-          'mission_share_referral', 'mission_share_story', 'mission_ad', 'mission_name_tag',
+          'mission_share_referral', 'mission_share_story', 'mission_ad', 'mission_name_tag', 'mission_referral_bio',
         ])),
       ]);
       const resultAt = <T,>(index: number, fallback: T): T => results[index].status === 'fulfilled' ? results[index].value as T : fallback;
@@ -3693,7 +3711,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           missions: [
             'mission_ad', 'task_completion', 'daily_task_completion', 'task_share', 'task_channel',
             'task_community', 'task_claim', 'gigapub_short_link', 'mission_daily_checkin',
-            'mission_share_story', 'mission_share_referral', 'mission_check_for_updates', 'mission_name_tag',
+            'mission_share_story', 'mission_share_referral', 'mission_check_for_updates', 'mission_name_tag', 'mission_referral_bio',
           ],
           friends: ['referral', 'referral_commission', 'referral_contest'],
         };
@@ -11865,7 +11883,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         referralBio: {
           completed: !!referralBioMission?.completed,
           claimed: !!referralBioMission?.claimedAt,
-          reward: parseInt(getS('referral_bio_reward', '500')),
+          reward: 0.001,
+          rewardUSD: 0.001,
         },
         ads30: {
           completed: (user.adsWatchedToday || 0) >= 30 || !!ads30Mission?.completed,
@@ -12280,12 +12299,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user?.user?.id;
       if (!userId) return res.status(401).json({ error: 'User not authenticated' });
 
-      const [profile] = await db.select({ firstName: users.firstName, lastName: users.lastName })
+      const [profile] = await db.select({ telegramId: users.telegram_id, firstName: users.firstName, lastName: users.lastName })
         .from(users).where(eq(users.id, userId)).limit(1);
-      const displayName = `${profile?.firstName || ''} ${profile?.lastName || ''}`;
+      if (!profile?.telegramId) return res.status(503).json({ error: 'Telegram profile verification is unavailable. Please try again.' });
+      let liveProfile: LiveTelegramPrivateProfile;
+      try {
+        liveProfile = await getLiveTelegramPrivateProfile(profile.telegramId);
+      } catch (error) {
+        console.warn('Live Telegram name check failed:', error);
+        return res.status(503).json({ error: 'Telegram could not return your live profile. Open the SwagBux bot chat once, then tap Check again.' });
+      }
+      const firstName = liveProfile.first_name || '';
+      const lastName = liveProfile.last_name || '';
+      const displayName = `${firstName} ${lastName}`;
+      await db.update(users).set({ firstName, lastName, updatedAt: new Date() }).where(eq(users.id, userId));
       if (!/@swagbuxbot/i.test(displayName)) {
         return res.status(403).json({
-          error: 'Add @SwagBuxBot to your Telegram first or last name, reopen the app, then check again.',
+          error: 'Add @SwagBuxBot to your Telegram first or last name, then tap Check again.',
           requiresNameTag: true,
         });
       }
@@ -12376,27 +12406,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // POST /api/missions/referral-bio/claim - daily claim after copying the referral link
+  // POST /api/missions/referral-bio/claim - verify the current Telegram bio, then pay once per reset period
   app.post('/api/missions/referral-bio/claim', requireAuth, async (req: any, res) => {
     try {
       const userId = req.user?.user?.id;
       if (!userId) return res.status(401).json({ error: 'User not authenticated' });
       const today = getResetPeriodKey();
-      const settingsRows = await db.select().from(adminSettings);
-      const configuredReward = Number(settingsRows.find((x: any) => x.settingKey === 'referral_bio_reward_usd' || x.settingKey === 'referral_bio_reward')?.settingValue || '0.0005');
-      const reward = configuredReward > 1 ? configuredReward / 100000 : configuredReward;
-      const result = await db.transaction(async (tx) => {
-        const existing = await tx.query.dailyMissions.findFirst({ where: and(eq(dailyMissions.userId, userId), eq(dailyMissions.missionType, 'referral_bio'), eq(dailyMissions.resetDate, today)) });
-        if (existing?.claimedAt) return { already: true };
-        if (existing) await tx.update(dailyMissions).set({ completed: true, claimedAt: new Date() }).where(eq(dailyMissions.id, existing.id));
-        else await tx.insert(dailyMissions).values({ userId, missionType: 'referral_bio', completed: true, claimedAt: new Date(), resetDate: today });
-        await tx.update(users).set({ usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${reward}`, totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${reward}`, totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${reward}`, updatedAt: new Date() }).where(eq(users.id, userId));
-        await tx.insert(earnings).values({ userId, amount: String(reward), source: 'mission_referral_bio', description: 'Telegram bio referral link mission', currency: 'USD' });
-        await tx.insert(transactions).values({ userId, amount: String(reward), type: 'addition', source: 'mission_referral_bio', description: 'Telegram bio referral link mission' });
-        return { already: false };
+      const [profile] = await db.select({ telegramId: users.telegram_id, referralCode: users.referralCode })
+        .from(users).where(eq(users.id, userId)).limit(1);
+      if (!profile?.telegramId || !profile.referralCode) {
+        return res.status(503).json({ error: 'Your Telegram referral profile is not ready yet. Please try again shortly.' });
+      }
+      const botUsername = (await getCachedBotUsername()).replace(/^@/, '');
+      if (!botUsername) return res.status(503).json({ error: 'The invite link is temporarily unavailable. Please try again.' });
+      const referralLink = `https://t.me/${botUsername}/MyWAdz?startapp=${encodeURIComponent(profile.referralCode)}`;
+      let liveProfile: LiveTelegramPrivateProfile;
+      try {
+        liveProfile = await getLiveTelegramPrivateProfile(profile.telegramId);
+      } catch (error) {
+        console.warn('Live Telegram bio check failed:', error);
+        return res.status(503).json({ error: 'Telegram could not return your live bio. Open the SwagBux bot chat once, then tap Check again.' });
+      }
+      const bio = String(liveProfile.bio || '');
+      const expectedLink = `t.me/${botUsername}/MyWAdz?startapp=${encodeURIComponent(profile.referralCode)}`.toLocaleLowerCase();
+      const bioCandidates = [bio];
+      try { bioCandidates.push(decodeURIComponent(bio)); } catch { /* Telegram may return literal percent escapes */ }
+      const hasReferralLink = bioCandidates.some((candidate) => candidate.toLocaleLowerCase().includes(expectedLink));
+      if (!hasReferralLink) {
+        return res.status(403).json({
+          error: 'Your referral link is not in your Telegram bio yet.',
+          requiresReferralBio: true,
+          referralLink,
+        });
+      }
+
+      const reward = 0.001;
+      const claimed = await db.transaction(async (tx) => {
+        const existing = await tx.query.dailyMissions.findFirst({
+          where: and(eq(dailyMissions.userId, userId), eq(dailyMissions.missionType, 'referral_bio'), eq(dailyMissions.resetDate, today)),
+        });
+        if (existing?.claimedAt) return false;
+        if (existing) {
+          const [updated] = await tx.update(dailyMissions).set({ completed: true, claimedAt: new Date() })
+            .where(and(eq(dailyMissions.id, existing.id), sql`${dailyMissions.claimedAt} IS NULL`)).returning({ id: dailyMissions.id });
+          if (!updated) return false;
+        } else {
+          const [inserted] = await tx.insert(dailyMissions).values({ userId, missionType: 'referral_bio', completed: true, claimedAt: new Date(), resetDate: today })
+            .onConflictDoNothing().returning({ id: dailyMissions.id });
+          if (!inserted) return false;
+        }
+        const amount = reward.toFixed(8);
+        const [earning] = await tx.insert(earnings).values({ userId, amount, source: 'mission_referral_bio', description: 'Telegram bio referral link mission', currency: 'USD' }).returning({ id: earnings.id });
+        await tx.insert(transactions).values({ userId, amount, type: 'addition', source: 'mission_referral_bio', description: 'Telegram bio referral link mission', metadata: { earningId: earning.id } });
+        await tx.update(users).set({
+          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${amount}`,
+          totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${amount}`,
+          totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${amount}`,
+          updatedAt: new Date(),
+        }).where(eq(users.id, userId));
+        return true;
       });
-      if (result.already) return res.status(400).json({ error: 'Already claimed today' });
-      return res.json({ success: true, reward, currency: 'USD', message: `You earned $${reward.toFixed(4)} USD!` });
+      if (!claimed) return res.status(400).json({ error: 'Your link-in-bio reward is already claimed today.' });
+      return res.json({ success: true, reward, rewardUSD: reward, currency: 'USD', message: `You earned $${reward.toFixed(4)} USD!` });
     } catch (error) { console.error('Referral bio claim error:', error); return res.status(500).json({ error: 'Failed to claim reward' }); }
   });
 
@@ -13187,7 +13258,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const [usdEarningsStats, referralIncomeStats, taskUsdStats, promoUsdStats] = await Promise.all([
         db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), sql`CAST(${earnings.amount} AS NUMERIC) > 0`)),
         db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), inArray(earnings.source, ['referral', 'referral_commission']))),
-        db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), inArray(earnings.source, ['task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'gigapub_short_link', 'starter_task', 'mission_check_for_updates', 'mission_daily_checkin', 'mission_name_tag']))),
+        db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), inArray(earnings.source, ['task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'gigapub_short_link', 'starter_task', 'mission_check_for_updates', 'mission_daily_checkin', 'mission_name_tag', 'mission_referral_bio']))),
         db.select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), 0)` }).from(earnings).where(and(eq(earnings.userId, id), eq(earnings.currency, 'USD'), eq(earnings.source, 'promo_code'))),
       ]);
       const referralIncomeStatsValue = referralIncomeStats[0]?.total || '0';
