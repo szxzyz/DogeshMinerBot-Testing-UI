@@ -82,7 +82,7 @@ function ResetCountdownBanner() {
   }, []);
 
   return (
-    <div aria-label="Next reset countdown" style={{ background: "#3F1581", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "5px 12px" }}>
+    <div aria-label="Next reset countdown" style={{ background: "#3F1581", border: "none", borderBottomLeftRadius: 14, borderBottomRightRadius: 14, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "5px 12px" }}>
       <Clock size={11} color="rgba(216,180,254,0.75)" strokeWidth={2.5} aria-hidden="true" />
       <span style={{ fontSize: 10, fontWeight: 700, color: "rgba(216,180,254,0.6)", letterSpacing: "0.1em", textTransform: "uppercase" }}>Reset</span>
       <span style={{ width: 1, height: 10, background: "rgba(255,255,255,0.2)", borderRadius: 1 }} />
