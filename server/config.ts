@@ -110,6 +110,7 @@ export function getChannelConfig() {
     payoutChannelId: config.telegram.payoutChannelId,
     payoutChannelUrl: config.telegram.payoutChannelUrl,
     payoutChannelName: config.telegram.payoutChannelName,
+    updateMissionChannelUrl: config.bot.updateMissionChannelUrl,
     botUsername: config.bot.username,
     botUrl: config.bot.botUrl,
     updateUrl: config.bot.updateUrl,

@@ -44,6 +44,7 @@ export default function DailyMissionTasks() {
     return next;
   });
   const { data: missionStatus } = useQuery<any>({ queryKey: ["/api/missions/status"], retry: false, refetchInterval: 30000 });
+  const { data: appConfig } = useQuery<any>({ queryKey: ["/api/config/app"], retry: false, staleTime: 300000 });
   const claimMutation = useMutation({
     mutationFn: async ({ type, goalType }: { type: string; goalType?: string }) => {
       const response = await fetch(`/api/missions/${type.replace(/_/g, "-")}/claim`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ goalType }), credentials: "include" });
@@ -74,8 +75,14 @@ export default function DailyMissionTasks() {
     },
   });
   const openUpdates = () => {
-    // Verify first so the server can return the exact configured channel URL
-    // when membership is missing; don't send users to a stale hard-coded link.
+    if (!updatesOpened) {
+      setUpdatesOpened(true);
+      const channelUrl = appConfig?.updateMissionChannelUrl || "https://t.me/SwagBux_channel";
+      const telegram = window.Telegram?.WebApp;
+      if (telegram?.openTelegramLink) telegram.openTelegramLink(channelUrl);
+      else window.open(channelUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
     claimMutation.mutate({ type: "check_for_updates" });
   };
   const shareFriends = async (claimType: "share_referral" | "invite_friend") => {
