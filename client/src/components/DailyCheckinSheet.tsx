@@ -147,7 +147,7 @@ export default function DailyCheckinSheet({
         </button>
 
         <div style={{ position: "relative", zIndex: 1, textAlign: "center", padding: "2px 20px 0" }}>
-          <span aria-hidden="true" className="angular-cut-control" style={{ width: 58, height: 58, display: "grid", placeItems: "center", margin: "0 auto 8px", borderRadius: 18, background: "linear-gradient(145deg, #4285f4, #5b4be7)", color: "#fff", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><CalendarCheck size={31} strokeWidth={2.1} /></span>
+          <span aria-hidden="true" className="angular-cut-control" style={{ width: 58, height: 58, display: "grid", placeItems: "center", margin: "0 auto 8px", borderRadius: 18, background: "linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)", color: "#fff", boxShadow: "0 4px 12px rgba(0,198,251,0.22)" }}><CalendarCheck size={31} strokeWidth={2.1} /></span>
           <h2 style={{ margin: 0, color: "#fff", fontSize: 25, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</h2>
           <p style={{ margin: "8px 0 0", color: "rgba(255,255,255,0.72)", fontSize: 12, lineHeight: 1.4 }}>
             Claim a fixed ${DAILY_BONUS_USD.toFixed(4)} USD once each day. Miss a day and your streak starts over.
@@ -186,9 +186,9 @@ export default function DailyCheckinSheet({
                   backdropFilter: "blur(12px)",
                 }}
               >
-                <span style={{ color: isCurrentDay ? "#f4ce48" : "rgba(255,255,255,0.5)", fontSize: 10, fontWeight: 750 }}>Day {idx + 1}</span>
-                <span aria-label="USD reward" style={{ width: 24, height: 24, display: "grid", placeItems: "center", borderRadius: "50%", background: "rgba(244,206,72,0.16)", color: "#f4ce48", fontSize: 16, lineHeight: 1, fontWeight: 900 }}>$</span>
-                <span style={{ color: isPast ? "#f4ce48" : "#fff", fontSize: 14, lineHeight: 1, fontWeight: 900 }}>${DAILY_BONUS_USD.toFixed(4)}</span>
+                <span style={{ color: isCurrentDay ? "#00C6FB" : "rgba(255,255,255,0.5)", fontSize: 10, fontWeight: 750 }}>Day {idx + 1}</span>
+                <span aria-label="USD reward" style={{ width: 24, height: 24, display: "grid", placeItems: "center", borderRadius: "50%", background: "rgba(244,206,72,0.16)", color: "#00C6FB", fontSize: 16, lineHeight: 1, fontWeight: 900 }}>$</span>
+                <span style={{ color: isPast ? "#00C6FB" : "#fff", fontSize: 14, lineHeight: 1, fontWeight: 900 }}>${DAILY_BONUS_USD.toFixed(4)}</span>
               </div>
             );
           })}
@@ -201,16 +201,16 @@ export default function DailyCheckinSheet({
             style={{
               width: "100%", height: 46, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
               borderRadius: 12, border: 0,
-              background: alreadyClaimedToday ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #168cff, #2878df)",
+              background: alreadyClaimedToday ? "rgba(255,255,255,0.08)" : "linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)",
               color: alreadyClaimedToday ? "rgba(255,255,255,0.4)" : "#fff",
               fontSize: 12, fontWeight: 900, letterSpacing: "0.01em",
               cursor: isPending || alreadyClaimedToday ? "not-allowed" : "pointer",
-              boxShadow: alreadyClaimedToday ? "none" : "0 4px 12px rgba(107,33,168,0.24)",
+              boxShadow: alreadyClaimedToday ? "none" : "0 4px 12px rgba(0,91,234,0.24)",
             }}
             className="angular-cut-control active:scale-[0.98] transition-transform"
           >
             {isPending ? (
-              <span style={{ width: 15, height: 15, borderRadius: "50%", border: "2px solid rgba(23,23,26,0.25)", borderTopColor: "#17171a", animation: "spin-hdc 0.7s linear infinite" }} />
+              <span style={{ width: 15, height: 15, borderRadius: "50%", border: "2px solid rgba(23,23,26,0.25)", borderTopColor: "#10172A", animation: "spin-hdc 0.7s linear infinite" }} />
             ) : alreadyClaimedToday ? (
               "CLAIMED TODAY"
             ) : (

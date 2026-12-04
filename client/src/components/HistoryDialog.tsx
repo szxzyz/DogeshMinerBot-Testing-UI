@@ -43,7 +43,7 @@ export default function HistoryDialog({ open, onOpenChange }: HistoryDialogProps
         hideCloseButton
       >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[#6b21a8] text-lg">
+          <DialogTitle className="flex items-center gap-2 text-[#005BEA] text-lg">
             <HistoryIcon className="w-5 h-5" />
             Withdrawal History
           </DialogTitle>
@@ -61,7 +61,7 @@ export default function HistoryDialog({ open, onOpenChange }: HistoryDialogProps
           ) : (
             <div className="space-y-3">
               {withdrawals.map((withdrawal) => (
-                <div key={withdrawal.id} className="border border-white/10 rounded-lg p-3 space-y-2 bg-[#0d0d0d]">
+                <div key={withdrawal.id} className="border border-white/10 rounded-lg p-3 space-y-2 bg-[#080B18]">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-white">
                       ${Number(withdrawal.usdValue ?? withdrawal.amount ?? 0).toFixed(4)} USD
@@ -73,12 +73,12 @@ export default function HistoryDialog({ open, onOpenChange }: HistoryDialogProps
                     <div>{new Date(withdrawal.createdAt).toLocaleDateString()}</div>
                   </div>
                   {withdrawal.adminNotes && (
-                    <div className="text-xs text-[#c0c0c0] bg-[#1a1a1a] p-2 rounded">
+                    <div className="text-xs text-[#c0c0c0] bg-[#10172A] p-2 rounded">
                       Note: {withdrawal.adminNotes}
                     </div>
                   )}
                   {getTransactionUrl(withdrawal.transactionHash) && (
-                    <a href={getTransactionUrl(withdrawal.transactionHash)} target="_blank" rel="noreferrer" className="inline-block text-xs font-bold text-[#c4b5fd] no-underline">
+                    <a href={getTransactionUrl(withdrawal.transactionHash)} target="_blank" rel="noreferrer" className="inline-block text-xs font-bold text-[#00C6FB] no-underline">
                       View
                     </a>
                   )}

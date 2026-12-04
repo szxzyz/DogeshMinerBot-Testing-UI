@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/drawer";
 import { Badge } from "@/components/ui/badge";
 
-const SECTION_BG = "linear-gradient(145deg, #1a1c20 0%, #121317 100%)";
+const SECTION_BG = "linear-gradient(145deg, #10172A 0%, #10172A 100%)";
 
 function AmbassadorShell({ embedded, children }: { embedded: boolean; children: ReactNode }) {
   return embedded ? <>{children}</> : <Layout>{children}</Layout>;
@@ -274,10 +274,10 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
         </DrawerHeader>
         <div className="px-4 pb-6 overflow-y-auto space-y-1">
           {[
-            { n: 1, color: "#2563eb", bg: "rgba(59,130,246,0.15)", title: t("hiw_step1_title"), sub: t("hiw_step1_sub") },
-            { n: 2, color: "#2563eb", bg: "rgba(59,130,246,0.15)", title: t("hiw_step2_title"), sub: t("hiw_step2_sub", { bot: botName }) },
-            { n: 3, color: "#2563eb", bg: "rgba(59,130,246,0.15)", title: t("hiw_step3_title"), sub: t("hiw_step3_sub") },
-            { n: 4, color: "#22c55e", bg: "rgba(34,197,94,0.15)", title: t("hiw_step4_title"), sub: t("hiw_step4_sub") },
+            { n: 1, color: "#005BEA", bg: "rgba(0,198,251,0.15)", title: t("hiw_step1_title"), sub: t("hiw_step1_sub") },
+            { n: 2, color: "#005BEA", bg: "rgba(0,198,251,0.15)", title: t("hiw_step2_title"), sub: t("hiw_step2_sub", { bot: botName }) },
+            { n: 3, color: "#005BEA", bg: "rgba(0,198,251,0.15)", title: t("hiw_step3_title"), sub: t("hiw_step3_sub") },
+            { n: 4, color: "#00C6FB", bg: "rgba(0,198,251,0.15)", title: t("hiw_step4_title"), sub: t("hiw_step4_sub") },
           ].map(({ n, color, bg, title, sub }) => (
             <div key={n} className="flex items-start gap-3 py-3 border-b border-white/5 last:border-none">
               <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-black"
@@ -339,9 +339,9 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
             )}
           </div>
 
-          <div className="mt-3 rounded-[16px] p-3 flex items-center gap-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)", border: "1px solid rgba(234,179,8,0.18)" }}>
-            <Loader2 className="w-4 h-4 text-yellow-400 animate-spin flex-shrink-0" />
-            <p className="text-yellow-400 text-xs font-semibold">{t("review_in_progress")}</p>
+          <div className="mt-3 rounded-[16px] p-3 flex items-center gap-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)", border: "1px solid rgba(0,198,251,0.18)" }}>
+            <Loader2 className="w-4 h-4 text-[#00C6FB] animate-spin flex-shrink-0" />
+            <p className="text-[#00C6FB] text-xs font-semibold">{t("review_in_progress")}</p>
           </div>
         </main>
       </AmbassadorShell>
@@ -382,7 +382,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               }));
             }}
             className="w-full h-[38px] rounded-xl flex items-center justify-center active:scale-95 transition-transform"
-            style={{ background: "linear-gradient(135deg, #168cff, #2878df)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+            style={{ background: "linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)", boxShadow: "0 8px 22px rgba(0,91,234,0.22)" }}
           >
             <span className="text-white font-bold text-xs">{t("apply_again")}</span>
           </button>
@@ -421,7 +421,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                 onClick={() => setAmbActiveTab(tab.key)}
                 className="flex-1 h-[38px] text-[11px] font-bold transition-all"
                 style={{
-                  background: ambActiveTab === tab.key ? "linear-gradient(135deg, #168cff, #2878df)" : "transparent",
+                  background: ambActiveTab === tab.key ? "linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)" : "transparent",
                   color: ambActiveTab === tab.key ? "#fff" : "rgba(255,255,255,0.4)",
                   borderRadius: 10,
                 }}
@@ -437,10 +437,10 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               {/* Stats Cards */}
               <div className="grid grid-cols-2 gap-2 mb-3">
                 {[
-                  { label: t("todays_claims"), value: stats?.todayClaims ?? 0, color: "#2563eb" },
+                  { label: t("todays_claims"), value: stats?.todayClaims ?? 0, color: "#005BEA" },
                   { label: t("total_promo_claims"), value: stats?.lifetimeClaims ?? 0, color: "#fff" },
                   { label: "Active Codes", value: dashboard?.activePromos?.length ?? 0, color: "#fff" },
-                  { label: "Total Commission", value: `${Math.round(Math.max(0, totalEarnings) * 100000).toLocaleString()} Gold`, color: "#22c55e" },
+                  { label: "Total Commission", value: `${Math.round(Math.max(0, totalEarnings) * 100000).toLocaleString()} Gold`, color: "#00C6FB" },
                 ].map((stat, i) => (
                   <div key={i} className="rounded-[16px] p-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
                     <p className="text-[#666] text-[10px] font-semibold uppercase tracking-wider mb-1">{stat.label}</p>
@@ -461,7 +461,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                       {(amb as any).channelUsername && <p className="text-[#888] text-xs mt-0.5">@{(amb as any).channelUsername}</p>}
                     </div>
                     <span className={`text-[9px] font-bold px-2 py-1 rounded-full uppercase tracking-wider ${
-                      (amb as any).channelVerified ? "bg-green-500/15 text-green-400" : "bg-yellow-500/15 text-yellow-400"
+                      (amb as any).channelVerified ? "bg-[#005BEA]/15 text-[#00C6FB]" : "bg-[#005BEA]/15 text-[#00C6FB]"
                     }`}>
                       {(amb as any).channelVerified ? "Verified" : "Unverified"}
                     </span>
@@ -471,7 +471,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                       onClick={() => verifyChannelMutation.mutate()}
                       disabled={verifyChannelMutation.isPending}
                       className="w-full h-10 mt-3 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-40"
-                      style={{ background: "#2563eb" }}
+                      style={{ background: "#005BEA" }}
                     >
                       {verifyChannelMutation.isPending
                         ? <Loader2 className="w-4 h-4 text-white animate-spin" />
@@ -479,7 +479,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                     </button>
                   )}
                   {verifyMsg && (
-                    <p className={`text-xs mt-2 font-medium ${verifyMsg.ok ? "text-green-400" : "text-red-400"}`}>{verifyMsg.text}</p>
+                    <p className={`text-xs mt-2 font-medium ${verifyMsg.ok ? "text-[#00C6FB]" : "text-red-400"}`}>{verifyMsg.text}</p>
                   )}
                 </div>
               )}
@@ -504,10 +504,10 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                     </div>
                     <Badge className={
                       amb.customPromoRequestStatus === "approved"
-                        ? "bg-green-600/20 text-green-400 border-green-600/30"
+                        ? "bg-[#005BEA]/20 text-[#00C6FB] border-[#005BEA]/30"
                         : amb.customPromoRequestStatus === "rejected"
                         ? "bg-red-600/20 text-red-400 border-red-600/30"
-                        : "bg-yellow-600/20 text-yellow-400 border-yellow-600/30"
+                        : "bg-[#005BEA]/20 text-[#00C6FB] border-[#005BEA]/30"
                     }>
                       {amb.customPromoRequestStatus === "approved" ? t("status_approved") :
                        amb.customPromoRequestStatus === "rejected" ? t("status_rejected") : t("status_pending")}
@@ -530,7 +530,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                       onClick={() => promoNameMutation.mutate(customPromoInput)}
                       disabled={customPromoInput.length < 3 || promoNameMutation.isPending}
                       className="h-11 px-4 rounded-xl flex items-center justify-center active:scale-95 transition-transform disabled:opacity-40"
-                      style={{ background: "#2563eb" }}
+                      style={{ background: "#005BEA" }}
                     >
                       {promoNameMutation.isPending
                         ? <Loader2 className="w-4 h-4 text-white animate-spin" />
@@ -543,7 +543,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               {/* Posting Mode + Schedule */}
               <div className="rounded-2xl p-4 mb-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
                 <div className="flex items-center gap-2 mb-3">
-                  <Clock className="w-4 h-4 text-[#2563eb]" />
+                  <Clock className="w-4 h-4 text-[#005BEA]" />
                   <p className="text-[#888] text-xs font-semibold uppercase tracking-wider">{t("posting_schedule_label")}</p>
                 </div>
 
@@ -555,8 +555,8 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                       onClick={() => setPostingMode(m)}
                       className="flex-1 h-10 flex items-center justify-center gap-1.5 text-xs font-semibold transition-all"
                       style={{
-                        background: postingMode === m ? "rgba(37,99,235,0.22)" : "transparent",
-                        color: postingMode === m ? "#2563eb" : "#555",
+                        background: postingMode === m ? "rgba(0,91,234,0.22)" : "transparent",
+                        color: postingMode === m ? "#005BEA" : "#555",
                       }}
                     >
                       {m === "automatic" ? <Clock className="w-3 h-3" /> : <Zap className="w-3 h-3" />}
@@ -624,7 +624,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                         onClick={() => postNowMutation.mutate()}
                         disabled={postNowMutation.isPending}
                         className="w-full h-12 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-40"
-                        style={{ background: "#2563eb" }}
+                        style={{ background: "#005BEA" }}
                       >
                         {postNowMutation.isPending
                           ? <Loader2 className="w-4 h-4 text-white animate-spin" />
@@ -650,8 +650,8 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                     onClick={() => setRequireChannelJoin(prev => !prev)}
                     className="relative w-12 h-6 rounded-full transition-all flex-shrink-0"
                     style={{
-                      background: requireChannelJoin ? "#2563eb" : "rgba(255,255,255,0.1)",
-                      border: requireChannelJoin ? "1.5px solid rgba(37,99,235,0.5)" : "1.5px solid rgba(255,255,255,0.12)",
+                      background: requireChannelJoin ? "#005BEA" : "rgba(255,255,255,0.1)",
+                      border: requireChannelJoin ? "1.5px solid rgba(0,91,234,0.5)" : "1.5px solid rgba(255,255,255,0.12)",
                     }}
                   >
                     <span
@@ -668,7 +668,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                   onClick={() => scheduleMutation.mutate()}
                   disabled={scheduleMutation.isPending || (postingMode === "automatic" && scheduleSlots.length === 0)}
                   className="w-full h-11 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-40"
-                  style={{ background: "#2563eb" }}
+                  style={{ background: "#005BEA" }}
                 >
                   {scheduleMutation.isPending
                     ? <Loader2 className="w-4 h-4 text-white animate-spin" />
@@ -689,7 +689,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                 <button
                   onClick={() => setHistoryOpen(true)}
                   className="w-full h-[38px] rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
-                  style={{ background: "linear-gradient(135deg, #168cff, #2878df)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+                  style={{ background: "linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)", boxShadow: "0 8px 22px rgba(0,91,234,0.22)" }}
                 >
                   <Scroll className="w-4 h-4 text-white" />
                   <span className="text-white font-bold text-sm">{t("claim_history_label")}</span>
@@ -721,13 +721,13 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                         <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-white/5">
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="font-mono text-white text-sm font-bold truncate">{pc.promoCode}</span>
-                            <button type="button" onClick={() => copyPromoCode(pc.promoCode)} className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 active:scale-95 transition-transform" style={{ background: "linear-gradient(135deg, #168cff, #2878df)" }} title="Copy promo code" aria-label={`Copy promo code ${pc.promoCode}`}>
+                            <button type="button" onClick={() => copyPromoCode(pc.promoCode)} className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 active:scale-95 transition-transform" style={{ background: "linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)" }} title="Copy promo code" aria-label={`Copy promo code ${pc.promoCode}`}>
                               <Copy className="w-3.5 h-3.5 text-white" />
                             </button>
                           </div>
                           <span className={`text-[9px] font-bold px-2 py-1 rounded-full uppercase tracking-wider flex-shrink-0 ${
                             pc.status === "active"
-                              ? "bg-green-500/15 text-green-400"
+                              ? "bg-[#005BEA]/15 text-[#00C6FB]"
                               : "bg-white/10 text-white/40"
                           }`}>{pc.status}</span>
                         </div>
@@ -754,7 +754,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                           </div>
                           <div>
                             <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Paid</p>
-                            <p className="text-[#2563eb] text-xs font-bold mt-0.5 truncate">{totalRewarded.toLocaleString()} Gold</p>
+                            <p className="text-[#005BEA] text-xs font-bold mt-0.5 truncate">{totalRewarded.toLocaleString()} Gold</p>
                           </div>
                           {pc.expiresAt && (
                             <div>
@@ -830,11 +830,11 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                           <div className="flex items-center gap-3 flex-shrink-0 ml-2">
                             <div className="text-right">
                               <p className="text-white text-xs font-semibold">{item.totalClaims} user{item.totalClaims !== 1 ? "s" : ""}</p>
-                              <p className="text-green-400 text-[10px] font-bold">+${item.totalEarnings}</p>
+                              <p className="text-[#00C6FB] text-[10px] font-bold">+${item.totalEarnings}</p>
                             </div>
                             <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                               item.status === "active"
-                                ? "bg-green-500/15 text-green-400"
+                                ? "bg-[#005BEA]/15 text-[#00C6FB]"
                                 : "bg-white/10 text-white/40"
                             }`}>
                               {item.status}
@@ -867,7 +867,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                               </div>
                               <div className="flex items-center justify-between col-span-2">
                                 <span className="text-[#888]">Total Distributed</span>
-                                <span className="text-blue-400 font-semibold">{Math.round(parseFloat(item.totalRewardsDistributed || "0")).toLocaleString()} Gold</span>
+                                <span className="text-[#00C6FB] font-semibold">{Math.round(parseFloat(item.totalRewardsDistributed || "0")).toLocaleString()} Gold</span>
                               </div>
                             </div>
                             {item.claims.length === 0 ? (
@@ -889,7 +889,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                                         {new Date(claim.claimedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}{" "}
                                         {new Date(claim.claimedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
                                       </p>
-                                      <p className="text-green-400 text-[10px] font-bold text-right">
+                                      <p className="text-[#00C6FB] text-[10px] font-bold text-right">
                                         {parseInt(claim.rewardGranted || "10000").toLocaleString()} Gold
                                       </p>
                                     </div>
@@ -932,7 +932,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
         <button
           onClick={() => setHowItWorksOpen(true)}
           className="w-full h-[38px] rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform mb-3"
-          style={{ background: "linear-gradient(135deg, #168cff, #2878df)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+          style={{ background: "linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)", boxShadow: "0 8px 22px rgba(0,91,234,0.22)" }}
         >
           <Info className="w-4 h-4 text-white" />
           <span className="text-white font-bold text-xs">{t("how_it_works_title")}</span>
@@ -970,10 +970,10 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
 
             {channelAdded ? (
               <div className="space-y-3">
-                <div className="flex items-center gap-3 py-2 px-3 rounded-xl" style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
-                  <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0" />
+                <div className="flex items-center gap-3 py-2 px-3 rounded-xl" style={{ background: "rgba(0,198,251,0.08)", border: "1px solid rgba(0,198,251,0.2)" }}>
+                  <CheckCircle2 className="w-5 h-5 text-[#00C6FB] flex-shrink-0" />
                   <div>
-                    <p className="text-green-400 text-sm font-semibold">{t("channel_verified_label")}</p>
+                    <p className="text-[#00C6FB] text-sm font-semibold">{t("channel_verified_label")}</p>
                     <p className="text-[#888] text-xs mt-0.5">{t("bot_has_permission", { bot: botName })}</p>
                   </div>
                 </div>
@@ -986,11 +986,11 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               </div>
             ) : (
               <>
-                <div className="rounded-xl p-3 mb-3" style={{ background: "rgba(234,179,8,0.08)" }}>
+                <div className="rounded-xl p-3 mb-3" style={{ background: "rgba(0,198,251,0.08)" }}>
                   <div className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-yellow-400 flex-shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-4 h-4 text-[#00C6FB] flex-shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-yellow-400 text-sm font-semibold">{t("required_add_bot_admin")}</p>
+                      <p className="text-[#00C6FB] text-sm font-semibold">{t("required_add_bot_admin")}</p>
                       <p className="text-[#888] text-xs mt-1 leading-relaxed">
                         {t("bot_admin_instructions_pre")}{" "}
                         <span className="text-white font-semibold">{botName}</span> {t("bot_admin_instructions_mid")}{" "}
@@ -1019,7 +1019,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                   }}
                   disabled={preVerifyMutation.isPending}
                   className="w-full h-[38px] rounded-xl flex items-center justify-center active:scale-95 transition-transform disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #168cff, #2878df)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+                  style={{ background: "linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)", boxShadow: "0 8px 22px rgba(0,91,234,0.22)" }}
                 >
                   {preVerifyMutation.isPending && <Loader2 className="w-4 h-4 text-white animate-spin" />}
                   <span className="text-white font-bold text-xs">
@@ -1036,7 +1036,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               onClick={() => setTermsAccepted(!termsAccepted)}
               className="w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5 cursor-pointer transition-all"
               style={{
-                background: termsAccepted ? "#2563eb" : "rgba(255,255,255,0.08)",
+                background: termsAccepted ? "#005BEA" : "rgba(255,255,255,0.08)",
                 border: termsAccepted ? "none" : "1px solid rgba(255,255,255,0.2)",
               }}
             >
@@ -1053,7 +1053,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
           onClick={() => applyMutation.mutate({ channelLink, termsAccepted })}
           disabled={!canSubmit || applyMutation.isPending}
           className="w-full h-[38px] rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-40 mb-4"
-          style={{ background: canSubmit ? "linear-gradient(135deg, #168cff, #2878df)" : "rgba(255,255,255,0.12)", boxShadow: canSubmit ? "0 8px 22px rgba(37,99,235,0.22)" : "none" }}
+          style={{ background: canSubmit ? "linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)" : "rgba(255,255,255,0.12)", boxShadow: canSubmit ? "0 8px 22px rgba(0,91,234,0.22)" : "none" }}
         >
           {applyMutation.isPending
             ? <Loader2 className="w-4 h-4 text-white animate-spin" />
@@ -1074,7 +1074,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               t("req_genuine_followers"),
             ].map((req, i) => (
               <div key={i} className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-400/50 flex-shrink-0" />
+                <div className="w-1.5 h-1.5 rounded-full bg-[#005BEA]/50 flex-shrink-0" />
                 <span className="text-[#888] text-xs">{req}</span>
               </div>
             ))}

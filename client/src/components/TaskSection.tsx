@@ -328,15 +328,15 @@ export default function TaskSection() {
 
     const getButtonClass = () => {
       if (isCompleted) {
-        return 'bg-gradient-to-r from-green-500 to-emerald-500';
+        return 'bg-gradient-to-r from-[#005BEA] to-[#005BEA]';
       }
       if (step === 'countdown') {
         return 'bg-gradient-to-r from-gray-500 to-gray-600';
       }
       if (step === 'ready') {
-        return 'bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600';
+        return 'bg-gradient-to-r from-[#005BEA] to-[#005BEA] hover:from-[#005BEA] hover:to-[#005BEA]';
       }
-      return 'bg-gradient-to-r from-[#168cff] to-[#2878df] hover:from-[#1268c7] hover:to-[#1f5fae]';
+      return 'bg-gradient-to-r from-[#00C6FB] to-[#005BEA] hover:from-[#1268c7] hover:to-[#1f5fae]';
     };
 
     const handleClick = () => {
@@ -349,7 +349,7 @@ export default function TaskSection() {
     };
 
     return (
-      <Card className="minimal-card mb-3 hover:bg-[#1A1A1A]/50 transition-all">
+      <Card className="minimal-card mb-3 hover:bg-[#10172A]/50 transition-all">
         <CardContent className="p-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -392,18 +392,18 @@ export default function TaskSection() {
         </TabsList>
 
         <TabsContent value="main" className="space-y-0">
-          <Card className="minimal-card mb-3 hover:bg-[#1A1A1A]/50 transition-all">
+          <Card className="minimal-card mb-3 hover:bg-[#10172A]/50 transition-all">
             <CardContent className="p-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center flex-shrink-0 shadow-lg">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#005BEA] to-red-500 flex items-center justify-center flex-shrink-0 shadow-lg">
                     <span className="text-white"><Flame className="w-5 h-5" /></span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-white font-semibold text-sm truncate">Claim Streak</h3>
                     <div className="flex items-center gap-1">
-                      <Zap className="w-3 h-3 text-orange-400" />
-                      <p className="text-xs font-bold text-orange-400">+{streakRewardUSD.toLocaleString()} USD</p>
+                      <Zap className="w-3 h-3 text-[#00C6FB]" />
+                      <p className="text-xs font-bold text-[#00C6FB]">+{streakRewardUSD.toLocaleString()} USD</p>
                     </div>
                   </div>
                 </div>
@@ -412,8 +412,8 @@ export default function TaskSection() {
                   disabled={streakCompleted || claimStreakMutation.isPending}
                   className={`h-9 px-4 text-xs flex-shrink-0 min-w-[75px] font-semibold rounded-[18px] border-0 shadow-md ${
                     streakCompleted
-                      ? 'bg-gradient-to-r from-green-500 to-emerald-500'
-                      : 'bg-gradient-to-r from-[#168cff] to-[#2878df] hover:from-[#1268c7] hover:to-[#1f5fae]'
+                      ? 'bg-gradient-to-r from-[#005BEA] to-[#005BEA]'
+                      : 'bg-gradient-to-r from-[#00C6FB] to-[#005BEA] hover:from-[#1268c7] hover:to-[#1f5fae]'
                   } text-white`}
                 >
                   {streakCompleted ? (
@@ -433,10 +433,10 @@ export default function TaskSection() {
 
           {renderTask(
             <Gift className="w-5 h-5" />,
-            'bg-gradient-to-br from-pink-500 to-rose-500',
+            'bg-gradient-to-br from-[#005BEA] to-rose-500',
             'Share with Friends',
             `+${shareTaskRewardUSD.toLocaleString()} USD`,
-            'text-pink-400',
+            'text-[#00C6FB]',
             shareStep,
             shareCountdown,
             handleShareTask,
@@ -446,10 +446,10 @@ export default function TaskSection() {
 
           {renderTask(
             <Send className="w-5 h-5" />,
-            'bg-gradient-to-br from-[#168cff] to-[#2878df]',
+            'bg-gradient-to-br from-[#00C6FB] to-[#005BEA]',
             'Check for Updates',
             `+${channelTaskRewardUSD.toLocaleString()} USD`,
-            'text-cyan-400',
+            'text-[#00C6FB]',
             channelStep,
             channelCountdown,
             handleChannelTask,
@@ -459,10 +459,10 @@ export default function TaskSection() {
 
           {renderTask(
             <Users className="w-5 h-5" />,
-            'bg-gradient-to-br from-purple-500 to-violet-500',
+            'bg-gradient-to-br from-[#005BEA] to-[#005BEA]',
             'Join community',
             `+${communityTaskRewardUSD.toLocaleString()} USD`,
-            'text-purple-400',
+            'text-[#00C6FB]',
             communityStep,
             communityCountdown,
             handleCommunityTask,

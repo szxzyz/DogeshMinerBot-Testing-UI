@@ -146,16 +146,16 @@ export default function DailyActivityBonus({ user }: { user: any }) {
             <article
               key={`${milestone.ads}-${milestone.currency}`}
               className="angular-page-card"
-              style={{ width: '100%', boxSizing: 'border-box', padding: '11px 12px', background: '#1E1E26', border: 'none', borderRadius: 18, boxShadow: '0 5px 14px rgba(0,0,0,0.16)' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '11px 12px', background: '#111D35', border: 'none', borderRadius: 18, boxShadow: '0 5px 14px rgba(0,0,0,0.16)' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div aria-label={`LV ${index + 1}`} style={{ width: 42, height: 42, flexShrink: 0, position: 'relative', display: 'grid', placeItems: 'center', color: '#c4b5fd' }}>
+                <div aria-label={`LV ${index + 1}`} style={{ width: 42, height: 42, flexShrink: 0, position: 'relative', display: 'grid', placeItems: 'center', color: '#00C6FB' }}>
                   <Medal size={42} strokeWidth={1.8} aria-hidden="true" />
                   <span style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', marginTop: 2, fontSize: 8, lineHeight: 1, fontWeight: 950, color: '#fff', whiteSpace: 'nowrap' }}>LV {index + 1}</span>
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ color: '#fff', fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>Watch {milestone.ads} Ads</div>
-                  <div className="card-reward-amount" style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, color: '#f4ce48' }}>{formatBonusReward(milestone)}</div>
+                  <div className="card-reward-amount" style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, color: '#00C6FB' }}>{formatBonusReward(milestone)}</div>
                 </div>
                 {isReady ? (
                   <button
@@ -163,18 +163,18 @@ export default function DailyActivityBonus({ user }: { user: any }) {
                     onClick={() => claimMutation.mutate()}
                     disabled={claimMutation.isPending}
                     className="angular-cut-control"
-                    style={{ background: claimMutation.isPending ? 'rgba(255,255,255,0.12)' : 'linear-gradient(90deg, #168cff, #2878df)', color: claimMutation.isPending ? 'rgba(255,255,255,0.48)' : '#fff', border: 'none', minWidth: 92, height: 38, padding: '0 10px', borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: claimMutation.isPending ? 'not-allowed' : 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}
+                    style={{ background: claimMutation.isPending ? 'rgba(255,255,255,0.12)' : 'linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)', color: claimMutation.isPending ? 'rgba(255,255,255,0.48)' : '#fff', border: 'none', minWidth: 92, height: 38, padding: '0 10px', borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: claimMutation.isPending ? 'not-allowed' : 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}
                   >
                     {claimMutation.isPending ? '...' : 'CLAIM'}
                   </button>
                 ) : (
-                  <span style={{ flexShrink: 0, color: isClaimed ? '#34d399' : isNext ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.35)', fontSize: 10, fontWeight: 800 }}>
+                  <span style={{ flexShrink: 0, color: isClaimed ? '#00C6FB' : isNext ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.35)', fontSize: 10, fontWeight: 800 }}>
                     {isClaimed ? 'CLAIMED' : isNext ? `${Math.max(0, milestone.ads - adsWatched)} LEFT` : 'LOCKED'}
                   </span>
                 )}
               </div>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.08]" role="progressbar" aria-label={`Level ${index + 1} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
-                <div className="h-full rounded-full bg-emerald-400 transition-[width] duration-300" style={{ width: `${progress}%` }} />
+                <div className="h-full rounded-full bg-[#005BEA] transition-[width] duration-300" style={{ width: `${progress}%` }} />
               </div>
             </article>
           );

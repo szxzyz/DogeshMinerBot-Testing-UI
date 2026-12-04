@@ -78,7 +78,7 @@ export default function PromoCodeDialog({ open, onOpenChange }: PromoCodeDialogP
               onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
               disabled={redeemPromoMutation.isPending}
               data-testid="input-promo-code"
-              className="bg-transparent border-gray-700 text-white placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500"
+              className="bg-transparent border-gray-700 text-white placeholder:text-gray-500 focus:border-[#005BEA] focus:ring-[#005BEA]"
             />
           </div>
 
@@ -86,7 +86,7 @@ export default function PromoCodeDialog({ open, onOpenChange }: PromoCodeDialogP
             <Button
               onClick={handleSubmit}
               disabled={redeemPromoMutation.isPending || !promoCode.trim()}
-              className="flex-1 bg-[#6b21a8] hover:bg-[#3d1580] text-white rounded-[20px]"
+              className="flex-1 bg-[#005BEA] hover:bg-[#005BEA] text-white rounded-[20px]"
               data-testid="button-redeem-promo"
             >
               {redeemPromoMutation.isPending ? (

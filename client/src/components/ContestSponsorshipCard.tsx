@@ -169,9 +169,9 @@ export default function ContestSponsorshipCard({ contestType, sponsorship, hideN
     return (
       <section className="angular-page-card" style={{ marginTop: 10, padding: 12, borderRadius: 16, background: cardSurface, border, boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }} aria-label={`${title} sponsor`}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-          <span className="angular-contest-icon" style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', background: 'rgba(250,204,21,0.14)', color: '#f6d576', flexShrink: 0 }}><Megaphone size={16} /></span>
+          <span className="angular-contest-icon" style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', background: 'rgba(250,204,21,0.14)', color: '#00C6FB', flexShrink: 0 }}><Megaphone size={16} /></span>
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#f6d576', fontSize: 12, fontWeight: 900 }}><BadgeCheck size={13} /> Sponsored</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#00C6FB', fontSize: 12, fontWeight: 900 }}><BadgeCheck size={13} /> Sponsored</div>
             <div style={{ marginTop: 3, color: 'rgba(255,255,255,0.42)', fontSize: 10 }}>{formatRemaining()}</div>
             <a href={sponsorship.sponsor.link} target="_blank" rel="noopener noreferrer" style={{ display: 'block', maxWidth: '100%', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'rgba(255,255,255,0.72)', fontSize: 10, textDecoration: 'underline', textUnderlineOffset: 2 }}>{sponsorLinkLabel}</a>
           </div>
@@ -203,7 +203,7 @@ export default function ContestSponsorshipCard({ contestType, sponsorship, hideN
           </div>
         ) : pendingId ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-            <Clock3 size={15} style={{ color: '#f6d576' }} />
+            <Clock3 size={15} style={{ color: '#00C6FB' }} />
             <span style={{ flex: 1, color: 'rgba(255,255,255,0.62)', fontSize: 11, fontWeight: 700 }}>Your sponsorship payment is awaiting confirmation.</span>
             <button className="angular-cut-control" type="button" onClick={() => setIsOpen(true)} style={{ padding: '8px 10px', borderRadius: 10, border, background: 'rgba(255,255,255,0.1)', color: '#fff', fontSize: 11, fontWeight: 800 }}>Verify</button>
           </div>
@@ -220,7 +220,7 @@ export default function ContestSponsorshipCard({ contestType, sponsorship, hideN
             <motion.div className="angular-page-card" initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }} transition={{ duration: 0.18 }} style={{ width: 'min(100%, 360px)', padding: 16, borderRadius: 22, background: 'linear-gradient(145deg, rgba(34,34,38,0.97), rgba(15,15,18,0.98))', border: '1px solid rgba(255,255,255,0.13)', boxShadow: '0 24px 80px rgba(0,0,0,0.65)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                  <span className="angular-contest-icon" style={{ width: 36, height: 36, display: 'grid', placeItems: 'center', color: '#f6d576', background: 'rgba(250,204,21,0.13)' }}><Megaphone size={17} /></span>
+                  <span className="angular-contest-icon" style={{ width: 36, height: 36, display: 'grid', placeItems: 'center', color: '#00C6FB', background: 'rgba(250,204,21,0.13)' }}><Megaphone size={17} /></span>
                   <div><div style={{ color: '#fff', fontSize: 14, fontWeight: 900 }}>Sponsor {title}</div><div style={{ color: 'rgba(255,255,255,0.44)', fontSize: 10, marginTop: 3 }}>Your Telegram link will be shown in this contest</div></div>
                 </div>
                 <button className="angular-cut-control" type="button" onClick={close} disabled={busy} aria-label="Close sponsorship" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: 10, border, color: '#fff', background: 'rgba(255,255,255,0.07)' }}><X size={15} /></button>
@@ -243,7 +243,7 @@ export default function ContestSponsorshipCard({ contestType, sponsorship, hideN
               {!!message && <p role="status" style={{ margin: '10px 0 0', color: 'rgba(255,255,255,0.72)', fontSize: 11, lineHeight: 1.45 }}>{message}</p>}
               {!!error && <p role="alert" style={{ margin: '10px 0 0', color: '#fca5a5', fontSize: 11, lineHeight: 1.45 }}>{error}</p>}
 
-              <button className="angular-cut-control" type="button" onClick={startSponsorship} disabled={busy} style={{ width: '100%', height: 42, marginTop: 12, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 7, borderRadius: 13, border: '1px solid rgba(246,213,118,0.35)', background: 'linear-gradient(135deg, rgba(148,112,27,0.66), rgba(80,58,14,0.85))', color: '#fff', fontWeight: 900, fontSize: 12, opacity: busy ? 0.72 : 1 }}>
+              <button className="angular-cut-control" type="button" onClick={startSponsorship} disabled={busy} style={{ width: '100%', height: 42, marginTop: 12, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 7, borderRadius: 13, border: '1px solid rgba(0,198,251,0.35)', background: 'linear-gradient(135deg, rgba(0,91,234,0.66), rgba(8,11,24,0.85))', color: '#fff', fontWeight: 900, fontSize: 12, opacity: busy ? 0.72 : 1 }}>
                 {busy ? <><Loader2 size={15} className="animate-spin" /> Processing…</> : pendingId ? 'Verify payment' : 'Pay & sponsor'}
               </button>
               <p style={{ margin: '9px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.33)', fontSize: 9, lineHeight: 1.45 }}>Link goes live only after your TON payment is verified on-chain.</p>

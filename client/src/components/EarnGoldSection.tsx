@@ -32,7 +32,7 @@ export default function EarnGoldSection() {
       aria-label="Earn Gold"
       style={{
         position: 'relative', overflow: 'hidden', marginBottom: 14, padding: 20,
-        borderRadius: 28, background: 'linear-gradient(145deg, #23232d 0%, #1b1b25 58%, #17283b 100%)',
+        borderRadius: 28, background: 'linear-gradient(145deg, #111D35 0%, #111D35 58%, #111D35 100%)',
         boxShadow: '0 10px 28px rgba(0,0,0,0.28)', color: '#fff',
       }}
     >
@@ -40,12 +40,12 @@ export default function EarnGoldSection() {
 
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 9, marginBottom: 18 }}>
         <img src="/assets/gold.svg" alt="Gold" style={{ width: 54, height: 54, objectFit: 'contain', filter: 'drop-shadow(0 7px 8px rgba(0,0,0,0.3))' }} />
-        <ArrowRight size={25} strokeWidth={2.5} color="#f3cd43" aria-hidden="true" />
+        <ArrowRight size={25} strokeWidth={2.5} color="#00C6FB" aria-hidden="true" />
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 20, background: 'rgba(12,13,20,0.44)' }} aria-label="Available exchange options: TON, USDT, stars and Telegram gifts">
           <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(0,152,234,0.2)' }}><TonIcon size={29} /></span>
-          <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(38,184,136,0.2)', color: '#52d6aa', fontSize: 19, fontWeight: 900 }}>T</span>
-          <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(245,191,49,0.12)', color: '#ffcd42' }}><Star size={25} fill="currentColor" strokeWidth={1.5} /></span>
-          <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(242,87,83,0.14)', color: '#ff756e' }}><Gift size={25} strokeWidth={2.2} /></span>
+          <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(38,184,136,0.2)', color: '#00C6FB', fontSize: 19, fontWeight: 900 }}>T</span>
+          <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(0,198,251,0.12)', color: '#00C6FB' }}><Star size={25} fill="currentColor" strokeWidth={1.5} /></span>
+          <span style={{ width: 37, height: 37, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(0,198,251,0.14)', color: '#ff756e' }}><Gift size={25} strokeWidth={2.2} /></span>
         </div>
       </div>
 
@@ -59,7 +59,7 @@ export default function EarnGoldSection() {
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 13px 14px 15px', borderRadius: 22, background: 'rgba(11,11,17,0.76)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.025)' }}>
         <div style={{ minWidth: 0 }}>
           <div style={{ marginBottom: 4, color: 'rgba(230,232,241,0.53)', fontSize: 13, lineHeight: 1.2 }}>You can exchange now</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: '#f3ca45', fontSize: 26, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: '#00C6FB', fontSize: 26, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
             <span aria-hidden="true">≈</span>{tonEquivalent.toFixed(4)} TON
           </div>
         </div>
@@ -67,7 +67,7 @@ export default function EarnGoldSection() {
           type="button"
           onClick={() => setExchangeOpen(true)}
           aria-label="Exchange Gold"
-          style={{ flexShrink: 0, minWidth: 132, height: 54, padding: '0 13px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, borderRadius: 18, background: '#f4d044', color: '#17171a', fontSize: 16, fontWeight: 950, letterSpacing: '-0.02em', cursor: 'pointer', boxShadow: '0 6px 15px rgba(244,208,68,0.16)' }}
+          style={{ flexShrink: 0, minWidth: 132, height: 54, padding: '0 13px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, borderRadius: 18, background: '#00C6FB', color: '#10172A', fontSize: 16, fontWeight: 950, letterSpacing: '-0.02em', cursor: 'pointer', boxShadow: '0 6px 15px rgba(0,198,251,0.16)' }}
         >
           <ArrowLeftRight size={21} strokeWidth={2.6} aria-hidden="true" />EXCHANGE
         </button>

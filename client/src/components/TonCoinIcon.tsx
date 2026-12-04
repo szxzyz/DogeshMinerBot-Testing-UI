@@ -15,7 +15,7 @@ export function TonCoinIcon({ className = "", size = 24 }: TonCoinIconProps) {
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
-      <circle cx="12" cy="12" r="10" fill={`url(#${gradientId})`} stroke="#0088CC" strokeWidth="1.5" />
+      <circle cx="12" cy="12" r="10" fill={`url(#${gradientId})`} stroke="#005BEA" strokeWidth="1.5" />
       <path
         d="M8 9.5L12 7L16 9.5V14.5L12 17L8 14.5V9.5Z"
         fill="none"
@@ -37,7 +37,7 @@ export function TonCoinIcon({ className = "", size = 24 }: TonCoinIconProps) {
       />
       <defs>
         <linearGradient id={gradientId} x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#0088CC" />
+          <stop offset="0%" stopColor="#005BEA" />
           <stop offset="100%" stopColor="#005A8C" />
         </linearGradient>
       </defs>

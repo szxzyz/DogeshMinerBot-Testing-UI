@@ -21,9 +21,9 @@ function GuideCard({ title, subtitle, icon: HeaderIcon, rows }: {
   rows: typeof howSteps;
 }) {
   return (
-    <section className="angular-page-card" aria-label={title} style={{ marginTop: 14, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: 'var(--history-surface, #1E1E26)', boxShadow: '0 8px 22px rgba(0,0,0,0.18)' }}>
+    <section className="angular-page-card" aria-label={title} style={{ marginTop: 14, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: 'var(--history-surface, #111D35)', boxShadow: '0 8px 22px rgba(0,0,0,0.18)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 14px 12px' }}>
-        <span className="angular-cut-control" aria-hidden="true" style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: 'linear-gradient(145deg, #4285f4, #5b4be7)', boxShadow: '0 4px 12px rgba(66,133,244,0.2)' }}>
+        <span className="angular-cut-control" aria-hidden="true" style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: 'linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)', boxShadow: '0 4px 12px rgba(0,198,251,0.2)' }}>
           <HeaderIcon size={23} strokeWidth={2.1} />
         </span>
         <div style={{ minWidth: 0 }}>
@@ -36,7 +36,7 @@ function GuideCard({ title, subtitle, icon: HeaderIcon, rows }: {
           const Icon = row.icon;
           return (
             <article key={row.title} style={{ minHeight: 68, display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px', boxSizing: 'border-box', borderBottom: index === rows.length - 1 ? 0 : '1px solid rgba(255,255,255,0.06)' }}>
-              <span className="angular-cut-control" aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#c4b5fd', background: 'rgba(91,75,231,0.14)' }}>
+              <span className="angular-cut-control" aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#00C6FB', background: 'rgba(91,75,231,0.14)' }}>
                 <Icon size={19} strokeWidth={2} />
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>

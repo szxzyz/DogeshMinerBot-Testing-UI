@@ -31,7 +31,7 @@ function FriendCard({ friend }: { friend: ReferralFriend }) {
   return (
     <article className="angular-page-card" style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: FRIENDS_CARD_BACKGROUND, border: '1px solid rgba(255,255,255,0.04)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px' }}>
-        <div style={{ width: 38, height: 38, borderRadius: 999, flexShrink: 0, overflow: 'hidden', background: 'linear-gradient(145deg, #2bc5bd, #2b8fcb)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ width: 38, height: 38, borderRadius: 999, flexShrink: 0, overflow: 'hidden', background: 'linear-gradient(145deg, #00C6FB, #005BEA)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {friend.avatarUrl ? <img src={friend.avatarUrl} alt={name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span style={{ fontSize: 14, fontWeight: 900, color: 'rgba(255,255,255,0.7)' }}>{name.slice(0, 2).toUpperCase()}</span>}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -40,7 +40,7 @@ function FriendCard({ friend }: { friend: ReferralFriend }) {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5, flexShrink: 0 }}>
           <strong style={{ fontSize: 15, lineHeight: 1, fontWeight: 900, color: '#fff' }}>{formatReward(0)}</strong>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999, padding: '5px 9px', fontSize: 10, fontWeight: 800, color: isActive ? '#86efac' : 'rgba(255,255,255,0.72)', background: isActive ? 'rgba(16,185,129,0.15)' : 'rgba(112,112,140,0.2)' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999, padding: '5px 9px', fontSize: 10, fontWeight: 800, color: isActive ? '#00C6FB' : 'rgba(255,255,255,0.72)', background: isActive ? 'rgba(0,198,251,0.15)' : 'rgba(112,112,140,0.2)' }}>
             {isActive ? <CheckCircle2 size={12} /> : <Clock3 size={12} />}{isActive ? 'Working' : 'Not started'}
           </span>
         </div>
@@ -116,7 +116,7 @@ export default function Affiliates() {
     <Layout>
       <main className="friends-page max-w-md mx-auto min-h-full px-3 pt-2 pb-24 text-white">
         <header style={{ margin: '2px 4px 14px' }}>
-          <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>Friends earn —<br /><span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>you get a share</span></h1>
+          <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>Friends earn —<br /><span style={{ background: 'linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>you get a share</span></h1>
           <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>A share of your friends’ income. Their own earnings don’t go down.</p>
         </header>
         <section aria-label="For each friend and referral earnings" style={{ marginBottom: 12, color: '#fff' }}>
@@ -135,13 +135,13 @@ export default function Affiliates() {
               ))}
             </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-              <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} style={{ flex: 1, minWidth: 0, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, background: 'linear-gradient(135deg, #168cff, #2878df)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 16px rgba(109,40,217,0.28)' }}><Send size={16} />{isSharing ? 'Opening…' : 'Invite friends'}</button>
-              <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" style={{ minWidth: 104, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '0 12px', border: '1px solid rgba(255,255,255,0.12)', background: '#323136', color: '#fff', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}><Copy size={15} />Copy</button>
+              <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} style={{ flex: 1, minWidth: 0, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, background: 'linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 16px rgba(0,91,234,0.28)' }}><Send size={16} />{isSharing ? 'Opening…' : 'Invite friends'}</button>
+              <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" style={{ minWidth: 104, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '0 12px', border: '1px solid rgba(255,255,255,0.12)', background: '#1C2B45', color: '#fff', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}><Copy size={15} />Copy</button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, marginTop: 10 }}>
-              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>In your team</div><div style={{ marginTop: 4, color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950 }}>{totalFriends.toLocaleString()}</div></div>
-              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>Earned today</div><div style={{ marginTop: 4, color: '#fff', fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(earnedToday)}</div></div>
-              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>Total from referrals</div><div style={{ marginTop: 4, background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(totalReferralEarnings)}</div></div>
+              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#10172A' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>In your team</div><div style={{ marginTop: 4, color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950 }}>{totalFriends.toLocaleString()}</div></div>
+              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#10172A' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>Earned today</div><div style={{ marginTop: 4, color: '#fff', fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(earnedToday)}</div></div>
+              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#10172A' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>Total from referrals</div><div style={{ marginTop: 4, background: 'linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(totalReferralEarnings)}</div></div>
             </div>
         </section>
 
@@ -150,11 +150,11 @@ export default function Affiliates() {
             <h2 style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 950, letterSpacing: '-0.035em' }}>MY FRIENDS</h2>
             <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: 800 }}>{totalFriends.toLocaleString()} total</span>
           </div>
-          <div className="filter-button-group" role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 6, padding: 4, margin: '0 0 10px', background: '#1C1C1E', borderRadius: 16 }}>
+          <div className="filter-button-group" role="tablist" aria-label="Friend status filters" style={{ display: 'flex', gap: 6, padding: 4, margin: '0 0 10px', background: '#10172A', borderRadius: 16 }}>
             {([['all', 'All', friends.length], ['working', 'Working', activeFriends]] as const).map(([id, label, count]) => {
               const selected = friendTab === id;
               return (
-                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 8px', border: 0, borderRadius: 12, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? 'linear-gradient(90deg, #168cff, #2878df)' : '#323136', fontSize: 13, fontWeight: 850, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 8px', border: 0, borderRadius: 12, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? 'linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)' : '#1C2B45', fontSize: 13, fontWeight: 850, whiteSpace: 'nowrap', cursor: 'pointer' }}>
                   <span>{label}</span>
                   <span style={{ color: selected ? 'rgba(255,255,255,0.78)' : 'rgba(255,255,255,0.48)', fontSize: 11, fontWeight: 750, lineHeight: 1 }}>{count}</span>
                 </button>

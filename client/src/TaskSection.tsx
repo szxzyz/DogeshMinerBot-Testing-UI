@@ -144,7 +144,7 @@ export default function TaskSection() {
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-purple-100 text-purple-600">
+              <div className="p-2 rounded-lg bg-[#005BEA] text-[#00C6FB]">
                 <Tv size={20} />
               </div>
               <div>
@@ -174,7 +174,7 @@ export default function TaskSection() {
           {/* Action button */}
           <div className="flex justify-end">
             {task.claimed ? (
-              <Button disabled className="flex items-center gap-2 bg-green-600 text-white">
+              <Button disabled className="flex items-center gap-2 bg-[#005BEA] text-white">
                 <Check size={16} />
                 ✅ Done
               </Button>
@@ -214,8 +214,8 @@ export default function TaskSection() {
     <div className="space-y-4">
       {/* Show warning if Telegram WebApp is not available */}
       {!telegramInitData && (
-        <Alert className="mb-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20">
-          <AlertDescription className="text-yellow-800 dark:text-yellow-200">
+        <Alert className="mb-4 border-[#005BEA] bg-[#005BEA] dark:bg-[#005BEA]/20">
+          <AlertDescription className="text-[#00C6FB] dark:text-[#00C6FB]">
             ⚠️ Please open this app inside Telegram to complete tasks and earn rewards.
           </AlertDescription>
         </Alert>
@@ -239,7 +239,7 @@ export default function TaskSection() {
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Tv className="text-purple-600" size={20} />
+              <Tv className="text-[#00C6FB]" size={20} />
               <span className="font-medium">Ads Watched Today</span>
             </div>
             <Badge variant="secondary" className="text-lg px-3 py-1">

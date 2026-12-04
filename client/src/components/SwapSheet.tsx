@@ -48,7 +48,7 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 320 }}
             className="angular-page-card"
-            style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 1401, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1b1e27', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }}
+            style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 1401, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#10172A', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }}
           >
             <div style={{ width: 42, height: 4, borderRadius: 8, background: 'rgba(255,255,255,0.22)', margin: '10px auto 14px' }} />
             <h2 id="exchange-heading" style={{ margin: '0 0 5px', fontSize: 25, lineHeight: 1.08, letterSpacing: '-0.04em', fontWeight: 950 }}>Exchange coins</h2>
@@ -66,12 +66,12 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
                 {[...goldAmountPresets, Math.floor(balanceGold)].map((preset, index) => {
                   const label = index === 3 ? 'All' : `${preset / 1000}K`.replace('1000K', '1M');
                   const selected = preset > 0 && amount === preset;
-                  return <button className="angular-cut-control" key={`${index}-${preset}`} type="button" onClick={() => setInput(String(preset))} style={{ height: 40, padding: '0 4px', borderRadius: 12, border: selected ? '1px solid #f0bf4c' : border, background: selected ? 'rgba(240,191,76,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#f4c85d' : '#fff', fontSize: 12, fontWeight: 850 }}>{label}</button>;
+                  return <button className="angular-cut-control" key={`${index}-${preset}`} type="button" onClick={() => setInput(String(preset))} style={{ height: 40, padding: '0 4px', borderRadius: 12, border: selected ? '1px solid #00C6FB' : border, background: selected ? 'rgba(240,191,76,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#00C6FB' : '#fff', fontSize: 12, fontWeight: 850 }}>{label}</button>;
                 })}
               </div>
               <div style={{ height: 1, margin: '12px 0 9px', borderTop: '1px dashed rgba(255,255,255,0.15)' }} />
               <div style={{ color: 'rgba(255,255,255,0.5)', textAlign: 'center', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>YOU GET</div>
-              <div aria-live="polite" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 7, marginTop: 5, color: '#f4c85d', fontSize: 'clamp(20px, 6vw, 29px)', fontWeight: 950, letterSpacing: '-0.035em', fontVariantNumeric: 'tabular-nums' }}>
+              <div aria-live="polite" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 7, marginTop: 5, color: '#00C6FB', fontSize: 'clamp(20px, 6vw, 29px)', fontWeight: 950, letterSpacing: '-0.035em', fontVariantNumeric: 'tabular-nums' }}>
                 <TonIcon size={24} />
                 <span>{received}</span>
               </div>
@@ -89,7 +89,7 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
               {exchangesRemaining <= 0 ? 'Daily limit reached' : 'Exchange'}
             </button>
             <button className="angular-cut-control" type="button" onClick={onClose} style={{ width: '100%', height: 50, border: border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 16, fontWeight: 850 }}>Close</button>
-            <style>{`@keyframes spin { to { transform: rotate(360deg) } } .exchange-amount-input::placeholder{color:#6ee7b7 !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
+            <style>{`@keyframes spin { to { transform: rotate(360deg) } } .exchange-amount-input::placeholder{color:#00C6FB !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
           </motion.div>
         </>
       )}

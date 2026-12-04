@@ -79,7 +79,7 @@ export default function GameFarmingSection() {
       <div className="home-card-surface" style={{ borderRadius: 22, padding: "13px 14px 12px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-            <div aria-hidden="true" style={{ width: 40, height: 40, flex: "0 0 40px", display: "grid", placeItems: "center", borderRadius: 12, background: "linear-gradient(145deg, #ffd84a, #f2a900)", color: "#fff", boxShadow: "0 5px 16px rgba(0,0,0,0.24)" }}>
+            <div aria-hidden="true" style={{ width: 40, height: 40, flex: "0 0 40px", display: "grid", placeItems: "center", borderRadius: 12, background: "linear-gradient(145deg, #00C6FB, #00C6FB)", color: "#fff", boxShadow: "0 5px 16px rgba(0,0,0,0.24)" }}>
               <DollarSign size={23} strokeWidth={3} />
             </div>
             <div style={{ minWidth: 0 }}>
@@ -113,7 +113,7 @@ export default function GameFarmingSection() {
           aria-valuenow={Math.round(progress)}
           style={{ height: 7, width: "100%", background: "rgba(255,255,255,0.16)", borderRadius: 99, overflow: "hidden", marginBottom: 7 }}
         >
-          <div style={{ height: "100%", width: `${progress}%`, minWidth: isActive ? 8 : 0, background: "#ffc52e", borderRadius: 99, transition: "width 0.5s linear" }} />
+          <div style={{ height: "100%", width: `${progress}%`, minWidth: isActive ? 8 : 0, background: "#00C6FB", borderRadius: 99, transition: "width 0.5s linear" }} />
         </div>
         <div style={{ color: "rgba(255,255,255,0.68)", fontSize: 12, lineHeight: 1.3, fontVariantNumeric: "tabular-nums" }}>
           {isActive ? <><Clock size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 6 }} />{isComplete ? "Complete · Ready to claim" : `Full in ${formatCountdown(remainingSeconds)}`}</> : isLoading ? "Loading farming status…" : "Ready to start · 8-hour cycle"}
