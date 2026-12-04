@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef } from "react";
-import { CalendarCheck, Play, X } from "lucide-react";
+import { CalendarCheck, X } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
 import PopupShell from "@/components/PopupShell";
 import { useAdSession } from "@/hooks/useAdSession";
@@ -148,7 +148,7 @@ export default function DailyCheckinSheet({
 
         <div style={{ position: "relative", zIndex: 1, textAlign: "center", padding: "2px 20px 0" }}>
           <span aria-hidden="true" className="angular-cut-control" style={{ width: 58, height: 58, display: "grid", placeItems: "center", margin: "0 auto 8px", borderRadius: 18, background: "linear-gradient(145deg, #4285f4, #5b4be7)", color: "#fff", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><CalendarCheck size={31} strokeWidth={2.1} /></span>
-          <h2 style={{ margin: 0, color: "#fff", fontSize: 25, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY CHECK-IN REWARD</h2>
+          <h2 style={{ margin: 0, color: "#fff", fontSize: 20, lineHeight: 1.1, fontWeight: 850, letterSpacing: "-0.01em" }}>Daily Check-in Reward</h2>
           <p style={{ margin: "8px 0 0", color: "rgba(255,255,255,0.72)", fontSize: 12, lineHeight: 1.4 }}>
             Claim a fixed ${DAILY_BONUS_USD.toFixed(4)} USD once each day. Miss a day and your streak starts over.
           </p>
@@ -212,9 +212,9 @@ export default function DailyCheckinSheet({
             {isPending ? (
               <span style={{ width: 15, height: 15, borderRadius: "50%", border: "2px solid rgba(23,23,26,0.25)", borderTopColor: "#17171a", animation: "spin-hdc 0.7s linear infinite" }} />
             ) : alreadyClaimedToday ? (
-              "CLAIMED TODAY"
+              "Claimed"
             ) : (
-              <><Play size={15} fill="currentColor" />WATCH THE AD AND CLAIM</>
+              "Claim"
             )}
           </button>
           <button

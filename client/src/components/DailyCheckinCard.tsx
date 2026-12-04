@@ -48,18 +48,18 @@ export default function DailyCheckinCard() {
         >
           <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><CalendarCheck size={23} strokeWidth={2.2} color="#fff" /></span>
           <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-            <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY CHECK-IN REWARD</span>
+            <span style={{ color: "#fff", fontSize: 13, lineHeight: 1, fontWeight: 800, letterSpacing: "0" }}>Daily Check-in Reward</span>
             <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#f4ce48" }}>
               ${formatUserReward(DAILY_BONUS_USD)}
             </span>
           </span>
-          <span className="angular-cut-control" style={{
+          <span className="angular-cut-control liquid-glass-button" style={{
             background: claimed ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #168cff, #2878df)",
             color: claimed ? "rgba(255,255,255,0.55)" : "#fff",
             border: "none", minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
             flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
             display: "flex", alignItems: "center", justifyContent: "center",
-          }}>{claimed ? "Claimed" : "Watch & claim"}</span>
+          }}>{claimed ? "Claimed" : "Claim"}</span>
         </button>
       </section>
       <DailyCheckinSheet

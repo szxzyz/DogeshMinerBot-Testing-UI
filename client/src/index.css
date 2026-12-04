@@ -558,3 +558,21 @@ select {
 .minimal-card-inner {
   background: var(--app-inner-surface) !important;
 }
+
+
+/* Subtle liquid-glass treatment for buttons inside app cards and sections. */
+#root :is(section, article, [class*="card"], [class*="panel"], [class*="surface"]) :is(button, [role="button"]),
+#root :is(button, [role="button"]):is(.angular-page-card, .angular-page-card--compact, .home-card-surface, .minimal-card, .task-box),
+.liquid-glass-button {
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.045)) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 6px 16px rgba(0, 0, 0, 0.22) !important;
+}
+
+#root :is(section, article, [class*="card"], [class*="panel"], [class*="surface"]) :is(button, [role="button"]):not(:disabled):hover,
+#root :is(button, [role="button"]):is(.angular-page-card, .angular-page-card--compact, .home-card-surface, .minimal-card, .task-box):not(:disabled):hover,
+.liquid-glass-button:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.21), rgba(255, 255, 255, 0.075)) !important;
+}
