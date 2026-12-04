@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Copy, Users, CheckCircle2, Clock3, UserRoundPlus, Send } from 'lucide-react';
+import { Copy, Users, CheckCircle2, Clock3, UserRoundPlus, Send, RotateCw } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { showNotification } from '@/components/AppNotification';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -64,16 +64,6 @@ export default function Affiliates() {
     refetchInterval: 30000,
   });
   const { data: referralStats } = useQuery<any>({ queryKey: ['/api/referrals/stats'], retry: false });
-  const { data: referralEarningsChart } = useQuery<{ date: string; amount: number }[]>({
-    queryKey: ['/api/referrals/earnings/chart', '2weeks'],
-    queryFn: async () => {
-      const response = await fetch('/api/referrals/earnings/chart?period=2weeks', { credentials: 'include' });
-      if (!response.ok) throw new Error('Could not load referral earnings');
-      return response.json();
-    },
-    staleTime: 30000,
-    refetchInterval: 60000,
-  });
   const commissionPercent = Math.max(0, Number(appSettings?.l1CommissionPercent ?? 5) || 0);
   const joinRewardGems = Math.max(0, Number(appSettings?.referralJoinRewardGold ?? 500) || 0);
   const activeRewardGems = Math.max(0, Number(appSettings?.referralActiveRewardGold ?? 2000) || 0);
@@ -84,8 +74,6 @@ export default function Affiliates() {
   const activeFriends = friends.filter((friend) => friend.status === 'active').length;
   const pendingFriends = friends.filter((friend) => friend.status === 'pending').length;
   const visibleFriends = useMemo(() => friendTab === 'all' ? friends : friends.filter((friend) => friend.status === 'active'), [friendTab, friends]);
-  const todayUtc = new Date().toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: '2-digit' }).replace('/', '.');
-  const earnedToday = Number(referralEarningsChart?.find((entry) => entry.date === todayUtc)?.amount ?? 0);
   const totalReferralEarnings = Number(referralStats?.totalL1Earned ?? 0);
 
   const prepareShareMessage = () => {
@@ -124,16 +112,17 @@ export default function Affiliates() {
             <h2 style={{ margin: '0 4px 9px', color: '#fff', fontSize: 15, lineHeight: 1.1, fontWeight: 950, letterSpacing: '0.04em' }}>FOR EACH FRIEND</h2>
             <div className="angular-page-card" style={{ marginBottom: 11, padding: '3px 12px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
               {([
-                { key: 'join', label: 'On Joined', amount: `+${formatReward(joinRewardGems)}`, subtext: 'Join reward' },
-                { key: 'active', label: 'On Active', amount: `+${formatReward(activeRewardGems)}`, subtext: `Friend watches ${referralAdsRequired} ads to activate` },
+                { key: 'join', label: 'Friend joins', amount: `+${formatReward(joinRewardGems)}`, subtext: 'Join reward' },
+                { key: 'active', label: 'Friend becomes active', amount: `+${formatReward(activeRewardGems)}`, subtext: `Friend watches ${referralAdsRequired} ads to activate` },
                 { key: 'commission', label: 'Life time Commission', amount: `${commissionPercent}%`, subtext: 'From friends' },
               ] as const).map(({ key, label, amount, subtext }, index) => (
-                <div key={key} style={{ minHeight: 49, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '7px 0', borderBottom: index < 2 ? '1px solid rgba(255,255,255,0.10)' : 'none' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ color: 'rgba(255,255,255,0.9)', fontSize: 13, lineHeight: 1.15, fontWeight: 800 }}>{label}</div>
-                    <div style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, lineHeight: 1.25, marginTop: 3 }}>{subtext}</div>
+                <div key={key} style={{ minHeight: 58, display: 'flex', alignItems: 'center', gap: 11, padding: '8px 0', borderBottom: index < 2 ? '1px solid rgba(255,255,255,0.10)' : 'none' }}>
+                  <div aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 999, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#168cff', background: 'rgba(22,140,255,0.18)', fontSize: 17, lineHeight: 1, fontWeight: 900 }}>{index + 1}</div>
+                  {key === 'commission' && <div aria-hidden="true" className="angular-cut-control" style={{ width: 34, height: 34, borderRadius: 11, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'linear-gradient(145deg, #ef3267, #f34b82)', boxShadow: '0 4px 10px rgba(239,50,103,0.22)' }}><RotateCw size={21} strokeWidth={2.3} /></div>}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ color: 'rgba(255,255,255,0.94)', fontSize: 14, lineHeight: 1.2, fontWeight: 800 }}>{label}</div>
+                    <div style={{ marginTop: 3, color: '#f8c84e', fontSize: 14, lineHeight: 1.2, fontWeight: 900 }}>{amount} <span style={{ color: 'rgba(255,255,255,0.58)', fontWeight: 600 }}>{subtext}</span></div>
                   </div>
-                  <div className={key === 'commission' ? '' : 'reward-amount-green'} style={{ color: '#fff', fontSize: 15, lineHeight: 1.15, fontWeight: 900, whiteSpace: 'nowrap', flexShrink: 0 }}>{amount}</div>
                 </div>
               ))}
             </div>
@@ -141,10 +130,9 @@ export default function Affiliates() {
               <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} style={{ flex: 1, minWidth: 0, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, background: 'linear-gradient(135deg, #168cff, #2878df)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 16px rgba(109,40,217,0.28)' }}><Send size={16} />{isSharing ? 'Opening…' : 'Invite friends'}</button>
               <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" style={{ minWidth: 104, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '0 12px', border: '1px solid rgba(255,255,255,0.12)', background: '#323136', color: '#fff', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}><Copy size={15} />Copy</button>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, marginTop: 10 }}>
-              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>In your team</div><div style={{ marginTop: 4, color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950 }}>{totalFriends.toLocaleString()}</div></div>
-              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>Earned today</div><div className="reward-amount-green" style={{ marginTop: 4, fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(earnedToday)}</div></div>
-              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>Total from referrals</div><div className="reward-amount-green" style={{ marginTop: 4, fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(totalReferralEarnings)}</div></div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 10 }}>
+              <div className="angular-page-card" style={{ minWidth: 0, minHeight: 62, padding: '10px 7px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', background: '#1C1C1E' }}><div style={{ color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950 }}>{totalFriends.toLocaleString()}</div><div style={{ marginTop: 6, color: 'rgba(255,255,255,0.58)', fontSize: 10, lineHeight: 1.15, fontWeight: 700 }}>In your team</div></div>
+              <div className="angular-page-card" style={{ minWidth: 0, minHeight: 62, padding: '10px 7px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', background: '#1C1C1E' }}><div className="reward-amount-green" style={{ fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(totalReferralEarnings)}</div><div style={{ marginTop: 6, color: 'rgba(255,255,255,0.58)', fontSize: 10, lineHeight: 1.15, fontWeight: 700 }}>Total from referrals</div></div>
             </div>
         </section>
 
