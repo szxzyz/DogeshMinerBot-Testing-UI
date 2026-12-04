@@ -7,9 +7,18 @@ interface GameHeaderProps {
   hideWalletSummary?: boolean;
 }
 
+function getTimeOfDay(date: Date) {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 21) return "evening";
+  return "night";
+}
+
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
+  const [now, setNow] = useState(() => new Date());
   const [profilePhotoFailed, setProfilePhotoFailed] = useState(false);
   const [location] = useLocation();
   const { data: user } = useQuery<any>({
@@ -21,6 +30,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
     placeholderData: (previous: any) => previous,
   });
   const showHeaderBalance = location.split("?")[0] !== "/";
+  const showHeaderGreeting = !showHeaderBalance;
   const telegramUser = typeof window !== "undefined"
     ? (window as any).Telegram?.WebApp?.initDataUnsafe?.user
     : null;
@@ -28,6 +38,11 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const displayName = user?.firstName || telegramUser?.first_name || "User";
   const profileInitial = displayName.trim().charAt(0).toUpperCase() || "U";
   useImperativeHandle(ref, () => innerRef.current!);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     setProfilePhotoFailed(false);
@@ -81,6 +96,11 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       <div aria-label="App name" style={{ position: "absolute", top: `${overlayTop + 3}px`, left: 0, right: 0, display: "flex", justifyContent: "center", pointerEvents: "none", color: "#fff", fontSize: 16, fontWeight: 900, letterSpacing: "0.12em", lineHeight: "22px" }}>SWAG BUX</div>
       <div style={{ display: "flex", alignItems: "center", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 auto", minWidth: 0 }}>
+          {showHeaderGreeting && (
+            <div style={{ minWidth: 0, overflow: "hidden", color: "rgba(255,255,255,0.86)", fontSize: 13, lineHeight: 1.2, fontWeight: 750, whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+              Good {getTimeOfDay(now)}, {displayName}!
+            </div>
+          )}
           {showHeaderBalance && (
             <div aria-label={`Balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} className="angular-cut-control" style={{ minWidth: 92, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", border: 0, background: "#1C1C1E", color: "#F1F1F3", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 15, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
               ${Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance).toFixed(4) : "0.0000"}

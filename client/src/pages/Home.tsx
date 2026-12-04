@@ -7,24 +7,10 @@ import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import AccountVerificationPopup from '@/components/AccountVerificationPopup';
 
-function getTimeOfDay(date: Date) {
-  const hour = date.getHours();
-  if (hour >= 5 && hour < 12) return 'morning';
-  if (hour >= 12 && hour < 17) return 'afternoon';
-  if (hour >= 17 && hour < 21) return 'evening';
-  return 'night';
-}
-
 export default function Home() {
   const [, setLocation] = useLocation();
-  const [now, setNow] = useState(() => new Date());
   const [verificationOpen, setVerificationOpen] = useState(false);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
-
-  useEffect(() => {
-    const interval = window.setInterval(() => setNow(new Date()), 60_000);
-    return () => window.clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     const key = 'home_account_verification_shown_v1';
@@ -44,18 +30,9 @@ export default function Home() {
     }
   }, []);
 
-  const displayName = String(user?.firstName || user?.username || user?.telegramUsername || '').trim().replace(/^@/, '') || 'there';
-
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
-        <section aria-label="Home overview" style={{ marginBottom: 16 }}>
-          <h1 style={{ margin: '0 0 5px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Home</h1>
-          <p style={{ margin: '0 0 11px', color: 'rgba(255,255,255,0.78)', fontSize: 15, lineHeight: 1.4, fontWeight: 700 }}>
-            Good {getTimeOfDay(now)}, {displayName}!
-          </p>
-        </section>
-
         <div style={{ marginBottom: 20 }}>
           <BalanceDashboard />
         </div>
