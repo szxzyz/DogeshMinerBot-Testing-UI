@@ -77,6 +77,7 @@ export default function Affiliates() {
   const commissionPercent = Math.max(0, Number(appSettings?.l1CommissionPercent ?? 5) || 0);
   const joinRewardGems = Math.max(0, Number(appSettings?.referralJoinRewardGold ?? 500) || 0);
   const activeRewardGems = Math.max(0, Number(appSettings?.referralActiveRewardGold ?? 2000) || 0);
+  const referralAdsRequired = Math.max(0, Number(appSettings?.referralAdsRequired ?? 15) || 0);
   const referralLink = user?.referralCode ? `https://t.me/${botInfo?.username || ''}/MyWAdz?startapp=${encodeURIComponent(user.referralCode)}` : '';
   const friends = referralData?.referrals || [];
   const totalFriends = Number(referralData?.total ?? friends.length);
@@ -121,16 +122,18 @@ export default function Affiliates() {
         </header>
         <section aria-label="For each friend and referral earnings" style={{ marginBottom: 12, color: '#fff' }}>
             <h2 style={{ margin: '0 4px 9px', color: '#fff', fontSize: 15, lineHeight: 1.1, fontWeight: 950, letterSpacing: '0.04em' }}>FOR EACH FRIEND</h2>
-            <div style={{ display: 'flex', gap: 6, marginBottom: 11 }}>
+            <div className="angular-page-card" style={{ marginBottom: 11, padding: '3px 12px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
               {([
-                { key: 'join', amount: `+${formatReward(joinRewardGems)}`, label: 'ON JOIN' },
-                { key: 'active', amount: `+${formatReward(activeRewardGems)}`, label: 'ON ACTIVE' },
-                { key: 'commission', amount: `${commissionPercent}%`, label: 'COMMISSION' },
-              ] as const).map(({ key, amount, label }) => (
-                <div key={key} className="angular-page-card" style={{ flex: '1 1 0', minWidth: 0, padding: '8px 7px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
-                  <div style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, marginBottom: 3 }}>{label}</div>
-                  <div className={key === 'commission' ? '' : 'reward-amount-green'} style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900, whiteSpace: 'nowrap' }}>{amount}</div>
-                  <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, marginTop: 3 }}>{key === 'join' ? 'join reward' : key === 'active' ? 'active reward' : 'from friends'}</div>
+                { key: 'join', label: 'On Joined', amount: `+${formatReward(joinRewardGems)}`, subtext: 'Join reward' },
+                { key: 'active', label: 'On Active', amount: `+${formatReward(activeRewardGems)}`, subtext: `Friend watches ${referralAdsRequired} ads to activate` },
+                { key: 'commission', label: 'Life time Commission', amount: `${commissionPercent}%`, subtext: 'From friends' },
+              ] as const).map(({ key, label, amount, subtext }, index) => (
+                <div key={key} style={{ minHeight: 49, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '7px 0', borderBottom: index < 2 ? '1px solid rgba(255,255,255,0.10)' : 'none' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ color: 'rgba(255,255,255,0.9)', fontSize: 13, lineHeight: 1.15, fontWeight: 800 }}>{label}</div>
+                    <div style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, lineHeight: 1.25, marginTop: 3 }}>{subtext}</div>
+                  </div>
+                  <div className={key === 'commission' ? '' : 'reward-amount-green'} style={{ color: '#fff', fontSize: 15, lineHeight: 1.15, fontWeight: 900, whiteSpace: 'nowrap', flexShrink: 0 }}>{amount}</div>
                 </div>
               ))}
             </div>
