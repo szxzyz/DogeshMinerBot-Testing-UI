@@ -13,12 +13,17 @@ export default function GamePage() {
   const { data: status } = useQuery<SpinStatus>({ queryKey: ["/api/spin/status"], staleTime: 15_000, refetchInterval: 30_000 });
 
   return <>
-    <main className="mx-auto max-w-md px-3 pb-28 pt-3 text-white">
-      <header className="mb-5">
-        <p className="mt-1 text-sm text-white/55">Play our games and win rewards</p>
-      </header>
+    <main className="mx-auto max-w-md px-3 pb-28 pt-2 text-white">
+      <section aria-label="Promo code" className="mb-4">
+        <p className="mb-2 ml-1 text-xs text-white/60">Enter promo codes and get rewards.</p>
+        <PromoCodeInput />
+      </section>
 
-      <section aria-label="Games" className="mb-4">
+      <p style={{ margin: "0 0 -2px 4px", color: "rgba(255,255,255,0.72)", fontSize: 13, lineHeight: 1.4, fontWeight: 700 }}>Earn additional reward</p>
+      <GameFarmingSection />
+
+      <section aria-label="Games" style={{ marginTop: -8 }}>
+        <p style={{ margin: "0 0 8px 4px", color: "rgba(255,255,255,0.62)", fontSize: 12, lineHeight: 1.4 }}>Play our games and win rewards</p>
         <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "none", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div aria-hidden="true" className="angular-cut-control" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4285f4, #5b4be7)", color: "#fff", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}>
@@ -34,14 +39,6 @@ export default function GamePage() {
           </div>
         </article>
       </section>
-
-      <section aria-label="Promo code" className="mt-4">
-        <p className="mb-2 ml-1 text-xs text-white/60">Enter promo codes and get rewards.</p>
-        <PromoCodeInput />
-      </section>
-
-      <p style={{ margin: "18px 0 0 4px", color: "rgba(255,255,255,0.72)", fontSize: 13, lineHeight: 1.4, fontWeight: 700 }}>Earn additional reward</p>
-      <GameFarmingSection />
     </main>
     <SpinSheet open={spinOpen} onClose={() => setSpinOpen(false)} status={status} />
   </>;
