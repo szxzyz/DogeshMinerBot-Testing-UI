@@ -117,7 +117,7 @@ export default function Affiliates() {
                 { key: 'commission', label: 'Life time Commission', amount: `${commissionPercent}%`, subtext: 'From friends' },
               ] as const).map(({ key, label, amount, subtext }, index) => (
                 <div key={key} style={{ minHeight: 58, display: 'flex', alignItems: 'center', gap: 11, padding: '8px 0', borderBottom: index < 2 ? '1px solid rgba(255,255,255,0.10)' : 'none' }}>
-                  <div aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 999, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#168cff', background: 'rgba(22,140,255,0.18)', fontSize: 17, lineHeight: 1, fontWeight: 900 }}>{index + 1}</div>
+                  {key !== 'commission' && <div aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 999, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#168cff', background: 'rgba(22,140,255,0.18)', fontSize: 17, lineHeight: 1, fontWeight: 900 }}>{index + 1}</div>}
                   {key === 'commission' && <div aria-hidden="true" className="angular-cut-control" style={{ width: 34, height: 34, borderRadius: 11, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'linear-gradient(145deg, #ef3267, #f34b82)', boxShadow: '0 4px 10px rgba(239,50,103,0.22)', fontSize: 21, lineHeight: 1, fontWeight: 900 }}>%</div>}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ color: 'rgba(255,255,255,0.94)', fontSize: 14, lineHeight: 1.2, fontWeight: 800 }}>{label}</div>
