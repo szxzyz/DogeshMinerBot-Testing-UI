@@ -77,13 +77,13 @@ function AdParticipant({ rank, entry, prize, currentUserId }: {
   const adsWatched = entry?.weeklyStars ?? 0;
 
   return (
-    <article style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: 'var(--giveaway-card-surface)', marginBottom: 0, border: isMe ? '1px solid rgba(0,198,251,0.6)' : 'none' }}>
+    <article style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: 'var(--giveaway-card-surface)', marginBottom: 0, border: isMe ? '1px solid rgba(59,130,246,0.6)' : 'none' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '11px 12px' }}>
         <div className="angular-contest-list-avatar" style={{ width: 39, height: 39, borderRadius: 11, flexShrink: 0, overflow: 'hidden', background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span style={{ fontSize: 13, fontWeight: 900, color: 'rgba(255,255,255,0.75)' }}>{entry ? name.slice(0, 2).toUpperCase() : '—'}</span>}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.2, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}{entry?.eligible && <span title="Qualified" style={{ marginLeft: 4, color: '#00C6FB' }}>✓</span>}{isMe && <span style={{ marginLeft: 5, fontSize: 9, color: '#00C6FB' }}>You</span>}</p>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.2, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}{entry?.eligible && <span title="Qualified" style={{ marginLeft: 4, color: '#86efac' }}>✓</span>}{isMe && <span style={{ marginLeft: 5, fontSize: 9, color: '#60a5fa' }}>You</span>}</p>
           <p style={{ margin: '3px 0 0', fontSize: 10, lineHeight: 1.2, color: 'rgba(255,255,255,0.4)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? username : '—'}</p>
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
@@ -106,13 +106,13 @@ function AdPodium({ entriesByRank, prizeAt }: { entriesByRank: Map<number, AdEnt
       const entry = entriesByRank.get(rank);
       const name = entry?.firstName || entry?.username || `User ${rank}`;
       const isWinner = rank === 1;
-      return <div key={rank} style={{ minWidth: 0, height: isWinner ? 166 : rank === 2 ? 145 : 138, padding: '12px 6px 10px', borderRadius: 16, background: isWinner ? 'linear-gradient(180deg, rgba(0,91,234,0.75), rgba(8,11,24,0.92))' : 'var(--giveaway-card-surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', boxSizing: 'border-box' }}>
-        <span className="angular-contest-icon" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', color: isWinner ? '#00C6FB' : 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.06)' }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</span>
+      return <div key={rank} style={{ minWidth: 0, height: isWinner ? 166 : rank === 2 ? 145 : 138, padding: '12px 6px 10px', borderRadius: 16, background: isWinner ? 'linear-gradient(180deg, rgba(94,72,18,0.75), rgba(48,36,12,0.92))' : 'var(--giveaway-card-surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', boxSizing: 'border-box' }}>
+        <span className="angular-contest-icon" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', color: isWinner ? '#f5d77a' : 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.06)' }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</span>
         <div className="angular-contest-avatar" style={{ width: isWinner ? 52 : 44, height: isWinner ? 52 : 44, borderRadius: '50%', overflow: 'hidden', background: 'rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 14, fontWeight: 900 }}>
           {entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (entry ? name.slice(0, 2).toUpperCase() : '—')}
         </div>
         <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `${entry.weeklyStars.toLocaleString()} Ads` : '—'}</div></div>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#00C6FB' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? prizeAt(rank) : '—'}</div>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#f5d77a' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? prizeAt(rank) : '—'}</div>
       </div>;
     })}
   </div>;
@@ -147,7 +147,7 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
   const showPlayerList = !isLoading && !isError && !!data?.contestActive;
 
   return (
-    <div id="ad-watch-contest" className="angular-contest" style={{ margin: '12px 16px 0', borderRadius: 20, scrollMarginTop: 'calc(var(--reset-timer-height, 28px) + 16px)', transition: 'box-shadow 250ms ease', boxShadow: highlighted ? '0 0 0 3px rgba(0,198,251,0.95), 0 0 26px rgba(0,91,234,0.55)' : 'none' }}>
+    <div id="ad-watch-contest" className="angular-contest" style={{ margin: '12px 16px 0', borderRadius: 20, scrollMarginTop: 'calc(var(--reset-timer-height, 28px) + 16px)', transition: 'box-shadow 250ms ease', boxShadow: highlighted ? '0 0 0 3px rgba(59,130,246,0.95), 0 0 26px rgba(37,99,235,0.55)' : 'none' }}>
       <section className="angular-contest-panel" aria-label="Weekly contest countdown" style={{ padding: 12, borderRadius: 18, background: SURFACE, boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 15, fontWeight: 900 }}>Season Ends In</div><div style={{ color: 'rgba(255,255,255,0.52)', fontSize: 11, fontWeight: 700, marginTop: 5 }}>Top ad watchers win reward</div></div>
@@ -172,7 +172,7 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
       <section className="angular-page-card withdraw-history" aria-labelledby="contest-how-it-works-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: 'var(--history-surface)', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
         <div style={{ padding: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="angular-cut-control" aria-hidden="true" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: 'linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)', boxShadow: '0 4px 12px rgba(0,198,251,0.22)' }}><FileText size={21} strokeWidth={2.1} /></span>
+            <span className="angular-cut-control" aria-hidden="true" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: 'linear-gradient(145deg, #4285f4, #5b4be7)', boxShadow: '0 4px 12px rgba(66,133,244,0.22)' }}><FileText size={21} strokeWidth={2.1} /></span>
             <div style={{ minWidth: 0 }}>
               <h2 id="contest-how-it-works-title" style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 900 }}>How it works</h2>
               <p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.2 }}>Earn points and qualify for weekly rewards</p>
@@ -185,14 +185,14 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
             ['02', 'Qualify', 'Add a Telegram username and invite at least one active friend during this contest.'],
             ['03', 'Win rewards', 'The top 3 eligible players receive USD rewards automatically when the contest ends.'],
           ].map(([number, title, description]) => <article key={number} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 11, padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>
-            <span aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 12, color: '#00C6FB', background: 'linear-gradient(145deg, #1C2B45, #1C2B45)', fontSize: 12, fontWeight: 900 }}>{number}</span>
+            <span aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 12, color: '#dbeafe', background: 'linear-gradient(145deg, #253d7a, #3d2f82)', fontSize: 12, fontWeight: 900 }}>{number}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ color: '#f5f5f7', fontSize: 13, lineHeight: 1.2, fontWeight: 800 }}>{title}</div>
               <div style={{ marginTop: 4, color: 'rgba(203,207,220,0.65)', fontSize: 10, lineHeight: 1.35 }}>{description}</div>
             </div>
           </article>)}
           <div style={{ padding: 12 }}>
-            <button type="button" onClick={() => setLocation('/')} className="angular-cut-control" style={{ width: '100%', minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(0,198,251,0.28)', color: '#fff', background: 'linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
+            <button type="button" onClick={() => setLocation('/')} className="angular-cut-control" style={{ width: '100%', minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(216,180,254,0.28)', color: '#fff', background: 'linear-gradient(90deg, #168cff, #2878df)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
               Get more points <ArrowRight size={15} strokeWidth={2.5} />
             </button>
           </div>

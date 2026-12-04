@@ -52,7 +52,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     return (
       <div
         style={{
-          background: "#10172A",
+          background: "#1C1C1E",
           border: "1px solid rgba(255,255,255,0.1)",
           borderRadius: 8,
           padding: "6px 10px",
@@ -109,7 +109,7 @@ export default function IncomeChart({ title, subtitle, apiEndpoint }: IncomeChar
       <div
         style={{
           display: "flex",
-          background: "#10172A",
+          background: "#1C1C1E",
           borderRadius: 999,
           padding: "3px",
           marginBottom: 20,
@@ -125,7 +125,7 @@ export default function IncomeChart({ title, subtitle, apiEndpoint }: IncomeChar
               borderRadius: 999,
               fontSize: 13,
               fontWeight: period === p.key ? 700 : 500,
-              color: period === p.key ? "#080B18" : "rgba(255,255,255,0.4)",
+              color: period === p.key ? "#000" : "rgba(255,255,255,0.4)",
               background: period === p.key ? "#fff" : "transparent",
               border: "none",
               cursor: "pointer",

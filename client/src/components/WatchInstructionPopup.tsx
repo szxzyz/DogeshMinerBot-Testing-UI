@@ -16,7 +16,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
   const steps = [
     {
       icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#005BEA" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b21a8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="5 3 19 12 5 21 5 3"/>
         </svg>
       ),
@@ -25,7 +25,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
     },
     {
       icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00C6FB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
         </svg>
       ),
@@ -34,7 +34,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
         <div>
           <div style={{ color: "rgba(255,255,255,0.4)", fontSize: 11.5, lineHeight: 1.55, marginBottom: 8 }}>
             You will see this blue button inside the ad —{" "}
-            <strong style={{ color: "#00C6FB" }}>you must tap it</strong> to earn your reward.
+            <strong style={{ color: "#d8b4fe" }}>you must tap it</strong> to earn your reward.
           </div>
           {/* Cropped Play Now image */}
           <div style={{
@@ -43,8 +43,8 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
             height: 50,
             borderRadius: 10,
             overflow: "hidden",
-            border: "1.5px solid rgba(0,91,234,0.35)",
-            boxShadow: "0 0 14px rgba(0,91,234,0.22)",
+            border: "1.5px solid rgba(107,33,168,0.35)",
+            boxShadow: "0 0 14px rgba(107,33,168,0.22)",
           }}>
             <img
               src="/play-now-btn.jpg"
@@ -64,7 +64,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
     },
     {
       icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00C6FB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
         </svg>
       ),
@@ -73,7 +73,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
     },
     {
       icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00C6FB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/>
         </svg>
       ),
@@ -101,7 +101,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
       <div style={{
         position: "relative",
         width: "100%", maxWidth: 480,
-        background: "linear-gradient(170deg, #0e0e14, #10172A)",
+        background: "linear-gradient(170deg, #0e0e14, #111119)",
         borderRadius: "26px 26px 0 0",
         padding: "28px 20px",
         paddingBottom: "max(28px, calc(env(safe-area-inset-bottom, 0px) + 24px))",
@@ -155,7 +155,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
           display: "flex", alignItems: "flex-start", gap: 12,
           cursor: "pointer", marginBottom: 18,
           background: checked ? "rgba(61,21,128,0.1)" : "rgba(255,255,255,0.02)",
-          border: `1px solid ${checked ? "rgba(0,91,234,0.32)" : "rgba(255,255,255,0.07)"}`,
+          border: `1px solid ${checked ? "rgba(107,33,168,0.32)" : "rgba(255,255,255,0.07)"}`,
           borderRadius: 12, padding: "12px 14px",
           transition: "all 0.2s ease",
         }}>
@@ -164,8 +164,8 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
             onClick={() => setChecked(p => !p)}
             style={{
               width: 22, height: 22, borderRadius: 6, flexShrink: 0, marginTop: 1,
-              border: `2px solid ${checked ? "#005BEA" : "rgba(255,255,255,0.2)"}`,
-              background: checked ? "#005BEA" : "transparent",
+              border: `2px solid ${checked ? "#6b21a8" : "rgba(255,255,255,0.2)"}`,
+              background: checked ? "#3d1580" : "transparent",
               display: "flex", alignItems: "center", justifyContent: "center",
               transition: "all 0.18s ease",
             }}
@@ -181,7 +181,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
             style={{ color: "rgba(255,255,255,0.55)", fontSize: 12, lineHeight: 1.6, userSelect: "none" }}
           >
             I understand — I will tap the{" "}
-            <strong style={{ color: "#00C6FB" }}>Play Now</strong> button inside the ad and stay on the page for at least 3 seconds.
+            <strong style={{ color: "#d8b4fe" }}>Play Now</strong> button inside the ad and stay on the page for at least 3 seconds.
           </span>
         </label>
 
@@ -192,7 +192,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
           style={{
             width: "100%", padding: "14px 0",
             background: checked
-              ? "linear-gradient(180deg, #00C6FB 0%, #005BEA 100%)"
+              ? "linear-gradient(135deg, #168cff, #2878df)"
               : "rgba(255,255,255,0.06)",
             border: "none", borderRadius: 16,
             color: checked ? "#fff" : "rgba(255,255,255,0.25)",

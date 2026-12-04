@@ -39,7 +39,7 @@ export default function AdminUserEarnings({ userId }: { userId: string }) {
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-4 gap-1 rounded-xl bg-white/[0.04] p-1">
-        {categories.map((item) => <button key={item.id} type="button" onClick={() => setCategory(item.id)} className={`rounded-lg px-1 py-2 text-[11px] font-bold ${category === item.id ? 'bg-[#005BEA] text-white' : 'text-white/50'}`}>{item.label}</button>)}
+        {categories.map((item) => <button key={item.id} type="button" onClick={() => setCategory(item.id)} className={`rounded-lg px-1 py-2 text-[11px] font-bold ${category === item.id ? 'bg-blue-600 text-white' : 'text-white/50'}`}>{item.label}</button>)}
       </div>
       {isLoading ? <p className="py-8 text-center text-sm text-muted-foreground">Loading earnings…</p>
         : isError ? <p className="py-8 text-center text-sm text-red-300">Could not load earning history.</p>
@@ -53,7 +53,7 @@ export default function AdminUserEarnings({ userId }: { userId: string }) {
                       <p className="text-sm font-semibold text-white break-words">{item.description?.trim() || item.source.replaceAll('_', ' ')}</p>
                       <p className="text-[10px] text-white/45 mt-1">{new Date(item.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
                     </div>
-                    <p className="shrink-0 text-sm font-bold text-[#00C6FB] tabular-nums">+{Number(item.amount).toLocaleString(undefined, { maximumFractionDigits: 8 })} {currencyName()}</p>
+                    <p className="shrink-0 text-sm font-bold text-emerald-300 tabular-nums">+{Number(item.amount).toLocaleString(undefined, { maximumFractionDigits: 8 })} {currencyName()}</p>
                   </div>
                 </article>)}
               </div>

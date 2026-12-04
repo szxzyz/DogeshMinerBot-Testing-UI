@@ -347,7 +347,7 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
         <div style={{
           width: "100%",
           maxWidth: 360,
-          background: "#10172A",
+          background: "#111111",
           borderRadius: 20,
           padding: "28px 24px 24px",
           display: "flex",
@@ -370,10 +370,10 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             {isLoading
-              ? <Loader2 size={22} style={{ color: "#005BEA", animation: "spin 1s linear infinite" }} />
+              ? <Loader2 size={22} style={{ color: "#6b21a8", animation: "spin 1s linear infinite" }} />
               : isErr
-                ? <AlertTriangle size={22} style={{ color: "#00C6FB" }} />
-                : <ShieldCheck size={22} style={{ color: state === "success" ? "#00c864" : "#005BEA" }} />
+                ? <AlertTriangle size={22} style={{ color: "#ffa000" }} />
+                : <ShieldCheck size={22} style={{ color: state === "success" ? "#00c864" : "#6b21a8" }} />
             }
           </div>
 
@@ -407,7 +407,7 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
           {isErr && (
             <button onClick={retry} style={{
               display: "flex", alignItems: "center", gap: 7,
-              background: "#005BEA", color: "#fff",
+              background: "#6b21a8", color: "#fff",
               border: "none", borderRadius: 10,
               padding: "10px 22px", fontSize: 14, fontWeight: 600,
               cursor: "pointer", width: "100%", justifyContent: "center",

@@ -12,7 +12,7 @@ export default function CreateTaskPage() {
   // CreatePanel expects 'open', 'onClose', and 'onFlowChange'.
   // We force 'open={true}' because this is a dedicated page.
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: '#080B18' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: '#000' }}>
       <CreatePanel
         open={true}
         onClose={handleClose}

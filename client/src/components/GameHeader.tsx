@@ -71,7 +71,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       ref={innerRef}
       className="fixed top-0 left-0 right-0 z-[1200]"
       style={{
-        background: "#080B18",
+        background: "#000000",
         paddingTop: `${overlayTop + 32}px`,
         borderBottomLeftRadius: 28,
         borderBottomRightRadius: 28,
@@ -80,11 +80,11 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
     >
       <div style={{ display: "flex", alignItems: "center", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 auto", minWidth: 0 }}>
-          <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, background: "#10172A", color: "#00C6FB", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
+          <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, background: "#1C1C1E", color: "#9092DA", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
             <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
           </button>
           {showHeaderBalance && (
-            <div aria-label={`Balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} className="angular-cut-control" style={{ minWidth: 92, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", border: 0, background: "#10172A", color: "#FFFFFF", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 15, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+            <div aria-label={`Balance $${(Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance) : 0).toFixed(4)}`} className="angular-cut-control" style={{ minWidth: 92, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", border: 0, background: "#1C1C1E", color: "#F1F1F3", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 15, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
               ${Number.isFinite(Number(user?.usdBalance)) ? Number(user?.usdBalance).toFixed(4) : "0.0000"}
             </div>
           )}
@@ -141,13 +141,13 @@ function ResetCountdownBanner() {
   }, []);
 
   return (
-    <div aria-label="Next reset countdown" style={{ background: "#10172A", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "5px 12px" }}>
-      <Clock size={11} color="#00C6FB" strokeWidth={2.5} aria-hidden="true" />
-      <span style={{ fontSize: 10, fontWeight: 700, color: "#94A3B8", letterSpacing: "0.1em", textTransform: "uppercase" }}>Reset</span>
+    <div aria-label="Next reset countdown" style={{ background: "#1C1C1E", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "5px 12px" }}>
+      <Clock size={11} color="#9092DA" strokeWidth={2.5} aria-hidden="true" />
+      <span style={{ fontSize: 10, fontWeight: 700, color: "#909196", letterSpacing: "0.1em", textTransform: "uppercase" }}>Reset</span>
       <span style={{ width: 1, height: 10, background: "rgba(255,255,255,0.2)", borderRadius: 1 }} />
-      <span style={{ fontSize: 11, fontWeight: 700, color: "#94A3B8", letterSpacing: "0.04em", fontFamily: "Roboto Mono, monospace" }}>{nextResetLabel || "––:–– UTC"}</span>
+      <span style={{ fontSize: 11, fontWeight: 700, color: "#909196", letterSpacing: "0.04em", fontFamily: "Roboto Mono, monospace" }}>{nextResetLabel || "––:–– UTC"}</span>
       <span style={{ width: 1, height: 10, background: "rgba(255,255,255,0.2)", borderRadius: 1 }} />
-      <span style={{ fontSize: 12, fontWeight: 800, color: "#00C6FB", fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{countdown || "––h ––m ––s"}</span>
+      <span style={{ fontSize: 12, fontWeight: 800, color: "#9092DA", fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{countdown || "––h ––m ––s"}</span>
     </div>
   );
 }

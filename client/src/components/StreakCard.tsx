@@ -139,8 +139,8 @@ export default function StreakCard({ user }: StreakCardProps) {
       <CardContent className="pt-3 pb-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#005BEA]/20 to-[#005BEA]/10 border border-[#005BEA]/30 flex items-center justify-center">
-              <Flame className="w-5 h-5 text-[#005BEA]" />
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#6b21a8]/20 to-[#6b21a8]/10 border border-[#6b21a8]/30 flex items-center justify-center">
+              <Flame className="w-5 h-5 text-[#6b21a8]" />
             </div>
             <div>
               <h3 className="text-white font-bold text-xl">
@@ -151,21 +151,21 @@ export default function StreakCard({ user }: StreakCardProps) {
           <Button
               onClick={handleClaimStreak}
               disabled={isClaiming || !canClaim}
-              className="h-10 px-4 bg-gradient-to-br from-[#10172A] to-[#080B18] border border-[#00C6FB]/30 hover:border-[#00C6FB] hover:bg-[#00C6FB]/10 transition-all rounded-full flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg"
+              className="h-10 px-4 bg-gradient-to-br from-[#1a1a1a] to-[#0d0d0d] border border-[#168cff]/30 hover:border-[#168cff] hover:bg-[#168cff]/10 transition-all rounded-full flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg"
             >
               {isClaiming ? (
                 <>
-                  <Loader className="w-4 h-4 text-[#005BEA] animate-spin" />
+                  <Loader className="w-4 h-4 text-[#6b21a8] animate-spin" />
                   <span className="text-white font-medium text-xs">Claiming...</span>
                 </>
               ) : canClaim ? (
                 <>
-                  <Flame className="w-4 h-4 text-[#005BEA]" />
+                  <Flame className="w-4 h-4 text-[#6b21a8]" />
                   <span className="text-white font-medium text-xs">Claim Bonus</span>
                 </>
               ) : (
                 <>
-                  <Flame className="w-4 h-4 text-[#005BEA] opacity-50" />
+                  <Flame className="w-4 h-4 text-[#6b21a8] opacity-50" />
                   <span className="text-white font-medium text-xs opacity-70">{timeUntilNextClaim}</span>
                 </>
               )}

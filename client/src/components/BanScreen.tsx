@@ -78,7 +78,7 @@ export default function BanScreen({ reason }: BanScreenProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-black via-[#080B18] to-black">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-black via-[#0a0a0a] to-black">
       <div className="max-w-md w-full">
         <div className="bg-gradient-to-br from-red-950/20 to-black border border-red-900/30 rounded-2xl p-8 shadow-2xl">
           <div className="flex flex-col items-center text-center space-y-6">
@@ -111,8 +111,8 @@ export default function BanScreen({ reason }: BanScreenProps) {
             </div>
 
             {unbanSuccess && (
-              <div className="w-full p-3 bg-[#005BEA]/30 border border-[#005BEA]/30 rounded-lg">
-                <p className="text-[#00C6FB] text-sm font-semibold">
+              <div className="w-full p-3 bg-green-950/30 border border-green-500/30 rounded-lg">
+                <p className="text-green-400 text-sm font-semibold">
                   {t('unbanned_successfully')}
                 </p>
               </div>
@@ -128,7 +128,7 @@ export default function BanScreen({ reason }: BanScreenProps) {
               <button
                 onClick={handleSelfUnban}
                 disabled={isUnbanning}
-                className="w-full py-3 px-6 bg-gradient-to-r from-[#005BEA] to-[#005BEA] hover:from-[#005BEA] hover:to-[#005BEA] text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 px-6 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isUnbanning ? (
                   <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>

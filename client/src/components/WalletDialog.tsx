@@ -102,7 +102,7 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
                 type="button"
                 variant={paymentType === 'ton' ? 'default' : 'outline'}
                 onClick={() => setPaymentType('ton')}
-                className={`rounded-[20px] ${paymentType === 'ton' ? 'bg-[#005BEA] hover:bg-[#005BEA]' : 'border-gray-700 text-gray-400 hover:text-white'}`}
+                className={`rounded-[20px] ${paymentType === 'ton' ? 'bg-[#6b21a8] hover:bg-[#3d1580]' : 'border-gray-700 text-gray-400 hover:text-white'}`}
               >
                 <img src="/ton-icon.png" alt="" aria-hidden="true" className="w-4 h-4 mr-2 object-contain" />
                 TON Coin
@@ -111,7 +111,7 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
                 type="button"
                 variant={paymentType === 'stars' ? 'default' : 'outline'}
                 onClick={() => setPaymentType('stars')}
-                className={`rounded-[20px] ${paymentType === 'stars' ? 'bg-[#005BEA] hover:bg-[#005BEA]' : 'border-gray-700 text-gray-400 hover:text-white'}`}
+                className={`rounded-[20px] ${paymentType === 'stars' ? 'bg-[#6b21a8] hover:bg-[#3d1580]' : 'border-gray-700 text-gray-400 hover:text-white'}`}
               >
                 <Star className="w-4 h-4 mr-2" />
                 Stars
@@ -130,7 +130,7 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
                     placeholder="Enter TON address"
                     value={tonAddress}
                     onChange={(e) => setTonAddress(e.target.value)}
-                    className="bg-transparent border-gray-700 text-white placeholder:text-gray-500 focus:border-[#005BEA] focus:ring-[#005BEA] rounded-[10px]"
+                    className="bg-transparent border-gray-700 text-white placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500 rounded-[10px]"
                   />
                 </div>
                 <div className="space-y-2">
@@ -139,7 +139,7 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
                     placeholder="Enter comment"
                     value={tonComment}
                     onChange={(e) => setTonComment(e.target.value)}
-                    className="bg-transparent border-gray-700 text-white placeholder:text-gray-500 focus:border-[#005BEA] focus:ring-[#005BEA] rounded-[10px]"
+                    className="bg-transparent border-gray-700 text-white placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500 rounded-[10px]"
                   />
                 </div>
               </div>
@@ -155,7 +155,7 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
                     placeholder="Enter Telegram username"
                     value={telegramUsername}
                     onChange={(e) => setTelegramUsername(e.target.value)}
-                    className="bg-transparent border-gray-700 text-white placeholder:text-gray-500 focus:border-[#005BEA] focus:ring-[#005BEA] rounded-[10px]"
+                    className="bg-transparent border-gray-700 text-white placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500 rounded-[10px]"
                   />
                 </div>
               </div>
@@ -163,7 +163,7 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
 
             <div className="mt-4">
               <Button
-                className="w-full bg-[#005BEA] hover:bg-[#005BEA] text-white rounded-[20px]"
+                className="w-full bg-[#6b21a8] hover:bg-[#3d1580] text-white rounded-[20px]"
                 onClick={handleSave}
                 disabled={saveWalletMutation.isPending}
               >

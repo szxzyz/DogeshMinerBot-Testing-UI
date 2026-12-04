@@ -40,7 +40,7 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
         transition: isClosing ? 'transform 0.28s ease' : undefined,
       }}>
         <div style={{
-          background: '#080B18',
+          background: '#0d0d0d',
           borderRadius: 28,
           overflow: 'hidden',
         }}>
@@ -95,7 +95,7 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
                 {[0, 200, 400].map((d, i) => (
                   <div key={i} style={{
                     width: 6, height: 6, borderRadius: '50%',
-                    background: '#005BEA',
+                    background: '#6b21a8',
                     animation: `dotBlink 1.4s ${d}ms ease-in-out infinite`,
                   }} />
                 ))}
@@ -113,7 +113,7 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
                 padding: '14px 0',
                 borderRadius: 14,
                 border: 'none',
-                background: isLocked ? 'rgba(255,255,255,0.07)' : '#005BEA',
+                background: isLocked ? 'rgba(255,255,255,0.07)' : '#6b21a8',
                 color: isLocked ? 'rgba(255,255,255,0.3)' : '#fff',
                 fontSize: 15,
                 fontWeight: 700,

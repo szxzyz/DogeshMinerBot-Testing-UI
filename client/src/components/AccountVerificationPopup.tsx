@@ -191,29 +191,29 @@ export default function AccountVerificationPopup({ open, onContinue }: { open: b
         @keyframes av-pulse { 0%,100% { transform: scale(.94); opacity:.45 } 50% { transform:scale(1.06); opacity:.9 } }
         @keyframes av-scan { 0% { transform:rotate(0deg); } 100% { transform:rotate(360deg); } }
         .av-overlay { position:fixed; inset:0; z-index:2147483000; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.68); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
-        .av-sheet { box-sizing:border-box; width:100%; max-width:600px; max-height:calc(100dvh - 12px); overflow-y:auto; overscroll-behavior:contain; padding:8px 9px calc(10px + env(safe-area-inset-bottom, 0px)); background:#111D35; border:1px solid rgba(255,255,255,.09); border-bottom:0; clip-path:polygon(0 13px,13px 0,calc(100% - 13px) 0,100% 13px,100% calc(100% - 13px),calc(100% - 13px) 100%,13px 100%,0 calc(100% - 13px)); box-shadow:0 -8px 34px rgba(0,0,0,.45); color:#fff; }
+        .av-sheet { box-sizing:border-box; width:100%; max-width:600px; max-height:calc(100dvh - 12px); overflow-y:auto; overscroll-behavior:contain; padding:8px 9px calc(10px + env(safe-area-inset-bottom, 0px)); background:#1E1E26; border:1px solid rgba(255,255,255,.09); border-bottom:0; clip-path:polygon(0 13px,13px 0,calc(100% - 13px) 0,100% 13px,100% calc(100% - 13px),calc(100% - 13px) 100%,13px 100%,0 calc(100% - 13px)); box-shadow:0 -8px 34px rgba(0,0,0,.45); color:#fff; }
         .av-hero { min-height:176px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px 10px 11px; border-radius:24px; background:#030303; text-align:center; }
         .av-emblem { position:relative; width:72px; height:72px; margin:0 auto 10px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.12); background:radial-gradient(circle,rgba(62,30,94,.33),rgba(3,3,3,.1) 67%); clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%); }
         .av-orbit { position:absolute; inset:4px; border:1px solid rgba(142,91,202,.13); border-radius:50%; }
         .av-orbit-two { inset:-4px; border-color:rgba(255,255,255,.08); }
-        .av-emblem-scanning .av-orbit-one { border-color:rgba(183,99,241,.26); border-top-color:#005BEA; border-right-color:#005BEA; animation:av-scan 1.2s linear infinite; }
+        .av-emblem-scanning .av-orbit-one { border-color:rgba(183,99,241,.26); border-top-color:#eb3da6; border-right-color:#883ff0; animation:av-scan 1.2s linear infinite; }
         .av-emblem-scanning .av-orbit-two { border-top-color:rgba(215,68,185,.7); animation:av-rotate 2.4s linear infinite reverse; }
         .av-emblem-scanning .av-emblem-core { animation:av-pulse 1.5s ease-in-out infinite; }
-        .av-emblem-core { position:relative; z-index:1; width:46px; height:46px; display:grid; place-items:center; color:#fff; background:linear-gradient(180deg,#00C6FB 0%,#005BEA 100%); clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%); box-shadow:0 0 23px rgba(0,91,234,.28); }
+        .av-emblem-core { position:relative; z-index:1; width:46px; height:46px; display:grid; place-items:center; color:#fff; background:linear-gradient(145deg,#7024ba,#e72d94); clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%); box-shadow:0 0 23px rgba(186,49,193,.28); }
         .av-emblem-done .av-emblem-core { width:46px; height:46px; background:#13a975; box-shadow:none; }
         .av-hero h2 { margin:0; font-size:21px; font-weight:850; line-height:1.2; letter-spacing:-.035em; }
         .av-hero p { margin:5px 0 0; color:#b5b3bd; font-size:13px; line-height:1.35; }
-        .av-count { min-width:52px; margin-top:10px; padding:4px 10px; border-radius:18px; background:#111D35; color:#fff; font-size:12px; font-weight:800; line-height:1.35; }
+        .av-count { min-width:52px; margin-top:10px; padding:4px 10px; border-radius:18px; background:#202024; color:#fff; font-size:12px; font-weight:800; line-height:1.35; }
         .av-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:8px; }
         .av-card { position:relative; isolation:isolate; box-sizing:border-box; min-height:94px; padding:8px 10px 7px; background:transparent; }
         .av-card::before { content:''; position:absolute; z-index:-1; inset:0; border:1px solid rgba(255,255,255,.08); background:#252529; clip-path:polygon(0 9px,9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%); }
         .av-card-top { display:flex; align-items:center; justify-content:space-between; min-height:29px; margin-bottom:4px; }
-        .av-icon-box { width:31px; height:31px; display:grid; place-items:center; border-radius:12px; background:#10172A; color:#00C6FB; }
+        .av-icon-box { width:31px; height:31px; display:grid; place-items:center; border-radius:12px; background:#17171a; color:#4bd0ad; }
         .av-icon-pending,.av-icon-checking { background:#1b1b1e; color:#888790; }
-        .av-icon-review { color:#00C6FB; }
+        .av-icon-review { color:#e8bb68; }
         .av-icon-unavailable { color:#92919a; }
-        .av-status { min-width:23px; height:26px; display:grid; place-items:center; color:#00C6FB; }
-        .av-status-review { color:#00C6FB; }
+        .av-status { min-width:23px; height:26px; display:grid; place-items:center; color:#53d5b4; }
+        .av-status-review { color:#f4c26d; }
         .av-status-unavailable { color:#9e9da7; }
         .av-status-checking { color:#9b9aa3; }
         .av-status-pending { color:#74737b; }
@@ -222,7 +222,7 @@ export default function AccountVerificationPopup({ open, onContinue }: { open: b
         .av-card-pending .av-card-title,.av-card-checking .av-card-title { color:#aaa9b1; }
         .av-card-pending .av-card-detail,.av-card-checking .av-card-detail { color:#85848d; }
         .av-card-extra { display:-webkit-box; overflow:hidden; margin-top:2px; color:#888791; font-size:9px; line-height:1.25; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
-        .av-button { box-sizing:border-box; width:calc(100% - 14px); height:44px; margin:10px 7px 0; display:flex; align-items:center; justify-content:center; gap:8px; border:0; background:#f7f7f9; color:#10172A; font-size:15px; font-weight:800; clip-path:polygon(0 10px,10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px)); box-shadow:none; }
+        .av-button { box-sizing:border-box; width:calc(100% - 14px); height:44px; margin:10px 7px 0; display:flex; align-items:center; justify-content:center; gap:8px; border:0; background:#f7f7f9; color:#17171a; font-size:15px; font-weight:800; clip-path:polygon(0 10px,10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px)); box-shadow:none; }
         .av-button:disabled { background:#bbb9bf; color:#2d2c31; }
         .av-note { margin:5px 3px 0; color:#77757e; text-align:center; font-size:8px; line-height:1.25; }
         .av-spin { animation:av-rotate .9s linear infinite; }

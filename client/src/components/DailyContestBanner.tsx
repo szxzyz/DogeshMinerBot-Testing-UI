@@ -22,7 +22,7 @@ export default function DailyContestBanner({ onClick }: Props) {
         marginRight: "auto",
         padding: 0,
         border: 0,
-        background: "#10172A",
+        background: "#111",
         textAlign: "left",
       }}
     >
@@ -43,8 +43,8 @@ export default function DailyContestBanner({ onClick }: Props) {
       <span className="absolute inset-0 flex items-center justify-between" style={{ padding: "0 14px" }}>
         <span className="flex flex-col gap-1">
           <span className="flex items-center gap-1.5">
-            <FaMedal style={{ color: "#00C6FB", fontSize: 13 }} />
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#00C6FB", letterSpacing: "0.18em", textTransform: "uppercase", textShadow: "0 1px 4px rgba(0,0,0,0.9)" }}>
+            <FaMedal style={{ color: "#FFD700", fontSize: 13 }} />
+            <span style={{ fontSize: 11, fontWeight: 700, color: "#FFD700", letterSpacing: "0.18em", textTransform: "uppercase", textShadow: "0 1px 4px rgba(0,0,0,0.9)" }}>
               Weekly Contest
             </span>
           </span>
@@ -56,7 +56,7 @@ export default function DailyContestBanner({ onClick }: Props) {
           </span>
         </span>
         <span className="flex flex-col items-center gap-0.5">
-          <FaTrophy style={{ color: "#00C6FB", fontSize: 22, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.8))" }} />
+          <FaTrophy style={{ color: "#FFD700", fontSize: 22, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.8))" }} />
             <span style={{ fontSize: 20, fontWeight: 900, color: "#ffffff", textShadow: "0 2px 6px rgba(0,0,0,0.9)", lineHeight: 1 }}>
             {prizeLabel}
           </span>

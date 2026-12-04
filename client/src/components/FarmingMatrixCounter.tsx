@@ -40,7 +40,7 @@ export default function FarmingMatrixCounter({ amount, decimals = 4 }: Props) {
         for (let i = 0; i < drops.length; i += 1) {
           const y = drops[i] * fontSize;
           const random = Math.random();
-          ctx.fillStyle = random > 0.92 ? "#ffffff" : random > 0.6 ? "#00C6FB" : "#00b309";
+          ctx.fillStyle = random > 0.92 ? "#ffffff" : random > 0.6 ? "#39ff14" : "#00b309";
           ctx.font = `${fontSize}px monospace`;
           ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fontSize, y);
           if (y > height && Math.random() > 0.975) drops[i] = 0;
@@ -58,10 +58,10 @@ export default function FarmingMatrixCounter({ amount, decimals = 4 }: Props) {
 
   const safeAmount = Number.isFinite(amount) ? Math.max(0, amount) : 0;
   return (
-    <div style={{ position: "relative", width: "100%", height: 100, borderRadius: 12, overflow: "hidden", background: "#080B18" }}>
+    <div style={{ position: "relative", width: "100%", height: 100, borderRadius: 12, overflow: "hidden", background: "#050505" }}>
       <canvas ref={canvasRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }} />
       <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.42)" }}>
-        <span aria-live="off" className="font-black tabular-nums tracking-tight select-none" style={{ color: "#00C6FB", fontSize: "clamp(22px, 7vw, 27px)", textShadow: "0 0 10px #00C6FBcc, 0 0 24px #00C6FB66, 0 0 40px #00C6FB22", lineHeight: 1, letterSpacing: "-0.02em" }}>
+        <span aria-live="off" className="font-black tabular-nums tracking-tight select-none" style={{ color: "#39ff14", fontSize: "clamp(22px, 7vw, 27px)", textShadow: "0 0 10px #39ff14cc, 0 0 24px #39ff1466, 0 0 40px #39ff1422", lineHeight: 1, letterSpacing: "-0.02em" }}>
           {safeAmount.toFixed(Math.max(0, Math.min(8, decimals)))}
         </span>
       </div>

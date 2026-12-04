@@ -69,7 +69,7 @@ export default function BalanceBottomSheet({ open, onClose }: BalanceBottomSheet
               transition={{ type: 'spring', damping: 30, stiffness: 320, mass: 0.9 }}
               style={{
                 position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 51,
-                background: '#10172A',
+                background: '#111',
                 borderTopLeftRadius: 24,
                 borderTopRightRadius: 24,
                 maxHeight: '90vh',

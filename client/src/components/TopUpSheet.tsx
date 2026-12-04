@@ -134,13 +134,13 @@ export default function TopUpSheet({ trigger }: TopUpSheetProps) {
     <Drawer open={open} onOpenChange={handleOpenChange}>
       <DrawerTrigger asChild>
         {trigger || (
-          <button className="flex items-center gap-1 text-[#00C6FB] hover:text-[#00C6FB] transition-colors text-xs font-medium cursor-pointer">
+          <button className="flex items-center gap-1 text-[#168cff] hover:text-[#6ddeff] transition-colors text-xs font-medium cursor-pointer">
             <Plus className="w-3.5 h-3.5" />
             Top up
           </button>
         )}
       </DrawerTrigger>
-      <DrawerContent className="bg-[#10172A] border-t border-white/10 rounded-t-2xl max-h-[80vh]">
+      <DrawerContent className="bg-[#1a1a1a] border-t border-white/10 rounded-t-2xl max-h-[80vh]">
         <div className="px-6 pb-6 pt-4 overflow-y-auto">
           <div className="space-y-4">
             <h2 className="text-xl font-bold text-white text-center flex items-center justify-center gap-2">
@@ -156,8 +156,8 @@ export default function TopUpSheet({ trigger }: TopUpSheetProps) {
                   disabled={isLoading}
                   className={`py-3 px-3 rounded-xl border transition-all text-sm font-semibold ${
                     tonAmount === amount.toString()
-                      ? "bg-[#005BEA] text-black border-[#005BEA]"
-                      : "bg-[#080B18] text-white border-white/20 hover:border-[#005BEA]/50"
+                      ? "bg-[#6b21a8] text-black border-[#6b21a8]"
+                      : "bg-[#0d0d0d] text-white border-white/20 hover:border-[#6b21a8]/50"
                   }`}
                 >
                   {amount}
@@ -172,7 +172,7 @@ export default function TopUpSheet({ trigger }: TopUpSheetProps) {
               value={tonAmount}
               onChange={handleInputChange}
               disabled={isLoading}
-              className="bg-[#080B18] border border-white/20 rounded-xl text-white placeholder:text-gray-500 px-4 py-3 h-12 text-center text-lg font-semibold focus:border-[#005BEA] focus:ring-0"
+              className="bg-[#0d0d0d] border border-white/20 rounded-xl text-white placeholder:text-gray-500 px-4 py-3 h-12 text-center text-lg font-semibold focus:border-[#6b21a8] focus:ring-0"
             />
 
             {validationError && (
@@ -182,14 +182,14 @@ export default function TopUpSheet({ trigger }: TopUpSheetProps) {
             <div className="flex gap-3">
               <Button
                 onClick={() => handleOpenChange(false)}
-                className="flex-1 h-11 bg-[#111D35] hover:bg-[#1C2B45] text-white font-semibold rounded-xl"
+                className="flex-1 h-11 bg-[#2a2a2a] hover:bg-[#333] text-white font-semibold rounded-xl"
               >
                 Close
               </Button>
               <Button
                 onClick={handlePay}
                 disabled={!tonAmount || isLoading || !!validationError}
-                className="flex-1 h-11 bg-[#005BEA] hover:bg-[#00C6FB] text-black font-semibold rounded-xl disabled:opacity-50"
+                className="flex-1 h-11 bg-[#6b21a8] hover:bg-[#6ddeff] text-black font-semibold rounded-xl disabled:opacity-50"
               >
                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Pay"}
               </Button>
@@ -204,9 +204,9 @@ export default function TopUpSheet({ trigger }: TopUpSheetProps) {
                 <h4 className="text-xs font-semibold text-gray-400 mb-2">Deposit History</h4>
                 <div className="space-y-2 max-h-32 overflow-y-auto">
                   {deposits.map((deposit) => (
-                    <div key={deposit.id} className="flex items-center gap-3 bg-[#10172A] rounded-lg p-2">
-                      <div className="w-8 h-8 rounded-full bg-[#005BEA]/10 flex items-center justify-center">
-                        <CreditCard className="w-4 h-4 text-[#005BEA]" />
+                    <div key={deposit.id} className="flex items-center gap-3 bg-[#1a1a1a] rounded-lg p-2">
+                      <div className="w-8 h-8 rounded-full bg-[#6b21a8]/10 flex items-center justify-center">
+                        <CreditCard className="w-4 h-4 text-[#6b21a8]" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1 text-xs text-gray-500">
@@ -215,7 +215,7 @@ export default function TopUpSheet({ trigger }: TopUpSheetProps) {
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="text-sm font-semibold text-[#005BEA]">
+                        <span className="text-sm font-semibold text-[#6b21a8]">
                           +{parseFloat(deposit.amount).toFixed(2)} TON
                         </span>
                       </div>
