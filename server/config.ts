@@ -33,6 +33,8 @@ export const config = {
     botUrl: process.env.TELEGRAM_BOT_URL || '',
     appUrl: process.env.TELEGRAM_APP_URL || '',
     webAppName: process.env.TELEGRAM_WEBAPP_NAME || '',
+    updateMissionChannelId: process.env.TELEGRAM_UPDATE_CHANNEL_ID || '-1002480439556',
+    updateMissionChannelUrl: process.env.TELEGRAM_UPDATE_URL || 'https://t.me/SwagBux_channel',
     updateUrl: process.env.TELEGRAM_UPDATE_URL || process.env.TELEGRAM_DEV_CHANNEL_URL || process.env.TELEGRAM_CHANNEL_LINK || process.env.TELEGRAM_CHANNEL_URL || process.env.NEWS_CHANNEL_LINK || process.env.NEWS_CHANNEL_URL || '',
     discussUrl: process.env.TELEGRAM_DISCUSS_URL || process.env.TELEGRAM_GROUP_LINK || process.env.TELEGRAM_GROUP_URL || process.env.CHAT_LINK || process.env.CHAT_URL || '',
   },

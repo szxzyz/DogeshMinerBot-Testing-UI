@@ -12168,12 +12168,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const [user] = await db.select({ telegramId: users.telegram_id }).from(users).where(eq(users.id, userId)).limit(1);
       const telegramId = Number(user?.telegramId);
-      const channelUrl = config.bot.updateUrl || config.telegram.devChannelUrl || config.telegram.channelUrl || '';
-      const linkedChannel = channelUrl.match(/^https?:\/\/(?:www\.)?t\.me\/(?:s\/)?([^/?#]+)/i)?.[1];
-      let channelId = config.telegram.devChannelId?.trim() || config.telegram.channelId?.trim() || '';
-      if (linkedChannel && !linkedChannel.startsWith('+') && !linkedChannel.startsWith('joinchat') && !/^c$/i.test(linkedChannel)) {
-        channelId = `@${linkedChannel.replace(/^@/, '')}`;
-      }
+      const channelUrl = config.bot.updateMissionChannelUrl;
+      const channelId = config.bot.updateMissionChannelId.trim();
       const botToken = config.bot.token || process.env.TELEGRAM_BOT_TOKEN;
       if (!Number.isFinite(telegramId) || !channelId || !botToken) {
         return res.status(503).json({ error: 'Update channel verification is unavailable. Please try again later.' });
