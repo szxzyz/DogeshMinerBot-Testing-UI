@@ -5,7 +5,6 @@ import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import AdWatchingSection from '@/components/AdWatchingSection';
-import PromoCodeInput from '@/components/PromoCodeInput';
 import AccountVerificationPopup from '@/components/AccountVerificationPopup';
 
 function getTimeOfDay(date: Date) {
@@ -62,11 +61,6 @@ export default function Home() {
         </div>
 
         <FeaturedTasksSection />
-
-        <section id="promo-code" aria-label="Promo code" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Enter promo codes and get rewards.</p>
-          <PromoCodeInput />
-        </section>
 
         <section id="home-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <header className="mb-3">

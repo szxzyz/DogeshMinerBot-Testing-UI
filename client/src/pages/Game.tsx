@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import SpinSheet from "@/components/SpinSheet";
 import GameFarmingSection from "@/components/GameFarmingSection";
+import PromoCodeInput from "@/components/PromoCodeInput";
 
 type Prize = { type: string; amount: number; label: string; oddsPercent: number };
 type SpinStatus = { freeSpinAvailable: boolean; referralSpins: number; activeFriends: number; cooldownHours: number; nextFreeSpinAt: string | null; prizes: Prize[] };
@@ -36,6 +37,11 @@ export default function GamePage() {
         <div className="mb-3 flex items-center gap-2 font-bold text-white"><Clock3 size={16} /> Free spin cooldown</div>
         <p className="m-0 leading-relaxed">Every active friend makes the four-hour cooldown 0.3% faster.</p>
         <button type="button" onClick={() => setLocation("/affiliates")} className="mt-4 flex items-center gap-2 border-0 bg-transparent p-0 text-sm font-black text-[#5db0ff]"><Users size={16} /> Invite friends</button>
+      </section>
+
+      <section aria-label="Promo code" className="mt-4">
+        <p className="mb-2 ml-1 text-xs text-white/60">Enter promo codes and get rewards.</p>
+        <PromoCodeInput />
       </section>
 
       <GameFarmingSection />

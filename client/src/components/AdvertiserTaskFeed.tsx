@@ -36,6 +36,7 @@ interface AdvertiserTaskFeedProps {
   allowCreate?: boolean;
   hideTitle?: boolean;
   hideEmptyState?: boolean;
+  featuredCarousel?: boolean;
 }
 
 function TaskAvatar({ link, isBot }: { link: string | null; isBot: boolean }) {
@@ -70,12 +71,14 @@ function TaskCard({
   directReady,
   directCooling,
   onClaimDirect,
+  featuredCarousel = false,
 }: {
   task: UnifiedTask;
   onGo: (task: UnifiedTask) => void;
   directReady?: boolean;
   directCooling?: boolean;
   onClaimDirect?: () => void;
+  featuredCarousel?: boolean;
 }) {
   const isBot = task.taskType === "bot";
   const reward = task.rewardUSD ?? task.rewardGems ?? 0;
@@ -92,7 +95,7 @@ function TaskCard({
         background: "#1E1E26", border: "none", boxShadow: "0 8px 22px rgba(0,0,0,0.25)",
         color: "#fff", cursor: "pointer",
       }}
-      className="angular-page-card active:scale-[0.99] transition-transform"
+      className={`angular-page-card active:scale-[0.99] transition-transform ${featuredCarousel ? "featured-task-slide-in" : ""}`}
     >
       <TaskAvatar link={task.link} isBot={isBot} />
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
@@ -120,12 +123,12 @@ function TaskCard({
           boxShadow: disabled ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
         }}
       >
-        {limitReached ? "Done" : directCooling ? <Loader2 size={17} className="animate-spin" aria-label="Task cooldown" /> : directReady ? "Claim" : "Start"}
+        {limitReached ? "Done" : directCooling ? <Loader2 size={17} className="animate-spin" aria-label="Task cooldown" /> : directReady ? "Claim" : featuredCarousel ? "Open" : "Start"}
       </button>
     </div>
   );
 }
-export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, title, subtitle, allowCreate = false, hideTitle = false, hideEmptyState = false }: AdvertiserTaskFeedProps) {
+export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, title, subtitle, allowCreate = false, hideTitle = false, hideEmptyState = false, featuredCarousel = false }: AdvertiserTaskFeedProps) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const [activeTask, setActiveTask] = React.useState<UnifiedTask | null>(null);
@@ -135,6 +138,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   const directCooldownTimer = React.useRef<number | null>(null);
   React.useEffect(() => () => { if (directCooldownTimer.current) window.clearTimeout(directCooldownTimer.current); }, []);
   const [claimedTaskIds, setClaimedTaskIds] = React.useState<Set<string>>(new Set());
+  const [featuredIndex, setFeaturedIndex] = React.useState(0);
   const taskType = requestedTaskType ?? (kind === "social" ? "channel" : kind === "game" ? "bot" : kind === "all" ? "all" : "partner");
 
   const { data, isLoading } = useQuery<{ success: boolean; tasks: UnifiedTask[] }>({
@@ -187,6 +191,24 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       : task.taskType === taskType;
     return matchesFilter && !claimedTaskIds.has(task.id);
   });
+
+  React.useEffect(() => {
+    if (!featuredCarousel || tasks.length < 2) return;
+    const timer = window.setInterval(() => {
+      setFeaturedIndex((previous) => {
+        let next = Math.floor(Math.random() * tasks.length);
+        if (next === previous) next = (previous + 1) % tasks.length;
+        return next;
+      });
+    }, 3_000);
+    return () => window.clearInterval(timer);
+  }, [featuredCarousel, tasks.length]);
+
+  React.useEffect(() => {
+    if (featuredIndex >= tasks.length) setFeaturedIndex(0);
+  }, [featuredIndex, tasks.length]);
+
+  const visibleTasks = featuredCarousel && tasks.length ? [tasks[featuredIndex % tasks.length]] : tasks;
 
   const handleTaskSelect = (task: UnifiedTask) => {
     const isDirectTask = task.taskType === "bot" || task.taskType === "channel";
@@ -282,15 +304,16 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
           {kind === "all" ? "No game or social tasks are available right now." : kind === "social" || kind === "game" ? "No task available" : "No partner tasks are available right now."}
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {tasks.map((task) => (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, overflow: featuredCarousel ? "hidden" : undefined }}>
+          {visibleTasks.map((task) => (
             <TaskCard
-              key={task.id}
+              key={`${task.id}-${featuredCarousel ? featuredIndex : "task"}`}
               task={task}
               onGo={handleTaskSelect}
               directReady={directTaskId === task.id && directClaimReady}
               directCooling={directTaskId === task.id && directCooling}
               onClaimDirect={() => handleDirectClaim(task.id)}
+              featuredCarousel={featuredCarousel}
             />
           ))}
         </div>
