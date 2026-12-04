@@ -2,7 +2,6 @@ import { useState } from "react";
 import { RotateCw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import SpinSheet from "@/components/SpinSheet";
-import GameFarmingSection from "@/components/GameFarmingSection";
 import PromoCodeInput from "@/components/PromoCodeInput";
 
 type Prize = { type: string; amount: number; label: string; oddsPercent: number };
@@ -18,9 +17,6 @@ export default function GamePage() {
         <p className="mb-2 ml-1 text-xs text-white/60">Enter promo codes and get rewards.</p>
         <PromoCodeInput />
       </section>
-
-      <p style={{ margin: "0 0 -2px 4px", color: "rgba(255,255,255,0.72)", fontSize: 13, lineHeight: 1.4, fontWeight: 700 }}>Earn additional reward</p>
-      <GameFarmingSection />
 
       <section aria-label="Games" style={{ marginTop: -8 }}>
         <p style={{ margin: "0 0 8px 4px", color: "rgba(255,255,255,0.62)", fontSize: 12, lineHeight: 1.4 }}>Play our games and win rewards</p>

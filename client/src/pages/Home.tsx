@@ -5,6 +5,7 @@ import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import AdWatchingSection from '@/components/AdWatchingSection';
+import GameFarmingSection from '@/components/GameFarmingSection';
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -23,6 +24,9 @@ export default function Home() {
         <div style={{ marginBottom: 20 }}>
           <BalanceDashboard />
         </div>
+
+        <p style={{ margin: '0 0 -2px 4px', color: 'rgba(255,255,255,0.72)', fontSize: 13, lineHeight: 1.4, fontWeight: 700 }}>Earn additional reward</p>
+        <GameFarmingSection />
 
         <FeaturedTasksSection />
 
