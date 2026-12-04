@@ -89,7 +89,7 @@ export default function LivePayouts() {
 
         <div className="filter-button-group" role="tablist" aria-label="Payout pages" style={{ display: "flex", gap: 6, padding: 4, margin: "0 0 10px", background: "#1C1C1E", borderRadius: 16 }}>
           {([['live', 'Live Payout'], ['history', 'My History']] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => selectTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 8px", color: activeTab === id ? "#fff" : "rgba(255,255,255,0.68)", background: activeTab === id ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "#323136", border: 0, borderRadius: 12, fontSize: 13, fontWeight: 850, whiteSpace: "nowrap", cursor: "pointer" }}>{label}</button>
+            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => selectTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 8px", color: activeTab === id ? "#fff" : "rgba(255,255,255,0.68)", background: activeTab === id ? "linear-gradient(90deg, #168cff, #2878df)" : "#323136", border: 0, borderRadius: 12, fontSize: 13, fontWeight: 850, whiteSpace: "nowrap", cursor: "pointer" }}>{label}</button>
           ))}
         </div>
 
@@ -103,14 +103,14 @@ export default function LivePayouts() {
           <div style={{ marginTop: 5, color: "rgba(245,242,246,.72)", fontSize: 12, lineHeight: 1.3 }}>sent to {(data?.summary.peoplePaid ?? 0).toLocaleString()} people in {periodLabel}</div>
 
           <div className="filter-button-group" style={{ display: "flex", gap: 6, marginTop: 10 }}>
-            {(["all", 12, 48] as const).map((value) => <button key={value} type="button" onClick={() => { setHours(value); setSelectedBucket(0); }} aria-pressed={hours === value} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 30, padding: "0 5px", border: hours === value ? "1px solid rgba(216,180,254,0.38)" : 0, background: hours === value ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "#323136", color: hours === value ? "#fff" : "rgba(255,255,255,0.68)", fontSize: 11, fontWeight: 800 }}>{value === "all" ? "All-Time" : `${value} hours`}</button>)}
+            {(["all", 12, 48] as const).map((value) => <button key={value} type="button" onClick={() => { setHours(value); setSelectedBucket(0); }} aria-pressed={hours === value} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 30, padding: "0 5px", border: hours === value ? "1px solid rgba(216,180,254,0.38)" : 0, background: hours === value ? "linear-gradient(90deg, #168cff, #2878df)" : "#323136", color: hours === value ? "#fff" : "rgba(255,255,255,0.68)", fontSize: 11, fontWeight: 800 }}>{value === "all" ? "All-Time" : `${value} hours`}</button>)}
           </div>
 
           <div aria-label="Payout amount activity" style={{ height: 78, display: "flex", alignItems: "flex-end", gap: 3, marginTop: 10, padding: "0 1px", borderBottom: "1px solid rgba(255,255,255,.22)" }}>
             {chartBars.map((bucket) => {
               const height = bucket.totalUsd ? Math.max(5, (bucket.totalUsd / maxBucket) * 70) : 3;
               const isSelected = bucket.index === (activeBucket?.index ?? 0);
-              return <button key={bucket.index} type="button" onClick={() => setSelectedBucket(bucket.index)} aria-label={`${chartLabel(bucket.index)}: ${money(bucket.totalUsd)} from ${bucket.payoutCount} payouts`} aria-pressed={isSelected} title={`${chartLabel(bucket.index)} · ${money(bucket.totalUsd)} · ${bucket.payoutCount} payouts`} style={{ flex: 1, minWidth: 2, height, padding: 0, border: 0, cursor: "pointer", background: isSelected ? "#d8b4fe" : "linear-gradient(180deg, #a855f7, #6b21a8)", opacity: bucket.totalUsd ? 1 : .4, clipPath: "polygon(5px 0, 100% 0, 100% 100%, 0 100%, 0 5px)", boxShadow: isSelected ? "0 0 10px rgba(216,180,254,.4)" : "none" }} />;
+              return <button key={bucket.index} type="button" onClick={() => setSelectedBucket(bucket.index)} aria-label={`${chartLabel(bucket.index)}: ${money(bucket.totalUsd)} from ${bucket.payoutCount} payouts`} aria-pressed={isSelected} title={`${chartLabel(bucket.index)} · ${money(bucket.totalUsd)} · ${bucket.payoutCount} payouts`} style={{ flex: 1, minWidth: 2, height, padding: 0, border: 0, cursor: "pointer", background: isSelected ? "#2878df" : "linear-gradient(180deg, #168cff, #2878df)", opacity: bucket.totalUsd ? 1 : .4, clipPath: "polygon(5px 0, 100% 0, 100% 100%, 0 100%, 0 5px)", boxShadow: isSelected ? "0 0 10px rgba(216,180,254,.4)" : "none" }} />;
             })}
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 5, color: "rgba(255,255,255,.48)", fontSize: 10 }}><span>{hours === "all" ? "12d ago" : `${hours}h ago`}</span><span>{hours === "all" ? "6d ago" : `${hours / 2}h ago`}</span><span>Today</span></div>
@@ -127,7 +127,7 @@ export default function LivePayouts() {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "10px 10px", borderBottom: "1px solid rgba(255,255,255,.08)" }}>
             <div><h2 style={{ margin: 0, fontSize: 16, fontWeight: 950 }}>Latest payouts</h2><p style={{ margin: "3px 0 0", color: "rgba(255,255,255,.48)", fontSize: 11 }}>{periodLabel}</p></div>
             <div className="filter-button-group" style={{ display: "flex", gap: 6 }}>
-              {(["newest", "largest"] as const).map((value) => <button key={value} type="button" onClick={() => setSort(value)} aria-pressed={sort === value} className="angular-cut-control" style={{ minWidth: 62, minHeight: 30, padding: "0 8px", border: sort === value ? "1px solid rgba(216,180,254,0.38)" : 0, background: sort === value ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "#323136", color: sort === value ? "#fff" : "rgba(255,255,255,0.68)", fontSize: 11, fontWeight: 800 }}>{value === "newest" ? "Newest" : "Largest"}</button>)}
+              {(["newest", "largest"] as const).map((value) => <button key={value} type="button" onClick={() => setSort(value)} aria-pressed={sort === value} className="angular-cut-control" style={{ minWidth: 62, minHeight: 30, padding: "0 8px", border: sort === value ? "1px solid rgba(216,180,254,0.38)" : 0, background: sort === value ? "linear-gradient(90deg, #168cff, #2878df)" : "#323136", color: sort === value ? "#fff" : "rgba(255,255,255,0.68)", fontSize: 11, fontWeight: 800 }}>{value === "newest" ? "Newest" : "Largest"}</button>)}
             </div>
           </div>
           {isLoading ? <div style={{ padding: 22, textAlign: "center", color: "rgba(255,255,255,.5)", fontSize: 12 }}>Loading payout history…</div>

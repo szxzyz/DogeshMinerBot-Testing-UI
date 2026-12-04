@@ -16,7 +16,7 @@ function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isComplete
         <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
         <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, color: "#f4ce48" }}>${formatUserReward(reward)}</div>
       </div>
-      <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy || (type === "invite" && isCompleted === false && buttonLabel === "CLAIM")} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #3d1580, #6b21a8)", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#fff", border: "none", minWidth: 92, height: 38, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{label}</button>
+      <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy || (type === "invite" && isCompleted === false && buttonLabel === "CLAIM")} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #168cff, #2878df)", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#fff", border: "none", minWidth: 92, height: 38, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{label}</button>
     </div>
   </article>;
 }
@@ -29,7 +29,7 @@ function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isComple
         {subtitle && <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>{subtitle}</div>}
         {usdReward > 0 && <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 4, color: "#f4ce48", marginTop: 5 }}>${formatUserReward(usdReward)}</div>}
       </div>
-      <button type="button" onClick={e => { e.stopPropagation(); isCompleted ? onClaim() : onAction(); }} disabled={isClaimed || isBusy} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #3d1580, #6b21a8)", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#fff", border: "none", minWidth: 92, height: 38, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : isCompleted ? "CLAIM" : buttonLabel}</button>
+      <button type="button" onClick={e => { e.stopPropagation(); isCompleted ? onClaim() : onAction(); }} disabled={isClaimed || isBusy} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #168cff, #2878df)", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#fff", border: "none", minWidth: 92, height: 38, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : isCompleted ? "CLAIM" : buttonLabel}</button>
     </div>
   </article>;
 }

@@ -215,7 +215,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                 disabled={!amount || !connectedAddress}
                 className="w-full py-3.5 rounded-2xl text-white font-bold text-sm tracking-wide transition-all active:scale-[0.98]"
                 style={{
-                  background: connectedAddress && amount ? "linear-gradient(135deg, #3d1580, #6b21a8)" : "rgba(255,255,255,0.07)",
+                  background: connectedAddress && amount ? "linear-gradient(135deg, #168cff, #2878df)" : "rgba(255,255,255,0.07)",
                   boxShadow: "0 4px 16px rgba(61,21,128,0.35)",
                 }}
               >

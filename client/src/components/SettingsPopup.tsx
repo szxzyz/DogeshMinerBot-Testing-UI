@@ -158,7 +158,7 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
 
           <Button
             onClick={onClose}
-            className="w-full mt-6 h-12 bg-gradient-to-r from-[#6b21a8] to-[#6b21a8] text-black font-bold rounded-xl shadow-[0_0_20px_rgba(76,211,255,0.3)]"
+            className="w-full mt-6 h-12 bg-gradient-to-r from-[#168cff] to-[#2878df] text-white font-bold rounded-xl shadow-[0_0_20px_rgba(76,211,255,0.3)]"
           >
             {t('close')}
           </Button>

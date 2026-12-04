@@ -336,7 +336,7 @@ export default function TaskSection() {
       if (step === 'ready') {
         return 'bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600';
       }
-      return 'bg-gradient-to-r from-[#3d1580] to-[#6b21a8] hover:from-[#1a0d3d] hover:to-[#3d1580]';
+      return 'bg-gradient-to-r from-[#168cff] to-[#2878df] hover:from-[#1268c7] hover:to-[#1f5fae]';
     };
 
     const handleClick = () => {
@@ -413,7 +413,7 @@ export default function TaskSection() {
                   className={`h-9 px-4 text-xs flex-shrink-0 min-w-[75px] font-semibold rounded-[18px] border-0 shadow-md ${
                     streakCompleted
                       ? 'bg-gradient-to-r from-green-500 to-emerald-500'
-                      : 'bg-gradient-to-r from-[#3d1580] to-[#6b21a8] hover:from-[#1a0d3d] hover:to-[#3d1580]'
+                      : 'bg-gradient-to-r from-[#168cff] to-[#2878df] hover:from-[#1268c7] hover:to-[#1f5fae]'
                   } text-white`}
                 >
                   {streakCompleted ? (
@@ -446,7 +446,7 @@ export default function TaskSection() {
 
           {renderTask(
             <Send className="w-5 h-5" />,
-            'bg-gradient-to-br from-[#3d1580] to-[#6b21a8]',
+            'bg-gradient-to-br from-[#168cff] to-[#2878df]',
             'Check for Updates',
             `+${channelTaskRewardUSD.toLocaleString()} USD`,
             'text-cyan-400',

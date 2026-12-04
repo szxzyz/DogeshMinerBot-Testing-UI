@@ -361,7 +361,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
                       fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
                       letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #168cff, #2878df)",
                       color:      limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.48)" : "#fff",
                       transition: "opacity 0.2s",
                     }}

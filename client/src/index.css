@@ -214,7 +214,7 @@
 
 /* Primary Button Styling */
 .btn-primary {
-  background: linear-gradient(135deg, #5b4bff, #2b73ff);
+  background: linear-gradient(135deg, #168cff, #2878df);
   color: #FFFFFF;
   border: none;
   border-radius: 12px;
@@ -223,7 +223,7 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #0056b3;
+  background: #2878df;
   transform: translateY(-1px);
 }
 

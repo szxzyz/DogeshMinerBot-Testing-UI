@@ -192,7 +192,7 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
             </div>
           </article>)}
           <div style={{ padding: 12 }}>
-            <button type="button" onClick={() => setLocation('/')} className="angular-cut-control" style={{ width: '100%', minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(216,180,254,0.28)', color: '#fff', background: 'linear-gradient(90deg, #3d1580, #6b21a8)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
+            <button type="button" onClick={() => setLocation('/')} className="angular-cut-control" style={{ width: '100%', minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(216,180,254,0.28)', color: '#fff', background: 'linear-gradient(90deg, #168cff, #2878df)', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
               Get more points <ArrowRight size={15} strokeWidth={2.5} />
             </button>
           </div>

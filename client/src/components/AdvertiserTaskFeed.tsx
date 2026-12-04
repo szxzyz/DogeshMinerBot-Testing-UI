@@ -115,7 +115,7 @@ function TaskCard({
           height: 38, boxSizing: "border-box", padding: "0 10px", borderRadius: 12, minWidth: 92,
           fontSize: 12, fontWeight: 950, border: "none", cursor: disabled || directCooling ? "not-allowed" : "pointer",
           letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-          background: disabled ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+          background: disabled ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #168cff, #2878df)",
           color: disabled ? "rgba(255,255,255,0.55)" : "#fff",
           boxShadow: disabled ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
         }}

@@ -141,7 +141,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
                 <div role="group" aria-label="Quick deposit amount" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', padding: 3, gap: 3, marginTop: 8, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(216,180,254,0.28)' }}>
                   {AMOUNT_PRESETS.map(preset => {
                     const selected = Number(amount) === preset;
-                    return <button key={preset} className="angular-cut-control" type="button" aria-pressed={selected} disabled={busy || status === 'success'} onClick={() => { setAmount(String(preset)); setStatus('idle'); setMessage(''); }} style={{ minHeight: 36, padding: '0 4px', border: selected ? '1px solid rgba(216,180,254,0.38)' : 0, background: selected ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : 'transparent', color: selected ? '#fff' : 'rgba(216,180,254,0.8)', fontSize: 13, fontWeight: 850 }}>{preset} TON</button>;
+                    return <button key={preset} className="angular-cut-control" type="button" aria-pressed={selected} disabled={busy || status === 'success'} onClick={() => { setAmount(String(preset)); setStatus('idle'); setMessage(''); }} style={{ minHeight: 36, padding: '0 4px', border: selected ? '1px solid rgba(216,180,254,0.38)' : 0, background: selected ? 'linear-gradient(90deg, #168cff, #2878df)' : 'transparent', color: selected ? '#fff' : 'rgba(216,180,254,0.8)', fontSize: 13, fontWeight: 850 }}>{preset} TON</button>;
                   })}
                 </div>
               </section>

@@ -201,7 +201,7 @@ export default function DailyCheckinSheet({
             style={{
               width: "100%", height: 46, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
               borderRadius: 12, border: 0,
-              background: alreadyClaimedToday ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+              background: alreadyClaimedToday ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #168cff, #2878df)",
               color: alreadyClaimedToday ? "rgba(255,255,255,0.4)" : "#fff",
               fontSize: 12, fontWeight: 900, letterSpacing: "0.01em",
               cursor: isPending || alreadyClaimedToday ? "not-allowed" : "pointer",

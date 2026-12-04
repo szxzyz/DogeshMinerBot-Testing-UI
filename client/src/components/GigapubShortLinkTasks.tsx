@@ -129,7 +129,7 @@ export default function GigapubShortLinkTasks() {
               type="button"
               disabled={step === 'completed' || step === 'claiming' || isWaiting}
               onClick={() => isReady ? claimTask(index) : startTask(index)}
-              className={`shrink-0 min-w-[76px] h-9 rounded-lg px-3 text-xs font-bold text-white flex items-center justify-center gap-1 ${step === 'completed' ? 'bg-emerald-600' : isReady ? 'bg-emerald-500' : isWaiting ? 'bg-gray-600' : 'bg-gradient-to-r from-[#3d1580] to-[#6b21a8]'}`}
+              className={`shrink-0 min-w-[76px] h-9 rounded-lg px-3 text-xs font-bold text-white flex items-center justify-center gap-1 ${step === 'completed' ? 'bg-emerald-600' : isReady ? 'bg-emerald-500' : isWaiting ? 'bg-gray-600' : 'bg-gradient-to-r from-[#168cff] to-[#2878df]'}`}
             >
               {step === 'completed' ? <><Check className="w-3 h-3" />Done</> : step === 'claiming' ? <Loader2 className="w-4 h-4 animate-spin" /> : isWaiting ? '3s…' : isReady ? 'Claim' : 'Visit'}
             </button>

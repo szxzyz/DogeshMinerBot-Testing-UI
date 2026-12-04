@@ -319,7 +319,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                         onClick={() => setAdvTab("add")}
                         className="angular-cut-control flex-1 h-full flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         style={{
-                          background: advTab === "add" ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent",
+                          background: advTab === "add" ? "linear-gradient(90deg, #168cff, #2878df)" : "transparent",
                           border: "none", cursor: "pointer",
                         }}
                       >
@@ -330,7 +330,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                         onClick={() => setAdvTab("mine")}
                         className="angular-cut-control flex-1 h-full flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         style={{
-                          background: advTab === "mine" ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent",
+                          background: advTab === "mine" ? "linear-gradient(90deg, #168cff, #2878df)" : "transparent",
                           border: "none", cursor: "pointer",
                         }}
                       >
@@ -553,7 +553,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                     onClick={() => canSubmit && createMutation.mutate()}
                     disabled={!canSubmit}
                     whileTap={{ scale: canSubmit ? 0.98 : 1 }}
-                    style={{ minWidth: 0, flex: 1, height: 46, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 14px", border: 0, borderRadius: 16, background: canSubmit ? "linear-gradient(100deg, #5b21a8, #7c3aed)" : "rgba(255,255,255,0.08)", color: canSubmit ? "#fff" : "rgba(255,255,255,0.42)", fontSize: 13, fontWeight: 900, cursor: canSubmit ? "pointer" : "not-allowed", boxShadow: canSubmit ? "0 5px 16px rgba(107,33,168,0.24)" : "none" }}
+                    style={{ minWidth: 0, flex: 1, height: 46, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 14px", border: 0, borderRadius: 16, background: canSubmit ? "linear-gradient(100deg, #168cff, #2878df)" : "rgba(255,255,255,0.08)", color: canSubmit ? "#fff" : "rgba(255,255,255,0.42)", fontSize: 13, fontWeight: 900, cursor: canSubmit ? "pointer" : "not-allowed", boxShadow: canSubmit ? "0 5px 16px rgba(107,33,168,0.24)" : "none" }}
                   >
                     {createMutation.isPending
                       ? <><Loader2 size={15} style={{ animation: "spin 0.8s linear infinite" }} /> {t("creating_ellipsis")}</>
@@ -769,7 +769,7 @@ function PillToggle({ options, value, onChange }: {
           <button key={opt.id} onClick={() => onChange(opt.id)}
             style={{
               flex: 1, padding: "9px 6px", borderRadius: 0, border: "none",
-              background: sel ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "transparent",
+              background: sel ? "linear-gradient(90deg, #168cff, #2878df)" : "transparent",
               color: sel ? "#fff" : "rgba(255,255,255,0.52)",
               fontSize: 12.5, fontWeight: sel ? 600 : 400,
               cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
@@ -823,7 +823,7 @@ function verifyBtnStyle(state: "idle" | "checking" | "ok" | "err", hasLink: bool
   const ok = state === "ok";
   return {
     flexShrink: 0, height: 46, padding: "0 14px", borderRadius: 0, border: "1px solid rgba(192,132,252,0.24)",
-    background: ok || hasLink ? "linear-gradient(90deg, #3d1580, #6b21a8)" : "rgba(107,33,168,0.2)",
+    background: ok || hasLink ? "linear-gradient(90deg, #168cff, #2878df)" : "rgba(107,33,168,0.2)",
     color: ok || hasLink ? "#fff" : "#c084fc", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
     fontSize: 12, fontWeight: 700, whiteSpace: "nowrap",
     display: "flex", alignItems: "center", gap: 5,

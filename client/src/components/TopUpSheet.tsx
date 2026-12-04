@@ -134,7 +134,7 @@ export default function TopUpSheet({ trigger }: TopUpSheetProps) {
     <Drawer open={open} onOpenChange={handleOpenChange}>
       <DrawerTrigger asChild>
         {trigger || (
-          <button className="flex items-center gap-1 text-[#6b21a8] hover:text-[#6ddeff] transition-colors text-xs font-medium cursor-pointer">
+          <button className="flex items-center gap-1 text-[#168cff] hover:text-[#6ddeff] transition-colors text-xs font-medium cursor-pointer">
             <Plus className="w-3.5 h-3.5" />
             Top up
           </button>

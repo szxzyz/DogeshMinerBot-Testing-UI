@@ -382,7 +382,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               }));
             }}
             className="w-full h-[38px] rounded-xl flex items-center justify-center active:scale-95 transition-transform"
-            style={{ background: "linear-gradient(135deg, #2563eb, #3b82f6)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+            style={{ background: "linear-gradient(135deg, #168cff, #2878df)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
           >
             <span className="text-white font-bold text-xs">{t("apply_again")}</span>
           </button>
@@ -421,7 +421,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                 onClick={() => setAmbActiveTab(tab.key)}
                 className="flex-1 h-[38px] text-[11px] font-bold transition-all"
                 style={{
-                  background: ambActiveTab === tab.key ? "linear-gradient(135deg, #2563eb, #3b82f6)" : "transparent",
+                  background: ambActiveTab === tab.key ? "linear-gradient(135deg, #168cff, #2878df)" : "transparent",
                   color: ambActiveTab === tab.key ? "#fff" : "rgba(255,255,255,0.4)",
                   borderRadius: 10,
                 }}
@@ -689,7 +689,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                 <button
                   onClick={() => setHistoryOpen(true)}
                   className="w-full h-[38px] rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
-                  style={{ background: "linear-gradient(135deg, #2563eb, #3b82f6)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+                  style={{ background: "linear-gradient(135deg, #168cff, #2878df)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
                 >
                   <Scroll className="w-4 h-4 text-white" />
                   <span className="text-white font-bold text-sm">{t("claim_history_label")}</span>
@@ -721,7 +721,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                         <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-white/5">
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="font-mono text-white text-sm font-bold truncate">{pc.promoCode}</span>
-                            <button type="button" onClick={() => copyPromoCode(pc.promoCode)} className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 active:scale-95 transition-transform" style={{ background: "linear-gradient(135deg, #2563eb, #3b82f6)" }} title="Copy promo code" aria-label={`Copy promo code ${pc.promoCode}`}>
+                            <button type="button" onClick={() => copyPromoCode(pc.promoCode)} className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 active:scale-95 transition-transform" style={{ background: "linear-gradient(135deg, #168cff, #2878df)" }} title="Copy promo code" aria-label={`Copy promo code ${pc.promoCode}`}>
                               <Copy className="w-3.5 h-3.5 text-white" />
                             </button>
                           </div>
@@ -932,7 +932,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
         <button
           onClick={() => setHowItWorksOpen(true)}
           className="w-full h-[38px] rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform mb-3"
-          style={{ background: "linear-gradient(135deg, #2563eb, #3b82f6)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+          style={{ background: "linear-gradient(135deg, #168cff, #2878df)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
         >
           <Info className="w-4 h-4 text-white" />
           <span className="text-white font-bold text-xs">{t("how_it_works_title")}</span>
@@ -1019,7 +1019,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                   }}
                   disabled={preVerifyMutation.isPending}
                   className="w-full h-[38px] rounded-xl flex items-center justify-center active:scale-95 transition-transform disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #2563eb, #3b82f6)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+                  style={{ background: "linear-gradient(135deg, #168cff, #2878df)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
                 >
                   {preVerifyMutation.isPending && <Loader2 className="w-4 h-4 text-white animate-spin" />}
                   <span className="text-white font-bold text-xs">
@@ -1053,7 +1053,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
           onClick={() => applyMutation.mutate({ channelLink, termsAccepted })}
           disabled={!canSubmit || applyMutation.isPending}
           className="w-full h-[38px] rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-40 mb-4"
-          style={{ background: canSubmit ? "linear-gradient(135deg, #2563eb, #3b82f6)" : "rgba(255,255,255,0.12)", boxShadow: canSubmit ? "0 8px 22px rgba(37,99,235,0.22)" : "none" }}
+          style={{ background: canSubmit ? "linear-gradient(135deg, #168cff, #2878df)" : "rgba(255,255,255,0.12)", boxShadow: canSubmit ? "0 8px 22px rgba(37,99,235,0.22)" : "none" }}
         >
           {applyMutation.isPending
             ? <Loader2 className="w-4 h-4 text-white animate-spin" />

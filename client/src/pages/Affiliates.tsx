@@ -135,7 +135,7 @@ export default function Affiliates() {
               ))}
             </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-              <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} style={{ flex: 1, minWidth: 0, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, background: 'linear-gradient(135deg, #3d1580, #6b21a8)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 16px rgba(109,40,217,0.28)' }}><Send size={16} />{isSharing ? 'Opening…' : 'Invite friends'}</button>
+              <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} style={{ flex: 1, minWidth: 0, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, background: 'linear-gradient(135deg, #168cff, #2878df)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 16px rgba(109,40,217,0.28)' }}><Send size={16} />{isSharing ? 'Opening…' : 'Invite friends'}</button>
               <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" style={{ minWidth: 104, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '0 12px', border: '1px solid rgba(255,255,255,0.12)', background: '#323136', color: '#fff', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}><Copy size={15} />Copy</button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, marginTop: 10 }}>
@@ -154,7 +154,7 @@ export default function Affiliates() {
             {([['all', 'All', friends.length], ['working', 'Working', activeFriends]] as const).map(([id, label, count]) => {
               const selected = friendTab === id;
               return (
-                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 8px', border: 0, borderRadius: 12, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? 'linear-gradient(90deg, #3d1580, #6b21a8)' : '#323136', fontSize: 13, fontWeight: 850, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setFriendTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 8px', border: 0, borderRadius: 12, color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? 'linear-gradient(90deg, #168cff, #2878df)' : '#323136', fontSize: 13, fontWeight: 850, whiteSpace: 'nowrap', cursor: 'pointer' }}>
                   <span>{label}</span>
                   <span style={{ color: selected ? 'rgba(255,255,255,0.78)' : 'rgba(255,255,255,0.48)', fontSize: 11, fontWeight: 750, lineHeight: 1 }}>{count}</span>
                 </button>

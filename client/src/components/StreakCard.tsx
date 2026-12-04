@@ -151,7 +151,7 @@ export default function StreakCard({ user }: StreakCardProps) {
           <Button
               onClick={handleClaimStreak}
               disabled={isClaiming || !canClaim}
-              className="h-10 px-4 bg-gradient-to-br from-[#1a1a1a] to-[#0d0d0d] border border-[#6b21a8]/30 hover:border-[#6b21a8] hover:bg-[#6b21a8]/10 transition-all rounded-full flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg"
+              className="h-10 px-4 bg-gradient-to-br from-[#1a1a1a] to-[#0d0d0d] border border-[#168cff]/30 hover:border-[#168cff] hover:bg-[#168cff]/10 transition-all rounded-full flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg"
             >
               {isClaiming ? (
                 <>

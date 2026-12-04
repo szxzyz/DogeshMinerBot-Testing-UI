@@ -54,7 +54,7 @@ export default function DailyCheckinCard() {
             </span>
           </span>
           <span className="angular-cut-control" style={{
-            background: claimed ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #3d1580, #6b21a8)",
+            background: claimed ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #168cff, #2878df)",
             color: claimed ? "rgba(255,255,255,0.55)" : "#fff",
             border: "none", minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
             flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed ? "none" : "0 5px 15px rgba(107,33,168,0.24)",

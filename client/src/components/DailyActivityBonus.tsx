@@ -163,7 +163,7 @@ export default function DailyActivityBonus({ user }: { user: any }) {
                     onClick={() => claimMutation.mutate()}
                     disabled={claimMutation.isPending}
                     className="angular-cut-control"
-                    style={{ background: claimMutation.isPending ? 'rgba(255,255,255,0.12)' : 'linear-gradient(90deg, #3d1580, #6b21a8)', color: claimMutation.isPending ? 'rgba(255,255,255,0.48)' : '#fff', border: 'none', minWidth: 92, height: 38, padding: '0 10px', borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: claimMutation.isPending ? 'not-allowed' : 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}
+                    style={{ background: claimMutation.isPending ? 'rgba(255,255,255,0.12)' : 'linear-gradient(90deg, #168cff, #2878df)', color: claimMutation.isPending ? 'rgba(255,255,255,0.48)' : '#fff', border: 'none', minWidth: 92, height: 38, padding: '0 10px', borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: claimMutation.isPending ? 'not-allowed' : 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}
                   >
                     {claimMutation.isPending ? '...' : 'CLAIM'}
                   </button>

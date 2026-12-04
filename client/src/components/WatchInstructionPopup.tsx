@@ -192,7 +192,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
           style={{
             width: "100%", padding: "14px 0",
             background: checked
-              ? "linear-gradient(135deg, #3d1580, #6b21a8)"
+              ? "linear-gradient(135deg, #168cff, #2878df)"
               : "rgba(255,255,255,0.06)",
             border: "none", borderRadius: 16,
             color: checked ? "#fff" : "rgba(255,255,255,0.25)",

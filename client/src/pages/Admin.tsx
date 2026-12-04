@@ -1344,10 +1344,10 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
     <>
       <div className="space-y-3">
         <div className="flex gap-2 flex-wrap items-center">
-          <Button size="sm" variant="outline" onClick={() => setActiveView('list')} className={`text-xs h-7 ${activeView === 'list' ? 'bg-gradient-to-r from-[#6b21a8]/20 to-[#6b21a8]/10 border-[#6b21a8] text-[#6b21a8]' : 'border-white/20 text-muted-foreground hover:border-[#6b21a8]/50'}`}>
+          <Button size="sm" variant="outline" onClick={() => setActiveView('list')} className={`text-xs h-7 ${activeView === 'list' ? 'bg-gradient-to-r from-[#168cff]/20 to-[#2878df]/10 border-[#168cff] text-[#168cff]' : 'border-white/20 text-muted-foreground hover:border-[#168cff]/50'}`}>
             <i className="fas fa-list mr-1"></i>List ({total.toLocaleString()})
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setActiveView('stats')} className={`text-xs h-7 ${activeView === 'stats' ? 'bg-gradient-to-r from-[#6b21a8]/20 to-[#6b21a8]/10 border-[#6b21a8] text-[#6b21a8]' : 'border-white/20 text-muted-foreground hover:border-[#6b21a8]/50'}`}>
+          <Button size="sm" variant="outline" onClick={() => setActiveView('stats')} className={`text-xs h-7 ${activeView === 'stats' ? 'bg-gradient-to-r from-[#168cff]/20 to-[#2878df]/10 border-[#168cff] text-[#168cff]' : 'border-white/20 text-muted-foreground hover:border-[#168cff]/50'}`}>
             <i className="fas fa-chart-pie mr-1"></i>Stats
           </Button>
           {isFetching && <i className="fas fa-circle-notch fa-spin text-[#6b21a8] text-xs" />}
@@ -1694,7 +1694,7 @@ function PromoCreatorSection() {
         <Button size="sm" variant="outline" onClick={() => setActiveTab('create')} className={`text-xs h-7 ${activeTab === 'create' ? 'bg-gradient-to-r from-green-500/20 to-green-500/10 border-green-500 text-green-400' : 'border-white/20 text-muted-foreground hover:border-green-500/50'}`}>
           <i className="fas fa-plus mr-1"></i>Create
         </Button>
-        <Button size="sm" variant="outline" onClick={() => setActiveTab('manage')} className={`text-xs h-7 ${activeTab === 'manage' ? 'bg-gradient-to-r from-[#6b21a8]/20 to-[#6b21a8]/10 border-[#6b21a8] text-[#6b21a8]' : 'border-white/20 text-muted-foreground hover:border-[#6b21a8]/50'}`}>
+        <Button size="sm" variant="outline" onClick={() => setActiveTab('manage')} className={`text-xs h-7 ${activeTab === 'manage' ? 'bg-gradient-to-r from-[#168cff]/20 to-[#2878df]/10 border-[#168cff] text-[#168cff]' : 'border-white/20 text-muted-foreground hover:border-[#168cff]/50'}`}>
           <i className="fas fa-list mr-1"></i>Manage ({promoCodes.length})
         </Button>
       </div>
@@ -2031,7 +2031,7 @@ function PayoutLogsSection({ data }: { data: any }) {
                           </>
                         )}
                         {payout.userId && (
-                          <Button size="sm" variant="ghost" onClick={() => openAnalytics(payout.userId)} className="h-6 px-2 text-[10px] text-[#6b21a8] hover:bg-[#6b21a8]/10">
+                          <Button size="sm" variant="ghost" onClick={() => openAnalytics(payout.userId)} className="h-6 px-2 text-[10px] text-[#168cff] hover:bg-[#168cff]/10">
                             <i className="fas fa-chart-bar"></i>
                           </Button>
                         )}
@@ -4212,7 +4212,7 @@ function AdminManagementSection() {
           <h2 className="text-base font-semibold text-white">Admin Management</h2>
           <p className="text-xs text-gray-500 mt-0.5">Control who has admin access and what they can do</p>
         </div>
-        <Button size="sm" onClick={openAdd} className="bg-[#6b21a8] hover:bg-[#3ab8e0] text-black text-xs h-8 px-3">
+        <Button size="sm" onClick={openAdd} className="bg-gradient-to-r from-[#168cff] to-[#2878df] hover:from-[#1268c7] hover:to-[#1f5fae] text-black text-xs h-8 px-3">
           <i className="fas fa-plus mr-1.5"></i>
           Add Admin
         </Button>
@@ -4353,7 +4353,7 @@ function AdminManagementSection() {
               <Button variant="outline" className="flex-1 border-white/10 text-gray-300 text-xs" onClick={() => setShowAddForm(false)}>
                 Cancel
               </Button>
-              <Button className="flex-1 bg-[#6b21a8] hover:bg-[#3ab8e0] text-black text-xs" onClick={handleSave} disabled={saving}>
+              <Button className="flex-1 bg-gradient-to-r from-[#168cff] to-[#2878df] hover:from-[#1268c7] hover:to-[#1f5fae] text-black text-xs" onClick={handleSave} disabled={saving}>
                 {saving ? <i className="fas fa-spinner fa-spin mr-1.5"></i> : null}
                 {editingAdmin ? 'Save Changes' : 'Add Admin'}
               </Button>
@@ -5604,7 +5604,7 @@ function StarterTasksSection() {
       <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Task title" className="bg-[#1a1a1a] border-white/10 text-white" />
       <Input value={subtitle} onChange={e => setSubtitle(e.target.value)} placeholder="Subtitle / instructions" className="bg-[#1a1a1a] border-white/10 text-white" />
       <Input value={link} onChange={e => setLink(e.target.value)} placeholder="Optional Telegram or website link" className="bg-[#1a1a1a] border-white/10 text-white" />
-      <div className="flex gap-2"><Input type="number" min="0" step="0.00001" value={rewardAmount} onChange={e => setRewardAmount(e.target.value)} placeholder="Reward USD" className="bg-[#1a1a1a] border-white/10 text-white" /><Button onClick={save} className="bg-[#6b21a8] text-white"><Plus size={14} className="mr-1"/>Add</Button></div>
+      <div className="flex gap-2"><Input type="number" min="0" step="0.00001" value={rewardAmount} onChange={e => setRewardAmount(e.target.value)} placeholder="Reward USD" className="bg-[#1a1a1a] border-white/10 text-white" /><Button onClick={save} className="bg-gradient-to-r from-[#168cff] to-[#2878df] text-white"><Plus size={14} className="mr-1"/>Add</Button></div>
     </div>
     <div className="bg-[#121212] border border-white/10 rounded-xl divide-y divide-white/5">
       <div className="px-4 py-3 text-sm font-semibold text-white">Published starter tasks</div>
