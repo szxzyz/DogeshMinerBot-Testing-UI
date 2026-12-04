@@ -105,7 +105,6 @@ export default function DailyMissionTasks() {
     else void shareFriends("invite_friend");
   };
   return <div aria-label="Daily quests" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "0 0 4px" }}>
-    <DailyTaskCard type="invite" title="Invite 1 friend" buttonLabel={missionStatus?.inviteFriend?.completed ? "CLAIM" : "INVITE"} reward={0.02} isCompleted={!!missionStatus?.inviteFriend?.completed} isClaimed={!!missionStatus?.inviteFriend?.claimed} isBusy={busyTaskTypes.has("invite_friend")} onAction={invite} />
     <DailyTaskCard type="share" title="Share with friends" buttonLabel="Share" reward={0.001} isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={busyTaskTypes.has("share_referral")} onAction={() => void shareFriends("share_referral")} />
     <DailyTaskCard type="updates" title="Check for updates" buttonLabel={updatesOpened ? "VERIFY" : "START"} reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={busyTaskTypes.has("check_for_updates")} onAction={openUpdates} />
   </div>;

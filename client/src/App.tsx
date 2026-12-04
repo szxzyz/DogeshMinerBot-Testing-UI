@@ -170,13 +170,28 @@ function App() {
     const tg = window.Telegram?.WebApp;
     if (!tg) return;
 
+    const expandToAvailableHeight = () => {
+      try {
+        tg.expand?.();
+      } catch {}
+    };
+    const handleFullscreenFailed = () => expandToAvailableHeight();
+
+    tg.onEvent?.("fullscreenFailed", handleFullscreenFailed);
     try {
       tg.ready();
-      if (tg.isFullscreen && typeof tg.exitFullscreen === "function") {
-        tg.exitFullscreen();
+      if (!tg.isFullscreen) {
+        if (typeof tg.requestFullscreen === "function") {
+          tg.requestFullscreen();
+        } else {
+          expandToAvailableHeight();
+        }
       }
-    } catch {}
+    } catch {
+      expandToAvailableHeight();
+    }
 
+    return () => tg.offEvent?.("fullscreenFailed", handleFullscreenFailed);
   }, []);
 
   const checkCountry = useCallback(async () => {
