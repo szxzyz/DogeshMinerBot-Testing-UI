@@ -281,11 +281,7 @@ export default function AdminPage() {
     <Layout>
       <main className="max-w-7xl mx-auto px-4 pb-20 pt-3">
         {/* Slim Header */}
-        <div className="flex items-center justify-between mb-3">
-          <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
-            <Crown className="w-5 h-5 text-orange-600" />
-            Admin Dashboard
-          </h1>
+        <div className="flex items-center justify-end mb-3">
           <Button
             size="sm"
             variant="outline"

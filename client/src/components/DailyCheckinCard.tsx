@@ -31,12 +31,12 @@ export default function DailyCheckinCard() {
 
   return (
     <>
-      <section aria-label="Daily Bonus" style={{ marginBottom: 12 }}>
+      <section aria-label="Daily Check-in Reward" style={{ marginBottom: 12 }}>
         <button
           type="button"
           onClick={openSheet}
           disabled={!status || claimed}
-          aria-label={claimed ? "Daily Bonus completed" : "Open Daily Bonus"}
+          aria-label={claimed ? "Daily Check-in Reward completed" : "Open Daily Check-in Reward"}
           className="angular-page-card active:scale-[0.99] transition-transform"
           style={{
             display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
@@ -48,7 +48,7 @@ export default function DailyCheckinCard() {
         >
           <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><CalendarCheck size={23} strokeWidth={2.2} color="#fff" /></span>
           <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-            <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</span>
+            <span style={{ color: "#fff", fontSize: 15, lineHeight: 1, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY CHECK-IN REWARD</span>
             <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#f4ce48" }}>
               ${formatUserReward(DAILY_BONUS_USD)}
             </span>

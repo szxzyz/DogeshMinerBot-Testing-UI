@@ -360,7 +360,7 @@ export default function TaskSection() {
                 <h3 data-task-name="true" className="text-white font-semibold text-sm truncate">{title}</h3>
                 <div className="flex items-center gap-1">
                   <Zap className={`w-3 h-3 ${rewardColor}`} />
-                  <p className={`text-xs font-bold ${rewardColor}`}>{reward}</p>
+                  <p className={`reward-amount-green text-xs font-bold ${rewardColor}`}>{reward}</p>
                 </div>
               </div>
             </div>

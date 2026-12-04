@@ -529,7 +529,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                       <p className="text-white font-bold text-xs">Earn Rewards</p>
                       <p className="text-white/50 text-[11px] leading-relaxed mt-1">
                         The more views your video gets, the bigger the reward. Up to{" "}
-                        <span className="text-[#F5C542] font-bold">10,000,000 Gold</span> per video.
+                        <span className="reward-amount-green font-bold">10,000,000 Gold</span> per video.
                       </p>
                     </div>
                   </div>
@@ -547,7 +547,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                   {VIEW_RANGES.map((r) => (
                     <div key={r.value} className="flex items-center justify-between px-3.5 py-2">
                       <span className="text-white/60 text-[11px]">{r.label}</span>
-                      <span className="text-[#F5C542] font-bold text-[11px]">{r.reward}</span>
+                      <span className="reward-amount-green font-bold text-[11px]">{r.reward}</span>
                     </div>
                   ))}
                 </div>
@@ -637,7 +637,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                             </div>
                             <span className="text-white/80 text-xs">{r.label}</span>
                           </div>
-                          <span className="text-[#F5C542] font-bold text-xs">{r.reward}</span>
+                          <span className="reward-amount-green font-bold text-xs">{r.reward}</span>
                         </button>
                       ))}
                     </div>

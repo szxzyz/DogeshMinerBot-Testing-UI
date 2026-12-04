@@ -736,7 +736,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                         <div className="px-3 py-2 grid grid-cols-3 gap-x-2 gap-y-1.5">
                           <div>
                             <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Reward</p>
-                            <p className="text-white text-xs font-bold mt-0.5 truncate">{rewardPow.toLocaleString()} Gold</p>
+                            <p className="reward-amount-green text-xs font-bold mt-0.5 truncate">{rewardPow.toLocaleString()} Gold</p>
                           </div>
                           <div>
                             <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Limit</p>
@@ -754,7 +754,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                           </div>
                           <div>
                             <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Paid</p>
-                            <p className="text-[#2563eb] text-xs font-bold mt-0.5 truncate">{totalRewarded.toLocaleString()} Gold</p>
+                            <p className="reward-amount-green text-xs font-bold mt-0.5 truncate">{totalRewarded.toLocaleString()} Gold</p>
                           </div>
                           {pc.expiresAt && (
                             <div>
@@ -830,7 +830,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                           <div className="flex items-center gap-3 flex-shrink-0 ml-2">
                             <div className="text-right">
                               <p className="text-white text-xs font-semibold">{item.totalClaims} user{item.totalClaims !== 1 ? "s" : ""}</p>
-                              <p className="text-green-400 text-[10px] font-bold">+${item.totalEarnings}</p>
+                              <p className="reward-amount-green text-[10px] font-bold">+${item.totalEarnings}</p>
                             </div>
                             <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                               item.status === "active"
@@ -849,7 +849,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                             <div className="py-2 border-b border-white/5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[10px]">
                               <div className="flex items-center justify-between">
                                 <span className="text-[#888]">{t("reward_per_claim")}</span>
-                                <span className="text-white font-semibold">{parseInt(item.rewardAmount || "0").toLocaleString()} Gold</span>
+                                <span className="reward-amount-green font-semibold">{parseInt(item.rewardAmount || "0").toLocaleString()} Gold</span>
                               </div>
                               <div className="flex items-center justify-between">
                                 <span className="text-[#888]">Max Claims</span>
@@ -867,7 +867,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                               </div>
                               <div className="flex items-center justify-between col-span-2">
                                 <span className="text-[#888]">Total Distributed</span>
-                                <span className="text-blue-400 font-semibold">{Math.round(parseFloat(item.totalRewardsDistributed || "0")).toLocaleString()} Gold</span>
+                                <span className="reward-amount-green font-semibold">{Math.round(parseFloat(item.totalRewardsDistributed || "0")).toLocaleString()} Gold</span>
                               </div>
                             </div>
                             {item.claims.length === 0 ? (

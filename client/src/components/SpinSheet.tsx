@@ -142,7 +142,7 @@ export default function SpinSheet({ open, onClose, status }: Props) {
           <div className="flex" style={{ gap: CARD_GAP, transform: `translate3d(${trackOffset}px,0,0)`, transition: trackTransition, willChange: "transform", paddingTop: 4, paddingBottom: 4 }}>
             {repeatedPrizes.map(({ prize, index, loop }) => <div key={`${loop}-${prize.label}-${index}`} className="flex h-[120px] w-[142px] shrink-0 flex-col items-center justify-center rounded-2xl border text-center" style={{ borderColor: "rgba(255,255,255,.08)", background: prize.type === "TON" ? "#24333d" : "#343438" }}>
               <span className="mb-2 grid h-9 w-9 place-items-center rounded-full bg-white/15 text-[11px] font-black text-white/90">{prize.type === "TON" ? "$TON" : "USD"}</span>
-              <span className="text-[18px] font-black leading-none">{formatMoney(prize.type, prize.amount)}</span>
+              <span className="reward-amount-green text-[18px] font-black leading-none">{formatMoney(prize.type, prize.amount)}</span>
               <span className="mt-1 text-[10px] font-semibold text-white/55">{prize.oddsPercent}% chance</span>
             </div>)}
           </div>

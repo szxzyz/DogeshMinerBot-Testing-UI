@@ -83,10 +83,6 @@ export default function LivePayouts() {
   return (
     <Layout>
       <main className="max-w-md mx-auto min-h-full px-3 pt-2 pb-28 text-white">
-        <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
-          <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1, fontWeight: 950, letterSpacing: "-.04em" }}>{activeTab === "live" ? "LIVE PAYOUTS" : "MY HISTORY"}</h1>
-        </div>
-
         <div className="filter-button-group" role="tablist" aria-label="Payout pages" style={{ display: "flex", gap: 6, padding: 4, margin: "0 0 10px", background: "#1C1C1E", borderRadius: 16 }}>
           {([['live', 'Live Payout'], ['history', 'My History']] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => selectTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 8px", color: activeTab === id ? "#fff" : "rgba(255,255,255,0.68)", background: activeTab === id ? "linear-gradient(90deg, #168cff, #2878df)" : "#323136", border: 0, borderRadius: 12, fontSize: 13, fontWeight: 850, whiteSpace: "nowrap", cursor: "pointer" }}>{label}</button>

@@ -446,7 +446,11 @@
   font-weight: 950;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: #fff !important;
+  color: #22c55e !important;
+}
+
+.reward-amount-green {
+  color: #22c55e !important;
 }
 
 

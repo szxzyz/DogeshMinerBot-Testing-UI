@@ -129,7 +129,7 @@ export default function Affiliates() {
               ] as const).map(({ key, amount, label }) => (
                 <div key={key} className="angular-page-card" style={{ flex: '1 1 0', minWidth: 0, padding: '8px 7px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
                   <div style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, marginBottom: 3 }}>{label}</div>
-                  <div style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900, whiteSpace: 'nowrap' }}>{amount}</div>
+                  <div className={key === 'commission' ? '' : 'reward-amount-green'} style={{ color: '#fff', fontSize: 16, lineHeight: 1.15, fontWeight: 900, whiteSpace: 'nowrap' }}>{amount}</div>
                   <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, marginTop: 3 }}>{key === 'join' ? 'join reward' : key === 'active' ? 'active reward' : 'from friends'}</div>
                 </div>
               ))}
@@ -140,8 +140,8 @@ export default function Affiliates() {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, marginTop: 10 }}>
               <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>In your team</div><div style={{ marginTop: 4, color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950 }}>{totalFriends.toLocaleString()}</div></div>
-              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>Earned today</div><div style={{ marginTop: 4, color: '#fff', fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(earnedToday)}</div></div>
-              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>Total from referrals</div><div style={{ marginTop: 4, background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(totalReferralEarnings)}</div></div>
+              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>Earned today</div><div className="reward-amount-green" style={{ marginTop: 4, fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(earnedToday)}</div></div>
+              <div className="angular-page-card" style={{ minWidth: 0, padding: '8px 7px', background: '#1C1C1E' }}><div style={{ minHeight: 22, color: 'rgba(255,255,255,0.58)', fontSize: 9, lineHeight: 1.15, fontWeight: 700 }}>Total from referrals</div><div className="reward-amount-green" style={{ marginTop: 4, fontSize: 14, lineHeight: 1, fontWeight: 950 }}>{formatReward(totalReferralEarnings)}</div></div>
             </div>
         </section>
 

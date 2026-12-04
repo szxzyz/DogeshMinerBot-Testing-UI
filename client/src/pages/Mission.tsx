@@ -37,13 +37,6 @@ export default function Mission() {
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
-        <section aria-label="Mission overview" style={{ marginBottom: 16 }}>
-          <h1 style={{ margin: '0 0 5px', color: '#fff', fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: '-0.025em', textTransform: 'uppercase' }}>Mission</h1>
-          <p style={{ margin: 0, color: 'rgba(255,255,255,0.62)', fontSize: 13, lineHeight: 1.4, fontWeight: 650 }}>
-            Complete daily quests, game tasks and social missions to earn rewards.
-          </p>
-        </section>
-
         <section id="daily-quests" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
           <DailyCheckinCard />

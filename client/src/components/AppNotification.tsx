@@ -23,6 +23,22 @@ let _setIsVisible: ((v: boolean) => void) | null = null;
 const DUPLICATE_PREVENTION_WINDOW = 2000; // 2 seconds
 const MIN_NOTIFICATION_DURATION = 3000; // Keep notifications readable for at least 3 seconds
 
+function renderRewardAmounts(message: string | React.ReactNode): React.ReactNode {
+  if (typeof message !== "string") return message;
+  const pattern = /(?:\+\s*)?(?:\$\s*)?\d[\d,]*(?:\.\d+)?\s*(?:USD|Gold|Gems?|SWAG|TON)\b/gi;
+  const parts: React.ReactNode[] = [];
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(message)) !== null) {
+    if (match.index > cursor) parts.push(message.slice(cursor, match.index));
+    parts.push(<span key={`${match.index}-${match[0]}`} className="reward-amount-green">{match[0]}</span>);
+    cursor = match.index + match[0].length;
+  }
+  if (cursor === 0) return message;
+  if (cursor < message.length) parts.push(message.slice(cursor));
+  return <>{parts}</>;
+}
+
 function showNextNotification() {
   if (notificationQueue.length === 0 || isDisplaying) return;
   // Root cause of Issue 3: when the Telegram mini-app is backgrounded (user
@@ -80,7 +96,7 @@ export default function AppNotification() {
       } else if (notifType === "success" && Number.isFinite(suppliedUsd) && suppliedUsd > 0 && !messageIncludesUsdAmount) {
         finalMessage = (
           <span className="inline-flex items-center gap-1 whitespace-nowrap">
-            <span>{msg}</span><span>+${formatUserReward(suppliedUsd)} USD</span>
+            <span>{msg}</span><span className="reward-amount-green">+${formatUserReward(suppliedUsd)} USD</span>
           </span>
         );
       }
@@ -165,7 +181,7 @@ export default function AppNotification() {
       }}
     >
       <div className="flex items-center justify-center w-7 h-7 rounded-full flex-shrink-0" style={getIconStyle()}>{getIcon()}</div>
-      <div className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap leading-5">{message}</div>
+      <div className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap leading-5">{type === "success" ? renderRewardAmounts(message) : message}</div>
     </div>
   );
 

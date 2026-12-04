@@ -139,9 +139,9 @@ export async function settleExpiredAdContest(): Promise<void> {
   }
 }
 
-const MINING_DURATION_SECONDS = 8 * 60 * 60;
-const MINING_CYCLE_REWARD_USD = 0.01;
-const MINING_BASE_RATE_PER_HOUR = MINING_CYCLE_REWARD_USD / 8;
+const MINING_DURATION_SECONDS = 60 * 60;
+const MINING_CYCLE_REWARD_USD = 0.0015;
+const MINING_BASE_RATE_PER_HOUR = MINING_CYCLE_REWARD_USD;
 
 // Store WebSocket connections for real-time updates
 // Map: sessionId -> { socket: WebSocket, userId: string }
@@ -9517,7 +9517,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   // ─────────────────────────────────────────────────────────────────────────────
 
-  // Eight-hour USD Farming cycle. Cycle state lives on the user record so progress
+  // One-hour USD Farming cycle. Cycle state lives on the user record so progress
   // survives reloads and server restarts.
   app.get('/api/farming/state', authenticateTelegram, async (req: any, res: any) => {
     try {
@@ -9550,6 +9550,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isComplete: Boolean(startedAt && remainingSeconds === 0),
         startedAt: startedAt ? new Date(startedAt).toISOString() : null,
         remainingSeconds,
+        durationSeconds: MINING_DURATION_SECONDS,
         minedUSD: Number(minedUSD.toFixed(8)),
         cycleRewardUSD: MINING_CYCLE_REWARD_USD,
         baseRatePerHour: MINING_BASE_RATE_PER_HOUR,
@@ -9626,13 +9627,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           miningAccruedGold: '0',
           miningLastAccrualAt: null,
           updatedAt: new Date(),
-        }).where(and(eq(users.id, userId), eq(users.miningStartedAt, user.miningStartedAt!))).returning({ id: users.id });
-        if (!updated.length) return false;
+        }).where(and(eq(users.id, userId), eq(users.miningStartedAt, user.miningStartedAt!))).returning({ id: users.id, usdBalance: users.usdBalance });
+        if (!updated.length) return null;
         await tx.insert(earnings).values({
           userId,
           amount: String(reward),
           source: 'farming',
-          description: 'Eight-hour Farming cycle reward',
+          description: 'One-hour Farming cycle reward',
           currency: 'USD',
         });
         await tx.insert(transactions).values({
@@ -9640,12 +9641,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: reward.toFixed(8),
           type: 'addition',
           source: 'farming',
-          description: 'Eight-hour Farming cycle reward',
+          description: 'One-hour Farming cycle reward',
         });
-        return true;
+        return Number(updated[0].usdBalance || 0);
       });
-      if (!claimed) return res.status(409).json({ message: 'This Farming reward was already claimed. Refresh your balance.' });
-      return res.json({ success: true, amount: reward, currency: 'USD', multiplier });
+      if (claimed === null) return res.status(409).json({ message: 'This Farming reward was already claimed. Refresh your balance.' });
+      return res.json({ success: true, amount: reward, currency: 'USD', multiplier, usdBalance: claimed });
     } catch (error) {
       console.error('Farming claim error:', error);
       return res.status(500).json({ message: 'Could not claim Farming reward' });

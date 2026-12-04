@@ -17,7 +17,6 @@ export default function GamePage() {
   return <>
     <main className="mx-auto max-w-md px-3 pb-28 pt-3 text-white">
       <header className="mb-5">
-        <h1 className="m-0 text-[26px] font-black tracking-tight">Game</h1>
         <p className="mt-1 text-sm text-white/55">Play and win rewards.</p>
       </header>
 

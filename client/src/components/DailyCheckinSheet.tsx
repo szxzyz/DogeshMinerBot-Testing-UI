@@ -68,7 +68,7 @@ export default function DailyCheckinSheet({
       });
       if (!registration.ok) throw new Error("Ad verification is not available right now");
       const adResult = await showMonetagAd(sessionId, "daily_checkin");
-      if (!adResult.success) throw new Error(adResult.unavailable ? "No ad is available right now." : "Please complete the ad to claim your daily bonus.");
+      if (!adResult.success) throw new Error(adResult.unavailable ? "No ad is available right now." : "Please complete the ad to claim your Daily Check-in Reward.");
       await waitForForeground();
       const session = endSession();
       claimMutation.mutate({
@@ -83,7 +83,7 @@ export default function DailyCheckinSheet({
       await cancelRegisteredAdSession(sessionId);
       cancelSession();
       setAdLoading(false);
-      showNotification(error?.message || "Please complete the ad to claim your daily bonus.", "error");
+      showNotification(error?.message || "Please complete the ad to claim your Daily Check-in Reward.", "error");
     }
   };
 
@@ -142,13 +142,13 @@ export default function DailyCheckinSheet({
   return (
     <PopupShell onClose={onClose} maxWidth={390}>
       <div className="angular-page-card" style={{ position: "relative", margin: "-22px -18px -20px", padding: "15px 14px 16px", borderRadius: 24, border: "1px solid rgba(255,255,255,0.035)", background: "var(--giveaway-card-surface)", color: "#fff", boxShadow: "0 9px 24px rgba(0,0,0,0.23)" }}>
-        <button type="button" onClick={onClose} aria-label="Close Daily Bonus" className="angular-cut-control" style={{ position: "absolute", zIndex: 2, top: 10, right: 10, width: 30, height: 30, display: "grid", placeItems: "center", border: 0, borderRadius: 9, background: "transparent", color: "rgba(255,255,255,0.6)" }}>
+        <button type="button" onClick={onClose} aria-label="Close Daily Check-in Reward" className="angular-cut-control" style={{ position: "absolute", zIndex: 2, top: 10, right: 10, width: 30, height: 30, display: "grid", placeItems: "center", border: 0, borderRadius: 9, background: "transparent", color: "rgba(255,255,255,0.6)" }}>
           <X size={22} />
         </button>
 
         <div style={{ position: "relative", zIndex: 1, textAlign: "center", padding: "2px 20px 0" }}>
           <span aria-hidden="true" className="angular-cut-control" style={{ width: 58, height: 58, display: "grid", placeItems: "center", margin: "0 auto 8px", borderRadius: 18, background: "linear-gradient(145deg, #4285f4, #5b4be7)", color: "#fff", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><CalendarCheck size={31} strokeWidth={2.1} /></span>
-          <h2 style={{ margin: 0, color: "#fff", fontSize: 25, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY BONUS</h2>
+          <h2 style={{ margin: 0, color: "#fff", fontSize: 25, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em" }}>DAILY CHECK-IN REWARD</h2>
           <p style={{ margin: "8px 0 0", color: "rgba(255,255,255,0.72)", fontSize: 12, lineHeight: 1.4 }}>
             Claim a fixed ${DAILY_BONUS_USD.toFixed(4)} USD once each day. Miss a day and your streak starts over.
           </p>
@@ -188,7 +188,7 @@ export default function DailyCheckinSheet({
               >
                 <span style={{ color: isCurrentDay ? "#f4ce48" : "rgba(255,255,255,0.5)", fontSize: 10, fontWeight: 750 }}>Day {idx + 1}</span>
                 <span aria-label="USD reward" style={{ width: 24, height: 24, display: "grid", placeItems: "center", borderRadius: "50%", background: "rgba(244,206,72,0.16)", color: "#f4ce48", fontSize: 16, lineHeight: 1, fontWeight: 900 }}>$</span>
-                <span style={{ color: isPast ? "#f4ce48" : "#fff", fontSize: 14, lineHeight: 1, fontWeight: 900 }}>${DAILY_BONUS_USD.toFixed(4)}</span>
+                <span className="reward-amount-green" style={{ fontSize: 14, lineHeight: 1, fontWeight: 900 }}>${DAILY_BONUS_USD.toFixed(4)}</span>
               </div>
             );
           })}

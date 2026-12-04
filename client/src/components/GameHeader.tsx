@@ -15,12 +15,30 @@ function getTimeOfDay(date: Date) {
   return "night";
 }
 
+function getPageTitle(location: string) {
+  const [path, query = ""] = location.split("?");
+  if (path === "/affiliates" && new URLSearchParams(query).get("tab") === "ambassador") return "Ambassador";
+  const titles: Record<string, string> = {
+    "/": "Home",
+    "/mission": "Mission",
+    "/swagbux": "SWAG BUX",
+    "/statistics": "Payouts",
+    "/leaderboard": "Leaderboard",
+    "/game": "Game",
+    "/admin": "Admin Dashboard",
+    "/admin/country-controls": "Country Controls",
+    "/affiliates": "Friends",
+  };
+  return titles[path] || "SWAG BUX";
+}
+
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const [profilePhotoFailed, setProfilePhotoFailed] = useState(false);
   const [location] = useLocation();
+  const pageTitle = getPageTitle(location);
   const { data: user } = useQuery<any>({
     queryKey: ["/api/auth/user"],
     retry: false,
@@ -93,7 +111,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
         boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
       }}
     >
-      <div aria-label="App name" style={{ position: "absolute", top: `${overlayTop + 3}px`, left: 0, right: 0, display: "flex", justifyContent: "center", pointerEvents: "none", color: "#fff", fontSize: 16, fontWeight: 900, letterSpacing: "0.12em", lineHeight: "22px" }}>SWAG BUX</div>
+      <div aria-label={`${pageTitle} page`} style={{ position: "absolute", top: `${overlayTop + 3}px`, left: 0, right: 0, display: "flex", justifyContent: "center", pointerEvents: "none", color: "#fff", fontSize: 16, fontWeight: 900, letterSpacing: "0.12em", lineHeight: "22px" }}>{pageTitle}</div>
       <div style={{ display: "flex", alignItems: "center", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 auto", minWidth: 0 }}>
           {showHeaderGreeting && (
