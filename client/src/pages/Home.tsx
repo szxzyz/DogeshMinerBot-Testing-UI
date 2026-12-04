@@ -5,23 +5,10 @@ import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import AdWatchingSection from '@/components/AdWatchingSection';
-import AccountVerificationPopup from '@/components/AccountVerificationPopup';
 
 export default function Home() {
   const [, setLocation] = useLocation();
-  const [verificationOpen, setVerificationOpen] = useState(false);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
-
-  useEffect(() => {
-    const key = 'home_account_verification_shown_v1';
-    try {
-      if (window.sessionStorage.getItem(key)) return;
-      window.sessionStorage.setItem(key, '1');
-    } catch {
-      // Keep the launch check available if storage is disabled in the webview.
-    }
-    setVerificationOpen(true);
-  }, []);
 
   useEffect(() => {
     const section = new URLSearchParams(window.location.search).get('section');
@@ -50,10 +37,6 @@ export default function Home() {
           Open daily quests and game missions
         </button>
       </main>
-      <AccountVerificationPopup
-        open={verificationOpen}
-        onContinue={() => setVerificationOpen(false)}
-      />
     </Layout>
   );
 }
