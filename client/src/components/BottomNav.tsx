@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 const ACTIVE = "#F5F5FF";
 const DIM = "rgba(255,255,255,0.52)";
 
-type TabKind = "home" | "mission" | "cash" | "game" | "friends";
+type TabKind = "home" | "mission" | "cash" | "game" | "friends" | "leaderboard";
 
 function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; color: string }) {
   if (kind === "home") {
@@ -17,6 +17,7 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
     return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.8" y="5" width="16.2" height="14" rx="4" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7"/><path d="M9.2 9.1 14 12l-4.8 2.9V9.1Z" fill={color} stroke={color} strokeWidth="1.1" strokeLinejoin="round"/><path d="m19 9 2.2-1.5v9L19 15" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
   }
   if (kind === "game") return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.4 7.2h9.2c1.7 0 2.9 1.1 3.5 2.7l1.5 4.3c.6 1.8-.3 3.8-2 4.3-1.2.4-2.3-.1-3.1-1l-1.5-1.7H9l-1.5 1.7c-.8.9-1.9 1.4-3.1 1-1.7-.5-2.6-2.5-2-4.3l1.5-4.3c.6-1.6 1.8-2.7 3.5-2.7Z" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M7 10.5v4M5 12.5h4" stroke={color} strokeWidth="1.7" strokeLinecap="round"/><circle cx="16.4" cy="11.4" r="1" fill={color}/><circle cx="18.4" cy="13.5" r="1" fill={color}/></svg>;
+  if (kind === "leaderboard") return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" fill={active ? color : "none"} opacity={active ? 0.15 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-3 2h6m-3-2v2" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
   if (kind === "friends") {
     return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2 14.1 8l5.2.55-3.9 3.5 1.1 5.1L12 14.5l-4.5 2.65 1.1-5.1-3.9-3.5L9.9 8 12 3.2Z" fill={active ? color : "none"} opacity={active ? 0.16 : 1} stroke={color} strokeWidth="1.7" strokeLinejoin="round"/><path d="M4 19.5c1.1-1.5 2.6-2.25 4.5-2.25M20 19.5c-1.1-1.5-2.6-2.25-4.5-2.25" stroke={color} strokeWidth="1.7" strokeLinecap="round"/><circle cx="4" cy="19.5" r="1.2" fill={color}/><circle cx="20" cy="19.5" r="1.2" fill={color}/></svg>;
   }
@@ -24,10 +25,11 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
 }
 
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
-  { id: "home", label: "Home", path: "/", kind: "home" },
-  { id: "mission", label: "Mission", path: "/mission", kind: "mission" },
-  { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
   { id: "game", label: "Game", path: "/game", kind: "game" },
+  { id: "mission", label: "Mission", path: "/mission", kind: "mission" },
+  { id: "home", label: "Home", path: "/", kind: "home" },
+  { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
+  { id: "leaderboard", label: "Leaderboard", path: "/leaderboard", kind: "leaderboard" },
 ];
 
 export const TasksIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="mission" active={active} color={c} />;

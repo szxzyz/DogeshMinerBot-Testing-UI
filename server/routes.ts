@@ -11998,7 +11998,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/missions/daily-checkin/claim', requireAuth, async (req: any, res) => {
     try {
       const userId = req.user?.user?.id;
-      const { doubleReward = false, proof = null } = req.body;
 
       if (!userId) {
         return res.status(401).json({ error: 'User not authenticated' });
@@ -12026,10 +12025,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const claimDescription = `Daily Check-in Day ${dayIndex + 1} Reward (streak ${streak + 1})`;
       const claim = await db.transaction(async (tx) => {
-        const adVerified = await consumeRewardAdSession(tx, userId, proof, 'daily_checkin');
-        if (adVerified === 'pending') return { verificationPending: true as const };
-        if (!adVerified) return { adNotVerified: true as const };
-
         // The conditional update is the single source of truth for duplicate
         // protection; it also makes two simultaneous taps safe.
         const updated = await tx.update(users).set({
@@ -12075,12 +12070,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
         return { alreadyClaimed: false as const, balance: updated[0].balance };
       });
-      if ('verificationPending' in claim) {
-        return res.status(202).json({ success: false, pending: true, errorType: 'provider_verification_pending' });
-      }
-      if ('adNotVerified' in claim) {
-        return res.status(400).json({ error: 'Please interact with ads.', errorType: 'ad_not_verified' });
-      }
       if (claim.alreadyClaimed) {
         return res.status(400).json({ error: 'Already checked in for this period' });
       }
@@ -12101,7 +12090,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/missions/official-channel-checkin/claim - independent daily task.
-  // This is separate from the ad-based 7-day Daily Bonus check-in above.
+  // This is separate from the 7-day Daily Check-in Reward above.
   app.post('/api/missions/official-channel-checkin/claim', requireAuth, taskRateLimit, async (req: any, res) => {
     try {
       const userId = req.user?.user?.id;
