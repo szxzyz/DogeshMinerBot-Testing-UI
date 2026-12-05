@@ -26,9 +26,9 @@
     .control-zone:active { color:#fff5; }
     .control-zone.left { left:0; }
     .control-zone.right { right:0; }
-    .control-zone span { position:absolute; bottom:calc(38px + env(safe-area-inset-bottom)); display:grid; place-items:center; width:54px; height:54px; border:1px solid #ffffff1b; border-radius:50%; background:#ffffff09; font-size:21px; font-weight:900; }
-    .control-zone.left span { left:18px; }
-    .control-zone.right span { right:18px; }
+    .control-zone span { position:absolute; bottom:calc(94px + env(safe-area-inset-bottom)); display:grid; place-items:center; width:54px; height:54px; border:1px solid #ffffff1b; border-radius:50%; background:#ffffff09; font-size:21px; font-weight:900; }
+    .control-zone.left span { left:calc(100% - 66px); }
+    .control-zone.right span { right:calc(100% - 66px); }
     .overlay { position:absolute; z-index:5; inset:0; display:grid; place-items:center; padding:calc(76px + env(safe-area-inset-top)) 20px calc(68px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,#10132155,#10132199); opacity:1; visibility:visible; transition:opacity .2s ease,visibility .2s ease; }
     .overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
     .panel { width:min(100%,360px); padding:23px 22px 20px; border:1px solid var(--line); border-radius:26px; background:linear-gradient(145deg,rgba(42,49,72,.97),rgba(20,23,38,.98)); box-shadow:0 24px 80px #0008,inset 0 1px #ffffff18; text-align:center; backdrop-filter:blur(16px); }
@@ -73,6 +73,10 @@
         <div class="result">
           <div><small>FINAL SCORE</small><strong id="finalScore">0</strong></div>
           <div><small>BEST SCORE</small><strong id="finalBest">0</strong></div>
+          <div><small>REWARD</small><strong id="finalReward">$0.000</strong></div>
+          <div><small>USD WALLET</small><strong id="walletBalance">$0.000</strong></div>
+          <div><small>DAILY EARNED</small><strong id="dailyEarned">$0.000</strong></div>
+          <div><small>SESSIONS LEFT</small><strong id="sessionsLeft">5</strong></div>
         </div>
         <button class="primary" id="playButton" type="button">PLAY</button>
         <p class="foot" id="screenFoot">Hold either side to steer · Don’t fall!</p>
@@ -89,6 +93,8 @@
     const bestValue = document.getElementById('bestScore');
     const overlay = document.getElementById('overlay');
     const playButton = document.getElementById('playButton');
+    const screenCopy = document.getElementById('screenCopy');
+    const screenFoot = document.getElementById('screenFoot');
     const KEY = 'doodle-jump-best-v1';
     const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
     const random = (a, b) => a + Math.random() * (b - a);
@@ -98,6 +104,18 @@
     const PLAYER_H = 39;
     let W = 1, H = 1, DPR = 1;
     let state = 'ready';
+    let gameSessionId = '';
+    let runStartedAt = 0;
+    let starting = false;
+    let settlementBusy = false;
+    let settlementRetry = false;
+    let rewardPending = false;
+    let claimBusy = false;
+    let pendingClaimAdSessionId = '';
+    let pendingClaims = [];
+    let sessionsRemaining = 5;
+    let walletBalance = '0.000';
+    let dailyEarned = '0.000';
     let player, platforms = [], particles = [], stars = [];
     let cameraY = 0, baseHeight = 0, highestY = 0, nextPlatformY = 0;
     let score = 0, best = 0, lastFrame = 0, elapsed = 0;
@@ -165,13 +183,152 @@
       }
     }
 
-    function startGame() {
-      resetWorld();
-      state = 'playing';
-      overlay.className = 'overlay hidden';
-      document.getElementById('touchHint').textContent = 'TAP LEFT OR RIGHT TO MOVE';
-      lastFrame = performance.now();
-      requestAnimationFrame(frame);
+    function money(value) { return '$' + Number(value || 0).toFixed(3); }
+
+    function updateDailyStatus(data) {
+      sessionsRemaining = Math.max(0, Number(data.sessionsRemaining ?? sessionsRemaining));
+      walletBalance = String(data.usdBalance ?? walletBalance);
+      dailyEarned = String(data.dailyEarned ?? dailyEarned);
+      document.getElementById('walletBalance').textContent = money(walletBalance);
+      document.getElementById('dailyEarned').textContent = money(dailyEarned);
+      document.getElementById('sessionsLeft').textContent = String(sessionsRemaining);
+      if (state === 'ready') {
+        if (sessionsRemaining <= 0) {
+          playButton.textContent = '5 SESSIONS USED';
+          playButton.disabled = true;
+          screenCopy.textContent = 'You have used all five Doodle Jump sessions for today. Come back after the daily reset.';
+        } else {
+          playButton.textContent = 'PLAY';
+          playButton.disabled = false;
+          screenFoot.textContent = `${sessionsRemaining} of 5 sessions left today · Daily reward cap ${money(data.dailyLimit || 0.005)}`;
+        }
+      }
+    }
+
+    async function loadPendingClaims() {
+      const response = await fetch('/api/game/doodle/claims', { credentials: 'include', cache: 'no-store' });
+      const result = await response.json();
+      if (response.ok && result.success) {
+        pendingClaims = Array.isArray(result.claims) ? result.claims : [];
+        return pendingClaims;
+      }
+      return [];
+    }
+
+    function showPendingClaim(claim) {
+      if (!claim) return;
+      gameSessionId = claim.sessionId;
+      try { pendingClaimAdSessionId = localStorage.getItem('doodle-claim-ad-' + gameSessionId) || ''; } catch (_) { pendingClaimAdSessionId = ''; }
+      score = Number(claim.score) || 0;
+      rewardPending = true;
+      settlementRetry = false;
+      state = 'gameover';
+      scoreValue.textContent = String(score);
+      document.getElementById('finalScore').textContent = String(score);
+      document.getElementById('finalBest').textContent = String(best);
+      document.getElementById('finalReward').textContent = money(claim.reward);
+      document.getElementById('walletBalance').textContent = money(walletBalance);
+      document.getElementById('dailyEarned').textContent = money(dailyEarned);
+      document.getElementById('sessionsLeft').textContent = String(sessionsRemaining);
+      document.getElementById('eyebrow').textContent = 'REWARD READY';
+      document.getElementById('screenTitle').innerHTML = 'GAME<br><span>OVER</span>';
+      screenCopy.textContent = 'Watch a verified rewarded ad to claim this session’s USD reward.';
+      screenFoot.textContent = 'A new game session stays locked until this reward is claimed.';
+      playButton.textContent = 'CLAIM REWARD';
+      playButton.disabled = false;
+      overlay.className = 'overlay gameover';
+    }
+
+    function clearPendingAdSession() {
+      try { if (gameSessionId) localStorage.removeItem('doodle-claim-ad-' + gameSessionId); } catch (_) { /* Storage may be unavailable in private mode. */ }
+      pendingClaimAdSessionId = '';
+    }
+
+    async function initializeGameStatus() {
+      try {
+        const response = await fetch('/api/game/doodle/status', { credentials: 'include', cache: 'no-store' });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          screenFoot.textContent = 'Sign in to start a server-verified game session and claim rewards.';
+          return;
+        }
+        updateDailyStatus(result);
+        const claims = await loadPendingClaims();
+        if (claims.length) showPendingClaim(claims[0]);
+      } catch (_) {
+        screenFoot.textContent = 'Connect to the game service to start a verified session.';
+      }
+    }
+
+    async function startGame() {
+      if (state === 'playing' || starting || settlementBusy || claimBusy) return;
+      if (rewardPending) { void claimReward(); return; }
+      if (sessionsRemaining <= 0) {
+        playButton.disabled = true;
+        playButton.textContent = '5 SESSIONS USED';
+        screenCopy.textContent = 'You have used all five Doodle Jump sessions for today. Come back after the daily reset.';
+        return;
+      }
+      starting = true;
+      playButton.disabled = true;
+      playButton.textContent = 'STARTING…';
+      try {
+        const response = await fetch('/api/game/doodle/start', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          if (Number.isFinite(Number(result.sessionsRemaining))) updateDailyStatus(result);
+          screenCopy.textContent = result.message || 'Sign in to start a verified game session.';
+          playButton.textContent = result.errorType === 'sessions_exhausted' ? '5 SESSIONS USED' : 'TRY AGAIN';
+          playButton.disabled = result.errorType === 'sessions_exhausted';
+          return;
+        }
+        gameSessionId = result.sessionId;
+        updateDailyStatus(result);
+        runStartedAt = Date.now();
+        resetWorld();
+        state = 'playing';
+        overlay.className = 'overlay hidden';
+        document.getElementById('touchHint').textContent = 'TAP LEFT OR RIGHT TO MOVE';
+        lastFrame = performance.now();
+        requestAnimationFrame(frame);
+      } catch (_) {
+        screenCopy.textContent = 'Could not connect to the game service. Check your connection and try again.';
+        playButton.textContent = 'TRY AGAIN';
+        playButton.disabled = false;
+      } finally { starting = false; }
+    }
+
+    function showVerifiedFinish(result) {
+      settlementRetry = false;
+      score = Number(result.finalScore) || 0;
+      scoreValue.textContent = String(score);
+      document.getElementById('finalScore').textContent = String(score);
+      document.getElementById('finalBest').textContent = String(Math.max(best, Number(result.bestScore) || 0));
+      document.getElementById('finalReward').textContent = money(result.reward);
+      walletBalance = String(result.usdBalance ?? walletBalance);
+      dailyEarned = String(result.dailyEarned ?? dailyEarned);
+      document.getElementById('walletBalance').textContent = money(walletBalance);
+      document.getElementById('dailyEarned').textContent = money(dailyEarned);
+      sessionsRemaining = Math.max(0, Number(result.sessionsRemaining ?? sessionsRemaining));
+      document.getElementById('sessionsLeft').textContent = String(sessionsRemaining);
+      if (result.claimRequired) {
+        rewardPending = true;
+        pendingClaims = [{ sessionId: gameSessionId, score, reward: result.reward, baseReward: result.baseReward }, ...pendingClaims.filter(item => item.sessionId !== gameSessionId)];
+        document.getElementById('eyebrow').textContent = 'REWARD READY';
+        screenCopy.textContent = `Your verified score earned up to ${money(result.reward)}. Watch a rewarded ad to claim it.`;
+        screenFoot.textContent = `Daily game rewards are capped at ${money(result.dailyLimit)} per user.`;
+        playButton.textContent = 'CLAIM REWARD';
+        playButton.disabled = false;
+      } else {
+        rewardPending = false;
+        gameSessionId = '';
+        document.getElementById('eyebrow').textContent = Number(result.reward) > 0 ? 'SCORE VERIFIED' : 'NO REWARD THIS RUN';
+        screenCopy.textContent = Number(result.reward) > 0 ? 'This session has no claimable amount because the daily reward limit has been reached.' : 'Reach 50 points to unlock the first score-based reward. You can play another session if you have sessions left.';
+        screenFoot.textContent = `Earned today ${money(result.dailyEarned)} of ${money(result.dailyLimit)} · ${sessionsRemaining} session${sessionsRemaining === 1 ? '' : 's'} left`;
+        playButton.textContent = sessionsRemaining > 0 ? 'PLAY AGAIN' : '5 SESSIONS USED';
+        playButton.disabled = sessionsRemaining <= 0;
+      }
+      overlay.className = 'overlay gameover';
     }
 
     function finishGame() {
@@ -185,25 +342,133 @@
         try { localStorage.setItem(KEY, String(best)); } catch (_) { /* Best score still counts for this visit. */ }
         bestValue.textContent = String(best);
       }
-      document.getElementById('eyebrow').textContent = record ? 'NEW PERSONAL BEST!' : 'NICE TRY!';
+      document.getElementById('eyebrow').textContent = 'VERIFYING SCORE';
       document.getElementById('screenTitle').innerHTML = 'GAME<br><span>OVER</span>';
-      document.getElementById('screenCopy').textContent = record ? 'A brilliant climb! Ready to bounce even higher?' : 'The platforms are still up there. Give it another jump!';
+      screenCopy.textContent = record ? 'New personal best! Checking the final score with the game server…' : 'Checking the final score with the game server…';
       document.getElementById('finalScore').textContent = String(score);
       document.getElementById('finalBest').textContent = String(best);
-      playButton.textContent = 'PLAY AGAIN';
-      document.getElementById('screenFoot').textContent = 'Your best score is saved on this device.';
+      document.getElementById('finalReward').textContent = '…';
+      screenFoot.textContent = 'Rewards are not credited until you claim them after a verified ad.';
+      playButton.textContent = 'VERIFYING SCORE…';
+      playButton.disabled = true;
       overlay.className = 'overlay gameover';
       draw();
+      void settleGame();
+    }
+
+    async function settleGame() {
+      if (!gameSessionId || settlementBusy) return;
+      settlementBusy = true;
+      settlementRetry = false;
+      playButton.disabled = true;
+      playButton.textContent = 'VERIFYING SCORE…';
+      try {
+        const response = await fetch('/api/game/doodle/finish', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: gameSessionId, score, durationMs: Date.now() - runStartedAt }) });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'The score did not pass server verification.');
+        showVerifiedFinish(result);
+      } catch (error) {
+        settlementRetry = true;
+        screenCopy.textContent = error instanceof Error ? error.message : 'The score could not be verified. Retry the score check.';
+        screenFoot.textContent = 'This session stays reserved while the server checks the result.';
+        playButton.textContent = 'RETRY SCORE CHECK';
+        playButton.disabled = false;
+      } finally { settlementBusy = false; }
+    }
+
+    async function claimReward() {
+      if (!gameSessionId || !rewardPending || claimBusy) return;
+      claimBusy = true;
+      playButton.disabled = true;
+      playButton.textContent = 'LOADING REWARDED AD…';
+      try {
+        if (!pendingClaimAdSessionId) {
+          const cfg = await fetch('/api/config/app', { credentials: 'include', cache: 'no-store' }).then(r => r.json());
+          const blockId = cfg.adsgramRewardBlockId || '';
+          if (!blockId) throw new Error('Rewarded ads are not configured for Doodle reward claims.');
+          if (typeof window.Adsgram === 'undefined') {
+            await new Promise((resolve, reject) => {
+              const script = document.createElement('script'); script.src = 'https://sad.adsgram.ai/js/sad.min.js'; script.async = true;
+              script.onload = resolve; script.onerror = () => reject(new Error('Could not load AdsGram.')); document.head.appendChild(script);
+            });
+          }
+          if (typeof window.Adsgram === 'undefined') throw new Error('Rewarded ads are temporarily unavailable.');
+          const adSessionId = crypto.randomUUID();
+          const registered = await fetch('/api/ads/register-session', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: adSessionId, adType: 'adsgram', context: 'doodle_reward_claim' }) });
+          const registration = await registered.json();
+          if (!registered.ok) throw new Error(registration.message || 'Could not register the reward ad.');
+          pendingClaimAdSessionId = adSessionId;
+          try { localStorage.setItem('doodle-claim-ad-' + gameSessionId, adSessionId); } catch (_) { /* S2S verification remains server-enforced. */ }
+          try {
+            const adResult = await window.Adsgram.init({ blockId }).show();
+            if (adResult?.done === false || adResult?.error === true) throw new Error('The ad was not completed.');
+          } catch (error) {
+            await fetch('/api/ads/cancel-session', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: pendingClaimAdSessionId }) }).catch(() => undefined);
+            clearPendingAdSession();
+            throw error;
+          }
+        }
+        playButton.textContent = 'VERIFYING REWARDED AD…';
+        let claim = null;
+        for (let i = 0; i < 10; i++) {
+          const response = await fetch('/api/game/doodle/claim', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: gameSessionId, adSessionId: pendingClaimAdSessionId }) });
+          claim = await response.json();
+          if (response.ok && claim.success) break;
+          if (claim.errorType === 'daily_cap_reached') {
+            clearPendingAdSession();
+            rewardPending = false;
+            const statusResponse = await fetch('/api/game/doodle/status', { credentials: 'include', cache: 'no-store' });
+            const status = await statusResponse.json();
+            if (statusResponse.ok && status.success) updateDailyStatus(status);
+            const stillPending = await loadPendingClaims();
+            if (stillPending.length) { showPendingClaim(stillPending[0]); return; }
+            gameSessionId = '';
+            document.getElementById('finalReward').textContent = '$0.000';
+            screenCopy.textContent = 'The $0.005 daily reward limit has been reached. No more reward claims are available today.';
+            screenFoot.textContent = `${sessionsRemaining} game session${sessionsRemaining === 1 ? '' : 's'} left; rewards reset at the next daily reset.`;
+            playButton.textContent = sessionsRemaining > 0 ? 'PLAY AGAIN' : '5 SESSIONS USED';
+            playButton.disabled = sessionsRemaining <= 0;
+            return;
+          }
+          if (response.status !== 202) {
+            if (['expired_ad_session', 'invalid_ad_session'].includes(claim.errorType)) clearPendingAdSession();
+            throw new Error(claim.message || 'AdsGram could not verify the reward claim.');
+          }
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+        if (!claim?.success) throw new Error('Ad verification is still pending. Tap to retry the claim check.');
+        clearPendingAdSession();
+        rewardPending = false;
+        walletBalance = String(claim.usdBalance ?? walletBalance);
+        dailyEarned = String(claim.dailyEarned ?? dailyEarned);
+        document.getElementById('finalReward').textContent = money(claim.reward);
+        document.getElementById('walletBalance').textContent = money(walletBalance);
+        document.getElementById('dailyEarned').textContent = money(dailyEarned);
+        screenCopy.textContent = `Reward claimed: ${money(claim.reward)} was added to your USD wallet.`;
+        screenFoot.textContent = `Daily reward total ${money(claim.dailyEarned)} of ${money(claim.dailyLimit)}.`;
+        const remainingClaims = await loadPendingClaims();
+        if (remainingClaims.length) {
+          showPendingClaim(remainingClaims[0]);
+        } else {
+          gameSessionId = '';
+          playButton.textContent = sessionsRemaining > 0 ? 'PLAY AGAIN' : '5 SESSIONS USED';
+          playButton.disabled = sessionsRemaining <= 0;
+        }
+      } catch (error) {
+        screenFoot.textContent = error instanceof Error ? error.message : 'Could not complete the reward claim.';
+        playButton.textContent = pendingClaimAdSessionId ? 'RETRY AD VERIFICATION' : 'CLAIM REWARD';
+        playButton.disabled = false;
+      } finally { claimBusy = false; }
     }
 
     function setDirection(id, direction) {
       touchDirections.set(id, direction);
-      resolvedDirection = [...touchDirections.values()].at(-1) || keyboardDirection;
+      resolvedDirection = Array.from(touchDirections.values()).pop() || keyboardDirection;
     }
 
     function releaseDirection(id) {
       touchDirections.delete(id);
-      resolvedDirection = [...touchDirections.values()].at(-1) || keyboardDirection;
+      resolvedDirection = Array.from(touchDirections.values()).pop() || keyboardDirection;
     }
 
     function update(dt) {
@@ -400,10 +665,15 @@
     window.addEventListener('resize', resize, { passive:true });
     document.addEventListener('visibilitychange', () => { lastFrame = performance.now(); });
 
-    playButton.addEventListener('click', startGame);
+    playButton.addEventListener('click', () => {
+      if (state === 'gameover' && settlementRetry) void settleGame();
+      else if (state === 'gameover' && rewardPending) void claimReward();
+      else void startGame();
+    });
     resize();
     resetWorld();
     draw();
+    void initializeGameStatus();
   })();
   </script>
 </body>

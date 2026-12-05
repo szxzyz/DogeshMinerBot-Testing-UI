@@ -1315,6 +1315,38 @@ export async function ensureDatabaseSchema(): Promise<void> {
       game_date DATE NOT NULL,
       claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS doodle_game_daily (
+      user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      game_date DATE NOT NULL,
+      sessions_used INTEGER NOT NULL DEFAULT 0 CHECK (sessions_used >= 0 AND sessions_used <= 5),
+      daily_earned NUMERIC(12,3) NOT NULL DEFAULT 0 CHECK (daily_earned >= 0 AND daily_earned <= 0.005),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (user_id, game_date)
+    )`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS doodle_game_sessions (
+      id VARCHAR PRIMARY KEY,
+      user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      game_date DATE NOT NULL,
+      status VARCHAR NOT NULL DEFAULT 'playing' CHECK (status IN ('playing','pending_claim','completed','rejected')),
+      started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      completed_at TIMESTAMPTZ,
+      duration_ms INTEGER,
+      final_score INTEGER CHECK (final_score IS NULL OR final_score >= 0),
+      base_reward_amount NUMERIC(12,3) NOT NULL DEFAULT 0,
+      reward_amount NUMERIC(12,3) NOT NULL DEFAULT 0,
+      daily_earned_after NUMERIC(12,3),
+      transaction_id VARCHAR UNIQUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`);
+    await db.execute(sql`CREATE INDEX IF NOT EXISTS doodle_game_sessions_user_date_idx ON doodle_game_sessions(user_id, game_date)`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS doodle_game_reward_claims (
+      game_session_id VARCHAR PRIMARY KEY REFERENCES doodle_game_sessions(id) ON DELETE CASCADE,
+      ad_session_id VARCHAR NOT NULL UNIQUE REFERENCES ad_sessions(id) ON DELETE CASCADE,
+      user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      game_date DATE NOT NULL,
+      claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`);
 
     console.log('✅ [MIGRATION] Anti-fraud tables and columns ready');
 
