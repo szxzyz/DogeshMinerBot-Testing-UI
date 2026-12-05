@@ -6,7 +6,7 @@ import { showNotification } from "@/components/AppNotification";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
   CheckCircle2, XCircle, Loader2,
-  Scroll, AlertTriangle, Info, ChevronDown, ChevronRight, Copy,
+  Scroll, AlertTriangle, Info, ChevronDown, ChevronRight,
   Clock, Plus, Trash2, Zap, Timer,
 } from "lucide-react";
 import {
@@ -17,6 +17,7 @@ import {
   DrawerClose,
 } from "@/components/ui/drawer";
 import { Badge } from "@/components/ui/badge";
+import { CopyActionIcon } from "@/components/TaskRewardIcons";
 
 const SECTION_BG = "linear-gradient(145deg, #1a1c20 0%, #121317 100%)";
 
@@ -722,7 +723,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="font-mono text-white text-sm font-bold truncate">{pc.promoCode}</span>
                             <button type="button" onClick={() => copyPromoCode(pc.promoCode)} className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 active:scale-95 transition-transform" style={{ background: "linear-gradient(135deg, #168cff, #2878df)" }} title="Copy promo code" aria-label={`Copy promo code ${pc.promoCode}`}>
-                              <Copy className="w-3.5 h-3.5 text-white" />
+                              <CopyActionIcon size={19} />
                             </button>
                           </div>
                           <span className={`text-[9px] font-bold px-2 py-1 rounded-full uppercase tracking-wider flex-shrink-0 ${

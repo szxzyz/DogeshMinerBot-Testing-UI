@@ -82,3 +82,13 @@ export function StatisticsIcon({ size = 24 }: IconProps) {
     <circle cx="24" cy="12" r="1.7" fill="#FDE68A" />
   </svg>;
 }
+
+export function CopyActionIcon({ size = 24 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--copy" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <path d="M10 8.5A3.5 3.5 0 0 1 13.5 5h15A3.5 3.5 0 0 1 32 8.5v19a3.5 3.5 0 0 1-3.5 3.5h-15A3.5 3.5 0 0 1 10 27.5v-19Z" fill="#0E7490" stroke="#67E8F9" strokeWidth="1.7" />
+    <path d="M7 14.5A3.5 3.5 0 0 1 10.5 11H25a3.5 3.5 0 0 1 3.5 3.5v19a3.5 3.5 0 0 1-3.5 3.5h-15A3.5 3.5 0 0 1 7 33.5v-19Z" fill="#1D4ED8" stroke="#93C5FD" strokeWidth="1.7" />
+    <path d="M12 19h11m-11 5h11m-11 5h7" stroke="#DBEAFE" strokeWidth="1.8" strokeLinecap="round" />
+    <circle cx="31.5" cy="10" r="5.5" fill="#F59E0B" stroke="#FDE68A" strokeWidth="1.3" />
+    <path d="M31.5 7.5v5m-2.5-2.5h5" stroke="#FFF7ED" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>;
+}

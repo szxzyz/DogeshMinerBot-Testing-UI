@@ -1,10 +1,11 @@
 import React from 'react';
-import { X, Copy, Globe, MessageSquare, ShieldCheck, FileText, Check } from 'lucide-react';
+import { X, Globe, MessageSquare, ShieldCheck, FileText, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
 import { showNotification } from '@/components/AppNotification';
 import { useSupportLink } from '@/hooks/useSupportLink';
+import { CopyActionIcon } from '@/components/TaskRewardIcons';
 
 interface SettingsPopupProps {
   onClose: () => void;
@@ -102,7 +103,7 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
           <div className="space-y-2">
             {/* My UID */}
             <LegalItem
-              icon={<Copy className="w-4 h-4 text-[#6b21a8]" />}
+              icon={<CopyActionIcon size={20} />}
               label={`${t('my_uid')}: ${uid}`}
               onClick={copyUid}
               rightIcon={copied ? <Check className="w-3 h-3 text-green-500" /> : null}

@@ -1,5 +1,6 @@
-import { Copy, X } from "lucide-react";
+import { X } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
+import { CopyActionIcon } from "@/components/TaskRewardIcons";
 
 type ProfileMissionMode = "name_tag" | "referral_bio";
 type Props = {
@@ -40,7 +41,7 @@ export default function ProfileMissionPopup({ mode, open, checking, missing, ref
       {missing && <p role="alert" className="mb-3 mt-0 text-[13px] leading-[1.4] text-[#ff625f]">{isBio ? "Your link is not in your bio yet. Copy it here and paste it into Telegram → Settings → Edit profile → Bio. Come back and tap Check; your bio must be visible to everyone." : "@SwagBuxBot isn’t in your name yet. Add it in Telegram → Settings → Edit name, then tap Check again."}</p>}
       <div className={`mb-3 rounded-2xl bg-white/[0.06] px-3 py-2.5 ${isBio ? "" : "flex items-center justify-between gap-2"}`}>
         <div className={`break-all text-[15px] font-bold ${isBio ? "mb-2 leading-[1.35]" : ""}`}>{copyValue || "Loading referral link…"}</div>
-        <button type="button" onClick={() => void copyTag()} disabled={!copyValue} className={`flex h-9 items-center justify-center gap-1.5 rounded-full border-0 bg-[#168cff] px-3 text-[12px] font-extrabold text-white disabled:opacity-50 ${isBio ? "w-full" : "shrink-0"}`}><Copy size={14} />{isBio ? "Copy link" : "Copy"}</button>
+        <button type="button" onClick={() => void copyTag()} disabled={!copyValue} className={`flex h-9 items-center justify-center gap-1.5 rounded-full border-0 bg-[#168cff] px-3 text-[12px] font-extrabold text-white disabled:opacity-50 ${isBio ? "w-full" : "shrink-0"}`}><CopyActionIcon size={20} />{isBio ? "Copy link" : "Copy"}</button>
       </div>
       <div className="mb-3 rounded-2xl bg-white/[0.045] px-3">
         {instructions.map((step, index) => <div key={step} className="flex items-center gap-3 py-2.5" style={{ borderBottom: index < 2 ? "1px solid rgba(255,255,255,0.1)" : "none" }}>

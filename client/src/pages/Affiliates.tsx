@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Copy, Users, CheckCircle2, Clock3, UserRoundPlus } from 'lucide-react';
+import { Users, CheckCircle2, Clock3, UserRoundPlus } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { showNotification } from '@/components/AppNotification';
 import { useLanguage } from '@/hooks/useLanguage';
-import { InviteFriendsIcon } from '@/components/TaskRewardIcons';
+import { CopyActionIcon, InviteFriendsIcon } from '@/components/TaskRewardIcons';
 
 const FRIENDS_CARD_BACKGROUND = 'var(--giveaway-card-surface)';
 const formatReward = (value: number) => `$${Math.max(0, value).toFixed(4)}`;
@@ -129,7 +129,7 @@ export default function Affiliates() {
             </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
               <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={inviteFriends} disabled={isSharing || !referralLink} style={{ flex: 1, minWidth: 0, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: 0, background: 'linear-gradient(135deg, #168cff, #2878df)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 16px rgba(109,40,217,0.28)' }}><InviteFriendsIcon size={23} />{isSharing ? 'Opening…' : 'Invite friends'}</button>
-              <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" style={{ minWidth: 104, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '0 12px', border: '1px solid rgba(255,255,255,0.12)', background: '#323136', color: '#fff', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}><Copy size={15} />Copy</button>
+              <button className="angular-cut-control active:scale-[0.99] transition-transform disabled:opacity-50" type="button" onClick={copyLink} disabled={!referralLink} aria-label="Copy invite link" title="Copy invite link" style={{ minWidth: 104, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '0 12px', border: '1px solid rgba(255,255,255,0.12)', background: '#323136', color: '#fff', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}><CopyActionIcon size={21} />Copy</button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 10 }}>
               <div className="angular-page-card" style={{ minWidth: 0, minHeight: 62, padding: '10px 7px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', background: '#1C1C1E' }}><div style={{ color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 950 }}>{totalFriends.toLocaleString()}</div><div style={{ marginTop: 6, color: 'rgba(255,255,255,0.58)', fontSize: 10, lineHeight: 1.15, fontWeight: 700 }}>In your team</div></div>
