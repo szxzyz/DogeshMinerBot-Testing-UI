@@ -42,9 +42,11 @@ export default function Mission() {
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         <header style={{ margin: '2px 4px 14px' }}>
-          <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>Complete partner tasks and</h1>
-          <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>You get a share: Get rewards to your balance.</p>
-          <p style={{ margin: '4px 0 0', color: 'rgba(235,232,242,0.5)', fontSize: 11, lineHeight: 1.35 }}>Rewards in dollars to your balance.</p>
+          <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>
+            Complete partner tasks and get<br />
+            <span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>rewards to your balance.</span>
+          </h1>
+          <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>Rewards in dollars to your balance.</p>
         </header>
         <button type="button" aria-label="Add your task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control mission-add-task-button" style={{ width: '100%', minHeight: 44, marginBottom: 12, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', background: 'linear-gradient(90deg, #38bdf8, #0ea5e9)', border: 0, fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', cursor: 'pointer' }}>
           <Plus size={16} strokeWidth={3} aria-hidden="true" />ADD YOUR TASK
