@@ -67,9 +67,6 @@ export default function Mission() {
                 <DailyMissionTasks />
                 <StarterTasksSection hideTitle />
               </section>
-              <section aria-label="All tasks" style={{ marginBottom: 20 }}>
-                <AdvertiserTaskFeed kind="all" title="All Tasks" hideTitle />
-              </section>
               <section id="mission-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
                 <header className="mb-3">
                   <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Get paid for watching short Ads on telegram</p>
