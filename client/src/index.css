@@ -604,7 +604,9 @@
 }
 
 .home-card-surface.balance-dashboard-card {
-  background: var(--dashboard-earnings-card-bg) !important;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(150, 83, 205, 0.24), transparent 50%),
+    linear-gradient(145deg, #54227d 0%, #3b155f 46%, #250c40 100%) !important;
   border-color: rgba(154, 104, 199, 0.42);
   box-shadow: 0 0 20px rgba(92, 34, 145, 0.18), 0 8px 24px rgba(0, 0, 0, 0.34) !important;
 }
