@@ -1710,21 +1710,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid session ID", errorType: 'invalid_session' });
       }
 
-      const allowedContexts = ['ads_watch', 'mission_ad', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_attempt'];
+      const allowedContexts = ['ads_watch', 'mission_ad', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_attempt', 'flappy_reward_claim'];
       const normalizedContext = allowedContexts.includes(context ?? '') ? (context as string) : 'ads_watch';
       const allowedAdTypes =
         normalizedContext === 'mission_ad' ? ['monetag', 'gigapub']
         : normalizedContext === 'promo_code' ? ['monetag']
         : normalizedContext === 'daily_checkin' ? ['monetag']
         : normalizedContext === 'mystery_box' ? ['adsgram']
-        : normalizedContext === 'flappy_attempt' ? ['adsgram'] : ['adsgram', 'monetag', 'gigapub', 'uslads'];
+        : ['flappy_attempt', 'flappy_reward_claim'].includes(normalizedContext) ? ['adsgram'] : ['adsgram', 'monetag', 'gigapub', 'uslads'];
       const normalizedAdType = allowedAdTypes.includes(adType ?? '') ? (adType as string) : null;
       if (!normalizedAdType) {
         return res.status(400).json({ message: "Invalid ad type", errorType: 'invalid_ad_type' });
       }
       const adsgramUsesSdkCompletion = normalizedAdType === 'adsgram'
         && ['ads_watch', 'promo_code', 'daily_checkin', 'mystery_box', 'spin_ad'].includes(normalizedContext);
-      if (normalizedContext === 'flappy_attempt' && !process.env.ADSGRAM_REWARD_SECRET?.trim()) {
+      if (['flappy_attempt', 'flappy_reward_claim'].includes(normalizedContext) && !process.env.ADSGRAM_REWARD_SECRET?.trim()) {
         return res.status(503).json({ message: 'Game ad attempts require AdsGram server-side reward verification to be configured.', errorType: 'provider_verification_unavailable' });
       }
       if (!hasTrustedRewardCallback(normalizedAdType) && !adsgramUsesSdkCompletion) {
@@ -1962,7 +1962,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const [recentSession] = await db.select().from(adSessions)
         .where(and(
           eq(adSessions.userId, user.id),
-          inArray(adSessions.context, ['ads_watch', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_attempt']),
+          inArray(adSessions.context, ['ads_watch', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_attempt', 'flappy_reward_claim']),
           eq(adSessions.adType, 'adsgram'),
           gte(adSessions.registeredAt, recentCutoff),
         ))

@@ -1287,22 +1287,33 @@ export async function ensureDatabaseSchema(): Promise<void> {
       user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       game_date DATE NOT NULL,
       attempt_type VARCHAR NOT NULL CHECK (attempt_type IN ('free','ad')),
-      status VARCHAR NOT NULL DEFAULT 'playing' CHECK (status IN ('playing','completed','rejected')),
+      status VARCHAR NOT NULL DEFAULT 'playing' CHECK (status IN ('playing','pending_claim','completed','rejected')),
       started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       completed_at TIMESTAMPTZ,
       duration_ms INTEGER,
       final_score INTEGER CHECK (final_score IS NULL OR final_score >= 0),
+      base_reward_amount NUMERIC(12,3) NOT NULL DEFAULT 0,
       reward_amount NUMERIC(12,3) NOT NULL DEFAULT 0,
       daily_earned_after NUMERIC(12,3),
       transaction_id VARCHAR UNIQUE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`);
+    await db.execute(sql`ALTER TABLE flappy_game_sessions ADD COLUMN IF NOT EXISTS base_reward_amount NUMERIC(12,3) NOT NULL DEFAULT 0`);
+    await db.execute(sql`ALTER TABLE flappy_game_sessions DROP CONSTRAINT IF EXISTS flappy_game_sessions_status_check`);
+    await db.execute(sql`ALTER TABLE flappy_game_sessions ADD CONSTRAINT flappy_game_sessions_status_check CHECK (status IN ('playing','pending_claim','completed','rejected'))`);
     await db.execute(sql`CREATE INDEX IF NOT EXISTS flappy_game_sessions_user_date_idx ON flappy_game_sessions(user_id, game_date)`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS flappy_game_ad_unlocks (
       ad_session_id VARCHAR PRIMARY KEY REFERENCES ad_sessions(id) ON DELETE CASCADE,
       user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       game_date DATE NOT NULL,
       unlocked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS flappy_game_reward_claims (
+      game_session_id VARCHAR PRIMARY KEY REFERENCES flappy_game_sessions(id) ON DELETE CASCADE,
+      ad_session_id VARCHAR NOT NULL UNIQUE REFERENCES ad_sessions(id) ON DELETE CASCADE,
+      user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      game_date DATE NOT NULL,
+      claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`);
 
     console.log('✅ [MIGRATION] Anti-fraud tables and columns ready');

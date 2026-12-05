@@ -27,6 +27,11 @@ async function readStatus(userId: string) {
   };
 }
 
+async function currentBalance(client: any, userId: string): Promise<string> {
+  const result = await client.query('SELECT COALESCE(usd_balance,0)::text AS balance FROM users WHERE id=$1', [userId]);
+  return String(result.rows[0]?.balance ?? '0');
+}
+
 export function registerFlappyGameRoutes(app: Express) {
   app.get('/api/game/flappy/status', authenticateTelegram, async (req: any, res) => {
     try { return res.json({ success: true, ...(await readStatus(String(req.user.user.id))) }); }
@@ -67,12 +72,12 @@ export function registerFlappyGameRoutes(app: Express) {
 
   app.post('/api/game/flappy/ad-unlock', authenticateTelegram, adWatchRateLimit, async (req: any, res) => {
     const userId = String(req.user.user.id);
-    const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId : '';
-    if (!sessionId || sessionId.length > 180) return res.status(400).json({ success: false, message: 'Invalid advertisement session.' });
+    const adSessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId : '';
+    if (!adSessionId || adSessionId.length > 180) return res.status(400).json({ success: false, message: 'Invalid advertisement session.' });
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      const session = await client.query(`SELECT id,user_id,ad_type,context,status,registered_at FROM ad_sessions WHERE id=$1 FOR UPDATE`, [sessionId]);
+      const session = await client.query('SELECT id,user_id,ad_type,context,status,registered_at FROM ad_sessions WHERE id=$1 FOR UPDATE', [adSessionId]);
       const ad = session.rows[0];
       if (!ad || ad.user_id !== userId || ad.context !== 'flappy_attempt' || ad.ad_type !== 'adsgram' || ad.status !== 'pending') {
         await client.query('ROLLBACK');
@@ -82,20 +87,20 @@ export function registerFlappyGameRoutes(app: Express) {
         await client.query('ROLLBACK');
         return res.status(400).json({ success: false, errorType: 'expired_session', message: 'Advertisement session expired. Try again.' });
       }
-      const proof = await client.query(`SELECT id FROM ad_reward_callbacks WHERE session_id=$1 AND user_id=$2 AND provider='adsgram' LIMIT 1`, [sessionId, userId]);
+      const proof = await client.query("SELECT id FROM ad_reward_callbacks WHERE session_id=$1 AND user_id=$2 AND provider='adsgram' LIMIT 1", [adSessionId, userId]);
       if (!proof.rowCount) {
         await client.query('ROLLBACK');
         return res.status(202).json({ success: false, pending: true, errorType: 'verification_pending', message: 'Waiting for the ad network to verify the completed advertisement.' });
       }
       const day = todayUtc();
       await client.query('INSERT INTO flappy_game_daily (user_id,game_date) VALUES ($1,$2::date) ON CONFLICT DO NOTHING', [userId, day]);
-      const consumed = await client.query(`INSERT INTO flappy_game_ad_unlocks (ad_session_id,user_id,game_date) VALUES ($1,$2,$3::date) ON CONFLICT (ad_session_id) DO NOTHING RETURNING ad_session_id`, [sessionId, userId, day]);
+      const consumed = await client.query('INSERT INTO flappy_game_ad_unlocks (ad_session_id,user_id,game_date) VALUES ($1,$2,$3::date) ON CONFLICT (ad_session_id) DO NOTHING RETURNING ad_session_id', [adSessionId, userId, day]);
       if (!consumed.rowCount) {
         await client.query('ROLLBACK');
         return res.status(409).json({ success: false, errorType: 'duplicate_ad', message: 'This advertisement was already used to unlock an attempt.' });
       }
-      await client.query(`UPDATE flappy_game_daily SET ad_attempts_available=ad_attempts_available+1,updated_at=NOW() WHERE user_id=$1 AND game_date=$2::date`, [userId, day]);
-      await client.query(`UPDATE ad_sessions SET status='used',used_at=NOW() WHERE id=$1 AND status='pending'`, [sessionId]);
+      await client.query('UPDATE flappy_game_daily SET ad_attempts_available=ad_attempts_available+1,updated_at=NOW() WHERE user_id=$1 AND game_date=$2::date', [userId, day]);
+      await client.query("UPDATE ad_sessions SET status='used',used_at=NOW() WHERE id=$1 AND status='pending'", [adSessionId]);
       await client.query('COMMIT');
       return res.json({ success: true, message: 'One additional game attempt is ready.', ...(await readStatus(userId)) });
     } catch (error) {
@@ -105,6 +110,8 @@ export function registerFlappyGameRoutes(app: Express) {
     } finally { client.release(); }
   });
 
+  // A score only becomes a pending reward here. Wallet credit is reserved for
+  // the explicit claim action, which requires separate AdsGram S2S proof.
   app.post('/api/game/flappy/finish', authenticateTelegram, adWatchRateLimit, async (req: any, res) => {
     const userId = String(req.user.user.id);
     const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId : '';
@@ -116,21 +123,21 @@ export function registerFlappyGameRoutes(app: Express) {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      const found = await client.query('SELECT * FROM flappy_game_sessions WHERE id=$1 AND user_id=$2 FOR UPDATE', [sessionId,userId]);
+      const found = await client.query('SELECT * FROM flappy_game_sessions WHERE id=$1 AND user_id=$2 FOR UPDATE', [sessionId, userId]);
       const game = found.rows[0];
       if (!game) { await client.query('ROLLBACK'); return res.status(404).json({ success: false, message: 'Game session was not found.' }); }
-      if (game.status === 'completed') {
+      if (game.status === 'pending_claim' || game.status === 'completed') {
+        const balance = await currentBalance(client, userId);
         await client.query('COMMIT');
-        return res.json({ success: true, duplicate: true, finalScore: game.final_score, reward: String(game.reward_amount), usdBalance: String((await pool.query('SELECT usd_balance::text FROM users WHERE id=$1',[userId])).rows[0]?.usd_balance ?? '0'), dailyEarned: String(game.daily_earned_after ?? '0.000') });
+        return res.json({ success: true, duplicate: true, claimRequired: game.status === 'pending_claim', finalScore: game.final_score, reward: milliUsd(Math.round(Number(game.reward_amount) * 1000)), baseReward: milliUsd(rewardMilliForScore(Number(game.final_score))), dailyEarned: String(game.daily_earned_after ?? '0.000'), usdBalance: balance });
       }
       if (game.status !== 'playing') { await client.query('ROLLBACK'); return res.status(409).json({ success: false, message: 'Game session is no longer active.' }); }
       const actualDuration = Date.now() - new Date(game.started_at).getTime();
-      if (actualDuration < 900 || durationMs < 0 || Math.abs(actualDuration - durationMs) > 120_000) {
+      if (actualDuration < 900 || actualDuration > 30 * 60_000 || Math.abs(actualDuration - durationMs) > 120_000) {
         await client.query('ROLLBACK'); return res.status(400).json({ success: false, errorType: 'invalid_duration', message: 'The game result could not be validated.' });
       }
-      // Client-side gate placement is randomized. This bound rejects scores that
-      // cannot be reached in the server-measured run time; it is not a replay of
-      // the entire canvas simulation.
+      // Gate locations and the score are generated in the browser. This is a
+      // server-time plausibility bound, not a deterministic replay of gameplay.
       const maxPlausibleScore = Math.max(0, Math.floor((actualDuration - 1_400) / 520));
       if (score > maxPlausibleScore) {
         await client.query('ROLLBACK'); return res.status(400).json({ success: false, errorType: 'implausible_score', message: 'The final score did not pass server validation.' });
@@ -139,29 +146,83 @@ export function registerFlappyGameRoutes(app: Express) {
       const daily = dailyResult.rows[0];
       if (!daily) { await client.query('ROLLBACK'); return res.status(409).json({ success: false, message: 'Daily game record is missing.' }); }
       const baseMilli = rewardMilliForScore(score);
-      const rewardMilli = eligibleRewardMilli(score, Number(daily.daily_earned));
-      const base = baseMilli / 1000;
-      const reward = rewardMilli / 1000;
-      const transactionId = crypto.randomUUID();
-      let walletBalance = Number((await client.query('SELECT COALESCE(usd_balance,0)::text AS balance FROM users WHERE id=$1 FOR UPDATE',[userId])).rows[0]?.balance ?? 0);
-      let newDaily = Number(daily.daily_earned);
-      if (reward > 0) {
-        const amount = milliUsd(rewardMilli);
-        await client.query(`UPDATE users SET usd_balance=COALESCE(usd_balance,0)+$2::numeric,total_earned=COALESCE(total_earned,0)+$2::numeric,total_earnings=COALESCE(total_earnings,0)+$2::numeric,updated_at=NOW() WHERE id=$1`, [userId,amount]);
-        await client.query(`UPDATE flappy_game_daily SET daily_earned=daily_earned+$3::numeric,updated_at=NOW() WHERE user_id=$1 AND game_date=$2::date`, [userId,game.game_date,amount]);
-        await client.query(`INSERT INTO earnings (user_id,amount,source,description,currency) VALUES ($1,$2::numeric,'flappy_game',$3,'USD')`, [userId,amount,`Flappy game reward for score ${score} (${sessionId})`]);
-        await client.query(`INSERT INTO transactions (id,user_id,amount,type,source,description,metadata) VALUES ($1,$2,$3::numeric,'addition','flappy_game',$4,$5::jsonb)`, [transactionId,userId,amount,`Automatic Flappy game reward for score ${score}`,JSON.stringify({ gameSessionId: sessionId, score, baseReward: base.toFixed(3), autoCredited: true, dailyCap: milliUsd(DAILY_CAP_MILLI) })]);
-        walletBalance += reward;
-        newDaily += reward;
-      }
-      await client.query(`UPDATE flappy_game_sessions SET status='completed',final_score=$2,reward_amount=$3::numeric,daily_earned_after=$4::numeric,duration_ms=$5,transaction_id=$6,completed_at=NOW() WHERE id=$1`, [sessionId,score,milliUsd(rewardMilli),newDaily.toFixed(3),Math.round(actualDuration),reward>0?transactionId:null]);
+      const estimatedMilli = eligibleRewardMilli(score, Number(daily.daily_earned));
+      const newStatus = estimatedMilli > 0 ? 'pending_claim' : 'completed';
+      await client.query("UPDATE flappy_game_sessions SET status=$2,final_score=$3,base_reward_amount=$4::numeric,reward_amount=$5::numeric,daily_earned_after=$6::numeric,duration_ms=$7,completed_at=CASE WHEN $2='completed' THEN NOW() ELSE NULL END WHERE id=$1", [sessionId, newStatus, score, milliUsd(baseMilli), milliUsd(estimatedMilli), String(daily.daily_earned), Math.round(actualDuration)]);
+      const balance = await currentBalance(client, userId);
       await client.query('COMMIT');
-      const best = await client.query('SELECT COALESCE(MAX(final_score),0) AS best_score FROM flappy_game_sessions WHERE user_id=$1 AND status=\'completed\'',[userId]);
-      return res.json({ success: true, finalScore: score, bestScore: Number(best.rows[0]?.best_score ?? 0), reward: milliUsd(rewardMilli), baseReward: milliUsd(baseMilli), dailyEarned: newDaily.toFixed(3), dailyLimit: milliUsd(DAILY_CAP_MILLI), usdBalance: walletBalance.toFixed(10), transactionId: reward > 0 ? transactionId : null });
+      const best = await pool.query("SELECT COALESCE(MAX(final_score),0) AS best_score FROM flappy_game_sessions WHERE user_id=$1 AND final_score IS NOT NULL", [userId]);
+      return res.json({ success: true, claimRequired: estimatedMilli > 0, finalScore: score, bestScore: Number(best.rows[0]?.best_score ?? 0), reward: milliUsd(estimatedMilli), baseReward: milliUsd(baseMilli), dailyEarned: String(daily.daily_earned), dailyLimit: milliUsd(DAILY_CAP_MILLI), usdBalance: balance });
     } catch (error) {
       await client.query('ROLLBACK').catch(() => undefined);
-      console.error('Flappy settlement failed:', error);
-      return res.status(500).json({ success: false, message: 'Could not settle this game reward.' });
+      console.error('Flappy score submission failed:', error);
+      return res.status(500).json({ success: false, message: 'Could not validate this game result.' });
+    } finally { client.release(); }
+  });
+
+  // Claim is a user action and requires an ad-network S2S callback. No client
+  // SDK completion signal by itself can credit the wallet.
+  app.post('/api/game/flappy/claim', authenticateTelegram, adWatchRateLimit, async (req: any, res) => {
+    const userId = String(req.user.user.id);
+    const gameSessionId = typeof req.body?.gameSessionId === 'string' ? req.body.gameSessionId : '';
+    const adSessionId = typeof req.body?.adSessionId === 'string' ? req.body.adSessionId : '';
+    if (!gameSessionId || gameSessionId.length > 80 || !adSessionId || adSessionId.length > 180) {
+      return res.status(400).json({ success: false, message: 'Invalid reward claim.' });
+    }
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const gameResult = await client.query('SELECT * FROM flappy_game_sessions WHERE id=$1 AND user_id=$2 FOR UPDATE', [gameSessionId, userId]);
+      const game = gameResult.rows[0];
+      if (!game) { await client.query('ROLLBACK'); return res.status(404).json({ success: false, message: 'Game reward was not found.' }); }
+      if (game.status === 'completed') {
+        const balance = await currentBalance(client, userId);
+        await client.query('COMMIT');
+        return res.json({ success: true, duplicate: true, reward: milliUsd(Math.round(Number(game.reward_amount) * 1000)), usdBalance: balance, dailyEarned: String(game.daily_earned_after ?? '0.000') });
+      }
+      if (game.status !== 'pending_claim') { await client.query('ROLLBACK'); return res.status(409).json({ success: false, message: 'This game reward is not ready to claim.' }); }
+      const adResult = await client.query('SELECT id,user_id,context,ad_type,status,registered_at FROM ad_sessions WHERE id=$1 FOR UPDATE', [adSessionId]);
+      const ad = adResult.rows[0];
+      if (!ad || ad.user_id !== userId || ad.context !== 'flappy_reward_claim' || ad.ad_type !== 'adsgram' || ad.status !== 'pending') {
+        await client.query('ROLLBACK'); return res.status(400).json({ success: false, errorType: 'invalid_ad_session', message: 'A new verified reward-claim advertisement is required.' });
+      }
+      if (Date.now() - new Date(ad.registered_at).getTime() > AD_SESSION_MAX_AGE_MS) {
+        await client.query('ROLLBACK'); return res.status(400).json({ success: false, errorType: 'expired_ad_session', message: 'The ad session expired. Start a new claim.' });
+      }
+      const proof = await client.query("SELECT id FROM ad_reward_callbacks WHERE session_id=$1 AND user_id=$2 AND provider='adsgram' LIMIT 1", [adSessionId, userId]);
+      if (!proof.rowCount) {
+        await client.query('ROLLBACK'); return res.status(202).json({ success: false, pending: true, errorType: 'verification_pending', message: 'Waiting for the ad network to verify this advertisement.' });
+      }
+      const inserted = await client.query('INSERT INTO flappy_game_reward_claims (game_session_id,ad_session_id,user_id,game_date) VALUES ($1,$2,$3,$4::date) ON CONFLICT DO NOTHING RETURNING game_session_id', [gameSessionId, adSessionId, userId, game.game_date]);
+      if (!inserted.rowCount) {
+        await client.query('ROLLBACK'); return res.status(409).json({ success: false, errorType: 'duplicate_claim', message: 'This game reward has already been claimed.' });
+      }
+      const dailyResult = await client.query('SELECT * FROM flappy_game_daily WHERE user_id=$1 AND game_date=$2::date FOR UPDATE', [userId, game.game_date]);
+      const daily = dailyResult.rows[0];
+      if (!daily) { await client.query('ROLLBACK'); return res.status(409).json({ success: false, message: 'Daily game record is missing.' }); }
+      const rewardMilli = eligibleRewardMilli(Number(game.final_score), Number(daily.daily_earned));
+      const balanceResult = await client.query('SELECT COALESCE(usd_balance,0)::text AS balance FROM users WHERE id=$1 FOR UPDATE', [userId]);
+      let balance = Number(balanceResult.rows[0]?.balance ?? 0);
+      let dailyEarned = Number(daily.daily_earned);
+      let transactionId: string | null = null;
+      if (rewardMilli > 0) {
+        const amount = milliUsd(rewardMilli);
+        transactionId = crypto.randomUUID();
+        await client.query('UPDATE users SET usd_balance=COALESCE(usd_balance,0)+$2::numeric,total_earned=COALESCE(total_earned,0)+$2::numeric,total_earnings=COALESCE(total_earnings,0)+$2::numeric,updated_at=NOW() WHERE id=$1', [userId, amount]);
+        await client.query('UPDATE flappy_game_daily SET daily_earned=daily_earned+$3::numeric,updated_at=NOW() WHERE user_id=$1 AND game_date=$2::date', [userId, game.game_date, amount]);
+        await client.query("INSERT INTO earnings (user_id,amount,source,description,currency) VALUES ($1,$2::numeric,'flappy_game',$3,'USD')", [userId, amount, `Flappy game reward for score ${game.final_score} (${gameSessionId})`]);
+        await client.query("INSERT INTO transactions (id,user_id,amount,type,source,description,metadata) VALUES ($1,$2,$3::numeric,'addition','flappy_game',$4,$5::jsonb)", [transactionId, userId, amount, `Claimed Flappy game reward for score ${game.final_score}`, JSON.stringify({ gameSessionId, score: game.final_score, baseReward: String(game.base_reward_amount), autoCredited: false, claimedAfterRewardedAd: true, adSessionId, dailyCap: milliUsd(DAILY_CAP_MILLI) })]);
+        balance += rewardMilli / 1000;
+        dailyEarned += rewardMilli / 1000;
+      }
+      await client.query("UPDATE flappy_game_sessions SET status='completed',reward_amount=$2::numeric,daily_earned_after=$3::numeric,transaction_id=$4,completed_at=NOW() WHERE id=$1", [gameSessionId, milliUsd(rewardMilli), dailyEarned.toFixed(3), transactionId]);
+      await client.query("UPDATE ad_sessions SET status='used',used_at=NOW() WHERE id=$1 AND status='pending'", [adSessionId]);
+      await client.query('COMMIT');
+      return res.json({ success: true, reward: milliUsd(rewardMilli), baseReward: String(game.base_reward_amount), dailyEarned: dailyEarned.toFixed(3), dailyLimit: milliUsd(DAILY_CAP_MILLI), usdBalance: balance.toFixed(10), transactionId });
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      console.error('Flappy reward claim failed:', error);
+      return res.status(500).json({ success: false, message: 'Could not complete this reward claim.' });
     } finally { client.release(); }
   });
 }

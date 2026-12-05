@@ -3,55 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#100b3a">
+<meta name="theme-color" content="#000000">
 <title>Floppy Santa</title>
 <style>
-  :root { color-scheme: dark; --ink:#f7f4ff; --muted:#c0b7df; --violet:#a86aff; --violet-deep:#6723dc; --gold:#ffd95b; --panel:rgba(18,12,62,.82); }
+  :root { color-scheme: dark; --ink:#F1F1F3; --muted:#909196; --violet:#9092DA; --violet-deep:#7375bd; --gold:#aeb0ed; --panel:#1C1C1E; --app-inner:#323136; --app-border:#3B3A42; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#090a35; overscroll-behavior:none; touch-action:none; }
-  body { font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); }
+  html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#000000; overscroll-behavior:none; touch-action:none; }
+  body { font-family:Inter,ui-rounded,"SF Pro Rounded",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); }
   #game { position:fixed; inset:0; width:100%; height:100%; display:block; }
   .topbar { position:fixed; z-index:6; top:calc(12px + env(safe-area-inset-top)); left:14px; right:14px; display:flex; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
   .brand { min-width:0; display:flex; align-items:center; gap:9px; filter:drop-shadow(0 4px 16px rgba(0,0,0,.35)); }
-  .brand-mark { width:40px; height:40px; flex:0 0 auto; display:grid; place-items:center; border:1px solid rgba(191,151,255,.58); border-radius:14px; background:linear-gradient(145deg,rgba(111,55,207,.68),rgba(25,19,77,.9)); box-shadow:0 4px 18px rgba(91,42,200,.25),inset 0 1px rgba(255,255,255,.18); }
+  .brand-mark { width:40px; height:40px; flex:0 0 auto; display:grid; place-items:center; border:1px solid var(--app-border); border-radius:14px; background:linear-gradient(145deg,#323136,#1C1C1E); box-shadow:0 4px 18px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.08); }
   .brand-mark img { width:37px; height:37px; object-fit:contain; }
   .brand-name { white-space:nowrap; font-weight:950; letter-spacing:.08em; font-size:10px; line-height:1.1; }
-  .brand-sub { display:block; margin-top:4px; color:#c5b2f5; font-size:8px; font-weight:800; letter-spacing:.17em; }
+  .brand-sub { display:block; margin-top:4px; color:var(--muted); font-size:8px; font-weight:800; letter-spacing:.17em; }
   .hud { display:flex; align-items:center; gap:6px; }
-  .stat { min-width:59px; padding:7px 9px 8px; border:1px solid rgba(194,163,255,.25); border-radius:14px; background:rgba(19,13,62,.78); backdrop-filter:blur(12px); text-align:center; box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.07); }
-  .stat small { display:block; color:#c5b7e7; font-size:8px; font-weight:850; letter-spacing:.14em; }
+  .stat { min-width:59px; padding:7px 9px 8px; border:1px solid var(--app-border); border-radius:14px; background:rgba(28,28,30,.92); backdrop-filter:blur(12px); text-align:center; box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.07); }
+  .stat small { display:block; color:var(--muted); font-size:8px; font-weight:850; letter-spacing:.14em; }
   .stat strong { display:block; margin-top:2px; color:#fff; font-size:17px; line-height:1; font-variant-numeric:tabular-nums; }
   #bestValue { color:var(--gold); }
-  .sound-toggle { width:38px; height:38px; flex:0 0 auto; display:grid; place-items:center; padding:0; border:1px solid rgba(197,164,255,.4); border-radius:13px; background:rgba(31,19,91,.88); color:#efe6ff; box-shadow:0 5px 18px rgba(55,23,137,.28),inset 0 1px rgba(255,255,255,.12); pointer-events:auto; cursor:pointer; }
+  .sound-toggle { width:38px; height:38px; flex:0 0 auto; display:grid; place-items:center; padding:0; border:1px solid var(--app-border); border-radius:13px; background:#1C1C1E; color:var(--ink); box-shadow:0 5px 18px rgba(55,23,137,.28),inset 0 1px rgba(255,255,255,.12); pointer-events:auto; cursor:pointer; }
   .sound-toggle:active { transform:scale(.94); }
   .sound-toggle svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .sound-toggle .sound-slash { display:none; }
   .sound-toggle.muted .sound-wave { display:none; }
   .sound-toggle.muted .sound-slash { display:block; }
-  .difficulty { position:fixed; z-index:2; top:calc(64px + env(safe-area-inset-top)); left:14px; right:14px; display:flex; align-items:center; gap:9px; padding:7px 10px; border:1px solid rgba(189,155,255,.19); border-radius:12px; background:rgba(18,12,59,.54); backdrop-filter:blur(8px); pointer-events:none; }
-  .difficulty-label { color:#d2c1f7; font-size:8px; font-weight:850; letter-spacing:.13em; white-space:nowrap; }
-  .progress-track { height:5px; flex:1; overflow:hidden; border-radius:9px; background:rgba(226,211,255,.18); }
-  .progress-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ffd95b,#fa7cc9,#9c65ff); box-shadow:0 0 12px rgba(185,128,255,.58); transition:width .2s ease; }
-  .speed-chip { color:#ffdf7a; font-size:9px; font-weight:900; letter-spacing:.08em; min-width:39px; text-align:right; }
-  .hint { position:fixed; z-index:2; bottom:calc(18px + env(safe-area-inset-bottom)); left:0; right:0; color:rgba(242,234,255,.78); text-align:center; font-size:10px; font-weight:850; letter-spacing:.14em; pointer-events:none; text-shadow:0 2px 12px #090a35; }
-  .overlay { position:fixed; z-index:5; inset:0; display:grid; place-items:center; padding:calc(108px + env(safe-area-inset-top)) 20px calc(68px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(7,8,44,.28),rgba(12,7,52,.53)),radial-gradient(ellipse at 50% 46%,rgba(67,34,146,.1),rgba(5,5,36,.38) 82%); opacity:1; visibility:visible; transition:opacity .22s ease,visibility .22s ease; }
+  .difficulty { position:fixed; z-index:2; top:calc(64px + env(safe-area-inset-top)); left:14px; right:14px; display:flex; align-items:center; gap:9px; padding:7px 10px; border:1px solid var(--app-border); border-radius:12px; background:rgba(28,28,30,.86); backdrop-filter:blur(8px); pointer-events:none; }
+  .difficulty-label { color:var(--muted); font-size:8px; font-weight:850; letter-spacing:.13em; white-space:nowrap; }
+  .progress-track { height:5px; flex:1; overflow:hidden; border-radius:9px; background:rgba(144,145,150,.22); }
+  .progress-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#9092DA,#7375bd); box-shadow:0 0 12px rgba(144,146,218,.38); transition:width .2s ease; }
+  .speed-chip { color:var(--violet); font-size:9px; font-weight:900; letter-spacing:.08em; min-width:39px; text-align:right; }
+  .hint { position:fixed; z-index:2; bottom:calc(18px + env(safe-area-inset-bottom)); left:0; right:0; color:var(--ink); text-align:center; font-size:10px; font-weight:850; letter-spacing:.14em; pointer-events:none; text-shadow:0 2px 12px #000; }
+  .overlay { position:fixed; z-index:5; inset:0; display:grid; place-items:center; padding:calc(108px + env(safe-area-inset-top)) 20px calc(68px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.64)),radial-gradient(ellipse at 50% 46%,rgba(50,49,54,.12),rgba(0,0,0,.42) 82%); opacity:1; visibility:visible; transition:opacity .22s ease,visibility .22s ease; }
   .overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
-  .card { width:min(100%,365px); padding:23px 22px 20px; border:1px solid rgba(186,142,255,.4); border-radius:27px; background:linear-gradient(145deg,rgba(37,20,100,.94),rgba(15,10,56,.96)); box-shadow:0 26px 90px rgba(8,4,38,.55),0 0 42px rgba(112,58,226,.16),inset 0 1px rgba(255,255,255,.12); text-align:center; backdrop-filter:blur(18px); }
-  .emblem { width:78px; height:78px; margin:0 auto 13px; display:grid; place-items:center; overflow:hidden; border:1px solid rgba(206,174,255,.62); border-radius:24px; background:linear-gradient(145deg,rgba(113,62,212,.7),rgba(30,22,92,.9)); box-shadow:0 0 34px rgba(131,77,255,.22),inset 0 1px rgba(255,255,255,.18); }
+  .card { width:min(100%,365px); padding:23px 22px 20px; border:1px solid var(--app-border); border-radius:27px; background:linear-gradient(145deg,#323136,#1C1C1E); box-shadow:0 24px 72px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.08); text-align:center; backdrop-filter:blur(18px); }
+  .emblem { width:78px; height:78px; margin:0 auto 13px; display:grid; place-items:center; overflow:hidden; border:1px solid rgba(206,174,255,.62); border-radius:24px; background:linear-gradient(145deg,#3b3a42,#1C1C1E); box-shadow:0 0 28px rgba(144,146,218,.18),inset 0 1px rgba(255,255,255,.12); }
   .emblem img { width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 7px rgba(0,0,0,.24)); }
-  .eyebrow { color:var(--gold); font-size:9px; font-weight:900; letter-spacing:.24em; }
+  .eyebrow { color:var(--violet); font-size:9px; font-weight:900; letter-spacing:.24em; }
   h1 { margin:8px 0 8px; color:#fff; font-size:clamp(27px,8vw,36px); font-weight:1000; letter-spacing:-.055em; line-height:1.02; text-shadow:0 3px 20px rgba(4,3,30,.38); }
-  h1 .accent { color:#ffd95b; }
-  .copy { margin:0 auto; max-width:280px; color:#d2c7ed; font-size:13px; line-height:1.55; }
+  h1 .accent { color:var(--violet); }
+  .copy { margin:0 auto; max-width:280px; color:#c5c5cb; font-size:13px; line-height:1.55; }
   .score-result { display:none; justify-content:center; flex-wrap:wrap; gap:8px; margin:16px 0 0; }
-  .result-pill { min-width:102px; padding:9px 10px; border:1px solid rgba(192,156,255,.23); border-radius:14px; background:rgba(255,255,255,.06); }
-  .result-pill small { display:block; color:#c2b3e5; font-size:8px; font-weight:850; letter-spacing:.16em; }
+  .result-pill { min-width:102px; padding:9px 10px; border:1px solid var(--app-border); border-radius:14px; background:rgba(50,49,54,.9); }
+  .result-pill small { display:block; color:var(--muted); font-size:8px; font-weight:850; letter-spacing:.16em; }
   .result-pill strong { display:block; margin-top:3px; color:#fff; font-size:20px; font-variant-numeric:tabular-nums; }
   .overlay.gameover .score-result { display:flex; }
-  .primary { width:100%; min-height:49px; margin-top:19px; border:1px solid rgba(235,202,255,.42); border-radius:16px; color:#fff; background:linear-gradient(105deg,#6923e8,#a119e9 56%,#5725d8); box-shadow:0 10px 24px rgba(101,35,223,.38),inset 0 1px rgba(255,255,255,.28); font-family:inherit; font-size:13px; font-weight:950; line-height:1; letter-spacing:.1em; cursor:pointer; transition:transform .14s ease,filter .14s ease; }
+  .primary { width:100%; min-height:49px; margin-top:19px; border:1px solid var(--app-border); border-radius:16px; color:#fff; background:linear-gradient(105deg,#9092DA,#7779c4); color:#000; box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.28); font-family:inherit; font-size:13px; font-weight:950; line-height:1; letter-spacing:.1em; cursor:pointer; transition:transform .14s ease,filter .14s ease; }
   .primary:active { transform:scale(.975); filter:brightness(.96); }
-  .subcopy { margin:11px 0 0; color:#b7a9d9; font-size:10px; font-weight:700; letter-spacing:.04em; }
-  .toast { position:fixed; z-index:4; left:50%; bottom:calc(53px + env(safe-area-inset-bottom)); padding:10px 14px; border:1px solid rgba(198,160,255,.38); border-radius:99px; background:rgba(28,17,83,.92); color:#ffe27c; font-size:10px; font-weight:900; letter-spacing:.08em; opacity:0; transform:translate(-50%,7px); transition:all .2s ease; pointer-events:none; white-space:nowrap; box-shadow:0 8px 25px rgba(7,4,30,.36); }
+  .primary:disabled { cursor:default; opacity:.58; transform:none; }
+  .secondary { width:100%; min-height:42px; margin-top:9px; border:1px solid var(--app-border); border-radius:14px; color:var(--ink); background:#1C1C1E; font:inherit; font-size:12px; font-weight:800; letter-spacing:.08em; cursor:pointer; }
+  .secondary.hidden { display:none; }
+  .secondary:active { transform:scale(.985); }
+  .subcopy { margin:11px 0 0; color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.04em; }
+  .toast { position:fixed; z-index:4; left:50%; bottom:calc(53px + env(safe-area-inset-bottom)); padding:10px 14px; border:1px solid rgba(198,160,255,.38); border-radius:99px; background:rgba(28,28,30,.96); color:var(--violet); border-color:var(--app-border); font-size:10px; font-weight:900; letter-spacing:.08em; opacity:0; transform:translate(-50%,7px); transition:all .2s ease; pointer-events:none; white-space:nowrap; box-shadow:0 8px 25px rgba(7,4,30,.36); }
   .toast.show { opacity:1; transform:translate(-50%,0); }
   @media (min-width:700px) { .topbar { left:24px; right:24px; } .difficulty { left:24px; right:24px; } .stat { min-width:72px; padding:9px 12px 10px; } }
   @media (max-width:390px) { .topbar { left:10px; right:10px; gap:5px; } .brand { gap:7px; } .brand-mark { width:36px; height:36px; } .brand-mark img { width:33px; height:33px; } .brand-name { font-size:9px; letter-spacing:.06em; } .brand-sub { font-size:7px; } .hud { gap:4px; } .stat { min-width:51px; padding:6px 6px 7px; } .sound-toggle { width:34px; height:34px; } .difficulty { top:calc(59px + env(safe-area-inset-top)); left:10px; right:10px; } }
@@ -93,6 +97,7 @@
       <div class="result-pill"><small>USD WALLET</small><strong id="walletBalance">$0.000</strong></div>
     </div>
     <button id="mainButton" class="primary" type="button">START FLIGHT</button>
+    <button id="secondaryButton" class="secondary hidden" type="button">PLAY AGAIN</button>
     <p id="screenFoot" class="subcopy">One tap = one boost. Don't hit the gates.</p>
   </section>
 </div>
@@ -123,6 +128,8 @@
   let state = 'ready';
   let gameSessionId = '';
   let pendingAdSessionId = '';
+  let pendingClaimAdSessionId = '';
+  let rewardPending = false;
   let startingAttempt = false;
   let runStartedAt = 0;
   let adUnlockRequired = false;
@@ -250,6 +257,9 @@
     $('screenCopy').textContent = 'Tap to fly Santa through the winter sky. Dodge the gates and see how far you can go.';
     $('screenFoot').textContent = 'One tap = one boost. Don’t hit the gates.';
     mainButton.textContent = 'START FLIGHT';
+    mainButton.disabled = false;
+    $('secondaryButton').classList.add('hidden');
+    rewardPending = false;
     $('finalScore').textContent = '0';
     $('finalBest').textContent = String(best);
     $('finalReward').textContent = '$0.000';
@@ -335,10 +345,12 @@
     $('screenEyebrow').textContent = isRecord ? 'NEW PERSONAL BEST' : 'FLIGHT COMPLETE';
     $('screenTitle').innerHTML = 'MISSION<br><span class="accent">OVER</span>';
     $('screenCopy').textContent = isRecord ? 'A new winter flight record. Ready for another run?' : 'The gates got you this time. Try another flight.';
-    $('screenFoot').textContent = 'Best score is saved on this device.';
+    $('screenFoot').textContent = 'Score verification is in progress…';
+    mainButton.textContent = 'VERIFYING SCORE…';
+    mainButton.disabled = true;
+    $('secondaryButton').classList.add('hidden');
     $('finalScore').textContent = String(score);
     $('finalBest').textContent = String(best);
-    mainButton.textContent = 'RESTART FLIGHT';
     setHud();
     if (isRecord) showToast();
     void settleGame();
@@ -355,11 +367,84 @@
       $('finalBest').textContent = String(Math.max(best, Number(result.bestScore) || 0));
       $('finalReward').textContent = '$' + Number(result.reward || 0).toFixed(3);
       $('walletBalance').textContent = '$' + Number(result.usdBalance || 0).toFixed(3);
-      $('screenFoot').textContent = result.reward > 0 ? `Reward credited automatically · Daily game earnings $${Number(result.dailyEarned).toFixed(3)} / $0.050` : 'Daily game earning limit reached. No additional USD was credited.';
+      rewardPending = Boolean(result.claimRequired);
+      if (rewardPending) {
+        $('screenCopy').textContent = 'Watch a verified rewarded ad to claim this flight’s USD reward before starting another flight.';
+        $('screenFoot').textContent = `Reward ready: $${Number(result.reward).toFixed(3)}. Watch a verified ad, then tap CLAIM REWARD.`;
+        mainButton.textContent = 'CLAIM REWARD';
+        mainButton.disabled = false;
+      } else {
+        $('screenCopy').textContent = 'The daily game earning limit has been reached. You can still play again, but this flight has no reward.';
+        $('screenFoot').textContent = 'Daily game earning limit reached. There is no reward available to claim.';
+        mainButton.textContent = 'NO REWARD TO CLAIM';
+        mainButton.disabled = true;
+      }
+      if (!rewardPending) $('secondaryButton').classList.remove('hidden');
+      else $('secondaryButton').classList.add('hidden');
+    } catch (error) {
+      settlementStarted = false;
+      $('finalReward').textContent = 'Pending';
+      $('screenCopy').textContent = 'We could not confirm this flight yet. Retry the score check before starting another flight.';
+      $('screenFoot').textContent = error instanceof Error ? error.message : 'Reward verification is temporarily unavailable.';
+      mainButton.textContent = 'RETRY SCORE CHECK';
+      mainButton.disabled = false;
+      $('secondaryButton').classList.add('hidden');
+    }
+  }
+
+  async function claimReward() {
+    if (!gameSessionId || !rewardPending) return;
+    mainButton.disabled = true;
+    try {
+      const cfg = await fetch('/api/config/app', { credentials: 'include', cache: 'no-store' }).then(r => r.json());
+      const blockId = cfg.adsgramRewardBlockId || '';
+      if (!blockId) throw new Error('Rewarded ads are not configured for reward claims.');
+      if (!pendingClaimAdSessionId) {
+        if (typeof window.Adsgram === 'undefined') {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script'); script.src = 'https://sad.adsgram.ai/js/sad.min.js'; script.async = true;
+            script.onload = resolve; script.onerror = () => reject(new Error('Could not load the ad provider.')); document.head.appendChild(script);
+          });
+        }
+        if (typeof window.Adsgram === 'undefined') throw new Error('Rewarded ads are temporarily unavailable.');
+        const adSessionId = crypto.randomUUID();
+        const registered = await fetch('/api/ads/register-session', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: adSessionId, adType: 'adsgram', context: 'flappy_reward_claim' }) });
+        if (!registered.ok) { const err = await registered.json(); throw new Error(err.message || 'Could not register the reward-claim ad.'); }
+        pendingClaimAdSessionId = adSessionId;
+        try {
+          const adResult = await window.Adsgram.init({ blockId }).show();
+          if (adResult?.done === false || adResult?.error === true) throw new Error('The ad was not completed.');
+        } catch (error) {
+          await fetch('/api/ads/cancel-session', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: pendingClaimAdSessionId }) }).catch(() => undefined);
+          pendingClaimAdSessionId = '';
+          throw error;
+        }
+      }
+      let claim = null;
+      for (let i = 0; i < 10; i++) {
+        const response = await fetch('/api/game/flappy/claim', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gameSessionId, adSessionId: pendingClaimAdSessionId }) });
+        claim = await response.json();
+        if (response.ok && claim.success) break;
+        if (response.status !== 202) {
+          if (['expired_ad_session', 'invalid_ad_session'].includes(claim.errorType)) pendingClaimAdSessionId = '';
+          throw new Error(claim.message || 'The rewarded ad could not be verified.');
+        }
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      if (!claim?.success) throw new Error('Ad verification is still pending. Tap to retry the claim check.');
+      $('finalReward').textContent = '$' + Number(claim.reward || 0).toFixed(3);
+      $('walletBalance').textContent = '$' + Number(claim.usdBalance || 0).toFixed(3);
+      $('screenFoot').textContent = `Reward claimed after verified ad · Daily earnings $${Number(claim.dailyEarned).toFixed(3)} / $${Number(claim.dailyLimit).toFixed(3)}`;
+      mainButton.textContent = 'REWARD CLAIMED';
+      mainButton.disabled = true;
+      $('secondaryButton').classList.remove('hidden');
+      pendingClaimAdSessionId = '';
+      rewardPending = false;
       gameSessionId = '';
     } catch (error) {
-      $('finalReward').textContent = 'Pending';
-      $('screenFoot').textContent = error instanceof Error ? error.message : 'Reward verification is temporarily unavailable.';
+      $('screenFoot').textContent = error instanceof Error ? error.message : 'Could not complete the reward claim.';
+      mainButton.textContent = pendingClaimAdSessionId ? 'RETRY CLAIM VERIFICATION' : 'CLAIM REWARD';
+      mainButton.disabled = false;
     }
   }
 
@@ -396,7 +481,7 @@
       if (!unlocked?.success) throw new Error('Ad network verification is still pending. Please try again shortly.');
       pendingAdSessionId = '';
       adUnlockRequired = false;
-      $('screenCopy').textContent = 'One verified bonus flight is ready. Your reward will be credited automatically after the flight.';
+      $('screenCopy').textContent = 'One verified bonus flight is ready. Finish the flight, then claim its reward after a verified ad.';
       mainButton.textContent = 'PLAY BONUS FLIGHT';
     } catch (error) {
       $('screenCopy').textContent = error instanceof Error ? error.message : 'Could not verify the ad.';
@@ -617,7 +702,12 @@
   });
   updateSoundToggle();
   canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
-  mainButton.addEventListener('click', () => adUnlockRequired ? unlockAttempt() : startGame());
+  mainButton.addEventListener('click', () => {
+    if (state === 'gameover') { if (rewardPending) void claimReward(); else if (!settlementStarted) void settleGame(); }
+    else if (adUnlockRequired) void unlockAttempt();
+    else void startGame();
+  });
+  $('secondaryButton').addEventListener('click', () => { if (state === 'gameover' && !rewardPending) { gameSessionId = ''; setReadyScreen(); void startGame(); } });
   overlay.addEventListener('click', (event) => {
     if (event.target === overlay && state === 'ready') startGame();
   });
@@ -625,8 +715,8 @@
     if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(event.code)) {
       event.preventDefault();
       if (state === 'playing') boost();
-      else if (adUnlockRequired) unlockAttempt();
-      else startGame();
+      else if (state === 'ready' && adUnlockRequired) unlockAttempt();
+      else if (state === 'ready') startGame();
     }
   }, { passive: false });
   window.addEventListener('resize', resize, { passive: true });
