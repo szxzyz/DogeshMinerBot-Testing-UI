@@ -1270,6 +1270,41 @@ export async function ensureDatabaseSchema(): Promise<void> {
       console.error('⚠️ [MIGRATION] Could not apply USD-only reset:', err);
     }
 
+    // Flappy game server-authoritative attempt, daily earning and reward ledger.
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS flappy_game_daily (
+      user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      game_date DATE NOT NULL,
+      free_attempts_used INTEGER NOT NULL DEFAULT 0 CHECK (free_attempts_used >= 0),
+      ad_attempts_available INTEGER NOT NULL DEFAULT 0 CHECK (ad_attempts_available >= 0),
+      ad_attempts_used INTEGER NOT NULL DEFAULT 0 CHECK (ad_attempts_used >= 0),
+      daily_earned NUMERIC(12,3) NOT NULL DEFAULT 0 CHECK (daily_earned >= 0 AND daily_earned <= 0.05),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (user_id, game_date)
+    )`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS flappy_game_sessions (
+      id VARCHAR PRIMARY KEY,
+      user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      game_date DATE NOT NULL,
+      attempt_type VARCHAR NOT NULL CHECK (attempt_type IN ('free','ad')),
+      status VARCHAR NOT NULL DEFAULT 'playing' CHECK (status IN ('playing','completed','rejected')),
+      started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      completed_at TIMESTAMPTZ,
+      duration_ms INTEGER,
+      final_score INTEGER CHECK (final_score IS NULL OR final_score >= 0),
+      reward_amount NUMERIC(12,3) NOT NULL DEFAULT 0,
+      daily_earned_after NUMERIC(12,3),
+      transaction_id VARCHAR UNIQUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`);
+    await db.execute(sql`CREATE INDEX IF NOT EXISTS flappy_game_sessions_user_date_idx ON flappy_game_sessions(user_id, game_date)`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS flappy_game_ad_unlocks (
+      ad_session_id VARCHAR PRIMARY KEY REFERENCES ad_sessions(id) ON DELETE CASCADE,
+      user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      game_date DATE NOT NULL,
+      unlocked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`);
+
     console.log('✅ [MIGRATION] Anti-fraud tables and columns ready');
 
   } catch (error) {

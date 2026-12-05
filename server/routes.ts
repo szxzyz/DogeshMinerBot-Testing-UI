@@ -43,6 +43,7 @@ import {
   type TaskStatus,
 } from "../shared/schema";
 import { db } from "./db";
+import { registerFlappyGameRoutes } from './flappyGame';
 import { eq, sql, desc, and, gte, inArray, lt, asc } from "drizzle-orm";
 import crypto from "crypto";
 import { sendTelegramMessage, sendUserTelegramNotification, getWebappUrl, sendWelcomeMessage, handleTelegramMessage, setupTelegramWebhook, verifyChannelMembership, checkBotCanPostToChannel, sendSharePhotoToChat, withdrawalAdminMessages, sendWithdrawalRequestToAdmins } from "./telegram";
@@ -809,6 +810,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('❌ WebSocket error:', error);
     });
   });
+
+  registerFlappyGameRoutes(app);
 
   // Simple test route to verify routing works
   app.get('/api/test', (req: any, res) => {
@@ -1707,20 +1710,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid session ID", errorType: 'invalid_session' });
       }
 
-      const allowedContexts = ['ads_watch', 'mission_ad', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad'];
+      const allowedContexts = ['ads_watch', 'mission_ad', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_attempt'];
       const normalizedContext = allowedContexts.includes(context ?? '') ? (context as string) : 'ads_watch';
       const allowedAdTypes =
         normalizedContext === 'mission_ad' ? ['monetag', 'gigapub']
         : normalizedContext === 'promo_code' ? ['monetag']
         : normalizedContext === 'daily_checkin' ? ['monetag']
         : normalizedContext === 'mystery_box' ? ['adsgram']
-        : ['adsgram', 'monetag', 'gigapub', 'uslads'];
+        : normalizedContext === 'flappy_attempt' ? ['adsgram'] : ['adsgram', 'monetag', 'gigapub', 'uslads'];
       const normalizedAdType = allowedAdTypes.includes(adType ?? '') ? (adType as string) : null;
       if (!normalizedAdType) {
         return res.status(400).json({ message: "Invalid ad type", errorType: 'invalid_ad_type' });
       }
       const adsgramUsesSdkCompletion = normalizedAdType === 'adsgram'
         && ['ads_watch', 'promo_code', 'daily_checkin', 'mystery_box', 'spin_ad'].includes(normalizedContext);
+      if (normalizedContext === 'flappy_attempt' && !process.env.ADSGRAM_REWARD_SECRET?.trim()) {
+        return res.status(503).json({ message: 'Game ad attempts require AdsGram server-side reward verification to be configured.', errorType: 'provider_verification_unavailable' });
+      }
       if (!hasTrustedRewardCallback(normalizedAdType) && !adsgramUsesSdkCompletion) {
         return res.status(503).json({
           message: `${normalizedAdType} rewards are paused until trusted server-side ad verification is configured.`,
@@ -1956,7 +1962,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const [recentSession] = await db.select().from(adSessions)
         .where(and(
           eq(adSessions.userId, user.id),
-          inArray(adSessions.context, ['ads_watch', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad']),
+          inArray(adSessions.context, ['ads_watch', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_attempt']),
           eq(adSessions.adType, 'adsgram'),
           gte(adSessions.registeredAt, recentCutoff),
         ))

@@ -43,8 +43,8 @@
   h1 { margin:8px 0 8px; color:#fff; font-size:clamp(27px,8vw,36px); font-weight:1000; letter-spacing:-.055em; line-height:1.02; text-shadow:0 3px 20px rgba(4,3,30,.38); }
   h1 .accent { color:#ffd95b; }
   .copy { margin:0 auto; max-width:280px; color:#d2c7ed; font-size:13px; line-height:1.55; }
-  .score-result { display:none; justify-content:center; gap:11px; margin:16px 0 0; }
-  .result-pill { min-width:108px; padding:10px 12px; border:1px solid rgba(192,156,255,.23); border-radius:14px; background:rgba(255,255,255,.06); }
+  .score-result { display:none; justify-content:center; flex-wrap:wrap; gap:8px; margin:16px 0 0; }
+  .result-pill { min-width:102px; padding:9px 10px; border:1px solid rgba(192,156,255,.23); border-radius:14px; background:rgba(255,255,255,.06); }
   .result-pill small { display:block; color:#c2b3e5; font-size:8px; font-weight:850; letter-spacing:.16em; }
   .result-pill strong { display:block; margin-top:3px; color:#fff; font-size:20px; font-variant-numeric:tabular-nums; }
   .overlay.gameover .score-result { display:flex; }
@@ -89,6 +89,8 @@
     <div class="score-result">
       <div class="result-pill"><small>RUN SCORE</small><strong id="finalScore">0</strong></div>
       <div class="result-pill"><small>PERSONAL BEST</small><strong id="finalBest">0</strong></div>
+      <div class="result-pill"><small>USD REWARD</small><strong id="finalReward">$0.000</strong></div>
+      <div class="result-pill"><small>USD WALLET</small><strong id="walletBalance">$0.000</strong></div>
     </div>
     <button id="mainButton" class="primary" type="button">START FLIGHT</button>
     <p id="screenFoot" class="subcopy">One tap = one boost. Don't hit the gates.</p>
@@ -119,6 +121,12 @@
   const random = (lo, hi) => lo + Math.random() * (hi - lo);
   let W = 0, H = 0, DPR = 1, floorH = 32;
   let state = 'ready';
+  let gameSessionId = '';
+  let pendingAdSessionId = '';
+  let startingAttempt = false;
+  let runStartedAt = 0;
+  let adUnlockRequired = false;
+  let settlementStarted = false;
   let lastTime = 0;
   let elapsed = 0;
   let score = 0;
@@ -244,13 +252,34 @@
     mainButton.textContent = 'START FLIGHT';
     $('finalScore').textContent = '0';
     $('finalBest').textContent = String(best);
+    $('finalReward').textContent = '$0.000';
     score = 0; gates = []; particles = []; elapsed = 0;
     player.x = W * .28; player.y = H * .45; player.vy = 0; player.tilt = 0;
     setHud();
   }
 
-  function startGame() {
-    if (state === 'playing') return;
+  async function startGame() {
+    if (state === 'playing' || startingAttempt) return;
+    startingAttempt = true;
+    mainButton.disabled = true;
+    try {
+      const response = await fetch('/api/game/flappy/start', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        adUnlockRequired = response.status === 429 || data.errorType === 'attempts_exhausted';
+        $('screenCopy').textContent = adUnlockRequired ? 'Your free attempts are used for today. Watch a verified rewarded ad to unlock one more flight.' : (data.message || 'Sign in to start a reward-eligible flight.');
+        mainButton.textContent = adUnlockRequired ? 'WATCH AD TO UNLOCK' : 'TRY AGAIN';
+        return;
+      }
+      gameSessionId = data.sessionId;
+      runStartedAt = Date.now();
+      settlementStarted = false;
+      adUnlockRequired = false;
+    } catch (_) {
+      $('screenCopy').textContent = 'Could not connect to the game service. Check your connection and try again.';
+      mainButton.textContent = 'TRY AGAIN';
+      return;
+    } finally { mainButton.disabled = false; startingAttempt = false; }
     playTone(392, 523, .14, .035, 'sine');
     score = 0;
     elapsed = 0;
@@ -312,6 +341,67 @@
     mainButton.textContent = 'RESTART FLIGHT';
     setHud();
     if (isRecord) showToast();
+    void settleGame();
+  }
+
+  async function settleGame() {
+    if (!gameSessionId || settlementStarted) return;
+    settlementStarted = true;
+    try {
+      const response = await fetch('/api/game/flappy/finish', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: gameSessionId, score, durationMs: Date.now() - runStartedAt }) });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || 'Result validation failed');
+      $('finalScore').textContent = String(result.finalScore);
+      $('finalBest').textContent = String(Math.max(best, Number(result.bestScore) || 0));
+      $('finalReward').textContent = '$' + Number(result.reward || 0).toFixed(3);
+      $('walletBalance').textContent = '$' + Number(result.usdBalance || 0).toFixed(3);
+      $('screenFoot').textContent = result.reward > 0 ? `Reward credited automatically · Daily game earnings $${Number(result.dailyEarned).toFixed(3)} / $0.050` : 'Daily game earning limit reached. No additional USD was credited.';
+      gameSessionId = '';
+    } catch (error) {
+      $('finalReward').textContent = 'Pending';
+      $('screenFoot').textContent = error instanceof Error ? error.message : 'Reward verification is temporarily unavailable.';
+    }
+  }
+
+  async function unlockAttempt() {
+    mainButton.disabled = true;
+    try {
+      const cfg = await fetch('/api/config/app', { credentials: 'include', cache: 'no-store' }).then(r => r.json());
+      const blockId = cfg.adsgramRewardBlockId || '';
+      if (!blockId) throw new Error('Rewarded ads are not configured for game attempts.');
+      let adsgramReady = typeof window.Adsgram !== 'undefined';
+      if (!adsgramReady) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script'); script.src = 'https://sad.adsgram.ai/js/sad.min.js'; script.async = true;
+          script.onload = resolve; script.onerror = () => reject(new Error('Could not load the ad provider.')); document.head.appendChild(script);
+        });
+      }
+      if (typeof window.Adsgram === 'undefined') throw new Error('Rewarded ads are temporarily unavailable.');
+      const sessionId = pendingAdSessionId || crypto.randomUUID();
+      if (!pendingAdSessionId) {
+        const registered = await fetch('/api/ads/register-session', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, adType: 'adsgram', context: 'flappy_attempt' }) });
+        if (!registered.ok) { const err = await registered.json(); throw new Error(err.message || 'Could not register an ad session.'); }
+        pendingAdSessionId = sessionId;
+        const adResult = await window.Adsgram.init({ blockId }).show();
+        if (adResult?.done === false || adResult?.error === true) throw new Error('The ad was not completed.');
+      }
+      let unlocked = null;
+      for (let i = 0; i < 10; i++) {
+        const response = await fetch('/api/game/flappy/ad-unlock', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId }) });
+        unlocked = await response.json();
+        if (response.ok && unlocked.success) break;
+        if (response.status !== 202) throw new Error(unlocked.message || 'The ad verification failed.');
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      if (!unlocked?.success) throw new Error('Ad network verification is still pending. Please try again shortly.');
+      pendingAdSessionId = '';
+      adUnlockRequired = false;
+      $('screenCopy').textContent = 'One verified bonus flight is ready. Your reward will be credited automatically after the flight.';
+      mainButton.textContent = 'PLAY BONUS FLIGHT';
+    } catch (error) {
+      $('screenCopy').textContent = error instanceof Error ? error.message : 'Could not verify the ad.';
+      mainButton.textContent = pendingAdSessionId ? 'RETRY AD VERIFICATION' : 'TRY AGAIN';
+    } finally { mainButton.disabled = false; }
   }
 
   function showToast() {
@@ -527,7 +617,7 @@
   });
   updateSoundToggle();
   canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
-  mainButton.addEventListener('click', startGame);
+  mainButton.addEventListener('click', () => adUnlockRequired ? unlockAttempt() : startGame());
   overlay.addEventListener('click', (event) => {
     if (event.target === overlay && state === 'ready') startGame();
   });
@@ -535,6 +625,7 @@
     if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(event.code)) {
       event.preventDefault();
       if (state === 'playing') boost();
+      else if (adUnlockRequired) unlockAttempt();
       else startGame();
     }
   }, { passive: false });
@@ -544,6 +635,7 @@
 
   resize();
   setReadyScreen();
+  fetch('/api/game/flappy/status', { credentials: 'include' }).then(r => r.json()).then(status => { if (status.success) { $('walletBalance').textContent = '$' + Number(status.usdBalance || 0).toFixed(3); $('screenFoot').textContent = `${status.freeAttemptsRemaining} free flights remain today · Daily reward cap $${status.dailyLimit}`; } }).catch(() => {});
   render(0);
 })();
 </script>
