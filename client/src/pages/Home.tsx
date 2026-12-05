@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
-import { Eye, Gamepad2, Users } from 'lucide-react';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
@@ -107,17 +106,17 @@ export default function Home() {
             <span style={shortcutMetaStyle}>{spinSubtitle}</span>
           </button>
           <button type="button" onClick={() => setLocation('/game')} aria-label="Open Play" style={shortcutStyle}>
-            <Gamepad2 size={28} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <span className="home-shortcut-emoji home-shortcut-game-icon" aria-hidden="true">🎮</span>
             <span style={shortcutLabelStyle}>Play</span>
             <span style={shortcutMetaStyle}>Catch</span>
           </button>
           <button type="button" onClick={() => setLocation('/mission?section=ad-watch')} aria-label="Open Watch Ads" style={shortcutStyle}>
-            <Eye size={28} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <span className="home-shortcut-emoji home-shortcut-watch-icon" aria-hidden="true">🎬</span>
             <span style={shortcutLabelStyle}>Watch</span>
             <span style={shortcutMetaStyle}>{maxAdReward === null ? '…' : `+$${maxAdReward.toFixed(4)}`}</span>
           </button>
           <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" style={shortcutStyle}>
-            <Users size={28} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <span className="home-shortcut-emoji home-shortcut-friends-icon" aria-hidden="true">👥</span>
             <span style={shortcutLabelStyle}>Invite</span>
             <span style={shortcutMetaStyle}>+${inviteReward.toFixed(4)} each</span>
           </button>
