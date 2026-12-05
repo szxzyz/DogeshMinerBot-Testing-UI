@@ -43,6 +43,7 @@
   --font-serif: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --font-mono: "Roboto Mono", monospace;
   --radius: 20px;
+  --dashboard-earnings-card-bg: linear-gradient(145deg, #27133a 0%, #1a0d28 100%);
 }
 
 @layer base {
@@ -164,7 +165,7 @@
 .snowfall-layer {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 4;
   overflow: hidden;
   pointer-events: none;
 }
@@ -540,7 +541,7 @@
 .angular-page-card--compact,
 .minimal-card,
 .task-box {
-  background: var(--app-section-surface) !important;
+  background: var(--dashboard-earnings-card-bg) !important;
   border: 0 !important;
   outline: 0 !important;
   box-shadow: 0 8px 24px rgba(0,0,0,0.22);
@@ -588,7 +589,7 @@
 
 /* Same glass surface for the standalone farming card. */
 .home-card-surface {
-  background: var(--app-section-surface) !important;
+  background: var(--dashboard-earnings-card-bg) !important;
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   -webkit-backdrop-filter: blur(1px);
@@ -596,15 +597,13 @@
 }
 
 .home-card-surface.balance-dashboard-card {
-  background:
-    radial-gradient(ellipse at 18% 0%, rgba(150, 83, 205, 0.24), transparent 50%),
-    linear-gradient(145deg, #54227d 0%, #3b155f 46%, #250c40 100%) !important;
+  background: var(--dashboard-earnings-card-bg) !important;
   border-color: rgba(154, 104, 199, 0.42);
   box-shadow: 0 0 20px rgba(92, 34, 145, 0.18), 0 8px 24px rgba(0, 0, 0, 0.34) !important;
 }
 
 .home-card-surface.balance-dashboard-earnings {
-  background: linear-gradient(145deg, #27133a 0%, #1a0d28 100%) !important;
+  background: var(--dashboard-earnings-card-bg) !important;
   border-color: rgba(132, 77, 173, 0.32);
   box-shadow: 0 0 16px rgba(78, 24, 120, 0.12), 0 8px 22px rgba(0, 0, 0, 0.34) !important;
 }
@@ -621,5 +620,15 @@ select {
 
 .angular-nested-card,
 .minimal-card-inner {
-  background: var(--app-inner-surface) !important;
+  background: var(--dashboard-earnings-card-bg) !important;
+}
+
+.home-shortcut-card {
+  background: var(--dashboard-earnings-card-bg) !important;
+  border: 0 !important;
+  outline: 0 !important;
+}
+
+.mission-add-task-button {
+  background: var(--dashboard-earnings-card-bg) !important;
 }

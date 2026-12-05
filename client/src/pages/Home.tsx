@@ -7,6 +7,7 @@ import DailyCheckinCard from '@/components/DailyCheckinCard';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import SpinSheet from '@/components/SpinSheet';
+import AdWatchingSection from '@/components/AdWatchingSection';
 
 const AD_PROVIDERS = [
   { id: 'adsgram', dailyLimit: 40, rewardPerAd: 0.0005 },
@@ -41,6 +42,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const [spinOpen, setSpinOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
   const { data: spinStatus } = useQuery<any>({ queryKey: ['/api/spin/status'], staleTime: 15_000, refetchInterval: 30_000 });
 
@@ -74,7 +76,7 @@ export default function Home() {
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    border: '1px solid rgba(168,85,247,0.24)',
+    border: 0,
     borderRadius: 14,
     background: 'linear-gradient(145deg, #21182e, #19151f)',
     color: '#fff',
@@ -86,7 +88,7 @@ export default function Home() {
 
   return (
     <Layout>
-      <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
+      <main className="home-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         <div style={{ marginBottom: 10 }}>
           <BalanceDashboard />
         </div>
@@ -100,22 +102,22 @@ export default function Home() {
         </section>
 
         <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 7, marginBottom: 16 }}>
-          <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" style={shortcutStyle}>
+          <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" className="home-shortcut-card" style={shortcutStyle}>
             <SpinSwirlIcon />
             <span style={shortcutLabelStyle}>Spin</span>
             <span style={shortcutMetaStyle}>{spinSubtitle}</span>
           </button>
-          <button type="button" onClick={() => setLocation('/game')} aria-label="Open Play" style={shortcutStyle}>
+          <button type="button" onClick={() => setLocation('/game')} aria-label="Open Play" className="home-shortcut-card" style={shortcutStyle}>
             <span className="home-shortcut-emoji home-shortcut-game-icon" aria-hidden="true">🎮</span>
             <span style={shortcutLabelStyle}>Play</span>
             <span style={shortcutMetaStyle}>Catch</span>
           </button>
-          <button type="button" onClick={() => setLocation('/mission?section=ad-watch')} aria-label="Open Watch Ads" style={shortcutStyle}>
+          <button type="button" onClick={() => setLocation('/mission?section=ad-watch')} aria-label="Open Watch Ads" className="home-shortcut-card" style={shortcutStyle}>
             <span className="home-shortcut-emoji home-shortcut-watch-icon" aria-hidden="true">🎬</span>
             <span style={shortcutLabelStyle}>Watch</span>
             <span style={shortcutMetaStyle}>{maxAdReward === null ? '…' : `+$${maxAdReward.toFixed(4)}`}</span>
           </button>
-          <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" style={shortcutStyle}>
+          <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" className="home-shortcut-card" style={shortcutStyle}>
             <span className="home-shortcut-emoji home-shortcut-friends-icon" aria-hidden="true">👥</span>
             <span style={shortcutLabelStyle}>Invite</span>
             <span style={shortcutMetaStyle}>+${inviteReward.toFixed(4)} each</span>
@@ -123,6 +125,11 @@ export default function Home() {
         </section>
 
         <FeaturedTasksSection />
+
+        <section aria-label="Ad watch" style={{ marginBottom: 18 }}>
+          <h2 style={{ margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Ad watch</h2>
+          <AdWatchingSection user={user} hideTitle adsgramOnly />
+        </section>
 
         <button type="button" onClick={() => setLocation('/mission')} className="angular-page-card home-card-surface" style={{ width: '100%', minHeight: 52, padding: '0 14px', border: 0, color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}>
           Open daily quests and game missions
