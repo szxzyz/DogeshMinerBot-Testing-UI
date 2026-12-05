@@ -1,12 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { CalendarCheck } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
+import ProfileMissionPopup from "@/components/ProfileMissionPopup";
 import { formatUserReward } from "@/lib/rewardFormat";
 
 const DAILY_BONUS_USD = 0.005;
 
+type ClaimError = Error & { requiresNameTag?: boolean };
+
 export default function DailyCheckinCard() {
   const queryClient = useQueryClient();
+  const [nameTagOpen, setNameTagOpen] = useState(false);
+  const [nameTagMissing, setNameTagMissing] = useState(false);
   const { data: status } = useQuery<any>({
     queryKey: ["/api/daily-checkin/status"],
     queryFn: async () => {
@@ -27,19 +33,36 @@ export default function DailyCheckinCard() {
         credentials: "include",
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || data.message || "Could not claim Daily Check-in Reward");
+      if (!response.ok) {
+        const error = new Error(data.error || data.message || "Could not claim Daily Check-in Reward") as ClaimError;
+        error.requiresNameTag = data.requiresNameTag === true;
+        throw error;
+      }
       return data;
     },
     onSuccess: (data) => {
+      setNameTagOpen(false);
       showNotification(data.message || `$${Number(data.reward ?? DAILY_BONUS_USD).toFixed(4)} USD claimed`, "success");
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/daily-checkin/status"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
     },
-    onError: (error: Error) => showNotification(error.message || "Could not claim reward", "error"),
+    onError: (error: ClaimError) => {
+      if (error.requiresNameTag) {
+        setNameTagMissing(true);
+        setNameTagOpen(true);
+        return;
+      }
+      showNotification(error.message || "Could not claim reward", "error");
+    },
   });
 
-  return (
+  const checkIn = () => {
+    setNameTagMissing(false);
+    claimMutation.mutate();
+  };
+
+  return <>
     <section aria-label="Daily Check-in Reward" style={{ marginBottom: 12 }}>
       <div className="angular-page-card" style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
@@ -57,7 +80,7 @@ export default function DailyCheckinCard() {
         </span>
         <button
           type="button"
-          onClick={() => claimMutation.mutate()}
+          onClick={checkIn}
           disabled={claimed || claimMutation.isPending}
           aria-label={claimed ? "Daily Check-in Reward completed" : "Claim Daily Check-in Reward"}
           className="angular-cut-control active:scale-[0.98] transition-transform"
@@ -73,5 +96,14 @@ export default function DailyCheckinCard() {
         </button>
       </div>
     </section>
-  );
+    <ProfileMissionPopup
+      mode="name_tag"
+      open={nameTagOpen}
+      checking={claimMutation.isPending}
+      missing={nameTagMissing}
+      referralLink=""
+      onClose={() => setNameTagOpen(false)}
+      onCheck={checkIn}
+    />
+  </>;
 }

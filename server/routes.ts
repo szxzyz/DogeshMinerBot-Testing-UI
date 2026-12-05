@@ -291,6 +291,35 @@ async function getLiveTelegramPrivateProfile(telegramId: string): Promise<LiveTe
   return payload.result;
 }
 
+type DailyCheckinNameTagResult =
+  | { ok: true }
+  | { ok: false; status: 403 | 503; error: string; requiresNameTag: boolean };
+
+async function verifyDailyCheckinNameTag(userId: string): Promise<DailyCheckinNameTagResult> {
+  const [profile] = await db.select({ telegramId: users.telegram_id })
+    .from(users).where(eq(users.id, userId)).limit(1);
+  if (!profile?.telegramId) {
+    return { ok: false, status: 503, error: 'Telegram profile verification is unavailable. Please try again.', requiresNameTag: false };
+  }
+
+  let liveProfile: LiveTelegramPrivateProfile;
+  try {
+    liveProfile = await getLiveTelegramPrivateProfile(String(profile.telegramId));
+  } catch (error) {
+    console.warn('Live Telegram name check failed during daily check-in:', error);
+    return { ok: false, status: 503, error: 'Telegram could not return your live profile. Open the SwagBux bot chat once, then tap Check again.', requiresNameTag: false };
+  }
+
+  const firstName = liveProfile.first_name || '';
+  const lastName = liveProfile.last_name || '';
+  const displayName = `${firstName} ${lastName}`;
+  await db.update(users).set({ firstName, lastName, updatedAt: new Date() }).where(eq(users.id, userId));
+  if (!/@swagbuxbot/i.test(displayName)) {
+    return { ok: false, status: 403, error: 'Add @SwagBuxBot to your Telegram first or last name, then tap Check again.', requiresNameTag: true };
+  }
+  return { ok: true };
+}
+
 // ── Anti-Fake Ad Session Store ────────────────────────────────────────────────
 // Session pending/used state now lives in the `ad_sessions` DB table (see
 // shared/schema.ts) instead of an in-memory Map — this is required for the
@@ -3014,6 +3043,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.user.id;
       const user = await storage.getUser(userId);
       if (!user) return res.status(404).json({ message: "User not found" });
+
+      const nameTagCheck = await verifyDailyCheckinNameTag(String(userId));
+      if (!nameTagCheck.ok) {
+        return res.status(nameTagCheck.status).json({
+          message: nameTagCheck.error,
+          error: nameTagCheck.error,
+          requiresNameTag: nameTagCheck.requiresNameTag,
+        });
+      }
 
       const periodKey = getCheckinDayKey();
       if (user.dailyCheckinClaimed && normalizeCheckinDayKey(user.dailyCheckinLastClaimDate || user.dailyTasksDate) === periodKey) {
@@ -11790,7 +11828,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const dailyCheckinMission = missions.find(m => m.missionType === 'daily_checkin');
       const officialChannelCheckinMission = missions.find(m => m.missionType === 'official_channel_checkin');
       const checkForUpdatesMission = missions.find(m => m.missionType === 'check_for_updates');
-      const nameTagMission = missions.find(m => m.missionType === 'name_tag');
       const shareReferralMission = missions.find(m => m.missionType === 'share_referral');
       const checkAnnouncementMission = missions.find(m => m.missionType === 'check_announcement');
       const adsgramCheckinMission = missions.find(m => m.missionType === 'adsgram_checkin');
@@ -11847,11 +11884,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           completed: checkForUpdatesMission?.completed || false,
           claimed: !!checkForUpdatesMission?.claimedAt,
           reward: 200,
-        },
-        nameTag: {
-          completed: nameTagMission?.completed || false,
-          claimed: !!nameTagMission?.claimedAt,
-          rewardUSD: 0.001,
         },
         shareReferral: {
           completed: shareReferralMission?.completed || false,
@@ -12037,6 +12069,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (lastClaimDate === today) {
         return res.status(400).json({ error: 'Already checked in for this period' });
+      }
+
+      const nameTagCheck = await verifyDailyCheckinNameTag(String(userId));
+      if (!nameTagCheck.ok) {
+        return res.status(nameTagCheck.status).json({
+          error: nameTagCheck.error,
+          requiresNameTag: nameTagCheck.requiresNameTag,
+        });
       }
 
       let streak = Number(user.dailyCheckinStreak) || 0;
@@ -12293,66 +12333,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // POST /api/missions/name-tag/claim - daily reward while @SwagBuxBot is in the user's Telegram display name
-  app.post('/api/missions/name-tag/claim', requireAuth, async (req: any, res) => {
-    try {
-      const userId = req.user?.user?.id;
-      if (!userId) return res.status(401).json({ error: 'User not authenticated' });
-
-      const [profile] = await db.select({ telegramId: users.telegram_id, firstName: users.firstName, lastName: users.lastName })
-        .from(users).where(eq(users.id, userId)).limit(1);
-      if (!profile?.telegramId) return res.status(503).json({ error: 'Telegram profile verification is unavailable. Please try again.' });
-      let liveProfile: LiveTelegramPrivateProfile;
-      try {
-        liveProfile = await getLiveTelegramPrivateProfile(profile.telegramId);
-      } catch (error) {
-        console.warn('Live Telegram name check failed:', error);
-        return res.status(503).json({ error: 'Telegram could not return your live profile. Open the SwagBux bot chat once, then tap Check again.' });
-      }
-      const firstName = liveProfile.first_name || '';
-      const lastName = liveProfile.last_name || '';
-      const displayName = `${firstName} ${lastName}`;
-      await db.update(users).set({ firstName, lastName, updatedAt: new Date() }).where(eq(users.id, userId));
-      if (!/@swagbuxbot/i.test(displayName)) {
-        return res.status(403).json({
-          error: 'Add @SwagBuxBot to your Telegram first or last name, then tap Check again.',
-          requiresNameTag: true,
-        });
-      }
-
-      const today = getResetPeriodKey();
-      const rewardUSD = 0.001;
-      const amount = rewardUSD.toFixed(8);
-      const claimed = await db.transaction(async (tx) => {
-        const existing = await tx.query.dailyMissions.findFirst({
-          where: and(eq(dailyMissions.userId, userId), eq(dailyMissions.missionType, 'name_tag'), eq(dailyMissions.resetDate, today)),
-        });
-        if (existing?.claimedAt) return false;
-        if (existing) {
-          const [updated] = await tx.update(dailyMissions).set({ completed: true, claimedAt: new Date() })
-            .where(and(eq(dailyMissions.id, existing.id), sql`${dailyMissions.claimedAt} IS NULL`)).returning({ id: dailyMissions.id });
-          if (!updated) return false;
-        } else {
-          const [inserted] = await tx.insert(dailyMissions).values({ userId, missionType: 'name_tag', completed: true, claimedAt: new Date(), resetDate: today })
-            .onConflictDoNothing().returning({ id: dailyMissions.id });
-          if (!inserted) return false;
-        }
-        const [earning] = await tx.insert(earnings).values({ userId, amount, source: 'mission_name_tag', description: 'Telegram Name Tag Mission Reward', currency: 'USD' }).returning({ id: earnings.id });
-        await tx.insert(transactions).values({ userId, amount, type: 'addition', source: 'mission_name_tag', description: 'Telegram Name Tag Mission Reward', metadata: { earningId: earning.id } });
-        await tx.update(users).set({
-          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${amount}`,
-          totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${amount}`,
-          totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${amount}`,
-          updatedAt: new Date(),
-        }).where(eq(users.id, userId));
-        return true;
-      });
-      if (!claimed) return res.status(400).json({ error: 'Name-tag reward already claimed today.' });
-      return res.json({ success: true, reward: rewardUSD, rewardUSD, currency: 'USD', message: `You earned $${rewardUSD.toFixed(4)} USD!` });
-    } catch (error) {
-      console.error('Error claiming name-tag mission reward:', error);
-      return res.status(500).json({ error: 'Failed to claim name-tag reward' });
-    }
+  // Retired: Name Tag is now a prerequisite for the existing Daily Check-in reward.
+  app.post('/api/missions/name-tag/claim', requireAuth, async (_req: any, res: any) => {
+    return res.status(410).json({ error: 'Name Tag is now required to claim the Daily Check-in reward.' });
   });
 
   // POST /api/missions/invite-friend/claim - daily reward for a newly invited active friend
