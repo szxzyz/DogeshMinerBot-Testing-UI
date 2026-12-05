@@ -39,9 +39,15 @@ export default function GamePage() {
           onKeyDown={handleBannerKeyDown}
         >
           <span className="floppy-santa-banner__glow" aria-hidden="true" />
+          <span className="floppy-santa-banner__moon" aria-hidden="true" />
+          <span className="floppy-santa-banner__planet" aria-hidden="true" />
+          <span className="floppy-santa-banner__comet" aria-hidden="true" />
+          <span className="floppy-santa-banner__clouds" aria-hidden="true" />
+          <span className="floppy-santa-banner__snowflake floppy-santa-banner__snowflake--one" aria-hidden="true" />
+          <span className="floppy-santa-banner__snowflake floppy-santa-banner__snowflake--two" aria-hidden="true" />
           <div className="floppy-santa-banner__copy">
             <div className="floppy-santa-banner__eyebrow"><span aria-hidden="true" /> HOLIDAY ARCADE</div>
-            <h2 className="floppy-santa-banner__title">Floppy<br /><span>Santa</span></h2>
+            <h2 className="floppy-santa-banner__title"><span className="floppy-santa-banner__floppy">Floppy<svg className="floppy-santa-banner__hat" viewBox="0 0 82 65" aria-hidden="true"><path d="M12 45C12 23 31 9 63 9c-10 12-6 22 8 31l-5 11c-16-8-35-7-52 0Z" fill="#ef334f" stroke="#25134f" strokeWidth="4" strokeLinejoin="round"/><path d="M10 43c17-9 41-10 63-2l-3 12c-20-7-40-6-57 2Z" fill="#fff" stroke="#25134f" strokeWidth="4" strokeLinejoin="round"/><circle cx="11" cy="53" r="8" fill="#fff" stroke="#25134f" strokeWidth="4"/></svg></span><br /><span className="floppy-santa-banner__santa">Santa</span></h2>
             <p className="floppy-santa-banner__subtitle">Help Santa fly through the winter sky.</p>
             <div className="floppy-santa-banner__hint"><span className="floppy-santa-banner__hint-play" aria-hidden="true" /> TAP TO FLY</div>
           </div>
