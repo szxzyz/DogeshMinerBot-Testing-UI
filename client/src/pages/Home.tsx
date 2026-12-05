@@ -5,7 +5,6 @@ import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import AdWatchingSection from '@/components/AdWatchingSection';
-import PromoCodeInput from '@/components/PromoCodeInput';
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -24,11 +23,6 @@ export default function Home() {
         <div style={{ marginBottom: 20 }}>
           <BalanceDashboard />
         </div>
-
-        <section aria-label="Promo code" className="mb-5">
-          <p className="mb-2 ml-1 text-xs text-white/60">Enter promo codes and get rewards.</p>
-          <PromoCodeInput />
-        </section>
 
         <FeaturedTasksSection />
 
