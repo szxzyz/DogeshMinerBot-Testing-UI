@@ -1,27 +1,109 @@
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
+import { Eye, Gamepad2, LoaderCircle, Users } from 'lucide-react';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
+import SpinSheet from '@/components/SpinSheet';
+
+const AD_PROVIDERS = [
+  { id: 'adsgram', dailyLimit: 40, rewardPerAd: 0.0005 },
+  { id: 'monetag', dailyLimit: 30, rewardPerAd: 0.0003 },
+  { id: 'gigapub', dailyLimit: 30, rewardPerAd: 0.0003 },
+  { id: 'uslads', dailyLimit: 20, rewardPerAd: 0.0003 },
+] as const;
+
+function formatSpinCountdown(nextFreeSpinAt: string, now: number) {
+  const seconds = Math.max(0, Math.floor((new Date(nextFreeSpinAt).getTime() - now) / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
 
 export default function Home() {
   const [, setLocation] = useLocation();
+  const [spinOpen, setSpinOpen] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
+  const { data: spinStatus } = useQuery<any>({ queryKey: ['/api/spin/status'], staleTime: 15_000, refetchInterval: 30_000 });
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const freeSpinCountdown = spinStatus?.nextFreeSpinAt ? formatSpinCountdown(spinStatus.nextFreeSpinAt, now) : null;
+  const spinsRemaining = Math.max(0, Number(spinStatus?.referralSpins || 0)) + (spinStatus?.freeSpinAvailable ? 1 : 0);
+  const spinSubtitle = spinsRemaining > 0
+    ? `${spinsRemaining} spin${spinsRemaining === 1 ? '' : 's'} left`
+    : freeSpinCountdown || '0 spins left';
+
+  const maxAdReward = appSettings ? AD_PROVIDERS.reduce((total, provider) => {
+    if (appSettings[`${provider.id}Enabled`] === false) return total;
+    const limit = Math.max(0, Number(appSettings[`${provider.id}AdLimit`] ?? provider.dailyLimit) || 0);
+    const reward = Math.max(0, Number(appSettings[`${provider.id}RewardPerAd`] ?? provider.rewardPerAd) || 0);
+    return total + limit * reward;
+  }, 0) : null;
+  const inviteReward = Number(appSettings?.referralJoinRewardGold ?? 0.0005) || 0;
+
+  const shortcutStyle = {
+    minWidth: 0,
+    minHeight: 88,
+    padding: '8px 3px 7px',
+    display: 'flex',
+    flexDirection: 'column' as const,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    border: '1px solid rgba(168,85,247,0.24)',
+    borderRadius: 14,
+    background: 'linear-gradient(145deg, #21182e, #19151f)',
+    color: '#fff',
+    cursor: 'pointer',
+    touchAction: 'manipulation' as const,
+  };
+  const shortcutLabelStyle = { fontSize: 11, fontWeight: 850, lineHeight: 1.05 };
+  const shortcutMetaStyle = { minHeight: 10, color: 'rgba(255,255,255,0.56)', fontSize: 8, fontWeight: 650, lineHeight: 1, textAlign: 'center' as const, whiteSpace: 'nowrap' as const };
 
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
-        <div style={{ marginBottom: 20 }}>
+        <div style={{ marginBottom: 10 }}>
           <BalanceDashboard />
         </div>
 
-        <section aria-label="Daily check-in" style={{ marginBottom: 20 }}>
+        <section aria-label="Daily check-in" style={{ marginBottom: 10 }}>
           <DailyCheckinCard />
         </section>
 
-        <section aria-label="Promo code" style={{ marginBottom: 20 }}>
-          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Enter promo codes and get rewards.</p>
+        <section aria-label="Promo code" style={{ marginBottom: 10 }}>
           <PromoCodeInput />
+        </section>
+
+        <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 7, marginBottom: 16 }}>
+          <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" style={shortcutStyle}>
+            <LoaderCircle size={22} strokeWidth={2.4} aria-hidden="true" style={{ color: '#ef4444', animation: 'spin 1.2s linear infinite' }} />
+            <span style={shortcutLabelStyle}>Spin</span>
+            <span style={shortcutMetaStyle}>{spinSubtitle}</span>
+          </button>
+          <button type="button" onClick={() => setLocation('/game')} aria-label="Open Play" style={shortcutStyle}>
+            <Gamepad2 size={22} strokeWidth={2.1} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <span style={shortcutLabelStyle}>Play</span>
+            <span style={shortcutMetaStyle}>Catch</span>
+          </button>
+          <button type="button" onClick={() => setLocation('/mission?section=ad-watch')} aria-label="Open Watch Ads" style={shortcutStyle}>
+            <Eye size={22} strokeWidth={2.1} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <span style={shortcutLabelStyle}>Watch</span>
+            <span style={shortcutMetaStyle}>{maxAdReward === null ? '…' : `+$${maxAdReward.toFixed(4)} total`}</span>
+          </button>
+          <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" style={shortcutStyle}>
+            <Users size={22} strokeWidth={2.1} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <span style={shortcutLabelStyle}>Invite</span>
+            <span style={shortcutMetaStyle}>+${inviteReward.toFixed(4)} each</span>
+          </button>
         </section>
 
         <FeaturedTasksSection />
@@ -30,6 +112,7 @@ export default function Home() {
           Open daily quests and game missions
         </button>
       </main>
+      <SpinSheet open={spinOpen} onClose={() => setSpinOpen(false)} status={spinStatus} />
     </Layout>
   );
 }
