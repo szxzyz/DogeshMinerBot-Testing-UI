@@ -1,28 +1,45 @@
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { LoaderCircle, Plus } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
 import Layout from '@/components/Layout';
-import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import CreatePanel from '@/components/CreatePanel';
-import PromoCodeInput from '@/components/PromoCodeInput';
+import SpinSheet from '@/components/SpinSheet';
 
 type MissionTab = 'daily' | 'game' | 'social';
+type Prize = { type: string; amount: number; label: string; oddsPercent: number };
+type SpinStatus = { freeSpinAvailable: boolean; referralSpins: number; activeFriends: number; cooldownHours: number; nextFreeSpinAt: string | null; prizes: Prize[] };
+
+function formatSpinCountdown(nextFreeSpinAt: string, now: number) {
+  const seconds = Math.max(0, Math.floor((new Date(nextFreeSpinAt).getTime() - now) / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
 
 export default function Mission() {
   const [location] = useLocation();
   const [activeTaskTab, setActiveTaskTab] = useState<MissionTab>('daily');
   const [createTaskOpen, setCreateTaskOpen] = useState(false);
+  const [spinOpen, setSpinOpen] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
+  const { data: spinStatus } = useQuery<SpinStatus>({ queryKey: ['/api/spin/status'], staleTime: 15_000, refetchInterval: 30_000 });
   const { data: appSettings } = useQuery<any>({
     queryKey: ['/api/app-settings'],
     staleTime: 15_000,
     refetchInterval: 30_000,
   });
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const freeSpinCountdown = spinStatus?.nextFreeSpinAt ? formatSpinCountdown(spinStatus.nextFreeSpinAt, now) : null;
 
   useEffect(() => {
     const section = new URLSearchParams(window.location.search).get('section');
@@ -41,12 +58,7 @@ export default function Mission() {
   return (
     <Layout>
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
-        <section aria-label="Promo code" style={{ marginBottom: 16 }}>
-          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Enter promo codes and get rewards.</p>
-          <PromoCodeInput />
-        </section>
-
-        <button type="button" aria-label="Add your task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control" style={{ width: '100%', minHeight: 44, marginBottom: 12, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', background: 'linear-gradient(145deg, #1a1c20 0%, #121317 100%)', border: 0, fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', cursor: 'pointer' }}>
+        <button type="button" aria-label="Add your task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control" style={{ width: '100%', minHeight: 44, marginBottom: 12, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', background: 'linear-gradient(90deg, #38bdf8, #0ea5e9)', border: 0, fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', cursor: 'pointer' }}>
           <Plus size={16} strokeWidth={3} aria-hidden="true" />ADD YOUR TASK
         </button>
 
@@ -63,7 +75,20 @@ export default function Mission() {
             <>
               <section id="daily-quests" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
                 <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
-                <DailyCheckinCard />
+                <article className="angular-page-card" style={{ width: '100%', boxSizing: 'border-box', padding: '11px 12px', background: '#1E1E26', border: 'none', borderRadius: 18, boxShadow: '0 5px 14px rgba(0,0,0,0.16)', marginBottom: 9 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div aria-hidden="true" style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#ef4444' }}>
+                      <LoaderCircle size={27} strokeWidth={2.4} style={{ animation: 'spin 1.2s linear infinite' }} />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ color: '#fff', fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>Lucky Spin</div>
+                      <div className="card-reward-amount" aria-label={freeSpinCountdown ? `Next free spin in ${freeSpinCountdown}` : 'Spin reward'} style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 5, color: '#22c55e', fontVariantNumeric: 'tabular-nums' }}>{freeSpinCountdown ?? 'Up to 0.05 USD or TON'}</div>
+                    </div>
+                    <button type="button" onClick={() => setSpinOpen(true)} className="angular-cut-control" style={{ background: 'linear-gradient(90deg, #168cff, #2878df)', color: '#fff', border: 'none', minWidth: 92, height: 38, padding: '0 10px', borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}>
+                      Spin
+                    </button>
+                  </div>
+                </article>
                 <DailyMissionTasks />
                 <StarterTasksSection hideTitle />
               </section>
@@ -81,6 +106,7 @@ export default function Mission() {
 
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
+        <SpinSheet open={spinOpen} onClose={() => setSpinOpen(false)} status={spinStatus} />
       </main>
     </Layout>
   );
