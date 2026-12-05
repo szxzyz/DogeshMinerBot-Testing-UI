@@ -3,65 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#060912">
-<title>Flappy Spaceship</title>
+<meta name="theme-color" content="#100b3a">
+<title>Floppy Santa</title>
 <style>
-  :root { color-scheme: dark; --ink:#f4f7ff; --muted:#9ba8c5; --cyan:#65e6ff; --blue:#687cff; --pink:#ff5e8d; --panel:rgba(12,19,38,.74); }
+  :root { color-scheme: dark; --ink:#f7f4ff; --muted:#c0b7df; --violet:#a86aff; --violet-deep:#6723dc; --gold:#ffd95b; --panel:rgba(18,12,62,.82); }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#060912; overscroll-behavior:none; touch-action:none; }
+  html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#090a35; overscroll-behavior:none; touch-action:none; }
   body { font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); }
   #game { position:fixed; inset:0; width:100%; height:100%; display:block; }
-  .topbar { position:fixed; z-index:2; top:calc(12px + env(safe-area-inset-top)); left:14px; right:14px; display:flex; align-items:center; justify-content:space-between; pointer-events:none; }
-  .brand { display:flex; align-items:center; gap:10px; filter:drop-shadow(0 4px 16px rgba(0,0,0,.35)); }
-  .brand-mark { width:38px; height:38px; display:grid; place-items:center; border:1px solid rgba(157,231,255,.42); border-radius:13px; background:linear-gradient(145deg,rgba(55,119,190,.46),rgba(21,36,68,.82)); box-shadow:inset 0 0 16px rgba(95,220,255,.12); }
-  .brand-mark svg { width:24px; height:24px; }
-  .brand-name { font-weight:950; letter-spacing:.14em; font-size:12px; line-height:1.1; }
-  .brand-sub { display:block; margin-top:4px; color:#90a2c8; font-size:9px; font-weight:750; letter-spacing:.21em; }
-  .hud { display:flex; gap:7px; }
-  .stat { min-width:68px; padding:7px 11px 8px; border:1px solid rgba(181,208,255,.13); border-radius:14px; background:rgba(9,15,31,.68); backdrop-filter:blur(12px); text-align:center; box-shadow:0 8px 22px rgba(0,0,0,.14); }
-  .stat small { display:block; color:#8e9cba; font-size:8px; font-weight:850; letter-spacing:.16em; }
-  .stat strong { display:block; margin-top:2px; font-size:17px; line-height:1; font-variant-numeric:tabular-nums; }
-  #scoreValue { color:#fff; }
-  #bestValue { color:#ffd574; }
-  .difficulty { position:fixed; z-index:2; top:calc(67px + env(safe-area-inset-top)); left:14px; right:14px; display:flex; align-items:center; gap:9px; pointer-events:none; }
-  .difficulty-label { color:#a6b2cc; font-size:9px; font-weight:800; letter-spacing:.15em; white-space:nowrap; }
-  .progress-track { height:4px; flex:1; overflow:hidden; border-radius:9px; background:rgba(165,188,231,.13); }
-  .progress-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#59d9ff,#8876ff,#ff6299); box-shadow:0 0 12px rgba(101,230,255,.55); transition:width .2s ease; }
-  .speed-chip { color:#7deaff; font-size:9px; font-weight:900; letter-spacing:.08em; min-width:39px; text-align:right; }
-  .hint { position:fixed; z-index:2; bottom:calc(20px + env(safe-area-inset-bottom)); left:0; right:0; color:rgba(197,211,242,.55); text-align:center; font-size:10px; font-weight:800; letter-spacing:.16em; pointer-events:none; text-shadow:0 1px 10px #060912; }
-  .overlay { position:fixed; z-index:5; inset:0; display:grid; place-items:center; padding:calc(92px + env(safe-area-inset-top)) 22px calc(70px + env(safe-area-inset-bottom)); background:radial-gradient(ellipse at 50% 48%,rgba(13,20,43,.07),rgba(4,7,15,.46) 78%); opacity:1; visibility:visible; transition:opacity .22s ease,visibility .22s ease; }
+  .topbar { position:fixed; z-index:6; top:calc(12px + env(safe-area-inset-top)); left:14px; right:14px; display:flex; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
+  .brand { min-width:0; display:flex; align-items:center; gap:9px; filter:drop-shadow(0 4px 16px rgba(0,0,0,.35)); }
+  .brand-mark { width:40px; height:40px; flex:0 0 auto; display:grid; place-items:center; border:1px solid rgba(191,151,255,.58); border-radius:14px; background:linear-gradient(145deg,rgba(111,55,207,.68),rgba(25,19,77,.9)); box-shadow:0 4px 18px rgba(91,42,200,.25),inset 0 1px rgba(255,255,255,.18); }
+  .brand-mark img { width:37px; height:37px; object-fit:contain; }
+  .brand-name { white-space:nowrap; font-weight:950; letter-spacing:.08em; font-size:10px; line-height:1.1; }
+  .brand-sub { display:block; margin-top:4px; color:#c5b2f5; font-size:8px; font-weight:800; letter-spacing:.17em; }
+  .hud { display:flex; align-items:center; gap:6px; }
+  .stat { min-width:59px; padding:7px 9px 8px; border:1px solid rgba(194,163,255,.25); border-radius:14px; background:rgba(19,13,62,.78); backdrop-filter:blur(12px); text-align:center; box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.07); }
+  .stat small { display:block; color:#c5b7e7; font-size:8px; font-weight:850; letter-spacing:.14em; }
+  .stat strong { display:block; margin-top:2px; color:#fff; font-size:17px; line-height:1; font-variant-numeric:tabular-nums; }
+  #bestValue { color:var(--gold); }
+  .sound-toggle { width:38px; height:38px; flex:0 0 auto; display:grid; place-items:center; padding:0; border:1px solid rgba(197,164,255,.4); border-radius:13px; background:rgba(31,19,91,.88); color:#efe6ff; box-shadow:0 5px 18px rgba(55,23,137,.28),inset 0 1px rgba(255,255,255,.12); pointer-events:auto; cursor:pointer; }
+  .sound-toggle:active { transform:scale(.94); }
+  .sound-toggle svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .sound-toggle .sound-slash { display:none; }
+  .sound-toggle.muted .sound-wave { display:none; }
+  .sound-toggle.muted .sound-slash { display:block; }
+  .difficulty { position:fixed; z-index:2; top:calc(64px + env(safe-area-inset-top)); left:14px; right:14px; display:flex; align-items:center; gap:9px; padding:7px 10px; border:1px solid rgba(189,155,255,.19); border-radius:12px; background:rgba(18,12,59,.54); backdrop-filter:blur(8px); pointer-events:none; }
+  .difficulty-label { color:#d2c1f7; font-size:8px; font-weight:850; letter-spacing:.13em; white-space:nowrap; }
+  .progress-track { height:5px; flex:1; overflow:hidden; border-radius:9px; background:rgba(226,211,255,.18); }
+  .progress-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ffd95b,#fa7cc9,#9c65ff); box-shadow:0 0 12px rgba(185,128,255,.58); transition:width .2s ease; }
+  .speed-chip { color:#ffdf7a; font-size:9px; font-weight:900; letter-spacing:.08em; min-width:39px; text-align:right; }
+  .hint { position:fixed; z-index:2; bottom:calc(18px + env(safe-area-inset-bottom)); left:0; right:0; color:rgba(242,234,255,.78); text-align:center; font-size:10px; font-weight:850; letter-spacing:.14em; pointer-events:none; text-shadow:0 2px 12px #090a35; }
+  .overlay { position:fixed; z-index:5; inset:0; display:grid; place-items:center; padding:calc(108px + env(safe-area-inset-top)) 20px calc(68px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(7,8,44,.28),rgba(12,7,52,.53)),radial-gradient(ellipse at 50% 46%,rgba(67,34,146,.1),rgba(5,5,36,.38) 82%); opacity:1; visibility:visible; transition:opacity .22s ease,visibility .22s ease; }
   .overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
-  .card { width:min(100%,365px); padding:26px 22px 21px; border:1px solid rgba(172,210,255,.18); border-radius:27px; background:linear-gradient(145deg,rgba(20,31,59,.93),rgba(9,14,30,.94)); box-shadow:0 26px 90px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.07); text-align:center; backdrop-filter:blur(18px); }
-  .emblem { width:82px; height:82px; margin:0 auto 16px; display:grid; place-items:center; border:1px solid rgba(121,221,255,.4); border-radius:26px; background:radial-gradient(circle at 35% 25%,rgba(94,211,255,.26),rgba(43,54,102,.35) 67%,rgba(26,29,56,.55)); box-shadow:0 0 42px rgba(55,163,255,.17),inset 0 0 24px rgba(109,218,255,.1); }
-  .emblem svg { width:59px; height:59px; filter:drop-shadow(0 6px 10px rgba(0,0,0,.28)); }
-  .eyebrow { color:#78ddff; font-size:9px; font-weight:900; letter-spacing:.27em; }
-  h1 { margin:8px 0 8px; font-size:clamp(26px,8vw,35px); font-weight:1000; letter-spacing:-.055em; line-height:1.02; }
-  .copy { margin:0 auto; max-width:280px; color:#aab6d0; font-size:13px; line-height:1.55; }
-  .score-result { display:none; justify-content:center; gap:11px; margin:17px 0 0; }
-  .result-pill { min-width:108px; padding:10px 12px; border:1px solid rgba(181,208,255,.12); border-radius:14px; background:rgba(255,255,255,.04); }
-  .result-pill small { display:block; color:#96a4c3; font-size:8px; font-weight:850; letter-spacing:.16em; }
-  .result-pill strong { display:block; margin-top:3px; font-size:20px; font-variant-numeric:tabular-nums; }
+  .card { width:min(100%,365px); padding:23px 22px 20px; border:1px solid rgba(186,142,255,.4); border-radius:27px; background:linear-gradient(145deg,rgba(37,20,100,.94),rgba(15,10,56,.96)); box-shadow:0 26px 90px rgba(8,4,38,.55),0 0 42px rgba(112,58,226,.16),inset 0 1px rgba(255,255,255,.12); text-align:center; backdrop-filter:blur(18px); }
+  .emblem { width:78px; height:78px; margin:0 auto 13px; display:grid; place-items:center; overflow:hidden; border:1px solid rgba(206,174,255,.62); border-radius:24px; background:linear-gradient(145deg,rgba(113,62,212,.7),rgba(30,22,92,.9)); box-shadow:0 0 34px rgba(131,77,255,.22),inset 0 1px rgba(255,255,255,.18); }
+  .emblem img { width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 7px rgba(0,0,0,.24)); }
+  .eyebrow { color:var(--gold); font-size:9px; font-weight:900; letter-spacing:.24em; }
+  h1 { margin:8px 0 8px; color:#fff; font-size:clamp(27px,8vw,36px); font-weight:1000; letter-spacing:-.055em; line-height:1.02; text-shadow:0 3px 20px rgba(4,3,30,.38); }
+  h1 .accent { color:#ffd95b; }
+  .copy { margin:0 auto; max-width:280px; color:#d2c7ed; font-size:13px; line-height:1.55; }
+  .score-result { display:none; justify-content:center; gap:11px; margin:16px 0 0; }
+  .result-pill { min-width:108px; padding:10px 12px; border:1px solid rgba(192,156,255,.23); border-radius:14px; background:rgba(255,255,255,.06); }
+  .result-pill small { display:block; color:#c2b3e5; font-size:8px; font-weight:850; letter-spacing:.16em; }
+  .result-pill strong { display:block; margin-top:3px; color:#fff; font-size:20px; font-variant-numeric:tabular-nums; }
   .overlay.gameover .score-result { display:flex; }
-  .primary { width:100%; min-height:52px; margin-top:21px; border:0; border-radius:16px; color:#06111b; background:linear-gradient(100deg,#8cf2ff,#63d9fa 48%,#8ca1ff); box-shadow:0 10px 24px rgba(63,177,247,.23),inset 0 1px rgba(255,255,255,.7); font-family:inherit; font-size:14px; font-weight:900; line-height:1; letter-spacing:.07em; cursor:pointer; transition:transform .14s ease,filter .14s ease; }
+  .primary { width:100%; min-height:49px; margin-top:19px; border:1px solid rgba(235,202,255,.42); border-radius:16px; color:#fff; background:linear-gradient(105deg,#6923e8,#a119e9 56%,#5725d8); box-shadow:0 10px 24px rgba(101,35,223,.38),inset 0 1px rgba(255,255,255,.28); font-family:inherit; font-size:13px; font-weight:950; line-height:1; letter-spacing:.1em; cursor:pointer; transition:transform .14s ease,filter .14s ease; }
   .primary:active { transform:scale(.975); filter:brightness(.96); }
-  .subcopy { margin:12px 0 0; color:#687896; font-size:10px; font-weight:700; letter-spacing:.04em; }
-  .toast { position:fixed; z-index:4; left:50%; bottom:calc(53px + env(safe-area-inset-bottom)); padding:9px 13px; border:1px solid rgba(255,255,255,.12); border-radius:99px; background:rgba(10,16,33,.85); color:#d4e1ff; font-size:10px; font-weight:800; letter-spacing:.08em; opacity:0; transform:translate(-50%,7px); transition:all .2s ease; pointer-events:none; white-space:nowrap; }
+  .subcopy { margin:11px 0 0; color:#b7a9d9; font-size:10px; font-weight:700; letter-spacing:.04em; }
+  .toast { position:fixed; z-index:4; left:50%; bottom:calc(53px + env(safe-area-inset-bottom)); padding:10px 14px; border:1px solid rgba(198,160,255,.38); border-radius:99px; background:rgba(28,17,83,.92); color:#ffe27c; font-size:10px; font-weight:900; letter-spacing:.08em; opacity:0; transform:translate(-50%,7px); transition:all .2s ease; pointer-events:none; white-space:nowrap; box-shadow:0 8px 25px rgba(7,4,30,.36); }
   .toast.show { opacity:1; transform:translate(-50%,0); }
-  @media (min-width:700px) { .topbar { left:24px; right:24px; } .difficulty { left:24px; right:24px; } .stat { min-width:80px; padding:9px 14px 10px; } }
-  @media (max-height:620px) { .overlay { padding-top:78px; padding-bottom:54px; } .card { padding:18px 20px 16px; } .emblem { width:60px; height:60px; margin-bottom:10px; border-radius:20px; } .emblem svg { width:45px; height:45px; } .primary { margin-top:14px; min-height:46px; } .hint { bottom:calc(11px + env(safe-area-inset-bottom)); } }
+  @media (min-width:700px) { .topbar { left:24px; right:24px; } .difficulty { left:24px; right:24px; } .stat { min-width:72px; padding:9px 12px 10px; } }
+  @media (max-width:390px) { .topbar { left:10px; right:10px; gap:5px; } .brand { gap:7px; } .brand-mark { width:36px; height:36px; } .brand-mark img { width:33px; height:33px; } .brand-name { font-size:9px; letter-spacing:.06em; } .brand-sub { font-size:7px; } .hud { gap:4px; } .stat { min-width:51px; padding:6px 6px 7px; } .sound-toggle { width:34px; height:34px; } .difficulty { top:calc(59px + env(safe-area-inset-top)); left:10px; right:10px; } }
+  @media (max-height:620px) { .overlay { padding-top:78px; padding-bottom:54px; } .card { padding:16px 20px 15px; } .emblem { width:56px; height:56px; margin-bottom:9px; border-radius:18px; } .emblem img { width:54px; height:54px; } .primary { margin-top:13px; min-height:44px; } .hint { bottom:calc(11px + env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="Flappy Spaceship. Tap or press Space to boost upward and fly through the gates."></canvas>
+<canvas id="game" aria-label="Floppy Santa. Tap or press Space to fly Santa’s rocket through the winter gates."></canvas>
 <header class="topbar" aria-label="Game status">
   <div class="brand">
-    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 19.4c2.8-4.7 8.8-9.6 18.1-10.7-.9 9.2-5.9 15.2-10.5 18.1l-7.6-7.4Z" fill="#E9FAFF"/><path d="m6 19.4 7.6 7.4-8.2 1.3.6-8.7Z" fill="#ff678f"/><circle cx="19.1" cy="15" r="3" fill="#152340" stroke="#68E6FF" stroke-width="1.8"/><path d="m10.2 23.5-2.8 2.8m7.7-6.9 1.7-1.7" stroke="#5DDBF8" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-    <div class="brand-name">STARFLIGHT<span class="brand-sub">NEBULA RUN</span></div>
+    <div class="brand-mark" aria-hidden="true"><img src="/assets/floppy-santa-rocket.png" alt=""></div>
+    <div class="brand-name">FLOPPY SANTA<span class="brand-sub">HOLIDAY FLIGHT</span></div>
   </div>
   <div class="hud">
     <div class="stat"><small>SCORE</small><strong id="scoreValue">0</strong></div>
     <div class="stat"><small>BEST</small><strong id="bestValue">0</strong></div>
+    <button id="soundToggle" class="sound-toggle" type="button" aria-label="Mute sound" aria-pressed="true" title="Sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="sound-wave" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-slash" d="m16 9 5 6m0-6-5 6"/></svg>
+    </button>
   </div>
 </header>
 <div class="difficulty" aria-label="Difficulty progress">
@@ -72,19 +82,9 @@
 <div id="hint" class="hint">TAP TO BOOST&nbsp;&nbsp;·&nbsp;&nbsp;SPACE / ↑</div>
 <div id="overlay" class="overlay">
   <section class="card" aria-labelledby="screenTitle" aria-live="polite">
-    <div class="emblem" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="none">
-        <path d="M12 55c8-14 30-32 68-37-4 37-23 59-39 70L12 55Z" fill="#EEF8FF"/>
-        <path d="m12 55 29 33-31 5 2-38Z" fill="#FF628A"/>
-        <path d="m32 38 37 38" stroke="#A8B7D2" stroke-width="4"/>
-        <circle cx="65" cy="51" r="11" fill="#121C35" stroke="#FF648B" stroke-width="4"/>
-        <circle cx="65" cy="51" r="5" fill="#66DFF7" fill-opacity=".6"/>
-        <path d="M16 71 5 81m20-3L13 94m26-4-12 8" stroke="#FF637F" stroke-width="5" stroke-linecap="round"/>
-        <path d="M28 72c-9-1-15 0-20 5 8 3 14 4 21 1m17 19c-1-8 0-15 5-21 3 8 4 14 1 21" fill="#D8E5F6"/>
-      </svg>
-    </div>
+    <div class="emblem" aria-hidden="true"><img src="/assets/floppy-santa-rocket.png" alt=""></div>
     <div id="screenEyebrow" class="eyebrow">READY FOR LAUNCH</div>
-    <h1 id="screenTitle">FLAPPY<br>SPACESHIP</h1>
+    <h1 id="screenTitle">FLOPPY<br><span class="accent">SANTA</span></h1>
     <p id="screenCopy" class="copy">Tap to fire your thrusters. Slip through the neon gates and see how far you can fly.</p>
     <div class="score-result">
       <div class="result-pill"><small>RUN SCORE</small><strong id="finalScore">0</strong></div>
@@ -102,6 +102,8 @@
   const ctx = canvas.getContext('2d', { alpha: false });
   const santaRocketSprite = new Image();
   santaRocketSprite.src = '/assets/floppy-santa-rocket.png';
+  const gameBackgroundSprite = new Image();
+  gameBackgroundSprite.src = '/assets/floppy-santa-game-bg.webp';
   const $ = (id) => document.getElementById(id);
   const overlay = $('overlay');
   const scoreValue = $('scoreValue');
@@ -110,7 +112,9 @@
   const speedChip = $('speedChip');
   const hint = $('hint');
   const mainButton = $('mainButton');
+  const soundToggle = $('soundToggle');
   const KEY = 'starflight-flappy-spaceship-best-v1';
+  const SOUND_KEY = 'floppy-santa-sound-v1';
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const random = (lo, hi) => lo + Math.random() * (hi - lo);
   let W = 0, H = 0, DPR = 1, floorH = 32;
@@ -125,6 +129,39 @@
   let shake = 0;
   let toastTimer = 0;
   let player = { x: 0, y: 0, vy: 0, radius: 22, tilt: 0 };
+  let audioContext = null;
+  let soundEnabled = true;
+  try { soundEnabled = localStorage.getItem(SOUND_KEY) !== 'off'; } catch (_) { /* Sound works without storage. */ }
+
+  function updateSoundToggle() {
+    soundToggle.classList.toggle('muted', !soundEnabled);
+    soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+    soundToggle.setAttribute('aria-label', soundEnabled ? 'Mute sound' : 'Turn sound on');
+    soundToggle.title = soundEnabled ? 'Sound on' : 'Sound off';
+  }
+
+  function playTone(startHz, endHz, duration, volume = .04, type = 'sine') {
+    if (!soundEnabled) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      audioContext = audioContext || new AudioContextClass();
+      if (audioContext.state === 'suspended') void audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const startAt = audioContext.currentTime;
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(startHz, startAt);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, endHz), startAt + duration);
+      gain.gain.setValueAtTime(.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(Math.max(.001, volume), startAt + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, startAt + duration);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + duration + .015);
+    } catch (_) { /* Audio is optional; the game remains playable if it is unavailable. */ }
+  }
 
   function loadBest() {
     try { return Math.max(0, Number.parseInt(localStorage.getItem(KEY) || '0', 10) || 0); }
@@ -201,8 +238,8 @@
     state = 'ready';
     overlay.className = 'overlay';
     $('screenEyebrow').textContent = 'READY FOR LAUNCH';
-    $('screenTitle').innerHTML = 'FLAPPY<br>SPACESHIP';
-    $('screenCopy').textContent = 'Tap to fire your thrusters. Slip through the neon gates and see how far you can fly.';
+    $('screenTitle').innerHTML = 'FLOPPY<br><span class="accent">SANTA</span>';
+    $('screenCopy').textContent = 'Tap to fly Santa through the winter sky. Dodge the gates and see how far you can go.';
     $('screenFoot').textContent = 'One tap = one boost. Don’t hit the gates.';
     mainButton.textContent = 'START FLIGHT';
     $('finalScore').textContent = '0';
@@ -214,6 +251,7 @@
 
   function startGame() {
     if (state === 'playing') return;
+    playTone(392, 523, .14, .035, 'sine');
     score = 0;
     elapsed = 0;
     gates = [];
@@ -243,6 +281,7 @@
 
   function boost() {
     if (state !== 'playing') return;
+    playTone(480, 710, .075, .032, 'triangle');
     player.vy = metrics().boost;
     player.tilt = -.36;
     addParticles(player.x - player.radius * .85, player.y + 2, 5, 'thrust');
@@ -257,6 +296,7 @@
 
   function endGame() {
     if (state !== 'playing') return;
+    playTone(210, 95, .28, .055, 'triangle');
     state = 'gameover';
     shake = 9;
     addParticles(player.x, player.y, 24, 'burst');
@@ -264,8 +304,8 @@
     if (isRecord) saveBest(score);
     overlay.className = 'overlay gameover';
     $('screenEyebrow').textContent = isRecord ? 'NEW PERSONAL BEST' : 'FLIGHT COMPLETE';
-    $('screenTitle').innerHTML = 'MISSION<br>OVER';
-    $('screenCopy').textContent = isRecord ? 'A new record across the stars. Ready for another run?' : 'The gates got you this time. Refuel and try again.';
+    $('screenTitle').innerHTML = 'MISSION<br><span class="accent">OVER</span>';
+    $('screenCopy').textContent = isRecord ? 'A new winter flight record. Ready for another run?' : 'The gates got you this time. Try another flight.';
     $('screenFoot').textContent = 'Best score is saved on this device.';
     $('finalScore').textContent = String(score);
     $('finalBest').textContent = String(best);
@@ -295,6 +335,7 @@
       if (!gate.scored && gate.x + gate.width < player.x) {
         gate.scored = true;
         score += 1;
+        playTone(660, 880, .12, .038, 'sine');
         setHud();
         addParticles(player.x + player.radius, player.y, 7, 'burst');
       }
@@ -327,23 +368,18 @@
   }
 
   function drawBackground(time) {
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#090c1a'); bg.addColorStop(.48, '#11152b'); bg.addColorStop(1, '#070b18');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    const nebula = ctx.createRadialGradient(W * .68, H * .37, 2, W * .68, H * .37, W * .74);
-    nebula.addColorStop(0, 'rgba(52,75,151,.20)'); nebula.addColorStop(.38, 'rgba(47,60,125,.09)'); nebula.addColorStop(1, 'rgba(7,11,24,0)');
-    ctx.fillStyle = nebula; ctx.fillRect(0, 0, W, H);
-
-    // Distant ringed planet for depth.
-    const px = W * .82, py = H * .245, pr = Math.min(W * .105, 70);
-    ctx.save(); ctx.translate(px, py); ctx.rotate(-.22);
-    ctx.strokeStyle = 'rgba(117,151,255,.12)'; ctx.lineWidth = Math.max(5, pr * .18);
-    ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.75, pr * .45, 0, 0, Math.PI * 2); ctx.stroke();
-    const planet = ctx.createRadialGradient(-pr * .35, -pr * .38, pr * .06, 0, 0, pr);
-    planet.addColorStop(0, '#505da0'); planet.addColorStop(.62, '#252d59'); planet.addColorStop(1, '#171d3c');
-    ctx.fillStyle = planet; ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(171,188,255,.12)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, pr * .68, -.3, 2.3); ctx.stroke();
-    ctx.restore();
+    const fallback = ctx.createLinearGradient(0, 0, 0, H);
+    fallback.addColorStop(0, '#111032'); fallback.addColorStop(.55, '#171640'); fallback.addColorStop(1, '#090b22');
+    ctx.fillStyle = fallback; ctx.fillRect(0, 0, W, H);
+    if (gameBackgroundSprite.complete && gameBackgroundSprite.naturalWidth > 0) {
+      const scale = Math.max(W / gameBackgroundSprite.naturalWidth, H / gameBackgroundSprite.naturalHeight);
+      const imageW = gameBackgroundSprite.naturalWidth * scale;
+      const imageH = gameBackgroundSprite.naturalHeight * scale;
+      ctx.drawImage(gameBackgroundSprite, (W - imageW) / 2, (H - imageH) / 2, imageW, imageH);
+    }
+    const veil = ctx.createLinearGradient(0, 0, 0, H);
+    veil.addColorStop(0, 'rgba(9,8,35,.28)'); veil.addColorStop(.42, 'rgba(12,8,39,.10)'); veil.addColorStop(1, 'rgba(10,8,34,.42)');
+    ctx.fillStyle = veil; ctx.fillRect(0, 0, W, H);
 
     for (const star of stars) {
       const twinkle = .6 + .4 * Math.sin(time * star.speed + star.phase);
@@ -358,14 +394,14 @@
       }
     }
 
-    // Faint horizon haze and floor.
+    // Soft lavender horizon and winter floor.
     const floorY = H - floorH;
     const glow = ctx.createLinearGradient(0, floorY - 35, 0, floorY + floorH);
-    glow.addColorStop(0, 'rgba(81,207,255,0)'); glow.addColorStop(.38, 'rgba(65,191,255,.07)'); glow.addColorStop(1, 'rgba(50,103,184,.16)');
+    glow.addColorStop(0, 'rgba(191,157,255,0)'); glow.addColorStop(.38, 'rgba(174,119,255,.09)'); glow.addColorStop(1, 'rgba(72,43,133,.35)');
     ctx.fillStyle = glow; ctx.fillRect(0, floorY - 35, W, floorH + 36);
-    ctx.fillStyle = 'rgba(107,220,255,.44)'; ctx.fillRect(0, floorY, W, 1);
-    ctx.fillStyle = 'rgba(13,22,43,.88)'; ctx.fillRect(0, floorY + 1, W, floorH);
-    ctx.strokeStyle = 'rgba(107,220,255,.13)'; ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(218,191,255,.54)'; ctx.fillRect(0, floorY, W, 1);
+    ctx.fillStyle = 'rgba(20,13,49,.92)'; ctx.fillRect(0, floorY + 1, W, floorH);
+    ctx.strokeStyle = 'rgba(196,164,255,.15)'; ctx.lineWidth = 1;
     const shift = state === 'playing' ? (elapsed * 120) % 54 : 0;
     for (let x = -54 - shift; x < W + 54; x += 54) {
       ctx.beginPath(); ctx.moveTo(x, floorY + 10); ctx.lineTo(x - 22, H); ctx.stroke();
@@ -378,30 +414,30 @@
     const x = gate.x, w = gate.width;
     const glowAlpha = .25 + .12 * Math.sin(gate.pulse + time);
     ctx.save();
-    ctx.shadowColor = `rgba(69,220,255,${glowAlpha})`; ctx.shadowBlur = 14;
+    ctx.shadowColor = `rgba(186,105,255,${glowAlpha})`; ctx.shadowBlur = 14;
     const body = ctx.createLinearGradient(x, 0, x + w, 0);
-    body.addColorStop(0, '#131f3b'); body.addColorStop(.22, '#29446e'); body.addColorStop(.5, '#183354'); body.addColorStop(.82, '#10223d'); body.addColorStop(1, '#0b172d');
+    body.addColorStop(0, '#211640'); body.addColorStop(.22, '#3a2864'); body.addColorStop(.5, '#28204d'); body.addColorStop(.82, '#1b173d'); body.addColorStop(1, '#12102c');
     ctx.fillStyle = body;
     roundedRect(x, 0, w, gate.gapTop, 7); ctx.fill();
     roundedRect(x, gapBottom, w, Math.max(0, H - floorH - gapBottom), 7); ctx.fill();
     ctx.shadowBlur = 0;
 
-    // Embedded metal seams and tiny cyan status lights.
-    ctx.strokeStyle = 'rgba(128,192,235,.24)'; ctx.lineWidth = 1;
+    // Embedded seams and tiny warm-gold status lights.
+    ctx.strokeStyle = 'rgba(214,184,255,.24)'; ctx.lineWidth = 1;
     for (let yy = 34; yy < gate.gapTop - 14; yy += 58) {
       ctx.beginPath(); ctx.moveTo(x + 8, yy); ctx.lineTo(x + w - 8, yy); ctx.stroke();
-      ctx.fillStyle = 'rgba(99,232,255,.75)'; ctx.beginPath(); ctx.arc(x + w - 10, yy + 8, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,210,126,.85)'; ctx.beginPath(); ctx.arc(x + w - 10, yy + 8, 1.6, 0, Math.PI * 2); ctx.fill();
     }
     for (let yy = gapBottom + 40; yy < H - floorH - 12; yy += 58) {
       ctx.beginPath(); ctx.moveTo(x + 8, yy); ctx.lineTo(x + w - 8, yy); ctx.stroke();
-      ctx.fillStyle = 'rgba(99,232,255,.75)'; ctx.beginPath(); ctx.arc(x + 10, yy + 8, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,210,126,.85)'; ctx.beginPath(); ctx.arc(x + 10, yy + 8, 1.6, 0, Math.PI * 2); ctx.fill();
     }
     const cap = ctx.createLinearGradient(x - 4, 0, x + w + 4, 0);
-    cap.addColorStop(0, '#304e7e'); cap.addColorStop(.32, '#70e9ff'); cap.addColorStop(.58, '#3282af'); cap.addColorStop(1, '#1b355a');
+    cap.addColorStop(0, '#68419a'); cap.addColorStop(.32, '#f5cb79'); cap.addColorStop(.58, '#b87ad0'); cap.addColorStop(1, '#40295f');
     ctx.fillStyle = cap;
     roundedRect(x - 5, gate.gapTop - capH, w + 10, capH, 6); ctx.fill();
     roundedRect(x - 5, gapBottom, w + 10, capH, 6); ctx.fill();
-    ctx.fillStyle = 'rgba(222,251,255,.38)';
+    ctx.fillStyle = 'rgba(255,239,201,.55)';
     ctx.fillRect(x + 5, gate.gapTop - capH + 4, Math.max(0, w - 10), 1.5);
     ctx.fillRect(x + 5, gapBottom + capH - 5, Math.max(0, w - 10), 1.5);
     ctx.restore();
@@ -483,6 +519,13 @@
     if (event.button !== undefined && event.button !== 0) return;
     if (state === 'playing') { event.preventDefault(); boost(); }
   }
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    try { localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off'); } catch (_) { /* Preference stays active for this session. */ }
+    updateSoundToggle();
+    if (soundEnabled) playTone(740, 920, .08, .03, 'sine');
+  });
+  updateSoundToggle();
   canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
   mainButton.addEventListener('click', startGame);
   overlay.addEventListener('click', (event) => {
