@@ -43,8 +43,8 @@ export default function Mission() {
       <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         <header style={{ margin: '2px 4px 14px' }}>
           <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>
-            Complete partner tasks and get<br />
-            <span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>rewards to your balance.</span>
+            Complete partner tasks<br />
+            <span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Get rewards to your balance</span>
           </h1>
           <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>Rewards in dollars to your balance.</p>
         </header>
