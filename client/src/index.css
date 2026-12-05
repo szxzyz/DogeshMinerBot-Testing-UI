@@ -730,10 +730,10 @@ select {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 214px;
+  min-height: 188px;
   box-sizing: border-box;
   overflow: hidden;
-  padding: 12px 16px 12px 24px;
+  padding: 4px 16px 4px 24px;
   border: 1px solid rgba(147, 91, 255, 0.8);
   border-radius: 24px;
   background:
@@ -809,7 +809,7 @@ select {
 }
 
 .floppy-santa-banner__title {
-  margin: 11px 0 0;
+  margin: 6px 0 0;
   color: #fff !important;
   font-size: clamp(34px, 9vw, 52px);
   font-style: italic;
@@ -844,7 +844,7 @@ select {
 
 .floppy-santa-banner__subtitle {
   max-width: 245px;
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   color: rgba(237, 240, 255, 0.82);
   font-size: 14px;
   font-weight: 600;
@@ -856,7 +856,7 @@ select {
   align-items: center;
   gap: 10px;
   min-height: 40px;
-  margin-top: 10px;
+  margin-top: 5px;
   padding: 0 16px;
   border: 1px solid rgba(212, 151, 255, 0.62);
   border-radius: 999px;
@@ -907,8 +907,8 @@ select {
 
 @media (max-width: 380px) {
   .floppy-santa-banner {
-    min-height: 210px;
-    padding: 10px 10px 10px 15px;
+    min-height: 176px;
+    padding: 4px 10px 4px 15px;
   }
 
   .floppy-santa-banner__title {
