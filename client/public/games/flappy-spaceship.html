@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060912">
+<title>Flappy Spaceship</title>
+<style>
+  :root { color-scheme: dark; --ink:#f4f7ff; --muted:#9ba8c5; --cyan:#65e6ff; --blue:#687cff; --pink:#ff5e8d; --panel:rgba(12,19,38,.74); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#060912; overscroll-behavior:none; touch-action:none; }
+  body { font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); }
+  #game { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .topbar { position:fixed; z-index:2; top:calc(12px + env(safe-area-inset-top)); left:14px; right:14px; display:flex; align-items:center; justify-content:space-between; pointer-events:none; }
+  .brand { display:flex; align-items:center; gap:10px; filter:drop-shadow(0 4px 16px rgba(0,0,0,.35)); }
+  .brand-mark { width:38px; height:38px; display:grid; place-items:center; border:1px solid rgba(157,231,255,.42); border-radius:13px; background:linear-gradient(145deg,rgba(55,119,190,.46),rgba(21,36,68,.82)); box-shadow:inset 0 0 16px rgba(95,220,255,.12); }
+  .brand-mark svg { width:24px; height:24px; }
+  .brand-name { font-weight:950; letter-spacing:.14em; font-size:12px; line-height:1.1; }
+  .brand-sub { display:block; margin-top:4px; color:#90a2c8; font-size:9px; font-weight:750; letter-spacing:.21em; }
+  .hud { display:flex; gap:7px; }
+  .stat { min-width:68px; padding:7px 11px 8px; border:1px solid rgba(181,208,255,.13); border-radius:14px; background:rgba(9,15,31,.68); backdrop-filter:blur(12px); text-align:center; box-shadow:0 8px 22px rgba(0,0,0,.14); }
+  .stat small { display:block; color:#8e9cba; font-size:8px; font-weight:850; letter-spacing:.16em; }
+  .stat strong { display:block; margin-top:2px; font-size:17px; line-height:1; font-variant-numeric:tabular-nums; }
+  #scoreValue { color:#fff; }
+  #bestValue { color:#ffd574; }
+  .difficulty { position:fixed; z-index:2; top:calc(67px + env(safe-area-inset-top)); left:14px; right:14px; display:flex; align-items:center; gap:9px; pointer-events:none; }
+  .difficulty-label { color:#a6b2cc; font-size:9px; font-weight:800; letter-spacing:.15em; white-space:nowrap; }
+  .progress-track { height:4px; flex:1; overflow:hidden; border-radius:9px; background:rgba(165,188,231,.13); }
+  .progress-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#59d9ff,#8876ff,#ff6299); box-shadow:0 0 12px rgba(101,230,255,.55); transition:width .2s ease; }
+  .speed-chip { color:#7deaff; font-size:9px; font-weight:900; letter-spacing:.08em; min-width:39px; text-align:right; }
+  .hint { position:fixed; z-index:2; bottom:calc(20px + env(safe-area-inset-bottom)); left:0; right:0; color:rgba(197,211,242,.55); text-align:center; font-size:10px; font-weight:800; letter-spacing:.16em; pointer-events:none; text-shadow:0 1px 10px #060912; }
+  .overlay { position:fixed; z-index:5; inset:0; display:grid; place-items:center; padding:calc(92px + env(safe-area-inset-top)) 22px calc(70px + env(safe-area-inset-bottom)); background:radial-gradient(ellipse at 50% 48%,rgba(13,20,43,.07),rgba(4,7,15,.46) 78%); opacity:1; visibility:visible; transition:opacity .22s ease,visibility .22s ease; }
+  .overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+  .card { width:min(100%,365px); padding:26px 22px 21px; border:1px solid rgba(172,210,255,.18); border-radius:27px; background:linear-gradient(145deg,rgba(20,31,59,.93),rgba(9,14,30,.94)); box-shadow:0 26px 90px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.07); text-align:center; backdrop-filter:blur(18px); }
+  .emblem { width:82px; height:82px; margin:0 auto 16px; display:grid; place-items:center; border:1px solid rgba(121,221,255,.4); border-radius:26px; background:radial-gradient(circle at 35% 25%,rgba(94,211,255,.26),rgba(43,54,102,.35) 67%,rgba(26,29,56,.55)); box-shadow:0 0 42px rgba(55,163,255,.17),inset 0 0 24px rgba(109,218,255,.1); }
+  .emblem svg { width:59px; height:59px; filter:drop-shadow(0 6px 10px rgba(0,0,0,.28)); }
+  .eyebrow { color:#78ddff; font-size:9px; font-weight:900; letter-spacing:.27em; }
+  h1 { margin:8px 0 8px; font-size:clamp(26px,8vw,35px); font-weight:1000; letter-spacing:-.055em; line-height:1.02; }
+  .copy { margin:0 auto; max-width:280px; color:#aab6d0; font-size:13px; line-height:1.55; }
+  .score-result { display:none; justify-content:center; gap:11px; margin:17px 0 0; }
+  .result-pill { min-width:108px; padding:10px 12px; border:1px solid rgba(181,208,255,.12); border-radius:14px; background:rgba(255,255,255,.04); }
+  .result-pill small { display:block; color:#96a4c3; font-size:8px; font-weight:850; letter-spacing:.16em; }
+  .result-pill strong { display:block; margin-top:3px; font-size:20px; font-variant-numeric:tabular-nums; }
+  .overlay.gameover .score-result { display:flex; }
+  .primary { width:100%; min-height:52px; margin-top:21px; border:0; border-radius:16px; color:#06111b; background:linear-gradient(100deg,#8cf2ff,#63d9fa 48%,#8ca1ff); box-shadow:0 10px 24px rgba(63,177,247,.23),inset 0 1px rgba(255,255,255,.7); font-family:inherit; font-size:14px; font-weight:900; line-height:1; letter-spacing:.07em; cursor:pointer; transition:transform .14s ease,filter .14s ease; }
+  .primary:active { transform:scale(.975); filter:brightness(.96); }
+  .subcopy { margin:12px 0 0; color:#687896; font-size:10px; font-weight:700; letter-spacing:.04em; }
+  .toast { position:fixed; z-index:4; left:50%; bottom:calc(53px + env(safe-area-inset-bottom)); padding:9px 13px; border:1px solid rgba(255,255,255,.12); border-radius:99px; background:rgba(10,16,33,.85); color:#d4e1ff; font-size:10px; font-weight:800; letter-spacing:.08em; opacity:0; transform:translate(-50%,7px); transition:all .2s ease; pointer-events:none; white-space:nowrap; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+  @media (min-width:700px) { .topbar { left:24px; right:24px; } .difficulty { left:24px; right:24px; } .stat { min-width:80px; padding:9px 14px 10px; } }
+  @media (max-height:620px) { .overlay { padding-top:78px; padding-bottom:54px; } .card { padding:18px 20px 16px; } .emblem { width:60px; height:60px; margin-bottom:10px; border-radius:20px; } .emblem svg { width:45px; height:45px; } .primary { margin-top:14px; min-height:46px; } .hint { bottom:calc(11px + env(safe-area-inset-bottom)); } }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Flappy Spaceship. Tap or press Space to boost upward and fly through the gates."></canvas>
+<header class="topbar" aria-label="Game status">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 19.4c2.8-4.7 8.8-9.6 18.1-10.7-.9 9.2-5.9 15.2-10.5 18.1l-7.6-7.4Z" fill="#E9FAFF"/><path d="m6 19.4 7.6 7.4-8.2 1.3.6-8.7Z" fill="#ff678f"/><circle cx="19.1" cy="15" r="3" fill="#152340" stroke="#68E6FF" stroke-width="1.8"/><path d="m10.2 23.5-2.8 2.8m7.7-6.9 1.7-1.7" stroke="#5DDBF8" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+    <div class="brand-name">STARFLIGHT<span class="brand-sub">NEBULA RUN</span></div>
+  </div>
+  <div class="hud">
+    <div class="stat"><small>SCORE</small><strong id="scoreValue">0</strong></div>
+    <div class="stat"><small>BEST</small><strong id="bestValue">0</strong></div>
+  </div>
+</header>
+<div class="difficulty" aria-label="Difficulty progress">
+  <span class="difficulty-label">NEXT BOOST</span>
+  <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+  <span id="speedChip" class="speed-chip">×1.00</span>
+</div>
+<div id="hint" class="hint">TAP TO BOOST&nbsp;&nbsp;·&nbsp;&nbsp;SPACE / ↑</div>
+<div id="overlay" class="overlay">
+  <section class="card" aria-labelledby="screenTitle" aria-live="polite">
+    <div class="emblem" aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="none">
+        <path d="M12 55c8-14 30-32 68-37-4 37-23 59-39 70L12 55Z" fill="#EEF8FF"/>
+        <path d="m12 55 29 33-31 5 2-38Z" fill="#FF628A"/>
+        <path d="m32 38 37 38" stroke="#A8B7D2" stroke-width="4"/>
+        <circle cx="65" cy="51" r="11" fill="#121C35" stroke="#FF648B" stroke-width="4"/>
+        <circle cx="65" cy="51" r="5" fill="#66DFF7" fill-opacity=".6"/>
+        <path d="M16 71 5 81m20-3L13 94m26-4-12 8" stroke="#FF637F" stroke-width="5" stroke-linecap="round"/>
+        <path d="M28 72c-9-1-15 0-20 5 8 3 14 4 21 1m17 19c-1-8 0-15 5-21 3 8 4 14 1 21" fill="#D8E5F6"/>
+      </svg>
+    </div>
+    <div id="screenEyebrow" class="eyebrow">READY FOR LAUNCH</div>
+    <h1 id="screenTitle">FLAPPY<br>SPACESHIP</h1>
+    <p id="screenCopy" class="copy">Tap to fire your thrusters. Slip through the neon gates and see how far you can fly.</p>
+    <div class="score-result">
+      <div class="result-pill"><small>RUN SCORE</small><strong id="finalScore">0</strong></div>
+      <div class="result-pill"><small>PERSONAL BEST</small><strong id="finalBest">0</strong></div>
+    </div>
+    <button id="mainButton" class="primary" type="button">START FLIGHT</button>
+    <p id="screenFoot" class="subcopy">One tap = one boost. Don't hit the gates.</p>
+  </section>
+</div>
+<div id="toast" class="toast" role="status">NEW PERSONAL BEST</div>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const $ = (id) => document.getElementById(id);
+  const overlay = $('overlay');
+  const scoreValue = $('scoreValue');
+  const bestValue = $('bestValue');
+  const progressFill = $('progressFill');
+  const speedChip = $('speedChip');
+  const hint = $('hint');
+  const mainButton = $('mainButton');
+  const KEY = 'starflight-flappy-spaceship-best-v1';
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const random = (lo, hi) => lo + Math.random() * (hi - lo);
+  let W = 0, H = 0, DPR = 1, floorH = 32;
+  let state = 'ready';
+  let lastTime = 0;
+  let elapsed = 0;
+  let score = 0;
+  let best = loadBest();
+  let gates = [];
+  let stars = [];
+  let particles = [];
+  let shake = 0;
+  let toastTimer = 0;
+  let player = { x: 0, y: 0, vy: 0, radius: 22, tilt: 0 };
+
+  function loadBest() {
+    try { return Math.max(0, Number.parseInt(localStorage.getItem(KEY) || '0', 10) || 0); }
+    catch (_) { return 0; }
+  }
+  function saveBest(value) {
+    best = value;
+    try { localStorage.setItem(KEY, String(value)); } catch (_) { /* Storage may be disabled; game still works. */ }
+    bestValue.textContent = String(best);
+  }
+  bestValue.textContent = String(best);
+
+  function metrics() {
+    const scale = H / 800;
+    return {
+      scale,
+      gravity: 1420 * scale,
+      boost: -475 * scale,
+      maxFall: 680 * scale,
+      pipeSpeed: clamp(W * .39, 185, 285),
+      pipeWidth: clamp(W * .115, 56, 78),
+      gap: clamp(H * .195, 145, 232),
+      spacing: clamp(W * .66, 300, 455),
+      margin: Math.max(58, H * .105)
+    };
+  }
+
+  function resize() {
+    const oldW = W, oldH = H;
+    W = Math.max(1, window.innerWidth);
+    H = Math.max(1, window.innerHeight);
+    DPR = Math.min(2.5, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    floorH = Math.max(27, H * .04);
+    player.radius = clamp(W * .043, 18, 27);
+    if (oldW && oldH) {
+      const sx = W / oldW, sy = H / oldH;
+      player.x *= sx; player.y *= sy; player.vy *= sy;
+      for (const gate of gates) { gate.x *= sx; gate.gapTop *= sy; gate.gapSize *= sy; gate.width = metrics().pipeWidth; }
+    } else {
+      player.x = W * .28;
+      player.y = H * .45;
+    }
+    createStars();
+  }
+
+  function createStars() {
+    const count = Math.round(clamp(W * H / 5500, 72, 190));
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: random(.45, 1.7),
+      a: random(.2, .8),
+      phase: random(0, Math.PI * 2),
+      speed: random(2, 15),
+      tint: Math.random() < .18 ? 'blue' : Math.random() < .1 ? 'pink' : 'white'
+    }));
+  }
+
+  function setHud() {
+    scoreValue.textContent = String(score);
+    const level = Math.floor(score / 10);
+    const multiplier = Math.pow(1.05, level);
+    speedChip.textContent = '×' + multiplier.toFixed(2);
+    progressFill.style.width = ((score % 10) * 10) + '%';
+    hint.textContent = state === 'playing' ? 'TAP TO BOOST  ·  SPACE / ↑' : '';
+  }
+
+  function setReadyScreen() {
+    state = 'ready';
+    overlay.className = 'overlay';
+    $('screenEyebrow').textContent = 'READY FOR LAUNCH';
+    $('screenTitle').innerHTML = 'FLAPPY<br>SPACESHIP';
+    $('screenCopy').textContent = 'Tap to fire your thrusters. Slip through the neon gates and see how far you can fly.';
+    $('screenFoot').textContent = 'One tap = one boost. Don’t hit the gates.';
+    mainButton.textContent = 'START FLIGHT';
+    $('finalScore').textContent = '0';
+    $('finalBest').textContent = String(best);
+    score = 0; gates = []; particles = []; elapsed = 0;
+    player.x = W * .28; player.y = H * .45; player.vy = 0; player.tilt = 0;
+    setHud();
+  }
+
+  function startGame() {
+    if (state === 'playing') return;
+    score = 0;
+    elapsed = 0;
+    gates = [];
+    particles = [];
+    shake = 0;
+    player.x = W * .28;
+    player.y = H * .45;
+    player.vy = 0;
+    player.tilt = 0;
+    const m = metrics();
+    addGate(W + Math.max(110, W * .2));
+    state = 'playing';
+    overlay.className = 'overlay hidden';
+    setHud();
+    lastTime = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  function addGate(x) {
+    const m = metrics();
+    const gapSize = m.gap;
+    const low = m.margin;
+    const high = Math.max(low, H - floorH - m.margin - gapSize);
+    const gapTop = random(low, high);
+    gates.push({ x, width: m.pipeWidth, gapTop, gapSize, scored: false, pulse: random(0, Math.PI * 2) });
+  }
+
+  function boost() {
+    if (state !== 'playing') return;
+    player.vy = metrics().boost;
+    player.tilt = -.36;
+    addParticles(player.x - player.radius * .85, player.y + 2, 5, 'thrust');
+  }
+
+  function addParticles(x, y, count, type) {
+    for (let i = 0; i < count; i++) {
+      const life = type === 'burst' ? random(.35, .85) : random(.12, .28);
+      particles.push({ x, y, vx: type === 'burst' ? random(-160, 160) : random(-145, -60), vy: type === 'burst' ? random(-180, 100) : random(-45, 45), life, maxLife: life, size: type === 'burst' ? random(2, 5) : random(2, 4), color: type === 'burst' ? (Math.random() > .5 ? '#ff648a' : '#76eaff') : (Math.random() > .4 ? '#ffb767' : '#ff5f78') });
+    }
+  }
+
+  function endGame() {
+    if (state !== 'playing') return;
+    state = 'gameover';
+    shake = 9;
+    addParticles(player.x, player.y, 24, 'burst');
+    const isRecord = score > best;
+    if (isRecord) saveBest(score);
+    overlay.className = 'overlay gameover';
+    $('screenEyebrow').textContent = isRecord ? 'NEW PERSONAL BEST' : 'FLIGHT COMPLETE';
+    $('screenTitle').innerHTML = 'MISSION<br>OVER';
+    $('screenCopy').textContent = isRecord ? 'A new record across the stars. Ready for another run?' : 'The gates got you this time. Refuel and try again.';
+    $('screenFoot').textContent = 'Best score is saved on this device.';
+    $('finalScore').textContent = String(score);
+    $('finalBest').textContent = String(best);
+    mainButton.textContent = 'RESTART FLIGHT';
+    setHud();
+    if (isRecord) showToast();
+  }
+
+  function showToast() {
+    const toast = $('toast');
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1500);
+  }
+
+  function update(dt) {
+    elapsed += dt;
+    const m = metrics();
+    const speed = m.pipeSpeed * Math.pow(1.05, Math.floor(score / 10));
+    player.vy = Math.min(m.maxFall, player.vy + m.gravity * dt);
+    player.y += player.vy * dt;
+    player.tilt += (clamp(player.vy / 760, -.38, .68) - player.tilt) * Math.min(1, dt * 5.5);
+
+    for (const gate of gates) {
+      gate.x -= speed * dt;
+      gate.pulse += dt * 2.1;
+      if (!gate.scored && gate.x + gate.width < player.x) {
+        gate.scored = true;
+        score += 1;
+        setHud();
+        addParticles(player.x + player.radius, player.y, 7, 'burst');
+      }
+    }
+    gates = gates.filter(g => g.x + g.width > -20);
+    if (!gates.length || gates[gates.length - 1].x < W - metrics().spacing) {
+      const nextX = gates.length ? gates[gates.length - 1].x + metrics().spacing : W + 80;
+      addGate(nextX);
+    }
+
+    for (const p of particles) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 250 * dt; p.life -= dt;
+    }
+    particles = particles.filter(p => p.life > 0);
+
+    const r = player.radius * .72;
+    if (player.y - r < 1 || player.y + r > H - floorH) { endGame(); return; }
+    for (const gate of gates) {
+      if (player.x + r > gate.x && player.x - r < gate.x + gate.width) {
+        if (player.y - r < gate.gapTop || player.y + r > gate.gapTop + gate.gapSize) { endGame(); return; }
+      }
+    }
+  }
+
+  function roundedRect(x, y, w, h, r) {
+    if (h <= 0 || w <= 0) return;
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+  }
+
+  function drawBackground(time) {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#090c1a'); bg.addColorStop(.48, '#11152b'); bg.addColorStop(1, '#070b18');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const nebula = ctx.createRadialGradient(W * .68, H * .37, 2, W * .68, H * .37, W * .74);
+    nebula.addColorStop(0, 'rgba(52,75,151,.20)'); nebula.addColorStop(.38, 'rgba(47,60,125,.09)'); nebula.addColorStop(1, 'rgba(7,11,24,0)');
+    ctx.fillStyle = nebula; ctx.fillRect(0, 0, W, H);
+
+    // Distant ringed planet for depth.
+    const px = W * .82, py = H * .245, pr = Math.min(W * .105, 70);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(-.22);
+    ctx.strokeStyle = 'rgba(117,151,255,.12)'; ctx.lineWidth = Math.max(5, pr * .18);
+    ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.75, pr * .45, 0, 0, Math.PI * 2); ctx.stroke();
+    const planet = ctx.createRadialGradient(-pr * .35, -pr * .38, pr * .06, 0, 0, pr);
+    planet.addColorStop(0, '#505da0'); planet.addColorStop(.62, '#252d59'); planet.addColorStop(1, '#171d3c');
+    ctx.fillStyle = planet; ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(171,188,255,.12)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, pr * .68, -.3, 2.3); ctx.stroke();
+    ctx.restore();
+
+    for (const star of stars) {
+      const twinkle = .6 + .4 * Math.sin(time * star.speed + star.phase);
+      const drift = state === 'playing' ? time * (star.speed * .65) : Math.sin(time * .35 + star.phase) * 10;
+      const x = ((star.x - drift * (star.tint === 'blue' ? .32 : 1)) % W + W) % W;
+      const alpha = star.a * twinkle;
+      ctx.fillStyle = star.tint === 'blue' ? `rgba(112,174,255,${alpha})` : star.tint === 'pink' ? `rgba(255,143,190,${alpha * .8})` : `rgba(230,241,255,${alpha})`;
+      ctx.beginPath(); ctx.arc(x, star.y, star.r, 0, Math.PI * 2); ctx.fill();
+      if (star.r > 1.35 && twinkle > .9) {
+        ctx.strokeStyle = `rgba(183,220,255,${alpha * .4})`; ctx.lineWidth = .7;
+        ctx.beginPath(); ctx.moveTo(x - 3, star.y); ctx.lineTo(x + 3, star.y); ctx.moveTo(x, star.y - 3); ctx.lineTo(x, star.y + 3); ctx.stroke();
+      }
+    }
+
+    // Faint horizon haze and floor.
+    const floorY = H - floorH;
+    const glow = ctx.createLinearGradient(0, floorY - 35, 0, floorY + floorH);
+    glow.addColorStop(0, 'rgba(81,207,255,0)'); glow.addColorStop(.38, 'rgba(65,191,255,.07)'); glow.addColorStop(1, 'rgba(50,103,184,.16)');
+    ctx.fillStyle = glow; ctx.fillRect(0, floorY - 35, W, floorH + 36);
+    ctx.fillStyle = 'rgba(107,220,255,.44)'; ctx.fillRect(0, floorY, W, 1);
+    ctx.fillStyle = 'rgba(13,22,43,.88)'; ctx.fillRect(0, floorY + 1, W, floorH);
+    ctx.strokeStyle = 'rgba(107,220,255,.13)'; ctx.lineWidth = 1;
+    const shift = state === 'playing' ? (elapsed * 120) % 54 : 0;
+    for (let x = -54 - shift; x < W + 54; x += 54) {
+      ctx.beginPath(); ctx.moveTo(x, floorY + 10); ctx.lineTo(x - 22, H); ctx.stroke();
+    }
+  }
+
+  function drawGate(gate, time) {
+    const gapBottom = gate.gapTop + gate.gapSize;
+    const capH = clamp(W * .035, 16, 23);
+    const x = gate.x, w = gate.width;
+    const glowAlpha = .25 + .12 * Math.sin(gate.pulse + time);
+    ctx.save();
+    ctx.shadowColor = `rgba(69,220,255,${glowAlpha})`; ctx.shadowBlur = 14;
+    const body = ctx.createLinearGradient(x, 0, x + w, 0);
+    body.addColorStop(0, '#131f3b'); body.addColorStop(.22, '#29446e'); body.addColorStop(.5, '#183354'); body.addColorStop(.82, '#10223d'); body.addColorStop(1, '#0b172d');
+    ctx.fillStyle = body;
+    roundedRect(x, 0, w, gate.gapTop, 7); ctx.fill();
+    roundedRect(x, gapBottom, w, Math.max(0, H - floorH - gapBottom), 7); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Embedded metal seams and tiny cyan status lights.
+    ctx.strokeStyle = 'rgba(128,192,235,.24)'; ctx.lineWidth = 1;
+    for (let yy = 34; yy < gate.gapTop - 14; yy += 58) {
+      ctx.beginPath(); ctx.moveTo(x + 8, yy); ctx.lineTo(x + w - 8, yy); ctx.stroke();
+      ctx.fillStyle = 'rgba(99,232,255,.75)'; ctx.beginPath(); ctx.arc(x + w - 10, yy + 8, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let yy = gapBottom + 40; yy < H - floorH - 12; yy += 58) {
+      ctx.beginPath(); ctx.moveTo(x + 8, yy); ctx.lineTo(x + w - 8, yy); ctx.stroke();
+      ctx.fillStyle = 'rgba(99,232,255,.75)'; ctx.beginPath(); ctx.arc(x + 10, yy + 8, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    const cap = ctx.createLinearGradient(x - 4, 0, x + w + 4, 0);
+    cap.addColorStop(0, '#304e7e'); cap.addColorStop(.32, '#70e9ff'); cap.addColorStop(.58, '#3282af'); cap.addColorStop(1, '#1b355a');
+    ctx.fillStyle = cap;
+    roundedRect(x - 5, gate.gapTop - capH, w + 10, capH, 6); ctx.fill();
+    roundedRect(x - 5, gapBottom, w + 10, capH, 6); ctx.fill();
+    ctx.fillStyle = 'rgba(222,251,255,.38)';
+    ctx.fillRect(x + 5, gate.gapTop - capH + 4, Math.max(0, w - 10), 1.5);
+    ctx.fillRect(x + 5, gapBottom + capH - 5, Math.max(0, w - 10), 1.5);
+    ctx.restore();
+  }
+
+  function drawShip() {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(player.tilt);
+    const s = player.radius / 24;
+    ctx.scale(s, s);
+    // Engine glow and flame, trailing left.
+    const fire = ctx.createLinearGradient(-43, 0, -22, 0);
+    fire.addColorStop(0, 'rgba(255,62,105,0)'); fire.addColorStop(.48, '#ff5875'); fire.addColorStop(1, '#ffc568');
+    ctx.fillStyle = fire;
+    ctx.beginPath(); ctx.moveTo(-26, -7); ctx.quadraticCurveTo(-47, -4, -55, 0); ctx.quadraticCurveTo(-43, 7, -26, 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,229,161,.9)';
+    ctx.beginPath(); ctx.moveTo(-26, -3); ctx.quadraticCurveTo(-39, 0, -43, 0); ctx.quadraticCurveTo(-36, 4, -26, 3); ctx.closePath(); ctx.fill();
+
+    // Rear fins.
+    ctx.fillStyle = '#c6d5e9'; ctx.strokeStyle = '#536783'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-19, -8); ctx.lineTo(-31, -19); ctx.lineTo(-12, -15); ctx.lineTo(-8, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-19, 8); ctx.lineTo(-31, 19); ctx.lineTo(-12, 15); ctx.lineTo(-8, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Main hull with polished shell.
+    const hull = ctx.createLinearGradient(-30, -14, 30, 15);
+    hull.addColorStop(0, '#ffffff'); hull.addColorStop(.48, '#edf5ff'); hull.addColorStop(.72, '#bdcde2'); hull.addColorStop(1, '#f7fbff');
+    ctx.fillStyle = hull; ctx.strokeStyle = '#8ca0bb'; ctx.lineWidth = 1.45;
+    ctx.beginPath(); ctx.moveTo(-28, -10); ctx.quadraticCurveTo(-15, -15, 12, -13); ctx.quadraticCurveTo(27, -12, 34, -5); ctx.quadraticCurveTo(38, 0, 34, 5); ctx.quadraticCurveTo(25, 14, 7, 13); ctx.lineTo(-20, 10); ctx.quadraticCurveTo(-31, 7, -32, 0); ctx.quadraticCurveTo(-32, -6, -28, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Nose cone.
+    ctx.fillStyle = '#ff536f'; ctx.beginPath(); ctx.moveTo(25, -10); ctx.quadraticCurveTo(42, -4, 43, 0); ctx.quadraticCurveTo(41, 6, 25, 10); ctx.quadraticCurveTo(31, 0, 25, -10); ctx.fill();
+    // Cabin window.
+    ctx.fillStyle = '#172442'; ctx.strokeStyle = '#ff607f'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(10, 0, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(111,228,255,.7)'; ctx.beginPath(); ctx.arc(8, -2.6, 3.1, 0, Math.PI * 2); ctx.fill();
+    // Hull seam and small blue panel.
+    ctx.strokeStyle = 'rgba(55,74,104,.48)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-8, -11); ctx.quadraticCurveTo(-2, 0, -8, 11); ctx.stroke();
+    ctx.fillStyle = '#91eaff'; roundedRect(-24, -3, 5, 6, 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    for (const p of particles) {
+      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * clamp(p.life / p.maxLife, .25, 1), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function render(time) {
+    const t = time / 1000;
+    ctx.save();
+    if (shake > .1) { ctx.translate(random(-shake, shake), random(-shake, shake)); shake *= .84; }
+    drawBackground(t);
+    for (const gate of gates) drawGate(gate, t);
+    drawParticles();
+    if (state !== 'gameover') drawShip();
+    else drawShip();
+    ctx.restore();
+  }
+
+  function frame(now) {
+    if (state !== 'playing') { render(now); return; }
+    const dt = Math.min(.034, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    update(dt);
+    render(now);
+    if (state === 'playing') requestAnimationFrame(frame);
+  }
+
+  function onPointerDown(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    if (state === 'playing') { event.preventDefault(); boost(); }
+  }
+  canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
+  mainButton.addEventListener('click', startGame);
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay && state === 'ready') startGame();
+  });
+  window.addEventListener('keydown', (event) => {
+    if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(event.code)) {
+      event.preventDefault();
+      if (state === 'playing') boost();
+      else startGame();
+    }
+  }, { passive: false });
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(resize, 120), { passive: true });
+  document.addEventListener('visibilitychange', () => { lastTime = performance.now(); });
+
+  resize();
+  setReadyScreen();
+  render(0);
+})();
+</script>
+</body>
+</html>
