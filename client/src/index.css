@@ -721,3 +721,199 @@ select {
 .mission-add-task-button {
   background: var(--dashboard-earnings-card-bg) !important;
 }
+
+
+.floppy-santa-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 158px;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 16px 14px 15px 17px;
+  border: 1px solid rgba(134, 239, 172, 0.28);
+  border-radius: 21px;
+  background:
+    radial-gradient(ellipse at 88% 20%, rgba(244, 63, 94, 0.25), transparent 30%),
+    radial-gradient(ellipse at 72% 100%, rgba(34, 197, 94, 0.2), transparent 42%),
+    linear-gradient(112deg, #111827 0%, #132821 100%);
+  box-shadow: 0 9px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.floppy-santa-banner:hover {
+  transform: translateY(-2px);
+  border-color: rgba(167, 243, 208, 0.58);
+  box-shadow: 0 13px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.floppy-santa-banner:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.floppy-santa-banner:focus-visible {
+  outline: 2px solid #fde68a;
+  outline-offset: 3px;
+}
+
+.floppy-santa-banner__glow {
+  position: absolute;
+  z-index: -1;
+  top: -55px;
+  right: 8px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 113, 133, 0.2), rgba(251, 113, 133, 0) 70%);
+  pointer-events: none;
+}
+
+.floppy-santa-banner__copy {
+  z-index: 1;
+  min-width: 0;
+  flex: 1 1 64%;
+}
+
+.floppy-santa-banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid rgba(253, 230, 138, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fde68a;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.floppy-santa-banner__eyebrow > span,
+.floppy-santa-banner__hint-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #86efac;
+  box-shadow: 0 0 8px rgba(134, 239, 172, 0.85);
+}
+
+.floppy-santa-banner__title {
+  margin: 10px 0 0;
+  color: #fff !important;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.24);
+}
+
+.floppy-santa-banner__subtitle {
+  max-width: 205px;
+  margin: 6px 0 0;
+  color: rgba(241, 245, 249, 0.72);
+  font-size: 10px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.floppy-santa-banner__hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: #bbf7d0;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.floppy-santa-banner__hint-dot {
+  width: 5px;
+  height: 5px;
+  background: #fda4af;
+  box-shadow: 0 0 8px rgba(253, 164, 175, 0.9);
+}
+
+.floppy-santa-banner__art {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38%;
+  min-width: 108px;
+  height: 128px;
+  margin: 0 -7px 0 0;
+  pointer-events: none;
+}
+
+.floppy-santa-banner__art .task-reward-icon--santa {
+  width: clamp(104px, 30vw, 124px);
+  height: clamp(104px, 30vw, 124px);
+}
+
+.floppy-santa-banner__sparkle {
+  position: absolute;
+  color: #fde68a;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.floppy-santa-banner__sparkle--one {
+  top: 17px;
+  right: 9px;
+  font-size: 13px;
+}
+
+.floppy-santa-banner__sparkle--two {
+  bottom: 19px;
+  left: 2px;
+  color: #bae6fd;
+  font-size: 16px;
+}
+
+.task-reward-icon--santa {
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.2));
+  animation: santa-rocket-float 2.8s ease-in-out infinite;
+}
+
+@keyframes santa-rocket-float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-3px) rotate(1deg); }
+}
+
+@media (max-width: 360px) {
+  .floppy-santa-banner {
+    min-height: 150px;
+    padding-left: 13px;
+  }
+
+  .floppy-santa-banner__title {
+    font-size: 21px;
+  }
+
+  .floppy-santa-banner__art {
+    width: 35%;
+    min-width: 98px;
+    margin-right: -9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floppy-santa-banner,
+  .task-reward-icon--santa {
+    transition: none;
+    animation: none;
+  }
+}

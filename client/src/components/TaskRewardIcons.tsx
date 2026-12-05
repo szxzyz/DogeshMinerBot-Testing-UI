@@ -173,3 +173,52 @@ export function CommissionIcon({ size = 34 }: IconProps) {
     <path d="M20 8v3m0 18v3M9.6 14l2.6 1.5m15.6 9 2.6 1.5M9.6 26l2.6-1.5m15.6-9 2.6-1.5" stroke="#FDE68A" strokeWidth="1.3" strokeLinecap="round" />
   </svg>;
 }
+
+
+export function SantaRocketIcon({ size = 100 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--santa" width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="santa-rocket-shell" x1="37" y1="34" x2="66" y2="87" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#F8FAFC" />
+        <stop offset="1" stopColor="#A5D9E8" />
+      </linearGradient>
+      <linearGradient id="santa-rocket-fin" x1="24" y1="57" x2="39" y2="79" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#FB7185" />
+        <stop offset="1" stopColor="#BE123C" />
+      </linearGradient>
+      <linearGradient id="santa-coat" x1="40" y1="26" x2="59" y2="47" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#FB4B5D" />
+        <stop offset="1" stopColor="#C81E3A" />
+      </linearGradient>
+      <linearGradient id="santa-flame" x1="50" y1="80" x2="50" y2="99" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#FDE68A" />
+        <stop offset="1" stopColor="#FB7185" />
+      </linearGradient>
+    </defs>
+    <circle cx="50" cy="53" r="38" fill="#67E8F9" fillOpacity=".08" />
+    <path d="m21 35 1.5 3.7 3.8 1.3-3.8 1.2L21 45l-1.3-3.8-3.7-1.2 3.7-1.3L21 35Z" fill="#FDE68A" />
+    <path d="m77 37 1.2 2.8 2.8 1.2-2.8 1.2L77 45l-1.2-2.8L73 41l2.8-1.2L77 37Z" fill="#BAE6FD" />
+    <path d="M45 83c.7 3.2-2.7 5.1-.8 9.3 1.1 2.3 3.6 4.1 5.8 5.7 2.2-1.6 4.7-3.4 5.8-5.7 1.9-4.2-1.5-6.1-.8-9.3L50 87l-5-4Z" fill="url(#santa-flame)" stroke="#FDBA74" strokeWidth="1.2" strokeLinejoin="round" />
+    <path d="M38 57 24 54l-5 21 19-8 4-7-4-3Zm24 0 14-3 5 21-19-8-4-7 4-3Z" fill="url(#santa-rocket-fin)" stroke="#FDA4AF" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M50 28c12 12 17 26 14 43l-6 15H42l-6-15c-3-17 2-31 14-43Z" fill="url(#santa-rocket-shell)" stroke="#E0F2FE" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M50 34c3 4 5 8 6 12H44c1-4 3-8 6-12Z" fill="#0F766E" />
+    <circle cx="50" cy="64" r="8" fill="#0E7490" stroke="#38BDF8" strokeWidth="2" />
+    <circle cx="50" cy="64" r="4.2" fill="#BAE6FD" />
+    <path d="M43 75h14" stroke="#FB7185" strokeWidth="3" strokeLinecap="round" />
+    <path d="M41 35c-4-1-7 1-9 5l8 8 7-3-6-10Zm18 0c4-1 7 1 9 5l-8 8-7-3 6-10Z" fill="#C81E3A" stroke="#FB7185" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d="M34 39c-2 1-3 3-2 5l4 2 3-3-5-4Zm32 0c2 1 3 3 2 5l-4 2-3-3 5-4Z" fill="#FDE68A" stroke="#FEF3C7" strokeWidth="1.2" />
+    <path d="M42 27c-4 1-6 5-6 9l6 7c2 2 5 3 8 3s6-1 8-3l6-7c0-4-2-8-6-9l-8-3-8 3Z" fill="url(#santa-coat)" stroke="#FDA4AF" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M39 40c6 3 16 3 22 0" stroke="#FDE68A" strokeWidth="2" />
+    <path d="M47 30v13m6-13v13" stroke="#FFE4E6" strokeOpacity=".85" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M42 17a8 8 0 0 1 16 0v5H42v-5Z" fill="#FDBA74" stroke="#FED7AA" strokeWidth="1.2" />
+    <path d="M40 16c1-7 7-12 14-10 4 1 7 4 8 9l-4 3-4-5-7 6-7-3Z" fill="#E11D48" stroke="#FDA4AF" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d="M40 17c5 3 15 3 21 0" stroke="#FFF7ED" strokeWidth="4" strokeLinecap="round" />
+    <circle cx="62" cy="16" r="4" fill="#FFF7ED" stroke="#E2E8F0" strokeWidth="1.2" />
+    <path d="M41 21c0 8 4 13 9 13s9-5 9-13c-2-2-4-3-8-3s-7 1-10 3Z" fill="#FFF7ED" />
+    <path d="M42 23c2 1 4 2 7 2s6-1 9-3c-.2 5-2 8-5 10l-4 1-4-2c-2-2-3-4-3-8Z" fill="#E2E8F0" />
+    <path d="M46 21h.2m7.6 0h.2" stroke="#334155" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M48 25c1.2 1 2.8 1 4 0" stroke="#C2413B" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="m18 53 1 .8 1.2.2-.9.9.2 1.2-1.1-.6-1.1.6.2-1.2-.9-.9 1.2-.2 1.2-.8Z" fill="#FDE68A" />
+    <circle cx="76" cy="58" r="1.7" fill="#FDE68A" />
+  </svg>;
+}
