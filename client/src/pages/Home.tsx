@@ -38,6 +38,43 @@ function SpinSwirlIcon() {
   );
 }
 
+function GamepadShortcutIcon() {
+  return (
+    <svg className="home-shortcut-svg home-shortcut-game-icon" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M11 12.5h18c3.9 0 7.3 2.8 8 6.6l1.3 6.1c.7 3.4-3.3 5.8-5.9 3.7l-4.2-3.5H11.8l-4.2 3.5c-2.6 2.1-6.6-.3-5.9-3.7L3 19.1c.7-3.8 4.1-6.6 8-6.6Z" fill="#115e59" stroke="#34d399" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M10 19.2v7M6.5 22.7h7" stroke="#d1fae5" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="28" cy="19.5" r="1.9" fill="#fbbf24" />
+      <circle cx="32" cy="23.5" r="1.9" fill="#fb7185" />
+    </svg>
+  );
+}
+
+function FilmShortcutIcon() {
+  return (
+    <svg className="home-shortcut-svg home-shortcut-watch-icon" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M7 15h26v20H7z" fill="#92400e" stroke="#fbbf24" strokeWidth="1.8" strokeLinejoin="round" />
+      <g className="home-shortcut-watch-clapper">
+        <path d="m5 12 25-7 4 8-25 7z" fill="#b91c1c" stroke="#fb7185" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#ffedd5" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+      <path d="m17 21 8 4.5-8 4.5z" fill="#fef3c7" />
+    </svg>
+  );
+}
+
+function FriendsShortcutIcon() {
+  return (
+    <svg className="home-shortcut-svg home-shortcut-friends-icon" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M4 34c0-5.2 2.3-8.4 5.5-8.4 2.3 0 4.1 1.7 5 4.5-.8 1.7-1.3 3.7-1.4 5.9H4z" fill="#f59e0b" />
+      <path d="M26 30.1c.9-2.8 2.7-4.5 5-4.5 3.2 0 5.5 3.2 5.5 8.4h-9.1c-.1-2.2-.6-4.2-1.4-5.9Z" fill="#fb7185" />
+      <path d="M12 34c0-7.2 3.4-11.7 8-11.7s8 4.5 8 11.7v2H12z" fill="#0891b2" />
+      <circle cx="9.5" cy="17" r="4" fill="#fbbf24" />
+      <circle cx="30.5" cy="17" r="4" fill="#fb7185" />
+      <circle cx="20" cy="12.5" r="5" fill="#22d3ee" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const [, setLocation] = useLocation();
   const [spinOpen, setSpinOpen] = useState(false);
@@ -108,17 +145,17 @@ export default function Home() {
             <span style={shortcutMetaStyle}>{spinSubtitle}</span>
           </button>
           <button type="button" onClick={() => setLocation('/game')} aria-label="Open Play" className="home-shortcut-card" style={shortcutStyle}>
-            <span className="home-shortcut-emoji home-shortcut-game-icon" aria-hidden="true">🎮</span>
+            <GamepadShortcutIcon />
             <span style={shortcutLabelStyle}>Play</span>
             <span style={shortcutMetaStyle}>Catch</span>
           </button>
           <button type="button" onClick={() => setLocation('/mission?section=ad-watch')} aria-label="Open Watch Ads" className="home-shortcut-card" style={shortcutStyle}>
-            <span className="home-shortcut-emoji home-shortcut-watch-icon" aria-hidden="true">🎬</span>
+            <FilmShortcutIcon />
             <span style={shortcutLabelStyle}>Watch</span>
             <span style={shortcutMetaStyle}>{maxAdReward === null ? '…' : `+$${maxAdReward.toFixed(4)}`}</span>
           </button>
           <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" className="home-shortcut-card" style={shortcutStyle}>
-            <span className="home-shortcut-emoji home-shortcut-friends-icon" aria-hidden="true">👥</span>
+            <FriendsShortcutIcon />
             <span style={shortcutLabelStyle}>Invite</span>
             <span style={shortcutMetaStyle}>+${inviteReward.toFixed(4)} each</span>
           </button>
