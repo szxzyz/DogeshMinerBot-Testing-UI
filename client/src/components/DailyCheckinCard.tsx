@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { CalendarCheck } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
 import ProfileMissionPopup from "@/components/ProfileMissionPopup";
 import { formatUserReward } from "@/lib/rewardFormat";
+import { DailyCheckinIcon } from "@/components/TaskRewardIcons";
 
 const DAILY_BONUS_USD = 0.005;
 
@@ -69,8 +69,8 @@ export default function DailyCheckinCard() {
         boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,
         background: "#1E1E26", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", textAlign: "left",
       }}>
-        <span aria-hidden="true" className="angular-cut-control" style={{ width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4285f4, #5b4be7)", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}>
-          <CalendarCheck size={23} strokeWidth={2.2} color="#fff" />
+        <span aria-hidden="true" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
+          <DailyCheckinIcon size={42} />
         </span>
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ color: "#fff", fontSize: 13, lineHeight: 1, fontWeight: 800 }}>Daily Check-in Reward</span>

@@ -3,11 +3,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
 import { FiExternalLink } from "react-icons/fi";
-import { ChevronRight, MessageSquare, Ticket } from "lucide-react";
+import { ChevronRight, MessageSquare } from "lucide-react";
 import { useAdSession } from "@/hooks/useAdSession";
 import { cancelRegisteredAdSession, postWithAdVerification } from "@/lib/adRewardClaim";
 import { useAdFlow } from "@/hooks/useAdFlow";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PromoCodeIcon } from "@/components/TaskRewardIcons";
 
 export default function PromoCodeInput() {
   const [promoCode, setPromoCode] = useState("");
@@ -138,7 +139,7 @@ export default function PromoCodeInput() {
       {inlineError && <p role="alert" style={{ margin: "0 0 2px", fontSize: 11, fontWeight: 700, color: "#f87171" }}>{inlineError}</p>}
 
       <form onSubmit={(event) => { event.preventDefault(); if (!isDisabled) handleSubmit(); }} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span aria-hidden="true" className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 13, background: "linear-gradient(145deg, #4285f4, #5b4be7)", color: "#fff", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}><Ticket size={21} strokeWidth={2.1} /></span>
+        <span aria-hidden="true" style={{ width: 40, height: 40, display: "grid", placeItems: "center", flexShrink: 0 }}><PromoCodeIcon size={40} /></span>
         <input
           className="angular-cut-control"
           value={promoCode}

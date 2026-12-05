@@ -327,6 +327,52 @@
   animation: home-friends-pulse 2s ease-in-out infinite;
 }
 
+.task-reward-icon {
+  display: block;
+  flex: 0 0 auto;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.task-reward-icon--checkin { animation: task-icon-checkin 2.8s ease-in-out infinite; }
+.task-reward-icon--promo { animation: task-icon-promo 3.1s ease-in-out infinite; }
+.task-reward-icon--share { animation: task-icon-share 2.4s ease-in-out infinite; }
+.task-reward-icon--updates { animation: task-icon-updates 2.6s ease-in-out infinite; }
+.task-reward-icon--bio { animation: task-icon-bio 3s ease-in-out infinite; }
+.task-reward-icon--invite { animation: task-icon-invite 2.2s ease-in-out infinite; }
+
+@keyframes task-icon-checkin {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes task-icon-promo {
+  0%, 86%, 100% { transform: rotate(0); }
+  90% { transform: rotate(-5deg); }
+  94% { transform: rotate(4deg); }
+}
+
+@keyframes task-icon-share {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.04); }
+}
+
+@keyframes task-icon-updates {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-1px) rotate(-2deg); }
+  60% { transform: translateY(0) rotate(2deg); }
+}
+
+@keyframes task-icon-bio {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-3deg); }
+}
+
+@keyframes task-icon-invite {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.05); }
+}
+
 @keyframes home-gamepad-bob {
   0%, 100% { transform: translateY(0) rotate(-5deg); }
   50% { transform: translateY(-3px) rotate(5deg); }
@@ -353,7 +399,8 @@
   .home-shortcut-game-icon,
   .home-shortcut-watch-icon,
   .home-shortcut-watch-clapper,
-  .home-shortcut-friends-icon {
+  .home-shortcut-friends-icon,
+  .task-reward-icon {
     animation: none;
   }
 }

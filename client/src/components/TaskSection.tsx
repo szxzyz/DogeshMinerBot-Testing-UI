@@ -5,7 +5,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { showNotification } from '@/components/AppNotification';
-import { PlayCircle, Share2, Send, Users, Check, Flame, Zap, Gift, Loader2 } from 'lucide-react';
+import { PlayCircle, Share2, Users, Check, Flame, Zap, Loader2 } from 'lucide-react';
+import { ShareFriendsIcon, UpdatesIcon } from '@/components/TaskRewardIcons';
 
 interface User {
   referralCode?: string;
@@ -432,7 +433,7 @@ export default function TaskSection() {
           </Card>
 
           {renderTask(
-            <Gift className="w-5 h-5" />,
+            <ShareFriendsIcon size={24} />,
             'bg-gradient-to-br from-pink-500 to-rose-500',
             'Share with Friends',
             `+${shareTaskRewardUSD.toLocaleString()} USD`,
@@ -445,7 +446,7 @@ export default function TaskSection() {
           )}
 
           {renderTask(
-            <Send className="w-5 h-5" />,
+            <UpdatesIcon size={24} />,
             'bg-gradient-to-br from-[#168cff] to-[#2878df]',
             'Check for Updates',
             `+${channelTaskRewardUSD.toLocaleString()} USD`,

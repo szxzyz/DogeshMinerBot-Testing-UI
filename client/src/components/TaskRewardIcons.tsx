@@ -1,0 +1,72 @@
+type IconProps = { size?: number };
+
+export function DailyCheckinIcon({ size = 40 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--checkin" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <path d="M9 9.5A3.5 3.5 0 0 1 12.5 6h15A3.5 3.5 0 0 1 31 9.5v22a3.5 3.5 0 0 1-3.5 3.5h-15A3.5 3.5 0 0 1 9 31.5v-22Z" fill="#173E76" stroke="#60A5FA" strokeWidth="1.8" />
+    <path d="M9 14h22v-4.5A3.5 3.5 0 0 0 27.5 6h-15A3.5 3.5 0 0 0 9 9.5V14Z" fill="#2563EB" />
+    <path d="M15 5v5m10-5v5" stroke="#FDE68A" strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M14 19h4m-4 5h4" stroke="#BFDBFE" strokeWidth="2.2" strokeLinecap="round" />
+    <circle cx="27.5" cy="27.5" r="7.5" fill="#10B981" stroke="#A7F3D0" strokeWidth="1.6" />
+    <path d="m24.1 27.4 2.2 2.2 4.6-4.8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="m33 8 1 .8 1.3.2-.9.9.2 1.3-1.1-.6-1.1.6.2-1.3-.9-.9 1.3-.2L33 8Z" fill="#FDE68A" />
+  </svg>;
+}
+
+export function PromoCodeIcon({ size = 40 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--promo" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <path d="M7 11.5A3.5 3.5 0 0 1 10.5 8h19a3.5 3.5 0 0 1 3.5 3.5V15a4 4 0 0 0 0 8v3.5a3.5 3.5 0 0 1-3.5 3.5h-19A3.5 3.5 0 0 1 7 26.5V23a4 4 0 0 0 0-8v-3.5Z" fill="#70234D" stroke="#FB7185" strokeWidth="1.8" />
+    <path d="M20 12v16" stroke="#FDA4AF" strokeWidth="1.5" strokeDasharray="2.5 2.5" />
+    <path d="M12 15h4m-4 5h4m-4 5h4" stroke="#FDE68A" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="m27 15 .9 2 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3.9-2Z" fill="#FCD34D" />
+    <circle cx="31.5" cy="9" r="2" fill="#FDBA74" />
+  </svg>;
+}
+
+export function ShareFriendsIcon({ size = 40 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--share" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <path d="M5 31c.3-5.1 2.2-8 5.6-8 2.1 0 3.8 1.4 4.7 3.8-.7 1.3-1.1 2.8-1.2 4.2H5Z" fill="#F97316" stroke="#FDBA74" strokeWidth="1.2" />
+    <path d="M24.7 26.8c.9-2.4 2.6-3.8 4.7-3.8 3.4 0 5.3 2.9 5.6 8h-9.1c-.1-1.4-.5-2.9-1.2-4.2Z" fill="#E11D48" stroke="#FDA4AF" strokeWidth="1.2" />
+    <path d="M12 32c.2-6.2 3.1-10 8-10s7.8 3.8 8 10H12Z" fill="#087E8B" stroke="#67E8F9" strokeWidth="1.4" />
+    <circle cx="10.6" cy="17.7" r="3.8" fill="#FDBA74" />
+    <circle cx="29.4" cy="17.7" r="3.8" fill="#FDA4AF" />
+    <circle cx="20" cy="14.4" r="4.6" fill="#67E8F9" />
+    <path d="M30.8 7.2c1.9.3 3.4 1.8 3.7 3.7m-3.7-3.7v3m3.7-3.7h-3" stroke="#FDE68A" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>;
+}
+
+export function UpdatesIcon({ size = 40 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--updates" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <path d="M11 7.5A3.5 3.5 0 0 1 14.5 4h11A3.5 3.5 0 0 1 29 7.5v25a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 11 32.5v-25Z" fill="#123C57" stroke="#38BDF8" strokeWidth="1.8" />
+    <path d="M14 9h12v17H14z" fill="#0E7490" />
+    <path d="M17 13h6m-6 3.5h6m-6 3.5h3.5" stroke="#CFFAFE" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M18 31h4" stroke="#BAE6FD" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="29.5" cy="11" r="6.5" fill="#F59E0B" stroke="#FDE68A" strokeWidth="1.4" />
+    <path d="M27 12.2c.8-.7 1.2-1.3 1.2-2.4a1.3 1.3 0 0 1 2.6 0c0 1.1.4 1.7 1.2 2.4l.5.4h-6l.5-.4Zm2.5 1.8h1" stroke="#FFF7ED" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="33.5" cy="6" r="2.1" fill="#FB7185" stroke="#1E293B" strokeWidth="1" />
+  </svg>;
+}
+
+export function BioLinkIcon({ size = 40 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--bio" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <path d="M6.5 10A3.5 3.5 0 0 1 10 6.5h20a3.5 3.5 0 0 1 3.5 3.5v20a3.5 3.5 0 0 1-3.5 3.5H10A3.5 3.5 0 0 1 6.5 30V10Z" fill="#134E4A" stroke="#2DD4BF" strokeWidth="1.8" />
+    <circle cx="16" cy="16" r="4" fill="#5EEAD4" />
+    <path d="M9.8 27c.5-4 2.5-6.2 6.2-6.2s5.7 2.2 6.2 6.2H9.8Z" fill="#14B8A6" />
+    <path d="M24 14h5m-5 4h4" stroke="#CCFBF1" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="28.5" cy="27.5" r="7" fill="#B45309" stroke="#FBBF24" strokeWidth="1.5" />
+    <path d="m25.7 27.6 1.8 1.8 3.8-4" stroke="#FEF3C7" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="m7 7 1-.2.5-.9.5.9 1 .2-.7.7.2 1-.9-.5-.9.5.2-1L7 7Z" fill="#FDE68A" />
+  </svg>;
+}
+
+export function InviteFriendsIcon({ size = 40 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--invite" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <circle cx="20" cy="12.5" r="5" fill="#5EEAD4" />
+    <circle cx="9.5" cy="17.2" r="3.7" fill="#FBBF24" />
+    <circle cx="30.5" cy="17.2" r="3.7" fill="#FB7185" />
+    <path d="M11.7 33c.3-7 3.2-11 8.3-11s8 4 8.3 11H11.7Z" fill="#0E7490" stroke="#67E8F9" strokeWidth="1.4" />
+    <path d="M3.5 32c.2-4.9 2.1-7.5 5.5-7.5 1.3 0 2.5.6 3.3 1.7-.8 1.8-1.3 3.8-1.4 5.8H3.5Z" fill="#B45309" stroke="#FCD34D" strokeWidth="1.1" />
+    <path d="M29.1 26.2c.8-1.1 2-1.7 3.3-1.7 3.4 0 5.3 2.6 5.5 7.5h-6.9c-.1-2-.6-4-1.4-5.8Z" fill="#9F1239" stroke="#FDA4AF" strokeWidth="1.1" />
+    <circle cx="31.5" cy="8" r="5.5" fill="#7C3AED" stroke="#C4B5FD" strokeWidth="1.3" />
+    <path d="M31.5 5.4v5.2m-2.6-2.6h5.2" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>;
+}

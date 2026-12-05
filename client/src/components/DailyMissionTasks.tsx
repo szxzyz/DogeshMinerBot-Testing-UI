@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
-import { Gift, Link2, Send, Share2, Users } from "lucide-react";
+import { Gift } from "lucide-react";
 import { formatUserReward } from "@/lib/rewardFormat";
 import ProfileMissionPopup from "@/components/ProfileMissionPopup";
+import { BioLinkIcon, InviteFriendsIcon, ShareFriendsIcon, UpdatesIcon } from "@/components/TaskRewardIcons";
 
 function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction }: any) {
-  const Icon = type === "updates" ? Send : type === "share" ? Share2 : type === "referral_bio" ? Link2 : Users;
+  const Icon = type === "updates" ? UpdatesIcon : type === "share" ? ShareFriendsIcon : type === "referral_bio" ? BioLinkIcon : InviteFriendsIcon;
   const label = isClaimed ? "DONE" : isBusy ? "..." : type === "invite" && isCompleted ? "CLAIM" : buttonLabel;
   return <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "none", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <div className="angular-cut-control" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4285f4, #5b4be7)", color: "#fff", boxShadow: "0 4px 12px rgba(66,133,244,0.22)" }}>
-        <Icon size={23} strokeWidth={2.2} aria-hidden="true" />
+      <div style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
+        <Icon size={42} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
