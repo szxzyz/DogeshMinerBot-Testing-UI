@@ -23,17 +23,21 @@ function formatSpinCountdown(nextFreeSpinAt: string, now: number) {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-function SpinSwirlIcon() {
+function SpinPinwheelIcon() {
   return (
-    <svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true" style={{ color: '#ef4444', animation: 'spin 2.8s linear infinite' }}>
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" style={{ animation: 'spin 1.8s linear infinite' }}>
       <defs>
-        <linearGradient id="spin-swirl-gradient" x1="5" y1="5" x2="27" y2="27" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#fb7185" />
+        <linearGradient id="spin-pinwheel-gradient" x1="9" y1="4" x2="24" y2="28" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#ff6875" />
           <stop offset="1" stopColor="#dc2626" />
         </linearGradient>
       </defs>
-      <path d="M22.9 5.6C17.5 2.3 9.4 4.1 6.1 9.7c-3.6 6.1-1 13.9 5.3 16.5 6.8 2.8 14.2-1.6 14.2-8.5 0-4.5-3.6-8-7.8-7.5-3.2.4-5.3 3.4-4.5 6.2.6 2.1 3.1 3.2 5 2.2" stroke="url(#spin-swirl-gradient)" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="m22.5 4.1 1 3.3-3.4.6" stroke="url(#spin-swirl-gradient)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <g fill="url(#spin-pinwheel-gradient)">
+        <path d="M16 16C13.9 13.1 10.2 7.8 11.9 3.7c1.2-2.9 4.8-3 6.5-.4 2 3.2-.5 8.5-2.4 12.7Z" />
+        <path d="M16 16C13.9 13.1 10.2 7.8 11.9 3.7c1.2-2.9 4.8-3 6.5-.4 2 3.2-.5 8.5-2.4 12.7Z" transform="rotate(120 16 16)" />
+        <path d="M16 16C13.9 13.1 10.2 7.8 11.9 3.7c1.2-2.9 4.8-3 6.5-.4 2 3.2-.5 8.5-2.4 12.7Z" transform="rotate(240 16 16)" />
+      </g>
+      <path d="m16 12.8 3.2 3.2-3.2 3.2-3.2-3.2 3.2-3.2Z" fill="#ffb3b8" />
     </svg>
   );
 }
@@ -68,7 +72,7 @@ export default function Home() {
 
   const shortcutStyle = {
     minWidth: 0,
-    minHeight: 98,
+    minHeight: 102,
     padding: '9px 3px 8px',
     display: 'flex',
     flexDirection: 'column' as const,
@@ -82,7 +86,7 @@ export default function Home() {
     cursor: 'pointer',
     touchAction: 'manipulation' as const,
   };
-  const shortcutLabelStyle = { fontSize: 13, fontWeight: 900, lineHeight: 1.05 };
+  const shortcutLabelStyle = { fontSize: 14, fontWeight: 900, lineHeight: 1.05 };
   const shortcutMetaStyle = { minHeight: 12, color: 'rgba(255,255,255,0.68)', fontSize: 10, fontWeight: 700, lineHeight: 1, textAlign: 'center' as const, whiteSpace: 'nowrap' as const };
 
   return (
@@ -102,22 +106,22 @@ export default function Home() {
 
         <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 7, marginBottom: 16 }}>
           <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" style={shortcutStyle}>
-            <SpinSwirlIcon />
+            <SpinPinwheelIcon />
             <span style={shortcutLabelStyle}>Spin</span>
             <span style={shortcutMetaStyle}>{spinSubtitle}</span>
           </button>
           <button type="button" onClick={() => setLocation('/game')} aria-label="Open Play" style={shortcutStyle}>
-            <Gamepad2 size={28} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <Gamepad2 size={32} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
             <span style={shortcutLabelStyle}>Play</span>
             <span style={shortcutMetaStyle}>Catch</span>
           </button>
           <button type="button" onClick={() => setLocation('/mission?section=ad-watch')} aria-label="Open Watch Ads" style={shortcutStyle}>
-            <Eye size={28} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <Eye size={32} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
             <span style={shortcutLabelStyle}>Watch</span>
             <span style={shortcutMetaStyle}>{maxAdReward === null ? '…' : `+$${maxAdReward.toFixed(4)}`}</span>
           </button>
           <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" style={shortcutStyle}>
-            <Users size={28} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <Users size={32} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
             <span style={shortcutLabelStyle}>Invite</span>
             <span style={shortcutMetaStyle}>+${inviteReward.toFixed(4)} each</span>
           </button>
