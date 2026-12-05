@@ -92,3 +92,53 @@ export function CopyActionIcon({ size = 24 }: IconProps) {
     <path d="M31.5 7.5v5m-2.5-2.5h5" stroke="#FFF7ED" strokeWidth="1.8" strokeLinecap="round" />
   </svg>;
 }
+
+type NavIconProps = IconProps & { active: boolean };
+
+export function BalanceFireIcon({ size = 18 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--streak" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <path d="M21.5 3.5c2.2 8.1-3.8 9.9-1.8 15.1 1-2.2 3.3-3.4 4.5-6.4 5.1 4.3 8.4 9 8.4 14.1A12.7 12.7 0 0 1 20 39 12.7 12.7 0 0 1 7.4 26.3c0-6.2 3.4-11.1 8.4-15.1-.4 5.2.6 7.2 2.3 8.6.2-5.5 5.1-8.1 3.4-16.3Z" fill="#EA580C" stroke="#FB7185" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d="M20.2 21c.7 3-2.8 4.6-2.8 8.1a4.9 4.9 0 0 0 9.8 0c0-2.5-1.4-4.4-3.7-6.4-.1 2-1.1 2.8-1.7 3.1.4-1.8-.2-3.3-1.6-4.8Z" fill="#FDE047" stroke="#FFF7AD" strokeWidth="1.2" strokeLinejoin="round" />
+  </svg>;
+}
+
+export function NavigationHomeIcon({ size = 28, active }: NavIconProps) {
+  return <svg className="task-reward-icon task-reward-icon--nav-home" width={size} height={size} viewBox="0 0 40 40" fill="none" data-active={active} aria-hidden="true" focusable="false">
+    <path d="m4.5 18.2 15.5-13 15.5 13v14.1a3 3 0 0 1-3 3H7.5a3 3 0 0 1-3-3V18.2Z" fill="#164E63" stroke="#67E8F9" strokeWidth="2" strokeLinejoin="round" />
+    <path d="m3.5 18.4 16.5-14 16.5 14" stroke="#22D3EE" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M15 35V23h10v12" fill="#F59E0B" stroke="#FDE68A" strokeWidth="1.8" strokeLinejoin="round" />
+    <path d="M8.8 21h3.5v4H8.8zm18.9 0h3.5v4h-3.5z" fill="#A7F3D0" />
+    <circle cx="31.8" cy="8" r="4.3" fill="#FBBF24" stroke="#FEF3C7" strokeWidth="1.2" />
+  </svg>;
+}
+
+export function NavigationMissionIcon({ size = 28, active }: NavIconProps) {
+  return <svg className="task-reward-icon task-reward-icon--nav-mission" width={size} height={size} viewBox="0 0 40 40" fill="none" data-active={active} aria-hidden="true" focusable="false">
+    <path d="M10 7.5A3.5 3.5 0 0 1 13.5 4h13A3.5 3.5 0 0 1 30 7.5v25a3.5 3.5 0 0 1-3.5 3.5h-13A3.5 3.5 0 0 1 10 32.5v-25Z" fill="#4C1D95" stroke="#C4B5FD" strokeWidth="1.8" />
+    <rect x="15" y="4" width="10" height="5" rx="2" fill="#A78BFA" />
+    <path d="m14 16 1.5 1.5 2.5-3m2 2h6m-12 6 1.5 1.5 2.5-3m2 2h6m-12 6 1.5 1.5 2.5-3m2 2h6" stroke="#EDE9FE" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="30.5" cy="29.5" r="5.5" fill="#06B6D4" stroke="#A5F3FC" strokeWidth="1.4" />
+    <path d="m28.4 29.5 1.5 1.5 2.8-3" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>;
+}
+
+export function NavigationFriendsIcon({ size = 28, active }: NavIconProps) {
+  return <svg className="task-reward-icon task-reward-icon--nav-friends" width={size} height={size} viewBox="0 0 40 40" fill="none" data-active={active} aria-hidden="true" focusable="false">
+    <circle cx="20" cy="12.5" r="5.2" fill="#67E8F9" stroke="#CFFAFE" strokeWidth="1.2" />
+    <circle cx="9.3" cy="17" r="4" fill="#FBBF24" stroke="#FEF3C7" strokeWidth="1.1" />
+    <circle cx="30.7" cy="17" r="4" fill="#FB7185" stroke="#FFE4E6" strokeWidth="1.1" />
+    <path d="M10.5 34c.2-7.1 3.5-11.3 9.5-11.3s9.3 4.2 9.5 11.3h-19Z" fill="#0891B2" stroke="#67E8F9" strokeWidth="1.5" />
+    <path d="M2.6 33c.2-4.8 2.3-7.4 5.8-7.4 1.2 0 2.3.4 3.2 1.2-.8 2-1.2 4.1-1.3 6.2H2.6Zm26.9-6.2c.9-.8 2-1.2 3.2-1.2 3.5 0 5.6 2.6 5.8 7.4h-7.7c-.1-2.1-.5-4.2-1.3-6.2Z" fill="#7C3AED" stroke="#C4B5FD" strokeWidth="1.1" />
+    <path d="m33.5 3.7.9 2.1 2.2.2-1.7 1.5.5 2.1-1.9-1.1-1.9 1.1.5-2.1-1.7-1.5 2.2-.2.9-2.1Z" fill="#FDE68A" />
+  </svg>;
+}
+
+export function NavigationGameIcon({ size = 28, active }: NavIconProps) {
+  return <svg className="task-reward-icon task-reward-icon--nav-game" width={size} height={size} viewBox="0 0 40 40" fill="none" data-active={active} aria-hidden="true" focusable="false">
+    <path d="M11.5 11h17c3.5 0 6.5 2.5 7.2 6l1.2 7.5c.6 3.7-3.7 5.8-6.2 3.1l-4-4.3H13.3l-4 4.3c-2.5 2.7-6.8.6-6.2-3.1L4.3 17c.7-3.5 3.7-6 7.2-6Z" fill="#115E59" stroke="#34D399" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M11 17v8m-4-4h8" stroke="#D1FAE5" strokeWidth="2.5" strokeLinecap="round" />
+    <circle cx="26.5" cy="17.5" r="2.2" fill="#FBBF24" />
+    <circle cx="31.5" cy="22.5" r="2.2" fill="#FB7185" />
+    <path d="m20 12 3 5h-3l1.5 5-5-6h3l.5-4Z" fill="#FDE68A" />
+  </svg>;
+}
