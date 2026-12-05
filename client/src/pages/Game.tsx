@@ -41,9 +41,9 @@ export default function GamePage() {
           <span className="floppy-santa-banner__glow" aria-hidden="true" />
           <div className="floppy-santa-banner__copy">
             <div className="floppy-santa-banner__eyebrow"><span aria-hidden="true" /> HOLIDAY ARCADE</div>
-            <h2 className="floppy-santa-banner__title">Floppy Santa</h2>
+            <h2 className="floppy-santa-banner__title">Floppy<br /><span>Santa</span></h2>
             <p className="floppy-santa-banner__subtitle">Help Santa fly through the winter sky.</p>
-            <div className="floppy-santa-banner__hint"><span className="floppy-santa-banner__hint-dot" aria-hidden="true" /> TAP TO FLY</div>
+            <div className="floppy-santa-banner__hint"><span className="floppy-santa-banner__hint-play" aria-hidden="true" /> TAP TO FLY</div>
           </div>
           <div className="floppy-santa-banner__art" aria-hidden="true">
             <img src="/assets/floppy-santa-rocket.png" alt="" />

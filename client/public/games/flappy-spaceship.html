@@ -100,6 +100,8 @@
   'use strict';
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d', { alpha: false });
+  const santaRocketSprite = new Image();
+  santaRocketSprite.src = '/assets/floppy-santa-rocket.png';
   const $ = (id) => document.getElementById(id);
   const overlay = $('overlay');
   const scoreValue = $('scoreValue');
@@ -411,6 +413,11 @@
     ctx.rotate(player.tilt);
     const s = player.radius / 24;
     ctx.scale(s, s);
+    if (santaRocketSprite.complete && santaRocketSprite.naturalWidth > 0) {
+      ctx.drawImage(santaRocketSprite, -47, -40, 94, 80);
+      ctx.restore();
+      return;
+    }
     // Engine glow and flame, trailing left.
     const fire = ctx.createLinearGradient(-43, 0, -22, 0);
     fire.addColorStop(0, 'rgba(255,62,105,0)'); fire.addColorStop(.48, '#ff5875'); fire.addColorStop(1, '#ffc568');
