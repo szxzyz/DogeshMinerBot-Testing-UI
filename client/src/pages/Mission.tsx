@@ -6,16 +6,14 @@ import AutumnEventCard from '@/components/AutumnEventCard';
 import Layout from '@/components/Layout';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
-import AdWatchingSection from '@/components/AdWatchingSection';
 import CreatePanel from '@/components/CreatePanel';
 
 type MissionTab = 'daily' | 'game' | 'social';
 
 export default function Mission() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const [activeTaskTab, setActiveTaskTab] = useState<MissionTab>('daily');
   const [createTaskOpen, setCreateTaskOpen] = useState(false);
-  const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({
     queryKey: ['/api/app-settings'],
     staleTime: 15_000,
@@ -24,12 +22,15 @@ export default function Mission() {
 
   useEffect(() => {
     const section = new URLSearchParams(window.location.search).get('section');
+    if (section === 'ad-watch') {
+      setLocation('/?section=ad-watch');
+      return;
+    }
     if (section === 'game-tasks') setActiveTaskTab('game');
     else if (section === 'social-tasks') setActiveTaskTab('social');
-    else if (section === 'all-tasks' || section === 'daily-quests' || section === 'ad-watch') setActiveTaskTab('daily');
+    else if (section === 'all-tasks' || section === 'daily-quests') setActiveTaskTab('daily');
 
     const targetId = section === 'daily-quests' ? 'daily-quests'
-      : section === 'ad-watch' ? 'mission-ad-watch'
       : section === 'game-tasks' || section === 'social-tasks' || section === 'all-tasks' ? 'mission-tabs'
       : null;
     if (targetId) {
@@ -59,12 +60,6 @@ export default function Mission() {
                 <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
                 <DailyMissionTasks />
                 <StarterTasksSection hideTitle />
-              </section>
-              <section id="mission-ad-watch" aria-label="Viewing Ads" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-                <header className="mb-3">
-                  <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Get paid for watching short Ads on telegram</p>
-                </header>
-                <AdWatchingSection user={user} hideTitle />
               </section>
             </>
           )}

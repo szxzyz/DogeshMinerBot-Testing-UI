@@ -76,7 +76,7 @@ function FriendsShortcutIcon() {
 }
 
 export default function Home() {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const [spinOpen, setSpinOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
@@ -87,6 +87,11 @@ export default function Home() {
     const timer = window.setInterval(() => setNow(Date.now()), 1_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('section') !== 'ad-watch') return;
+    window.requestAnimationFrame(() => document.getElementById('home-ad-watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, [location]);
 
   const freeSpinCountdown = spinStatus?.nextFreeSpinAt ? formatSpinCountdown(spinStatus.nextFreeSpinAt, now) : null;
   const spinsRemaining = Math.max(0, Number(spinStatus?.referralSpins || 0)) + (spinStatus?.freeSpinAvailable ? 1 : 0);
@@ -149,7 +154,10 @@ export default function Home() {
             <span style={shortcutLabelStyle}>Play</span>
             <span style={shortcutMetaStyle}>Catch</span>
           </button>
-          <button type="button" onClick={() => setLocation('/mission?section=ad-watch')} aria-label="Open Watch Ads" className="home-shortcut-card" style={shortcutStyle}>
+          <button type="button" onClick={() => {
+            setLocation('/?section=ad-watch');
+            window.requestAnimationFrame(() => document.getElementById('home-ad-watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+          }} aria-label="Open Watch Ads" className="home-shortcut-card" style={shortcutStyle}>
             <FilmShortcutIcon />
             <span style={shortcutLabelStyle}>Watch</span>
             <span style={shortcutMetaStyle}>{maxAdReward === null ? '…' : `+$${maxAdReward.toFixed(4)}`}</span>
@@ -163,9 +171,9 @@ export default function Home() {
 
         <FeaturedTasksSection />
 
-        <section aria-label="Ad watch" style={{ marginBottom: 18 }}>
+        <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
           <h2 style={{ margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Ad watch</h2>
-          <AdWatchingSection user={user} hideTitle adsgramOnly />
+          <AdWatchingSection user={user} hideTitle />
         </section>
 
         <button type="button" onClick={() => setLocation('/mission')} className="angular-page-card home-card-surface" style={{ width: '100%', minHeight: 52, padding: '0 14px', border: 0, color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}>

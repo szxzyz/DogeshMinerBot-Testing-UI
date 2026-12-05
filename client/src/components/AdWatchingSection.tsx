@@ -12,7 +12,6 @@ interface AdWatchingSectionProps {
   hideTitle?: boolean;
   sectionTitle?: string;
   subtitle?: string;
-  adsgramOnly?: boolean;
 }
 
 // Provider cards are controlled by Admin settings and only render when the
@@ -25,7 +24,7 @@ const AD_CARDS = [
   { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", logo: "/usl-logo.jpg" },
 ];
 
-function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle, adsgramOnly = false }: AdWatchingSectionProps) {
+function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle }: AdWatchingSectionProps) {
   const queryClient = useQueryClient();
   const { startSession, endSession, cancelSession, waitForForeground } = useAdSession();
   const { t } = useLanguage();
@@ -112,7 +111,6 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
   const visibleCards = appSettings === undefined || appConfig === undefined
     ? []
     : AD_CARDS.filter((card) => {
-        if (adsgramOnly && card.adType !== 'adsgram') return false;
         const enabled = appSettings?.[`${card.adType}Enabled`] !== false;
         if (!enabled) return false;
         if (card.adType === 'adsgram') return true;
