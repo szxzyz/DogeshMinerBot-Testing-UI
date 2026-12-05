@@ -15,6 +15,8 @@
   --popover-foreground: #909196;
   --primary: #9092DA;
   --primary-foreground: #000000;
+  --button-primary-shade: #7E80D0;
+  --button-primary-shadow: rgba(144, 146, 218, 0.30);
   --secondary: #1C1C1E;
   --secondary-foreground: #909196;
   --muted: var(--app-inner-surface);
@@ -215,17 +217,19 @@
 
 /* Primary Button Styling */
 .btn-primary {
-  background: linear-gradient(135deg, #168cff, #2878df);
+  background: linear-gradient(135deg, var(--primary), var(--button-primary-shade));
   color: #FFFFFF;
   border: none;
   border-radius: 12px;
   font-weight: 600;
   transition: all 0.2s ease;
+  box-shadow: 0 4px 14px var(--button-primary-shadow);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #2878df;
+  background: linear-gradient(135deg, var(--primary), #7476C5);
   transform: translateY(-1px);
+  box-shadow: 0 6px 17px rgba(144, 146, 218, 0.38);
 }
 
 @keyframes featured-task-slide-in {
@@ -254,6 +258,43 @@
   border: none;
   border-radius: 12px;
   font-weight: 500;
+}
+
+/* Recolor enabled buttons that still use the old bright-blue primary palette. */
+:where(button, [role="button"]):is(
+  [style*="#168cff"],
+  [style*="#2878df"],
+  [style*="rgb(22, 140, 255)"],
+  [style*="rgb(40, 120, 223)"],
+  [class*="bg-[#168cff]"],
+  [class*="from-[#168cff]"],
+  [class*="bg-blue-600"]
+):not(:disabled):not([aria-label*="payouts"]) {
+  background: linear-gradient(135deg, var(--primary), var(--button-primary-shade)) !important;
+  box-shadow: 0 4px 14px var(--button-primary-shadow) !important;
+}
+
+:where(button, [role="button"]):is(
+  [class*="bg-[#168cff]"],
+  [class*="from-[#168cff]"],
+  [class*="bg-blue-600"]
+):disabled {
+  background: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+}
+
+:where(button, [role="button"])[class*="text-[#168cff]"] {
+  color: var(--primary) !important;
+  text-shadow: 0 0 8px rgba(144, 146, 218, 0.28);
+}
+
+:where(button, [role="button"])[class*="border-[#168cff]"] {
+  border-color: rgba(144, 146, 218, 0.42) !important;
+}
+
+:where(button, [role="button"])[class*="hover:bg-[#168cff]"]:hover:not(:disabled) {
+  background-color: rgba(144, 146, 218, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(144, 146, 218, 0.20) !important;
 }
 
 /* Badge Styling */
