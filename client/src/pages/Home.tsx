@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
-import { Eye, Gamepad2, LoaderCircle, Users } from 'lucide-react';
+import { Eye, Gamepad2, Users } from 'lucide-react';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
@@ -21,6 +21,21 @@ function formatSpinCountdown(nextFreeSpinAt: string, now: number) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function SpinSwirlIcon() {
+  return (
+    <svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true" style={{ color: '#ef4444', animation: 'spin 2.8s linear infinite' }}>
+      <defs>
+        <linearGradient id="spin-swirl-gradient" x1="5" y1="5" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#fb7185" />
+          <stop offset="1" stopColor="#dc2626" />
+        </linearGradient>
+      </defs>
+      <path d="M22.9 5.6C17.5 2.3 9.4 4.1 6.1 9.7c-3.6 6.1-1 13.9 5.3 16.5 6.8 2.8 14.2-1.6 14.2-8.5 0-4.5-3.6-8-7.8-7.5-3.2.4-5.3 3.4-4.5 6.2.6 2.1 3.1 3.2 5 2.2" stroke="url(#spin-swirl-gradient)" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="m22.5 4.1 1 3.3-3.4.6" stroke="url(#spin-swirl-gradient)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 export default function Home() {
@@ -47,17 +62,19 @@ export default function Home() {
     const reward = Math.max(0, Number(appSettings[`${provider.id}RewardPerAd`] ?? provider.rewardPerAd) || 0);
     return total + limit * reward;
   }, 0) : null;
-  const inviteReward = Number(appSettings?.referralJoinRewardGold ?? 0.0005) || 0;
+  const inviteJoinReward = Number(appSettings?.referralJoinRewardGold ?? 0.0005) || 0;
+  const inviteActiveReward = Number(appSettings?.referralActiveRewardGold ?? 0.002) || 0;
+  const inviteReward = inviteJoinReward + inviteActiveReward;
 
   const shortcutStyle = {
     minWidth: 0,
-    minHeight: 88,
-    padding: '8px 3px 7px',
+    minHeight: 98,
+    padding: '9px 3px 8px',
     display: 'flex',
     flexDirection: 'column' as const,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 5,
     border: '1px solid rgba(168,85,247,0.24)',
     borderRadius: 14,
     background: 'linear-gradient(145deg, #21182e, #19151f)',
@@ -65,8 +82,8 @@ export default function Home() {
     cursor: 'pointer',
     touchAction: 'manipulation' as const,
   };
-  const shortcutLabelStyle = { fontSize: 11, fontWeight: 850, lineHeight: 1.05 };
-  const shortcutMetaStyle = { minHeight: 10, color: 'rgba(255,255,255,0.56)', fontSize: 8, fontWeight: 650, lineHeight: 1, textAlign: 'center' as const, whiteSpace: 'nowrap' as const };
+  const shortcutLabelStyle = { fontSize: 13, fontWeight: 900, lineHeight: 1.05 };
+  const shortcutMetaStyle = { minHeight: 12, color: 'rgba(255,255,255,0.68)', fontSize: 10, fontWeight: 700, lineHeight: 1, textAlign: 'center' as const, whiteSpace: 'nowrap' as const };
 
   return (
     <Layout>
@@ -85,22 +102,22 @@ export default function Home() {
 
         <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 7, marginBottom: 16 }}>
           <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" style={shortcutStyle}>
-            <LoaderCircle size={22} strokeWidth={2.4} aria-hidden="true" style={{ color: '#ef4444', animation: 'spin 1.2s linear infinite' }} />
+            <SpinSwirlIcon />
             <span style={shortcutLabelStyle}>Spin</span>
             <span style={shortcutMetaStyle}>{spinSubtitle}</span>
           </button>
           <button type="button" onClick={() => setLocation('/game')} aria-label="Open Play" style={shortcutStyle}>
-            <Gamepad2 size={22} strokeWidth={2.1} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <Gamepad2 size={28} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
             <span style={shortcutLabelStyle}>Play</span>
             <span style={shortcutMetaStyle}>Catch</span>
           </button>
           <button type="button" onClick={() => setLocation('/mission?section=ad-watch')} aria-label="Open Watch Ads" style={shortcutStyle}>
-            <Eye size={22} strokeWidth={2.1} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <Eye size={28} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
             <span style={shortcutLabelStyle}>Watch</span>
-            <span style={shortcutMetaStyle}>{maxAdReward === null ? '…' : `+$${maxAdReward.toFixed(4)} total`}</span>
+            <span style={shortcutMetaStyle}>{maxAdReward === null ? '…' : `+$${maxAdReward.toFixed(4)}`}</span>
           </button>
           <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" style={shortcutStyle}>
-            <Users size={22} strokeWidth={2.1} aria-hidden="true" style={{ color: '#c084fc' }} />
+            <Users size={28} strokeWidth={2.2} aria-hidden="true" style={{ color: '#c084fc' }} />
             <span style={shortcutLabelStyle}>Invite</span>
             <span style={shortcutMetaStyle}>+${inviteReward.toFixed(4)} each</span>
           </button>

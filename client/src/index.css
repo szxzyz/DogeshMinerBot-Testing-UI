@@ -546,16 +546,16 @@
 
 .home-card-surface.balance-dashboard-card {
   background:
-    radial-gradient(ellipse at 18% 0%, rgba(191, 113, 255, 0.42), transparent 50%),
-    linear-gradient(145deg, #7a2fc2 0%, #5b1fa3 46%, #37105f 100%) !important;
-  border-color: rgba(190, 132, 255, 0.58);
-  box-shadow: 0 0 24px rgba(147, 51, 234, 0.28), 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+    radial-gradient(ellipse at 18% 0%, rgba(150, 83, 205, 0.24), transparent 50%),
+    linear-gradient(145deg, #54227d 0%, #3b155f 46%, #250c40 100%) !important;
+  border-color: rgba(154, 104, 199, 0.42);
+  box-shadow: 0 0 20px rgba(92, 34, 145, 0.18), 0 8px 24px rgba(0, 0, 0, 0.34) !important;
 }
 
 .home-card-surface.balance-dashboard-earnings {
-  background: linear-gradient(145deg, #32164d 0%, #221131 100%) !important;
-  border-color: rgba(168, 85, 247, 0.38);
-  box-shadow: 0 0 18px rgba(126, 34, 206, 0.14), 0 8px 22px rgba(0, 0, 0, 0.28) !important;
+  background: linear-gradient(145deg, #27133a 0%, #1a0d28 100%) !important;
+  border-color: rgba(132, 77, 173, 0.32);
+  box-shadow: 0 0 16px rgba(78, 24, 120, 0.12), 0 8px 22px rgba(0, 0, 0, 0.34) !important;
 }
 
 /* Nested cards and placeholders use a lighter surface inside app sections. */
