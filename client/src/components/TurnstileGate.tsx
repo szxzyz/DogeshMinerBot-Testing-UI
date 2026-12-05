@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { ShieldCheck, RefreshCw, AlertTriangle, Loader2 } from "lucide-react";
+import StartupSplash from "@/components/StartupSplash";
 
 // ── Turnstile loader ─────────────────────────────────────────────────────────
 
@@ -314,127 +314,20 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
     }
   }
 
-  function retry() { dropWidget(); setMsg(""); setState("widget"); }
-
-  // ── render — children ──────────────────────────────────────────────────────
+  // Render the normal app splash while the challenge is being verified.
+  // Cloudflare contributes only its own widget here: no separate card or copy.
   if (state === "done") return <>{children}</>;
 
-  // ── render — popup ─────────────────────────────────────────────────────────
-  // Children are NOT rendered at all until state === "done". This ensures no
-  // App effects (auth, membership checks, etc.) fire against protected API
-  // routes before the Turnstile session is stamped.
-  const isLoading = state === "checking" || state === "submitting";
-  const isErr = state === "error" || state === "unavailable";
+  const widgetIsVisible =
+    state === "widget" || state === "submitting" || state === "error" || state === "unavailable";
+  const screenReaderMessage = state === "error" || state === "unavailable" ? msg : "";
 
   return (
-    <>
-      {/* backdrop */}
-      <div style={{
-        position: "fixed", inset: 0, zIndex: 9998,
-        background: "rgba(0,0,0,0.72)",
-        backdropFilter: "blur(6px)",
-        WebkitBackdropFilter: "blur(6px)",
-      }} />
-
-      {/* popup card */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Security verification"
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 9999,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 24,
-        }}
-      >
-        <div style={{
-          width: "100%",
-          maxWidth: 360,
-          background: "#111111",
-          borderRadius: 20,
-          padding: "28px 24px 24px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 18,
-          boxShadow: "0 24px 60px rgba(0,0,0,0.7)",
-          fontFamily: "Roboto Mono",
-        }}>
-
-          {/* icon */}
-          <div style={{
-            width: 48, height: 48, borderRadius: "50%",
-            background: isErr
-              ? "rgba(255,160,0,0.1)"
-              : state === "success"
-                ? "rgba(0,200,100,0.1)"
-                : "rgba(61,21,128,0.12)",
-            border: `1.5px solid ${isErr ? "rgba(255,160,0,0.3)" : state === "success" ? "rgba(0,200,100,0.35)" : "rgba(61,21,128,0.25)"}`,
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            {isLoading
-              ? <Loader2 size={22} style={{ color: "#6b21a8", animation: "spin 1s linear infinite" }} />
-              : isErr
-                ? <AlertTriangle size={22} style={{ color: "#ffa000" }} />
-                : <ShieldCheck size={22} style={{ color: state === "success" ? "#00c864" : "#6b21a8" }} />
-            }
-          </div>
-
-          <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-
-          {/* text */}
-          <div style={{ textAlign: "center" }}>
-            <p style={{ color: "#fff", fontSize: 16, fontWeight: 700, margin: "0 0 6px", letterSpacing: "-0.2px" }}>
-              {state === "checking" && "Checking…"}
-              {state === "widget" && "Verify you are human"}
-              {state === "submitting" && "Verifying…"}
-              {state === "success" && "Verified!"}
-              {state === "error" && "Verification failed"}
-              {state === "unavailable" && "Service unavailable"}
-            </p>
-            <p style={{ color: "rgba(255,255,255,0.45)", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
-              {state === "checking" && "Checking your session"}
-              {state === "widget" && "Complete the challenge below to continue"}
-              {state === "submitting" && "Confirming with Cloudflare…"}
-              {state === "success" && "Opening the app…"}
-              {isErr && (msg || "Please try again.")}
-            </p>
-          </div>
-
-          {/* widget container */}
-          {state === "widget" && (
-            <div ref={containerRef} style={{ lineHeight: 0 }} />
-          )}
-
-          {/* retry */}
-          {isErr && (
-            <button onClick={retry} style={{
-              display: "flex", alignItems: "center", gap: 7,
-              background: "#6b21a8", color: "#fff",
-              border: "none", borderRadius: 10,
-              padding: "10px 22px", fontSize: 14, fontWeight: 600,
-              cursor: "pointer", width: "100%", justifyContent: "center",
-              transition: "opacity .15s",
-            }}
-              onMouseEnter={e => (e.currentTarget.style.opacity = ".85")}
-              onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
-            >
-              <RefreshCw size={14} /> Try again
-            </button>
-          )}
-
-          {/* badge */}
-          {(state === "widget" || isErr) && (
-            <p style={{ color: "rgba(255,255,255,0.18)", fontSize: 11, margin: 0 }}>
-              Protected by Cloudflare Turnstile
-            </p>
-          )}
-        </div>
-      </div>
-    </>
+    <StartupSplash>
+      {widgetIsVisible && siteKey && (
+        <div ref={containerRef} style={{ marginTop: 16, lineHeight: 0 }} />
+      )}
+      <span className="sr-only" role="status" aria-live="polite">{screenReaderMessage}</span>
+    </StartupSplash>
   );
 }

@@ -8,11 +8,11 @@ import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissio
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import CreatePanel from '@/components/CreatePanel';
 
-type MissionTab = 'daily' | 'game' | 'social';
+type MissionTab = 'all' | 'game' | 'social';
 
 export default function Mission() {
   const [location, setLocation] = useLocation();
-  const [activeTaskTab, setActiveTaskTab] = useState<MissionTab>('daily');
+  const [activeTaskTab, setActiveTaskTab] = useState<MissionTab>('all');
   const [createTaskOpen, setCreateTaskOpen] = useState(false);
   const { data: appSettings } = useQuery<any>({
     queryKey: ['/api/app-settings'],
@@ -28,7 +28,7 @@ export default function Mission() {
     }
     if (section === 'game-tasks') setActiveTaskTab('game');
     else if (section === 'social-tasks') setActiveTaskTab('social');
-    else if (section === 'all-tasks' || section === 'daily-quests') setActiveTaskTab('daily');
+    else if (section === 'all-tasks') setActiveTaskTab('all');
 
     const targetId = section === 'daily-quests' ? 'daily-quests'
       : section === 'game-tasks' || section === 'social-tasks' || section === 'all-tasks' ? 'mission-tabs'
@@ -48,28 +48,27 @@ export default function Mission() {
           </h1>
           <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>Rewards in dollars to your balance.</p>
         </header>
+
         <button type="button" aria-label="Add your task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control mission-add-task-button" style={{ width: '100%', minHeight: 44, marginBottom: 12, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', background: 'linear-gradient(90deg, #38bdf8, #0ea5e9)', border: 0, fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', cursor: 'pointer' }}>
           <Plus size={16} strokeWidth={3} aria-hidden="true" />ADD YOUR TASK
         </button>
 
+        <section id="daily-quests" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
+          <DailyMissionTasks />
+          <StarterTasksSection hideTitle />
+        </section>
+
         <section id="mission-tabs" aria-label="Mission categories" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <div role="tablist" aria-label="Mission category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 12, background: '#1C1C1E', borderRadius: 16 }}>
-            {(['daily', 'game', 'social'] as const).map((tab) => {
+            {(['all', 'game', 'social'] as const).map((tab) => {
               const selected = activeTaskTab === tab;
-              const label = tab === 'daily' ? 'Daily' : tab === 'game' ? 'Game' : 'Social';
+              const label = tab === 'all' ? 'All' : tab === 'game' ? 'Game' : 'Social';
               return <button key={tab} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTaskTab(tab)} className="angular-cut-control" style={{ flex: 1, minHeight: 38, padding: '0 8px', border: 0, borderRadius: 12, background: selected ? 'linear-gradient(90deg, #168cff, #2878df)' : '#323136', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}>{label}</button>;
             })}
           </div>
 
-          {activeTaskTab === 'daily' && (
-            <>
-              <section id="daily-quests" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-                <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
-                <DailyMissionTasks />
-                <StarterTasksSection hideTitle />
-              </section>
-            </>
-          )}
+          {activeTaskTab === 'all' && <AdvertiserTaskFeed kind="all" title="All Tasks" hideTitle />}
           {activeTaskTab === 'game' && <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />}
           {activeTaskTab === 'social' && <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />}
         </section>

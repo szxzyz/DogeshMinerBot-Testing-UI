@@ -10,6 +10,7 @@ import Layout from "@/components/Layout";
 import BanScreen from "@/components/BanScreen";
 import CountryBlockedScreen from "@/components/CountryBlockedScreen";
 import SeasonEndOverlay from "@/components/SeasonEndOverlay";
+import StartupSplash, { APP_BOOT_STARTED_AT, APP_SPLASH_MIN_DURATION_MS } from "@/components/StartupSplash";
 import { SeasonEndContext } from "@/lib/SeasonEndContext";
 import { useAdmin } from "@/hooks/useAdmin";
 
@@ -157,12 +158,19 @@ function App() {
   const [telegramId, setTelegramId] = useState<string | null>(null);
   const [isCheckingCountry, setIsCheckingCountry] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(true);
-  const [hasSplashElapsed, setHasSplashElapsed] = useState(false);
+  const [hasSplashElapsed, setHasSplashElapsed] = useState(() =>
+    Date.now() - APP_BOOT_STARTED_AT >= APP_SPLASH_MIN_DURATION_MS,
+  );
 
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
 
   useEffect(() => {
-    const splashTimer = window.setTimeout(() => setHasSplashElapsed(true), 2500);
+    const remaining = Math.max(0, APP_SPLASH_MIN_DURATION_MS - (Date.now() - APP_BOOT_STARTED_AT));
+    if (remaining === 0) {
+      setHasSplashElapsed(true);
+      return;
+    }
+    const splashTimer = window.setTimeout(() => setHasSplashElapsed(true), remaining);
     return () => window.clearTimeout(splashTimer);
   }, []);
 
@@ -368,14 +376,7 @@ function App() {
   }
 
   if (isAuthenticating || !hasSplashElapsed) {
-    return (
-      <div className="fixed inset-0 z-[9999] flex min-h-screen items-center justify-center overflow-hidden bg-black px-6 text-center">
-        <div className="relative flex flex-col items-center">
-          <img src="/swagbux-logo.png" alt="Swag bux" className="h-32 w-32 rounded-full object-cover" />
-          <h1 className="mt-7 text-3xl font-black tracking-tight text-white">Swag bux</h1>
-        </div>
-      </div>
-    );
+    return <StartupSplash />;
   }
 
   if (isCountryBlocked) {
