@@ -1,6 +1,5 @@
 import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { X } from "lucide-react";
-import { SantaRocketIcon } from "../components/TaskRewardIcons";
 
 export default function GamePage() {
   const [flappyOpen, setFlappyOpen] = useState(false);
@@ -27,7 +26,7 @@ export default function GamePage() {
   };
 
   return <>
-    <main className="mx-auto max-w-md px-3 pb-28 pt-2 text-white">
+    <main className="mx-auto max-w-xl px-3 pb-28 pt-2 text-white">
       <section aria-label="Games" style={{ marginTop: -8 }}>
         <p style={{ margin: "0 0 8px 4px", color: "rgba(255,255,255,0.62)", fontSize: 12, lineHeight: 1.4 }}>Tap to play and boost your best score.</p>
         <article
@@ -43,13 +42,11 @@ export default function GamePage() {
           <div className="floppy-santa-banner__copy">
             <div className="floppy-santa-banner__eyebrow"><span aria-hidden="true" /> HOLIDAY ARCADE</div>
             <h2 className="floppy-santa-banner__title">Floppy Santa</h2>
-            <p className="floppy-santa-banner__subtitle">Help Santa fly through the winter sky</p>
+            <p className="floppy-santa-banner__subtitle">Help Santa fly through the winter sky.</p>
             <div className="floppy-santa-banner__hint"><span className="floppy-santa-banner__hint-dot" aria-hidden="true" /> TAP TO FLY</div>
           </div>
           <div className="floppy-santa-banner__art" aria-hidden="true">
-            <span className="floppy-santa-banner__sparkle floppy-santa-banner__sparkle--one">✦</span>
-            <span className="floppy-santa-banner__sparkle floppy-santa-banner__sparkle--two">✧</span>
-            <SantaRocketIcon size={112} />
+            <img src="/assets/floppy-santa-rocket.png" alt="" />
           </div>
         </article>
       </section>

@@ -730,17 +730,17 @@ select {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 158px;
+  min-height: 216px;
   box-sizing: border-box;
   overflow: hidden;
-  padding: 16px 14px 15px 17px;
-  border: 1px solid rgba(134, 239, 172, 0.28);
-  border-radius: 21px;
+  padding: 22px 20px 20px 24px;
+  border: 1px solid rgba(182, 164, 255,  0.3);
+  border-radius: 24px;
   background:
-    radial-gradient(ellipse at 88% 20%, rgba(244, 63, 94, 0.25), transparent 30%),
-    radial-gradient(ellipse at 72% 100%, rgba(34, 197, 94, 0.2), transparent 42%),
-    linear-gradient(112deg, #111827 0%, #132821 100%);
-  box-shadow: 0 9px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    radial-gradient(ellipse at 78% 8%, rgba(119, 91, 224, 0.34), transparent 39%),
+    radial-gradient(ellipse at 92% 100%, rgba(42, 104, 190, 0.3), transparent 42%),
+    linear-gradient(116deg, #11152f 0%, #211a4b 52%, #101d42 100%);
+  box-shadow: 0 12px 30px rgba(7, 8, 27, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   color: #fff;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -748,10 +748,40 @@ select {
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
+.floppy-santa-banner::before,
+.floppy-santa-banner::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+.floppy-santa-banner::before {
+  inset: 0;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(191,219,254,.85) 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(255,255,255,.55) 1.5px, transparent 2px);
+  background-size: 47px 43px, 69px 61px, 113px 87px;
+  background-position: 12px 11px, 29px 4px, 4px 34px;
+  mask-image: linear-gradient(90deg, transparent 38%, #000 100%);
+}
+
+.floppy-santa-banner::after {
+  width: 190px;
+  height: 190px;
+  right: 1%;
+  top: 8%;
+  border: 1px solid rgba(190, 177, 255,  0.12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgba(177, 164, 255, 0.025), 0 0 46px rgba(122, 110, 255, 0.15);
+}
+
 .floppy-santa-banner:hover {
   transform: translateY(-2px);
-  border-color: rgba(167, 243, 208, 0.58);
-  box-shadow: 0 13px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-color: rgba(196, 181, 253, 0.62);
+  box-shadow: 0 16px 34px rgba(7, 8, 27, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .floppy-santa-banner:active {
@@ -759,41 +789,42 @@ select {
 }
 
 .floppy-santa-banner:focus-visible {
-  outline: 2px solid #fde68a;
+  outline: 2px solid #c4b5fd;
   outline-offset: 3px;
 }
 
 .floppy-santa-banner__glow {
   position: absolute;
   z-index: -1;
-  top: -55px;
-  right: 8px;
-  width: 180px;
-  height: 180px;
+  top: 15%;
+  right: 16%;
+  width: 210px;
+  height: 170px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(251, 113, 133, 0.2), rgba(251, 113, 133, 0) 70%);
+  background: radial-gradient(ellipse, rgba(106, 135, 255, 0.22), transparent 72%);
   pointer-events: none;
 }
 
 .floppy-santa-banner__copy {
-  z-index: 1;
+  z-index: 2;
   min-width: 0;
-  flex: 1 1 64%;
+  flex: 1 1 58%;
 }
 
 .floppy-santa-banner__eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-  border: 1px solid rgba(253, 230, 138, 0.22);
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid rgba(196, 181, 253, 0.24);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #fde68a;
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ddd6fe;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.15em;
   line-height: 1;
+  backdrop-filter: blur(8px);
 }
 
 .floppy-santa-banner__eyebrow > span,
@@ -803,46 +834,46 @@ select {
   height: 6px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: #86efac;
-  box-shadow: 0 0 8px rgba(134, 239, 172, 0.85);
+  background: #a5b4fc;
+  box-shadow: 0 0 9px rgba(165, 180, 252, 0.72);
 }
 
 .floppy-santa-banner__title {
-  margin: 10px 0 0;
+  margin: 13px 0 0;
   color: #fff !important;
-  font-size: 23px;
-  font-weight: 900;
-  letter-spacing: -0.045em;
-  line-height: 1.05;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.24);
+  font-size: clamp(29px, 7.4vw, 39px);
+  font-weight: 950;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  text-shadow: 0 3px 18px rgba(4, 6, 24, 0.3);
 }
 
 .floppy-santa-banner__subtitle {
-  max-width: 205px;
-  margin: 6px 0 0;
-  color: rgba(241, 245, 249, 0.72);
-  font-size: 10px;
+  max-width: 230px;
+  margin: 9px 0 0;
+  color: rgba(237, 240, 255, 0.82);
+  font-size: 13px;
   font-weight: 550;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .floppy-santa-banner__hint {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  color: #bbf7d0;
-  font-size: 8px;
+  gap: 7px;
+  margin-top: 15px;
+  color: #c4b5fd;
+  font-size: 9px;
   font-weight: 900;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   line-height: 1;
 }
 
 .floppy-santa-banner__hint-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   background: #fda4af;
-  box-shadow: 0 0 8px rgba(253, 164, 175, 0.9);
+  box-shadow: 0 0 8px rgba(253, 164, 175, 0.7);
 }
 
 .floppy-santa-banner__art {
@@ -851,68 +882,57 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38%;
-  min-width: 108px;
-  height: 128px;
-  margin: 0 -7px 0 0;
+  flex: 0 0 41%;
+  min-width: 136px;
+  align-self: stretch;
+  margin: -3px -13px -4px 0;
   pointer-events: none;
 }
 
-.floppy-santa-banner__art .task-reward-icon--santa {
-  width: clamp(104px, 30vw, 124px);
-  height: clamp(104px, 30vw, 124px);
-}
-
-.floppy-santa-banner__sparkle {
-  position: absolute;
-  color: #fde68a;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.floppy-santa-banner__sparkle--one {
-  top: 17px;
-  right: 9px;
-  font-size: 13px;
-}
-
-.floppy-santa-banner__sparkle--two {
-  bottom: 19px;
-  left: 2px;
-  color: #bae6fd;
-  font-size: 16px;
-}
-
-.task-reward-icon--santa {
-  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.2));
-  animation: santa-rocket-float 2.8s ease-in-out infinite;
+.floppy-santa-banner__art img {
+  display: block;
+  width: clamp(156px, 39vw, 214px);
+  height: clamp(156px, 39vw, 214px);
+  object-fit: contain;
+  filter: drop-shadow(0 10px 13px rgba(3, 5, 22, 0.36));
+  animation: santa-rocket-float 3.4s ease-in-out infinite;
 }
 
 @keyframes santa-rocket-float {
   0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50% { transform: translateY(-3px) rotate(1deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .floppy-santa-banner {
-    min-height: 150px;
-    padding-left: 13px;
+    min-height: 198px;
+    padding: 18px 13px 17px 16px;
   }
 
   .floppy-santa-banner__title {
-    font-size: 21px;
+    font-size: clamp(26px, 7.3vw, 30px);
+  }
+
+  .floppy-santa-banner__subtitle {
+    max-width: 165px;
+    font-size: 12px;
   }
 
   .floppy-santa-banner__art {
-    width: 35%;
-    min-width: 98px;
-    margin-right: -9px;
+    flex-basis: 39%;
+    min-width: 118px;
+    margin-right: -10px;
+  }
+
+  .floppy-santa-banner__art img {
+    width: clamp(138px, 39vw, 158px);
+    height: clamp(138px, 39vw, 158px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .floppy-santa-banner,
-  .task-reward-icon--santa {
+  .floppy-santa-banner__art img {
     transition: none;
     animation: none;
   }
