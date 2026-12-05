@@ -347,6 +347,9 @@
 .task-reward-icon--nav-mission { animation: task-icon-bio 3.2s ease-in-out infinite; }
 .task-reward-icon--nav-friends { animation: task-icon-invite 2.8s ease-in-out infinite; }
 .task-reward-icon--nav-game { animation: task-icon-share 2.6s ease-in-out infinite; }
+.task-reward-icon--friend-join { animation: task-icon-checkin 2.8s ease-in-out infinite; }
+.task-reward-icon--friend-active { animation: task-icon-invite 2.7s ease-in-out infinite; }
+.task-reward-icon--commission { animation: task-icon-stats 3.2s ease-in-out infinite; }
 .task-reward-icon--nav-home[data-active="false"],
 .task-reward-icon--nav-mission[data-active="false"],
 .task-reward-icon--nav-friends[data-active="false"],

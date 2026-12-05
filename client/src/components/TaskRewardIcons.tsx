@@ -142,3 +142,34 @@ export function NavigationGameIcon({ size = 28, active }: NavIconProps) {
     <path d="m20 12 3 5h-3l1.5 5-5-6h3l.5-4Z" fill="#FDE68A" />
   </svg>;
 }
+
+export function FriendJoinIcon({ size = 34 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--friend-join" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <circle cx="16" cy="13" r="6" fill="#67E8F9" stroke="#CFFAFE" strokeWidth="1.5" />
+    <path d="M5 33c.3-7.4 4.1-11.4 11-11.4S26.7 25.6 27 33H5Z" fill="#0E7490" stroke="#67E8F9" strokeWidth="1.7" />
+    <circle cx="30" cy="25" r="8" fill="#7C3AED" stroke="#C4B5FD" strokeWidth="1.6" />
+    <path d="M30 20.8v8.4m-4.2-4.2h8.4" stroke="white" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="m8 8 1-.3.5-1 .5 1 1 .3-.7.7.2 1-.9-.5-.9.5.2-1L8 8Z" fill="#FDE68A" />
+  </svg>;
+}
+
+export function FriendActiveIcon({ size = 34 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--friend-active" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <circle cx="17" cy="12.5" r="6" fill="#FBBF24" stroke="#FEF3C7" strokeWidth="1.4" />
+    <path d="M5.5 33c.3-7.1 4.1-11 11.5-11 4.1 0 7.2 1.4 9.2 4.1-.9 1.8-1.4 4.1-1.5 6.9H5.5Z" fill="#0F766E" stroke="#5EEAD4" strokeWidth="1.7" />
+    <circle cx="29.5" cy="26.5" r="8.5" fill="#16A34A" stroke="#86EFAC" strokeWidth="1.5" />
+    <path d="m25.5 26.5 2.7 2.7 5.3-5.6" stroke="white" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="m7 8 1 .2.6.9.4-1 1-.2-.7-.7.1-1-.9.5-.9-.5.1 1L7 8Z" fill="#FDA4AF" />
+  </svg>;
+}
+
+export function CommissionIcon({ size = 34 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--commission" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <path d="M20 4.5 33.5 12v16L20 35.5 6.5 28V12L20 4.5Z" fill="#78350F" stroke="#FBBF24" strokeWidth="1.7" strokeLinejoin="round" />
+    <circle cx="20" cy="20" r="10" fill="#D97706" stroke="#FDE68A" strokeWidth="1.5" />
+    <path d="m14.8 25.2 10.4-10.4" stroke="#FFF7ED" strokeWidth="2.1" strokeLinecap="round" />
+    <circle cx="15.3" cy="15.3" r="2.1" fill="#FFF7ED" />
+    <circle cx="24.7" cy="24.7" r="2.1" fill="#FFF7ED" />
+    <path d="M20 8v3m0 18v3M9.6 14l2.6 1.5m15.6 9 2.6 1.5M9.6 26l2.6-1.5m15.6-9 2.6-1.5" stroke="#FDE68A" strokeWidth="1.3" strokeLinecap="round" />
+  </svg>;
+}
