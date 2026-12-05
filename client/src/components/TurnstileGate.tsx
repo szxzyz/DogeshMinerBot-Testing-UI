@@ -88,6 +88,7 @@ const LAUNCH_VERIFIED_KEY = "ts_launch_verified";
 
 export default function TurnstileGate({ children }: { children: React.ReactNode }) {
   const siteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() ?? "";
+  const isDevelopment = import.meta.env.DEV;
 
   // Always start in "checking" — never skip the gate regardless of site-key presence.
   // A missing site key means misconfiguration and must block access, not grant it.
@@ -118,6 +119,12 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
   // On a page REFRESH the flag is still set, so the existing backend session
   // check runs normally and the user is not interrupted unnecessarily.
   const checkStatus = useCallback(async () => {
+    // Local development remains usable without production Cloudflare keys.
+    if (!siteKey && isDevelopment) {
+      setState("done");
+      return;
+    }
+
     // Missing site key means misconfiguration — block, never grant access.
     if (!siteKey) {
       console.error('[Turnstile] ❌ VITE_TURNSTILE_SITE_KEY is not set — access blocked');
@@ -165,7 +172,7 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
         setState("widget");
       }
     }
-  }, [siteKey]);
+  }, [siteKey, isDevelopment]);
 
   // ── preload — start fetching the CF script immediately on mount ───────────
   // This runs in parallel with checkStatus so the script is ready (or nearly
@@ -250,7 +257,7 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
   // an error before they even saw the challenge widget.
   const MAX_FETCH_RETRIES = 3;
 
-  async function submit(token: string, attempt = 0): Promise<void> {
+  async function submit(token: string, attempt = 0, idempotencyKey = window.crypto.randomUUID()): Promise<void> {
     setState("submitting");
     console.log(`[Turnstile] 🔄 Backend verification started (attempt ${attempt + 1})`);
     try {
@@ -258,7 +265,7 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({ token, idempotencyKey }),
       });
       const d = await r.json() as { success: boolean; message?: string; retryable?: boolean };
       if (!alive.current) return;
@@ -278,7 +285,7 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
         // Back-off and retry the same token — the server is warming up
         await new Promise(res => setTimeout(res, Math.min(1000 * 2 ** attempt, 8000)));
         if (!alive.current) return;
-        return submit(token, attempt + 1);
+        return submit(token, attempt + 1, idempotencyKey);
       }
 
       if (isTransient) {
@@ -299,7 +306,7 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
       if (attempt < MAX_FETCH_RETRIES) {
         await new Promise(res => setTimeout(res, Math.min(1000 * 2 ** attempt, 8000)));
         if (!alive.current) return;
-        return submit(token, attempt + 1);
+        return submit(token, attempt + 1, idempotencyKey);
       }
       // All retries exhausted — show error with a manual retry button
       setMsg("Verification service temporarily unavailable. Please retry.");

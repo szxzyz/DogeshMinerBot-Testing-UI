@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { Buffer } from "buffer";
 import "./index.css";
+import TurnstileGate from "./components/TurnstileGate";
 
 const browserGlobal = globalThis as typeof globalThis & { Buffer?: typeof Buffer };
 browserGlobal.Buffer ??= Buffer;
@@ -119,7 +120,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 void import("./App")
   .then(({ default: App }) => {
-    createRoot(document.getElementById("root")!).render(<App />);
+    createRoot(document.getElementById("root")!).render(
+      <TurnstileGate><App /></TurnstileGate>,
+    );
   })
   .catch((error) => {
     console.error("App bootstrap failed:", error);

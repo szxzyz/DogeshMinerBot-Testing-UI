@@ -864,15 +864,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
 
-  // ── Cloudflare Turnstile — disabled app-wide ────────────────────────────────
-  // The /api/turnstile/status, /api/turnstile/verify, and /api/turnstile/invalidate
-  // endpoints, and the Siteverify-calling body of checkActionTurnstile(), were
-  // removed. They fail-closed (blocked the request) whenever TURNSTILE_SECRET
-  // wasn't set or Cloudflare's challenge failed — which was the root cause of
-  // withdrawals repeatedly 403'ing, the client retrying, and that retry storm
-  // tripping the withdrawal rate limiter's 600s cooldown. checkActionTurnstile
-  // is kept as a no-op so the reward-bearing endpoints below don't need to be
-  // rewired one by one.
+  // ── Cloudflare Turnstile app-level gate ─────────────────────────────────────
+  // The client gate calls these endpoints and blocks app rendering until the
+  // challenge is verified. The secret remains server-only. Action-level checks
+  // below intentionally remain pass-through to avoid the historic withdrawal
+  // 403/rate-limit loop when Telegram WebViews fail to complete a challenge.
+  const turnstileSessionTtlMs = 24 * 60 * 60 * 1000;
+  const turnstileIsConfigured = () => Boolean(process.env.TURNSTILE_SECRET_KEY?.trim());
+
+  app.get('/api/turnstile/status', (req: any, res) => {
+    const verifiedAt = Number(req.session?.turnstileVerifiedAt ?? 0);
+    const verified = turnstileIsConfigured() && req.session?.turnstileVerified === true &&
+      verifiedAt > 0 && Date.now() - verifiedAt < turnstileSessionTtlMs;
+    res.set('Cache-Control', 'no-store');
+    res.json({ verified, configured: turnstileIsConfigured() });
+  });
+
+  app.post('/api/turnstile/invalidate', authRateLimit, (req: any, res) => {
+    if (!req.session) return res.status(500).json({ success: false });
+    delete req.session.turnstileVerified;
+    delete req.session.turnstileVerifiedAt;
+    req.session.save((error: Error | null) => {
+      if (error) return res.status(503).json({ success: false });
+      res.json({ success: true });
+    });
+  });
+
+  app.post('/api/turnstile/verify', authRateLimit, async (req: any, res) => {
+    const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+    if (!secret) {
+      return res.status(503).json({ success: false, retryable: true, message: 'Verification service is not configured.' });
+    }
+    const token = typeof req.body?.token === 'string' ? req.body.token.trim() : '';
+    if (!token || token.length > 4096) {
+      return res.status(400).json({ success: false, message: 'A valid challenge response is required.' });
+    }
+
+    const suppliedIdempotencyKey = req.body?.idempotencyKey;
+    const idempotencyKey = typeof suppliedIdempotencyKey === 'string' &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(suppliedIdempotencyKey)
+      ? suppliedIdempotencyKey
+      : crypto.randomUUID();
+
+    try {
+      const form = new URLSearchParams({
+        secret,
+        response: token,
+        idempotency_key: idempotencyKey,
+      });
+      const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form,
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) {
+        console.warn(`[Turnstile] Siteverify returned HTTP ${response.status}`);
+        return res.status(503).json({ success: false, retryable: true, message: 'Verification service is temporarily unavailable.' });
+      }
+
+      const result = await response.json() as { success?: boolean; 'error-codes'?: unknown };
+      if (result.success !== true) {
+        const codes = Array.isArray(result['error-codes']) ? result['error-codes'] : [];
+        const serviceError = codes.some((code) => ['internal-error', 'missing-input-secret', 'invalid-input-secret', 'bad-request'].includes(String(code)));
+        return res.status(serviceError ? 503 : 400).json({
+          success: false,
+          ...(serviceError ? { retryable: true } : {}),
+          message: serviceError ? 'Verification service is temporarily unavailable.' : 'Verification failed. Please try again.',
+        });
+      }
+
+      req.session.turnstileVerified = true;
+      req.session.turnstileVerifiedAt = Date.now();
+      req.session.save((error: Error | null) => {
+        if (error) {
+          console.error('[Turnstile] Could not persist verified session:', error.message);
+          return res.status(503).json({ success: false, retryable: true, message: 'Could not save verification. Please retry.' });
+        }
+        res.json({ success: true });
+      });
+    } catch (error) {
+      console.warn('[Turnstile] Siteverify request failed:', error instanceof Error ? error.message : 'unknown error');
+      return res.status(503).json({ success: false, retryable: true, message: 'Verification service is temporarily unavailable.' });
+    }
+  });
+
   async function checkActionTurnstile(_req: any, _res: any, _action: string): Promise<boolean> {
     return true;
   }

@@ -17,6 +17,11 @@ services:
         value: 10000
       - key: SESSION_SECRET
         generateValue: true
+      # Configure both keys manually in Render → Environment; never commit secrets.
+      - key: VITE_TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       # Set these manually in Render dashboard → Environment:
       # DATABASE_URL       — your PostgreSQL connection string
       # TELEGRAM_BOT_TOKEN — your bot token from @BotFather

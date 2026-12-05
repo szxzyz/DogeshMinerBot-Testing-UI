@@ -2,7 +2,7 @@
  * Security Middleware — CashWatch
  *
  * Centralised middleware for:
- *  - requireVerifiedSession   — Turnstile session gate for balance-affecting endpoints
+ *  - requireVerifiedSession   — legacy pass-through retained to avoid false lockouts
  *  - requireStrictAuth        — Belt-and-suspenders auth check after authenticateTelegram
  *  - securityLog              — Structured security event logging
  *  - Enhanced per-user/per-IP rate limiting with cooldowns
@@ -74,17 +74,17 @@ export function securityLog(event: SecurityEvent): void {
   );
 }
 
-// ── Turnstile session TTL — no longer used (Turnstile disabled app-wide) ──────
+// ── Turnstile session TTL — app-level challenge is handled by TurnstileGate ──
 
 
 /**
  * requireVerifiedSession
  *
- * Cloudflare Turnstile has been disabled app-wide — this is now a no-op
- * pass-through. It previously 403'd any request whose session lacked a live
- * Turnstile stamp, which was blocking withdrawals/wallet mutations whenever
- * the challenge failed (common in Telegram's in-app browser) and driving the
- * retry loops that tripped the rate limiter.
+ * This remains a no-op pass-through. The app-level TurnstileGate now verifies
+ * challenges server-side and stamps the session, but action-level enforcement
+ * is intentionally not restored: it previously 403'd withdrawals and wallet
+ * mutations when Telegram's in-app browser failed to complete the challenge,
+ * triggering retries and rate-limit cooldowns.
  */
 export const requireVerifiedSession: RequestHandler = (_req: any, _res, next) => {
   next();
