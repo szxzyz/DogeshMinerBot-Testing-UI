@@ -340,6 +340,7 @@
 .task-reward-icon--updates { animation: task-icon-updates 2.6s ease-in-out infinite; }
 .task-reward-icon--bio { animation: task-icon-bio 3s ease-in-out infinite; }
 .task-reward-icon--invite { animation: task-icon-invite 2.2s ease-in-out infinite; }
+.task-reward-icon--stats { animation: task-icon-stats 2.7s ease-in-out infinite; }
 
 @keyframes task-icon-checkin {
   0%, 100% { transform: translateY(0); }
@@ -371,6 +372,11 @@
 @keyframes task-icon-invite {
   0%, 100% { transform: translateY(0) scale(1); }
   50% { transform: translateY(-2px) scale(1.05); }
+}
+
+@keyframes task-icon-stats {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
 }
 
 @keyframes home-gamepad-bob {

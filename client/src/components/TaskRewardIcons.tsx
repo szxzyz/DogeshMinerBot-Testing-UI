@@ -70,3 +70,15 @@ export function InviteFriendsIcon({ size = 40 }: IconProps) {
     <path d="M31.5 5.4v5.2m-2.6-2.6h5.2" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
   </svg>;
 }
+
+export function StatisticsIcon({ size = 24 }: IconProps) {
+  return <svg className="task-reward-icon task-reward-icon--stats" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    <path d="M7 31.5h27" stroke="#A5B4FC" strokeWidth="2" strokeLinecap="round" />
+    <path d="M10 29V21a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v8h-6Z" fill="#22D3EE" stroke="#A5F3FC" strokeWidth="1.3" />
+    <path d="M19 29V15a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v14h-6Z" fill="#34D399" stroke="#A7F3D0" strokeWidth="1.3" />
+    <path d="M28 29V10a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v19h-6Z" fill="#8B5CF6" stroke="#C4B5FD" strokeWidth="1.3" />
+    <path d="m9 15 8-5 7 2 8-7m-5 0h5v5" stroke="#FBBF24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="17" cy="10" r="1.7" fill="#FDE68A" />
+    <circle cx="24" cy="12" r="1.7" fill="#FDE68A" />
+  </svg>;
+}
