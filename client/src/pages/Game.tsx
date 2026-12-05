@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Rocket, RotateCw, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import SpinSheet from "@/components/SpinSheet";
-import PromoCodeInput from "@/components/PromoCodeInput";
 
 type Prize = { type: string; amount: number; label: string; oddsPercent: number };
 type SpinStatus = { freeSpinAvailable: boolean; referralSpins: number; activeFriends: number; cooldownHours: number; nextFreeSpinAt: string | null; prizes: Prize[] };
@@ -41,11 +40,6 @@ export default function GamePage() {
 
   return <>
     <main className="mx-auto max-w-md px-3 pb-28 pt-2 text-white">
-      <section aria-label="Promo code" className="mb-4">
-        <p className="mb-2 ml-1 text-xs text-white/60">Enter promo codes and get rewards.</p>
-        <PromoCodeInput />
-      </section>
-
       <section aria-label="Games" style={{ marginTop: -8 }}>
         <p style={{ margin: "0 0 8px 4px", color: "rgba(255,255,255,0.62)", fontSize: 12, lineHeight: 1.4 }}>Tap to play, boost your best score, or try Lucky Spin.</p>
         <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1E1E26", border: "none", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)", marginBottom: 9 }}>
