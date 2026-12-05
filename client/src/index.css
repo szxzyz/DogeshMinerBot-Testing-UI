@@ -730,52 +730,22 @@ select {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 228px;
+  min-height: 214px;
   box-sizing: border-box;
   overflow: hidden;
-  padding: 16px 18px 14px 26px;
-  border: 1px solid rgba(147, 91, 255, 0.76);
+  padding: 12px 16px 12px 24px;
+  border: 1px solid rgba(147, 91, 255, 0.8);
   border-radius: 24px;
   background:
-    radial-gradient(ellipse at 48% 2%, rgba(50, 87, 255, 0.52), transparent 45%),
-    radial-gradient(ellipse at 98% 60%, rgba(134, 49, 255, 0.3), transparent 37%),
-    linear-gradient(116deg, #11103e 0%, #171456 48%, #080f3b 100%);
+    linear-gradient(90deg, rgba(5, 6, 35, 0.3), rgba(5, 6, 35, 0.03) 68%),
+    url("/assets/floppy-santa-space-bg.webp") center 48% / cover no-repeat,
+    #090d3d;
   box-shadow: 0 12px 30px rgba(7, 8, 27, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   color: #fff;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-}
-
-.floppy-santa-banner::before,
-.floppy-santa-banner::after {
-  position: absolute;
-  z-index: 0;
-  content: "";
-  pointer-events: none;
-}
-
-.floppy-santa-banner::before {
-  inset: 0;
-  opacity: 0.5;
-  background-image:
-    radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1.7px),
-    radial-gradient(circle, rgba(191,219,254,.85) 1px, transparent 1.7px),
-    radial-gradient(circle, rgba(255,255,255,.55) 1.5px, transparent 2px);
-  background-size: 47px 43px, 69px 61px, 113px 87px;
-  background-position: 12px 11px, 29px 4px, 4px 34px;
-  mask-image: linear-gradient(90deg, transparent 38%, #000 100%);
-}
-
-.floppy-santa-banner::after {
-  width: 190px;
-  height: 190px;
-  right: 1%;
-  top: 8%;
-  border: 1px solid rgba(190, 177, 255,  0.12);
-  border-radius: 50%;
-  box-shadow: 0 0 0 18px rgba(177, 164, 255, 0.025), 0 0 46px rgba(122, 110, 255, 0.15);
 }
 
 .floppy-santa-banner:hover {
@@ -804,80 +774,6 @@ select {
   background: radial-gradient(ellipse, rgba(106, 135, 255, 0.22), transparent 72%);
   pointer-events: none;
 }
-
-.floppy-santa-banner__moon,
-.floppy-santa-banner__planet,
-.floppy-santa-banner__comet,
-.floppy-santa-banner__clouds,
-.floppy-santa-banner__snowflake {
-  position: absolute;
-  z-index: 0;
-  display: block;
-  pointer-events: none;
-}
-
-.floppy-santa-banner__moon {
-  top: -116px;
-  left: 42%;
-  width: 232px;
-  height: 232px;
-  border-radius: 50%;
-  opacity: 0.6;
-  background:
-    radial-gradient(circle at 29% 70%, rgba(17,42,179,.35) 0 8px, transparent 9px),
-    radial-gradient(circle at 66% 47%, rgba(18,43,175,.35) 0 12px, transparent 13px),
-    radial-gradient(circle at 46% 32%, rgba(21,46,167,.32) 0 6px, transparent 7px),
-    radial-gradient(circle at 37% 32%, #7b8aff, #3e51de 52%, #1d2da7 100%);
-  box-shadow: inset -18px -8px 30px rgba(13,23,112,.45), 0 0 38px rgba(77,104,255,.22);
-}
-
-.floppy-santa-banner__planet {
-  top: 28%;
-  right: -48px;
-  width: 112px;
-  height: 132px;
-  border-radius: 56% 0 0 56%;
-  background: radial-gradient(circle at 32% 28%, #b855ff, #6e29d4 58%, #371279 100%);
-  box-shadow: inset 9px 0 16px rgba(222,144,255,.35), 0 0 27px rgba(170,83,255,.35);
-  opacity: .85;
-}
-
-.floppy-santa-banner__comet {
-  top: 61%;
-  left: 39%;
-  width: 49%;
-  height: 3px;
-  border-radius: 50%;
-  transform: rotate(-24deg);
-  background: linear-gradient(90deg, transparent, rgba(77,137,255,.68) 24%, rgba(250,85,232,.85) 60%, rgba(255,224,255,.88) 67%, transparent);
-  box-shadow: 0 0 9px rgba(148,98,255,.55);
-}
-
-.floppy-santa-banner__clouds {
-  right: -2%;
-  bottom: -24px;
-  left: -2%;
-  height: 62px;
-  background:
-    radial-gradient(ellipse at 8% 100%, rgba(104,84,211,.92) 0 35px, transparent 36px),
-    radial-gradient(ellipse at 30% 112%, rgba(112,87,218,.86) 0 46px, transparent 47px),
-    radial-gradient(ellipse at 58% 118%, rgba(119,91,221,.78) 0 43px, transparent 44px),
-    radial-gradient(ellipse at 83% 111%, rgba(105,78,208,.86) 0 47px, transparent 48px);
-  opacity: .62;
-}
-
-.floppy-santa-banner__snowflake {
-  width: 18px;
-  height: 18px;
-  background-image:
-    linear-gradient(0deg, transparent 43%, rgba(229,232,255,.9) 46% 54%, transparent 57%),
-    linear-gradient(60deg, transparent 43%, rgba(229,232,255,.9) 46% 54%, transparent 57%),
-    linear-gradient(120deg, transparent 43%, rgba(229,232,255,.9) 46% 54%, transparent 57%);
-  opacity: .78;
-}
-
-.floppy-santa-banner__snowflake--one { top: 18%; right: 37%; }
-.floppy-santa-banner__snowflake--two { right: 7%; bottom: 22%; width: 14px; height: 14px; }
 
 .floppy-santa-banner__copy {
   z-index: 2;
@@ -937,10 +833,10 @@ select {
 .floppy-santa-banner__hat {
   position: absolute;
   z-index: 2;
-  top: -21px;
-  left: -9px;
-  width: 49px;
-  height: 40px;
+  top: -14px;
+  left: -7px;
+  width: 28px;
+  height: 22px;
   overflow: visible;
   transform: rotate(-17deg);
   filter: drop-shadow(0 2px 2px rgba(15, 8, 47, 0.35));
@@ -1011,8 +907,8 @@ select {
 
 @media (max-width: 380px) {
   .floppy-santa-banner {
-    min-height: 218px;
-    padding: 13px 11px 12px 16px;
+    min-height: 210px;
+    padding: 10px 10px 10px 15px;
   }
 
   .floppy-santa-banner__title {
