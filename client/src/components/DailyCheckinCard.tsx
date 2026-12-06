@@ -64,7 +64,7 @@ export default function DailyCheckinCard() {
 
   return <>
     <section aria-label="Daily Check-in Reward" style={{ marginBottom: 12 }}>
-      <div className="angular-page-card" style={{
+      <div className="angular-page-card section-card--checkin" style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,
         background: "#1E1E26", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", textAlign: "left",

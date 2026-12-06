@@ -46,6 +46,12 @@
   --font-mono: "Roboto Mono", monospace;
   --radius: 20px;
   --dashboard-earnings-card-bg: linear-gradient(145deg, #27133a 0%, #1a0d28 100%);
+  --neon-cyan: #22d3ee;
+  --neon-blue: #60a5fa;
+  --neon-violet: #a78bfa;
+  --neon-magenta: #f472b6;
+  --neon-teal: #2dd4bf;
+  --neon-amber: #fbbf24;
 }
 
 @layer base {
@@ -979,4 +985,94 @@ select {
     transition: none;
     animation: none;
   }
+}
+
+/* Premium neon palette: colorful sections stay deep and restrained on black. */
+.angular-page-card,
+.minimal-card,
+.home-card-surface {
+  position: relative;
+  isolation: isolate;
+}
+
+.angular-page-card::before,
+.minimal-card::before,
+.home-card-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 0% 0%, var(--section-glow, rgba(96, 165, 250, 0.13)), transparent 58%);
+}
+
+.angular-page-card,
+.minimal-card {
+  border: 1px solid var(--section-border, rgba(255,255,255,0.08)) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.28), 0 0 22px var(--section-shadow, rgba(96,165,250,0.07)) !important;
+}
+
+.home-shortcut-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--section-border, rgba(255,255,255,0.08)) !important;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.28), 0 0 18px var(--section-shadow, rgba(96,165,250,0.08));
+}
+
+.home-shortcut-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--section-accent, var(--neon-blue)), transparent);
+  opacity: 0.9;
+}
+
+.home-shortcut-card--spin,
+.section-card--promo { --section-accent: var(--neon-magenta); --section-glow: rgba(244,114,182,0.16); --section-shadow: rgba(244,114,182,0.12); --section-border: rgba(244,114,182,0.22); }
+.home-shortcut-card--play,
+.section-group--daily { --section-accent: var(--neon-teal); --section-glow: rgba(45,212,191,0.15); --section-shadow: rgba(45,212,191,0.10); --section-border: rgba(45,212,191,0.20); }
+.home-shortcut-card--watch,
+.section-card--checkin { --section-accent: var(--neon-amber); --section-glow: rgba(251,191,36,0.14); --section-shadow: rgba(251,191,36,0.10); --section-border: rgba(251,191,36,0.20); }
+.home-shortcut-card--invite,
+.section-group--missions { --section-accent: var(--neon-violet); --section-glow: rgba(167,139,250,0.16); --section-shadow: rgba(167,139,250,0.12); --section-border: rgba(167,139,250,0.22); }
+
+.home-shortcut-card--spin,
+.home-shortcut-card--play,
+.home-shortcut-card--watch,
+.home-shortcut-card--invite {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--section-accent) 13%, #101018), #0e0e15) !important;
+}
+
+.balance-dashboard-card {
+  --section-accent: var(--neon-cyan);
+  --section-glow: rgba(34,211,238,0.18);
+  --section-shadow: rgba(34,211,238,0.12);
+  --section-border: rgba(34,211,238,0.24);
+  background: linear-gradient(145deg, #102e46 0%, #11152a 55%, #190f28 100%) !important;
+}
+
+.balance-dashboard-earnings {
+  --section-accent: var(--neon-violet);
+  --section-glow: rgba(167,139,250,0.16);
+  --section-shadow: rgba(167,139,250,0.12);
+  --section-border: rgba(167,139,250,0.22);
+  background: linear-gradient(145deg, #241b42 0%, #171326 100%) !important;
+}
+
+.section-card--checkin,
+.section-card--promo {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--section-accent) 12%, #171722), #101018) !important;
+}
+
+.section-group--missions > div[role="tablist"] {
+  border: 1px solid rgba(167,139,250,0.18);
+  background: linear-gradient(145deg, rgba(44,31,75,0.72), rgba(18,16,28,0.92)) !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.mission-page .mission-add-task-button {
+  background: linear-gradient(100deg, #0ea5e9, #7c3aed 58%, #db2777) !important;
+  box-shadow: 0 8px 20px rgba(124,58,237,0.22) !important;
 }

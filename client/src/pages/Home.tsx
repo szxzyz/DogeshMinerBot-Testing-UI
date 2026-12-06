@@ -144,12 +144,12 @@ export default function Home() {
         </section>
 
         <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 7, marginBottom: 16 }}>
-          <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" className="home-shortcut-card" style={shortcutStyle}>
+          <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" className="home-shortcut-card home-shortcut-card--spin" style={shortcutStyle}>
             <SpinSwirlIcon />
             <span style={shortcutLabelStyle}>Spin</span>
             <span style={shortcutMetaStyle}>{spinSubtitle}</span>
           </button>
-          <button type="button" onClick={() => setLocation('/game')} aria-label="Open Play" className="home-shortcut-card" style={shortcutStyle}>
+          <button type="button" onClick={() => setLocation('/game')} aria-label="Open Play" className="home-shortcut-card home-shortcut-card--play" style={shortcutStyle}>
             <GamepadShortcutIcon />
             <span style={shortcutLabelStyle}>Play</span>
             <span style={shortcutMetaStyle}>Catch</span>
@@ -157,12 +157,12 @@ export default function Home() {
           <button type="button" onClick={() => {
             setLocation('/?section=ad-watch');
             window.requestAnimationFrame(() => document.getElementById('home-ad-watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-          }} aria-label="Open Watch Ads" className="home-shortcut-card" style={shortcutStyle}>
+          }} aria-label="Open Watch Ads" className="home-shortcut-card home-shortcut-card--watch" style={shortcutStyle}>
             <FilmShortcutIcon />
             <span style={shortcutLabelStyle}>Watch</span>
             <span style={shortcutMetaStyle}>{maxAdReward === null ? '…' : `+$${maxAdReward.toFixed(4)}`}</span>
           </button>
-          <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" className="home-shortcut-card" style={shortcutStyle}>
+          <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" className="home-shortcut-card home-shortcut-card--invite" style={shortcutStyle}>
             <FriendsShortcutIcon />
             <span style={shortcutLabelStyle}>Invite</span>
             <span style={shortcutMetaStyle}>+${inviteReward.toFixed(4)} each</span>

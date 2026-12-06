@@ -40,7 +40,7 @@ export default function Mission() {
 
   return (
     <Layout>
-      <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white">
+      <main className="mission-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         <header style={{ margin: '2px 4px 14px' }}>
           <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>
             Complete partner tasks<br />
@@ -53,13 +53,13 @@ export default function Mission() {
           <Plus size={16} strokeWidth={3} aria-hidden="true" />ADD YOUR TASK
         </button>
 
-        <section id="daily-quests" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+        <section id="daily-quests" className="section-group--daily" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
           <DailyMissionTasks />
           <StarterTasksSection hideTitle />
         </section>
 
-        <section id="mission-tabs" aria-label="Mission categories" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+        <section id="mission-tabs" className="section-group--missions" aria-label="Mission categories" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <div role="tablist" aria-label="Mission category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 12, background: '#1C1C1E', borderRadius: 16 }}>
             {(['all', 'game', 'social'] as const).map((tab) => {
               const selected = activeTaskTab === tab;
