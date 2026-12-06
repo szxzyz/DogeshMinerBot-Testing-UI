@@ -1076,3 +1076,123 @@ select {
   background: linear-gradient(100deg, #0ea5e9, #7c3aed 58%, #db2777) !important;
   box-shadow: 0 8px 20px rgba(124,58,237,0.22) !important;
 }
+
+/* Balance and earnings controls use the same cyan-to-violet language as the reference. */
+.balance-dashboard-card > div:last-of-type > button:first-child {
+  border-color: rgba(34,211,238,0.48) !important;
+  color: var(--neon-cyan) !important;
+  background: rgba(34,211,238,0.08) !important;
+}
+
+.balance-dashboard-card > div:last-of-type > button:last-child,
+.balance-dashboard-earnings .filter-button-group button[aria-pressed="true"] {
+  background: linear-gradient(100deg, #0ea5e9, #2563eb 52%, #7c3aed) !important;
+  box-shadow: 0 6px 16px rgba(37,99,235,0.25) !important;
+}
+
+.balance-dashboard-earnings .filter-button-group button[aria-pressed="false"] {
+  background: rgba(255,255,255,0.07) !important;
+  color: rgba(255,255,255,0.62) !important;
+}
+
+/* Featured task cards alternate violet and magenta accents, while staying readable. */
+.featured-tasks-section .angular-page-card {
+  --section-accent: var(--neon-violet);
+  --section-glow: rgba(167,139,250,0.15);
+  --section-shadow: rgba(167,139,250,0.10);
+  --section-border: rgba(167,139,250,0.20);
+  background: linear-gradient(145deg, #211943, #141226) !important;
+}
+
+.featured-tasks-section .angular-page-card:nth-child(even) {
+  --section-accent: var(--neon-magenta);
+  --section-glow: rgba(244,114,182,0.14);
+  --section-shadow: rgba(244,114,182,0.10);
+  --section-border: rgba(244,114,182,0.20);
+  background: linear-gradient(145deg, #351a3a, #171121) !important;
+}
+
+/* Every ad provider gets its own accent, matching its logo without changing card behavior. */
+.ad-watch-card--adsgram { --section-accent: var(--neon-cyan); --section-glow: rgba(34,211,238,0.16); --section-border: rgba(34,211,238,0.22); background: linear-gradient(145deg, #102d43, #111522) !important; }
+.ad-watch-card--monetag { --section-accent: var(--neon-amber); --section-glow: rgba(251,191,36,0.14); --section-border: rgba(251,191,36,0.21); background: linear-gradient(145deg, #332715, #17141a) !important; }
+.ad-watch-card--gigapub { --section-accent: var(--neon-violet); --section-glow: rgba(167,139,250,0.15); --section-border: rgba(167,139,250,0.21); background: linear-gradient(145deg, #281b45, #151225) !important; }
+.ad-watch-card--uslads { --section-accent: var(--neon-magenta); --section-glow: rgba(244,114,182,0.14); --section-border: rgba(244,114,182,0.21); background: linear-gradient(145deg, #381a37, #171120) !important; }
+
+.ad-watch-card .ad-watch-action:not(:disabled) {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--section-accent) 82%, #2563eb), var(--section-accent)) !important;
+  box-shadow: 0 5px 14px var(--section-shadow) !important;
+}
+
+/* Friends page: teal for people, pink for sharing, violet for filters. */
+.friends-page .friends-rules-section > .angular-page-card,
+.friends-page .friends-card {
+  --section-accent: var(--neon-teal);
+  --section-glow: rgba(45,212,191,0.15);
+  --section-shadow: rgba(45,212,191,0.10);
+  --section-border: rgba(45,212,191,0.20);
+  background: linear-gradient(145deg, #102f35, #121923) !important;
+}
+
+.friends-page .friends-rules-section > div[style*="grid-template-columns"] > .angular-page-card:first-child {
+  --section-accent: var(--neon-cyan);
+  background: linear-gradient(145deg, #102d43, #111522) !important;
+}
+
+.friends-page .friends-rules-section > div[style*="grid-template-columns"] > .angular-page-card:last-child {
+  --section-accent: var(--neon-amber);
+  background: linear-gradient(145deg, #332715, #17141a) !important;
+}
+
+.friends-tablist {
+  border: 1px solid rgba(167,139,250,0.20) !important;
+  background: linear-gradient(145deg, rgba(45,31,72,0.82), rgba(17,15,29,0.96)) !important;
+}
+
+.friends-tablist [role="tab"][aria-selected="true"] {
+  background: linear-gradient(100deg, #7c3aed, #db2777) !important;
+  box-shadow: 0 5px 14px rgba(219,39,119,0.20);
+}
+
+.friends-invite-button {
+  background: linear-gradient(100deg, #0ea5e9, #14b8a6 55%, #22c55e) !important;
+  box-shadow: 0 6px 16px rgba(20,184,166,0.22) !important;
+}
+
+.friends-copy-button {
+  border-color: rgba(167,139,250,0.32) !important;
+  background: rgba(167,139,250,0.12) !important;
+  color: #ddd6fe !important;
+}
+
+/* Game page cards and play popup use the reference blue-violet arcade gradient. */
+.game-page .floppy-santa-banner {
+  border-color: rgba(34,211,238,0.42);
+  box-shadow: 0 12px 30px rgba(7,8,27,.36), 0 0 24px rgba(34,211,238,.10), inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+.game-page .game-doodle-card {
+  border-color: rgba(167,139,250,0.42) !important;
+  background: radial-gradient(ellipse at 87% 18%, rgba(34,211,238,.18), transparent 38%), linear-gradient(140deg, #102f4b 0%, #241d50 56%, #3b174d 100%) !important;
+  box-shadow: 0 12px 30px rgba(7,8,27,.38), 0 0 24px rgba(167,139,250,.12), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+
+.game-modal {
+  background: linear-gradient(145deg, #071a2c, #171038 55%, #260f2e) !important;
+}
+
+.game-modal iframe {
+  background: #090b18 !important;
+}
+
+.game-back-button {
+  border-color: rgba(34,211,238,0.34) !important;
+  background: linear-gradient(100deg, rgba(14,165,233,0.72), rgba(124,58,237,0.72)) !important;
+  box-shadow: 0 8px 20px rgba(14,165,233,0.20) !important;
+}
+
+/* Mission create sheet: violet/pink modal treatment, preserving the existing sheet layout. */
+.mission-create-panel {
+  background: linear-gradient(145deg, #241743, #151126 72%) !important;
+  border-color: rgba(192,132,252,0.28) !important;
+  box-shadow: 0 -18px 60px rgba(124,58,237,0.18), 0 -8px 28px rgba(0,0,0,0.55) !important;
+}

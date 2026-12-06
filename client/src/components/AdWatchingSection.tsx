@@ -280,7 +280,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
 
   return (
     <>
-      <div data-ad-watching-section className={hideTitle ? "" : "mb-4"}>
+      <div data-ad-watching-section className={`ad-watch-section ${hideTitle ? "" : "mb-4"}`}>
         {!hideTitle && (
           <div className="mb-2 text-left">
             <h2 style={{ margin: 0, color: "#fff", fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em", textTransform: "uppercase" }}>
@@ -300,7 +300,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
 
             return (
               <div key={card.id}
-                className="angular-page-card home-card-surface"
+                className={`angular-page-card home-card-surface ad-watch-card ad-watch-card--${card.adType}`}
                 style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", cursor: "pointer" }}
                 onClick={() => {
                   if (isShowingAds) return;
@@ -356,7 +356,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       handleStartEarning(card.id);
                     }}
                     disabled={isLoading || limitReached || !isProviderConfigured(card.adType)}
-                    className="angular-cut-control"
+                    className="angular-cut-control ad-watch-action"
                     style={{
                       height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
                       fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",

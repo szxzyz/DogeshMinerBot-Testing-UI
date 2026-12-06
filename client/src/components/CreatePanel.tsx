@@ -287,7 +287,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
             <motion.div
               initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
               transition={SHEET_TRANSITION}
-              className="fixed bottom-0 z-[2000] angular-page-card"
+              className="mission-create-panel fixed bottom-0 z-[2000] angular-page-card"
               style={{
                 left: 0,
                 right: 0,

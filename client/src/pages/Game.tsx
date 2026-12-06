@@ -54,7 +54,7 @@ export default function GamePage() {
   const gameSrc = activeGame === "doodle" ? "/games/doodle-jump.html" : "/games/flappy-spaceship.html";
 
   return <>
-    <main className="mx-auto max-w-xl px-3 pb-28 pt-2 text-white">
+    <main className="game-page mx-auto max-w-xl px-3 pb-28 pt-2 text-white">
       <header style={{ margin: "2px 4px 18px" }}>
         <h1 style={{ margin: 0, color: "#fff", fontSize: "clamp(27px, 7vw, 34px)", lineHeight: 1.02, fontWeight: 950, letterSpacing: "-0.05em" }}>
           The better you play<br />
@@ -65,7 +65,7 @@ export default function GamePage() {
           <time aria-label={`Paid game runs reset in ${resetCountdown} UTC`} style={{ color: "#e9d5ff", fontSize: 12, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{resetCountdown} UTC</time>
         </p>
       </header>
-      <section aria-label="Holiday arcade" style={{ marginTop: -4 }}>
+      <section className="game-featured-section" aria-label="Holiday arcade" style={{ marginTop: -4 }}>
         <p style={{ margin: "0 0 8px 4px", color: "rgba(255,255,255,0.54)", fontSize: 10, fontWeight: 900, letterSpacing: "0.16em" }}>HOLIDAY FLIGHT</p>
         <article
           className="floppy-santa-banner"
@@ -88,7 +88,7 @@ export default function GamePage() {
         </article>
       </section>
 
-      <section aria-label="Doodle Jump endless platform game" style={{ marginTop: 20 }}>
+      <section className="game-doodle-section" aria-label="Doodle Jump endless platform game" style={{ marginTop: 20 }}>
         <p style={{ margin: "0 0 8px 4px", color: "rgba(255,255,255,0.54)", fontSize: 10, fontWeight: 900, letterSpacing: "0.16em" }}>ENDLESS JUMP · NEW GAME</p>
         <article
           role="button"
@@ -97,6 +97,7 @@ export default function GamePage() {
           aria-haspopup="dialog"
           onClick={openDoodle}
           onKeyDown={(event) => handleBannerKeyDown(event, openDoodle)}
+          className="game-doodle-card"
           style={{
             position: "relative", isolation: "isolate", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
             width: "100%", minHeight: 176, boxSizing: "border-box", overflow: "hidden", padding: "17px 17px 17px 20px",
@@ -127,9 +128,9 @@ export default function GamePage() {
         </article>
       </section>
     </main>
-    {activeGame && <div role="dialog" aria-modal="true" aria-label={gameTitle} className="fixed inset-0 z-[10000] bg-[#11131f]">
+    {activeGame && <div role="dialog" aria-modal="true" aria-label={gameTitle} className="game-modal fixed inset-0 z-[10000] bg-[#11131f]">
       <iframe title={gameTitle} src={gameSrc} allow="fullscreen" className="absolute inset-0 h-full w-full border-0 bg-[#11131f]" />
-      <button type="button" onClick={() => setActiveGame(null)} aria-label="Back to games" title="Back to games" className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+46px)] right-3 z-10 flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 text-xs font-bold text-white shadow-lg backdrop-blur-md">
+      <button type="button" onClick={() => setActiveGame(null)} aria-label="Back to games" title="Back to games" className="game-back-button absolute bottom-[calc(env(safe-area-inset-bottom,0px)+46px)] right-3 z-10 flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 text-xs font-bold text-white shadow-lg backdrop-blur-md">
         <X size={16} aria-hidden="true" />
         <span>Back</span>
       </button>
