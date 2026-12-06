@@ -10,7 +10,7 @@ import {
 import { showNotification } from "@/components/AppNotification";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/hooks/useLanguage";
-import TopUpSheet from "@/components/TopUpSheet";
+import DepositPopup from "@/components/DepositPopup";
 
 // ─── Pricing ───────────────────────────────────────────────────
 const PACKAGES = [
@@ -53,6 +53,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
 
   // ── state
   const [flow,         setFlow]         = useState<Flow>(null);
+  const [depositOpen,  setDepositOpen]  = useState(false);
   const [category,     setCategory]     = useState<Category>("channel");
   const [taskName,     setTaskName]     = useState("");
   const [channelLink,  setChannelLink]  = useState("");
@@ -110,6 +111,10 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
     }
   }, [open, flow, onFlowChange]);
 
+  useEffect(() => {
+    if (!open) setDepositOpen(false);
+  }, [open]);
+
   const reset = useCallback(() => {
     setFlowWithNotify(null); setCategory("channel");
     setTaskName(""); setChannelLink(""); setBotUser("");
@@ -118,7 +123,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
   }, [setFlowWithNotify]);
 
   const handleClose = useCallback(() => {
-    onClose(); setTimeout(reset, 400);
+    setDepositOpen(false); onClose(); setTimeout(reset, 400);
   }, [onClose, reset]);
 
   const resetCh = () => { setChState("idle"); setChError(""); };
@@ -541,13 +546,11 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               {/* ════ COMPACT STICKY ACTION BAR ════ */}
               {flow === "advertise" && (
                 <footer style={{ flexShrink: 0, padding: "10px 14px calc(env(safe-area-inset-bottom, 0px) + 8px)", display: "flex", alignItems: "center", gap: 8, background: "#1E1E26", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
-                  <TopUpSheet trigger={
-                    <button type="button" aria-label="Deposit TON" style={{ height: 46, display: "flex", alignItems: "center", gap: 7, padding: "0 11px", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, background: "rgba(255,255,255,0.045)", color: "#fff", cursor: "pointer", flexShrink: 0 }}>
+                  <button type="button" aria-label="Deposit TON" onClick={() => setDepositOpen(true)} style={{ height: 46, display: "flex", alignItems: "center", gap: 7, padding: "0 11px", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, background: "rgba(255,255,255,0.045)", color: "#fff", cursor: "pointer", flexShrink: 0 }}>
                       <img src="/images/ton.png" alt="TON" style={{ width: 19, height: 19, objectFit: "cover", borderRadius: "50%" }} />
                       <span style={{ fontSize: 12, fontWeight: 850, fontVariantNumeric: "tabular-nums" }}>{tonFormatted}</span>
                       <Plus size={14} color="#c4b5fd" strokeWidth={2.8} />
                     </button>
-                  } />
                   {advTab === "add" && <motion.button
                     type="button"
                     onClick={() => canSubmit && createMutation.mutate()}
@@ -571,6 +574,8 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
           </>
         )}
       </AnimatePresence>
+
+      <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
 
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </>

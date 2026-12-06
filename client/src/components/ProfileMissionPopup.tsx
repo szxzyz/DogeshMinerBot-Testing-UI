@@ -33,7 +33,7 @@ export default function ProfileMissionPopup({ mode, open, checking, missing, ref
 
   return <div role="dialog" aria-modal="true" aria-labelledby={`${mode}-title`} className="fixed inset-0 z-[950] flex items-end justify-center">
     <button type="button" aria-label={`Close ${isBio ? "bio link" : "name tag"} instructions`} onClick={onClose} className="absolute inset-0 border-0 bg-black/65" />
-    <section className="relative max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-[24px] bg-[#242427] px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 text-white shadow-[0_-12px_40px_rgba(0,0,0,.48)]">
+    <section className="relative max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-[24px] px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 text-white shadow-[0_-12px_40px_rgba(0,0,0,.48)]" style={{ background: "var(--dashboard-earnings-card-bg)" }}>
       <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/20" />
       <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border-0 bg-white/10 text-white/75"><X size={19} /></button>
       <h2 id={`${mode}-title`} className="m-0 pr-12 text-[22px] font-black tracking-tight">{isBio ? "Your link in bio" : "Name tag"}</h2>
