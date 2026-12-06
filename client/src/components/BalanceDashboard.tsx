@@ -45,7 +45,7 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
 
   return (
     <>
-      <section className="angular-page-card home-card-surface balance-dashboard-card" aria-label="Balance dashboard" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '14px 12px', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
+      <section className="angular-page-card home-card-surface balance-dashboard-card" aria-label="Balance dashboard" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '14px 12px 8px', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7 }}>
           <span style={{ fontSize: 11, letterSpacing: '0.16em', fontWeight: 850, color: 'rgba(238,238,244,0.78)' }}>BALANCE</span>
           <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#e8e5f2', fontSize: 11, fontWeight: 750 }}><BalanceFireIcon size={18} />1 day in a row</span>
@@ -58,7 +58,7 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
           <span style={{ whiteSpace: 'nowrap' }}><strong style={{ color: '#fff' }}>{formatUserReward(Math.max(0, withdrawalMinimum - balance))}</strong> to go</span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <button type="button" onClick={() => setLocation('/statistics')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(144,146,218,0.55)', background: 'transparent', color: '#9092DA', fontSize: 13, fontWeight: 900, boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}><StatisticsIcon size={24} /> Statistics</button>
           <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: 'linear-gradient(to right, #168cff, #2878df)', color: '#fff', fontSize: 13, fontWeight: 850, boxShadow: '0 5px 13px rgba(22,140,255,.24)' }}>Withdraw</button>
         </div>

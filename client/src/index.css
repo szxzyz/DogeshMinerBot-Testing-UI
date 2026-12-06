@@ -1203,3 +1203,10 @@ select {
   border-color: rgba(192,132,252,0.28) !important;
   box-shadow: 0 -18px 60px rgba(124,58,237,0.18), 0 -8px 28px rgba(0,0,0,0.55) !important;
 }
+
+
+/* Match paid-Adz's 18px outer corners on the balance and ad-watch cards. */
+#root .balance-dashboard-card,
+#root .ad-watch-card {
+  border-radius: 18px !important;
+}
