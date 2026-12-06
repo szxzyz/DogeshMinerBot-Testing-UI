@@ -6,17 +6,17 @@ import TurnstileGate from "./components/TurnstileGate";
 const browserGlobal = globalThis as typeof globalThis & { Buffer?: typeof Buffer };
 browserGlobal.Buffer ??= Buffer;
 
-// Telegram environment check — allow if Telegram WebApp SDK is present
-// (initData can be empty on proxy/older clients — don't block on that alone)
+// Telegram WebApp SDK is also loadable in ordinary browsers, so its presence,
+// platform, or version alone does not prove the app was opened inside Telegram.
+// A real Mini App launch provides signed initData, which the API verifies too.
 const tg = (window as any).Telegram?.WebApp;
-const isTelegram = !!(tg && (tg.initData !== undefined || tg.platform || tg.version));
+const isTelegram = typeof tg?.initData === "string" && tg.initData.trim().length > 0;
 
 if (!isTelegram && process.env.NODE_ENV === "production") {
   document.body.innerHTML = `
-    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #000; color: #ff4d4d; font-family: 'Roboto Mono'; text-align: center; padding: 20px;">
-      <h1 style="font-size: 24px; margin-bottom: 10px;">🛑 ACCESS DENIED</h1>
-      <p style="font-size: 16px; line-height: 1.5;">This application is strictly locked to the Telegram environment.<br>External browsers or automation tools are permanently banned.</p>
-      <div style="margin-top: 20px; font-size: 12px; opacity: 0.6;">Error Code: ENV_LOCK_VIOLATION</div>
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; box-sizing: border-box; background: #000; color: #fff; font-family: 'Roboto Mono', monospace; text-align: center; padding: 24px;">
+      <h1 style="font-size: 24px; margin-bottom: 10px;">Ad2Cash is available in Telegram</h1>
+      <p style="font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.72);">Open the Ad2Cash Mini App from Telegram to continue.</p>
     </div>
   `;
 } else {
