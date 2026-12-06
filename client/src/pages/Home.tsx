@@ -7,13 +7,6 @@ import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import SpinSheet from '@/components/SpinSheet';
 import AdWatchingSection from '@/components/AdWatchingSection';
 
-const AD_PROVIDERS = [
-  { id: 'adsgram', dailyLimit: 40, rewardPerAd: 0.0005 },
-  { id: 'monetag', dailyLimit: 30, rewardPerAd: 0.0003 },
-  { id: 'gigapub', dailyLimit: 30, rewardPerAd: 0.0003 },
-  { id: 'uslads', dailyLimit: 20, rewardPerAd: 0.0003 },
-] as const;
-
 function SpinSwirlIcon() {
   return (
     <svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true" style={{ color: '#ef4444', animation: 'spin 2.8s linear infinite' }}>
@@ -42,13 +35,25 @@ function GamepadShortcutIcon() {
 
 function FilmShortcutIcon() {
   return (
-    <svg className="home-shortcut-svg home-shortcut-watch-icon" viewBox="0 0 40 40" aria-hidden="true">
+    <svg className="home-shortcut-svg home-shortcut-watch-icon" viewBox="0 0 40 40" aria-hidden="true" style={{ width: 22, height: 22 }}>
       <path d="M7 15h26v20H7z" fill="#92400e" stroke="#fbbf24" strokeWidth="1.8" strokeLinejoin="round" />
       <g className="home-shortcut-watch-clapper">
         <path d="m5 12 25-7 4 8-25 7z" fill="#b91c1c" stroke="#fb7185" strokeWidth="1.7" strokeLinejoin="round" />
         <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#ffedd5" strokeWidth="1.8" strokeLinecap="round" />
       </g>
       <path d="m17 21 8 4.5-8 4.5z" fill="#fef3c7" />
+    </svg>
+  );
+}
+
+function ContestLeaderboardIcon() {
+  return (
+    <svg className="home-shortcut-svg home-shortcut-contest-icon" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="m20 3.5 2.1 4.2 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L20 3.5Z" fill="#facc15" stroke="#fde68a" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M5 21.5h9v12H5z" fill="#0e7490" stroke="#67e8f9" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M15.5 17h9v16.5h-9z" fill="#6d28d9" stroke="#c4b5fd" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M26 24h9v9.5h-9z" fill="#be185d" stroke="#f9a8d4" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M3.5 35h33" stroke="#e0e7ff" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -81,12 +86,6 @@ export default function Home() {
   const spinsRemaining = Math.max(0, Number(spinStatus?.referralSpins || 0)) + (spinStatus?.freeSpinAvailable ? 1 : 0);
   const spinSubtitle = `${spinsRemaining} spin${spinsRemaining === 1 ? '' : 's'} left`;
 
-  const maxAdReward = appSettings ? AD_PROVIDERS.reduce((total, provider) => {
-    if (appSettings[`${provider.id}Enabled`] === false) return total;
-    const limit = Math.max(0, Number(appSettings[`${provider.id}AdLimit`] ?? provider.dailyLimit) || 0);
-    const reward = Math.max(0, Number(appSettings[`${provider.id}RewardPerAd`] ?? provider.rewardPerAd) || 0);
-    return total + limit * reward;
-  }, 0) : null;
   const inviteJoinReward = Number(appSettings?.referralJoinRewardGold ?? 0.0005) || 0;
   const inviteActiveReward = Number(appSettings?.referralActiveRewardGold ?? 0.002) || 0;
   const inviteReward = inviteJoinReward + inviteActiveReward;
@@ -117,7 +116,7 @@ export default function Home() {
           <BalanceDashboard showEarnings={false} />
         </div>
 
-        <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 7, marginBottom: 16 }}>
+        <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 5, marginBottom: 8 }}>
           <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" className="home-shortcut-card home-shortcut-card--spin" style={shortcutStyle}>
             <SpinSwirlIcon />
             <span style={shortcutLabelStyle}>Spin</span>
@@ -128,13 +127,10 @@ export default function Home() {
             <span style={shortcutLabelStyle}>Play</span>
             <span style={shortcutMetaStyle}>Catch</span>
           </button>
-          <button type="button" onClick={() => {
-            setLocation('/?section=ad-watch');
-            window.requestAnimationFrame(() => document.getElementById('home-ad-watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-          }} aria-label="Open Watch Ads" className="home-shortcut-card home-shortcut-card--watch" style={shortcutStyle}>
-            <FilmShortcutIcon />
-            <span style={shortcutLabelStyle}>Watch</span>
-            <span style={shortcutMetaStyle}>{maxAdReward === null ? '…' : `+$${maxAdReward.toFixed(4)}`}</span>
+          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open Contest leaderboard" className="home-shortcut-card home-shortcut-card--contest" style={shortcutStyle}>
+            <ContestLeaderboardIcon />
+            <span style={shortcutLabelStyle}>Contest</span>
+            <span style={shortcutMetaStyle}>Leaderboard</span>
           </button>
           <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" className="home-shortcut-card home-shortcut-card--invite" style={shortcutStyle}>
             <FriendsShortcutIcon />
@@ -146,7 +142,7 @@ export default function Home() {
         <FeaturedTasksSection />
 
         <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
-          <h2 style={{ margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Ad watch</h2>
+          <h2 style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}><FilmShortcutIcon />Ad watch</h2>
           <AdWatchingSection user={user} hideTitle />
         </section>
 

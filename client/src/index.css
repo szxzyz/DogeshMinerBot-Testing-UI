@@ -1033,14 +1033,14 @@ select {
 .section-card--promo { --section-accent: var(--neon-magenta); --section-glow: rgba(244,114,182,0.16); --section-shadow: rgba(244,114,182,0.12); --section-border: rgba(244,114,182,0.22); }
 .home-shortcut-card--play,
 .section-group--daily { --section-accent: var(--neon-teal); --section-glow: rgba(45,212,191,0.15); --section-shadow: rgba(45,212,191,0.10); --section-border: rgba(45,212,191,0.20); }
-.home-shortcut-card--watch,
+.home-shortcut-card--contest,
 .section-card--checkin { --section-accent: var(--neon-amber); --section-glow: rgba(251,191,36,0.14); --section-shadow: rgba(251,191,36,0.10); --section-border: rgba(251,191,36,0.20); }
 .home-shortcut-card--invite,
 .section-group--missions { --section-accent: var(--neon-violet); --section-glow: rgba(167,139,250,0.16); --section-shadow: rgba(167,139,250,0.12); --section-border: rgba(167,139,250,0.22); }
 
 .home-shortcut-card--spin,
 .home-shortcut-card--play,
-.home-shortcut-card--watch,
+.home-shortcut-card--contest,
 .home-shortcut-card--invite {
   background: linear-gradient(145deg, color-mix(in srgb, var(--section-accent) 13%, #101018), #0e0e15) !important;
 }
@@ -1226,4 +1226,17 @@ select {
 #root .ad-watch-card .ad-watch-action:not(:disabled) {
   background: #3b82f6 !important;
   box-shadow: none !important;
+}
+
+/* Keep every app card on the same 18px radius as the ad-watch cards. */
+#root :is(
+  [class*="card"],
+  .floppy-santa-banner,
+  .angular-contest-panel,
+  .angular-contest-stats,
+  .angular-contest-timer-cell,
+  .angular-podium,
+  .angular-podium > div
+) {
+  border-radius: 18px !important;
 }
