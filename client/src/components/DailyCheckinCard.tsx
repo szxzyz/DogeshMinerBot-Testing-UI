@@ -13,6 +13,7 @@ export default function DailyCheckinCard() {
   const queryClient = useQueryClient();
   const [nameTagOpen, setNameTagOpen] = useState(false);
   const [nameTagMissing, setNameTagMissing] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const { data: status } = useQuery<any>({
     queryKey: ["/api/daily-checkin/status"],
     queryFn: async () => {
@@ -41,6 +42,7 @@ export default function DailyCheckinCard() {
       return data;
     },
     onSuccess: (data) => {
+      setDismissed(true);
       setNameTagOpen(false);
       showNotification(data.message || `$${Number(data.reward ?? DAILY_BONUS_USD).toFixed(4)} USD claimed`, "success");
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
@@ -63,7 +65,7 @@ export default function DailyCheckinCard() {
   };
 
   return <>
-    <section aria-label="Daily Check-in Reward" style={{ marginBottom: 12 }}>
+    {!claimed && !dismissed && <section aria-label="Daily Check-in Reward" style={{ marginBottom: 12 }}>
       <div className="angular-page-card section-card--checkin" style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,
@@ -95,7 +97,7 @@ export default function DailyCheckinCard() {
           {claimed ? "Claimed" : claimMutation.isPending ? "Claiming…" : "Claim"}
         </button>
       </div>
-    </section>
+    </section>}
     <ProfileMissionPopup
       mode="name_tag"
       open={nameTagOpen}

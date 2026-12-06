@@ -8,11 +8,8 @@ import { BalanceFireIcon, StatisticsIcon } from '@/components/TaskRewardIcons';
 
 const noopButtonStyle: CSSProperties = { transform: 'none', cursor: 'default' };
 
-export default function BalanceDashboard() {
-  const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const [, setLocation] = useLocation();
+export function EarningsPeriodCard() {
   const [period, setPeriod] = useState<7 | 30>(7);
-  const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: earnings } = useQuery<Array<{ date: string; amount: number }>>({
     queryKey: ['/api/earnings/chart', period],
     queryFn: async () => {
@@ -20,12 +17,29 @@ export default function BalanceDashboard() {
       return response.ok ? response.json() : [];
     }, retry: false, staleTime: 60_000,
   });
-  const { data: appSettings } = useQuery<any>({
-    queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000,
-  });
-
-  const balance = Math.max(0, Number(user?.usdBalance ?? user?.earningBalance ?? 0) || 0);
   const periodEarned = (earnings ?? []).reduce((total, item) => total + (Number(item.amount) || 0), 0);
+
+  return (
+    <section className="angular-page-card home-card-surface balance-dashboard-earnings" aria-label="Recent earnings" style={{ position: 'relative', overflow: 'hidden', marginTop: 12, marginBottom: 10, padding: '10px 12px 11px', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 7 }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ color: 'rgba(216,180,254,0.85)', fontSize: 10, fontWeight: 850, letterSpacing: '0.15em' }}>LAST {period} DAYS</div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}><strong style={{ color: '#fff', fontSize: 21, lineHeight: 1.1, letterSpacing: '-0.045em' }}>+{formatUserReward(periodEarned)}</strong><span style={{ color: 'rgba(233,213,255,0.78)', fontSize: 10 }}>earned</span></div>
+        </div>
+        <div className="filter-button-group" style={{ display: 'flex', gap: 6 }}>
+          {([7, 30] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 30, padding: '0 8px', border: period === days ? '1px solid rgba(216,180,254,0.38)' : 0, background: period === days ? 'linear-gradient(90deg, #168cff, #2878df)' : '#323136', color: period === days ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 11, fontWeight: 800 }}>{days} days</button>)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function BalanceDashboard({ showEarnings = true }: { showEarnings?: boolean }) {
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [, setLocation] = useLocation();
+  const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
+  const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
+  const balance = Math.max(0, Number(user?.usdBalance ?? user?.earningBalance ?? 0) || 0);
   const withdrawalMinimum = Math.max(0, Number(appSettings?.minimumWithdrawalUSD ?? 0.1) || 0.1);
   const progress = withdrawalMinimum > 0 ? Math.min(100, (balance / withdrawalMinimum) * 100) : 0;
 
@@ -50,17 +64,7 @@ export default function BalanceDashboard() {
         </div>
 
       </section>
-      <section className="angular-page-card home-card-surface balance-dashboard-earnings" aria-label="Recent earnings" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '10px 12px 11px', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 7 }}>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ color: 'rgba(216,180,254,0.85)', fontSize: 10, fontWeight: 850, letterSpacing: '0.15em' }}>LAST {period} DAYS</div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}><strong style={{ color: '#fff', fontSize: 21, lineHeight: 1.1, letterSpacing: '-0.045em' }}>+{formatUserReward(periodEarned)}</strong><span style={{ color: 'rgba(233,213,255,0.78)', fontSize: 10 }}>earned</span></div>
-            </div>
-            <div className="filter-button-group" style={{ display: 'flex', gap: 6 }}>
-              {([7, 30] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 30, padding: '0 8px', border: period === days ? '1px solid rgba(216,180,254,0.38)' : 0, background: period === days ? 'linear-gradient(90deg, #168cff, #2878df)' : '#323136', color: period === days ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 11, fontWeight: 800 }}>{days} days</button>)}
-            </div>
-          </div>
-      </section>
+      {showEarnings && <EarningsPeriodCard />}
       <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={balance} />
     </>
   );

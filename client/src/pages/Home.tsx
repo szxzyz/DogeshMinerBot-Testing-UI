@@ -132,7 +132,7 @@ export default function Home() {
     <Layout>
       <main className="home-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         <div style={{ marginBottom: 10 }}>
-          <BalanceDashboard />
+          <BalanceDashboard showEarnings={false} />
         </div>
 
         <section aria-label="Daily check-in" style={{ marginBottom: 10 }}>
