@@ -1210,3 +1210,20 @@ select {
 #root .ad-watch-card {
   border-radius: 18px !important;
 }
+
+
+/* Match paid-Adz's neutral ad cards and blue watch action. */
+#root .ad-watch-card {
+  background: #1a1a1a !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#root .ad-watch-card::before {
+  background: none !important;
+}
+
+#root .ad-watch-card .ad-watch-action:not(:disabled) {
+  background: #3b82f6 !important;
+  box-shadow: none !important;
+}

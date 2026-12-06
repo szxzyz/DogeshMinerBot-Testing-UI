@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
 import Layout from '@/components/Layout';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
+import DailyCheckinCard from '@/components/DailyCheckinCard';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import CreatePanel from '@/components/CreatePanel';
 
@@ -55,8 +56,11 @@ export default function Mission() {
 
         <section id="daily-quests" className="section-group--daily" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
-          <DailyMissionTasks />
-          <StarterTasksSection hideTitle />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <DailyCheckinCard />
+            <DailyMissionTasks />
+            <StarterTasksSection hideTitle />
+          </div>
         </section>
 
         <section id="mission-tabs" className="section-group--missions" aria-label="Mission categories" style={{ marginBottom: 20, scrollMarginTop: 12 }}>

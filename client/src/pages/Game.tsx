@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { ArrowUpRight, X } from "lucide-react";
+import PromoCodeInput from "@/components/PromoCodeInput";
 
 type ActiveGame = "floppy" | "doodle" | null;
 
@@ -65,6 +66,9 @@ export default function GamePage() {
           <time aria-label={`Paid game runs reset in ${resetCountdown} UTC`} style={{ color: "#e9d5ff", fontSize: 12, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{resetCountdown} UTC</time>
         </p>
       </header>
+      <section aria-label="Promo code" style={{ marginBottom: 14 }}>
+        <PromoCodeInput />
+      </section>
       <section className="game-featured-section" aria-label="Holiday arcade" style={{ marginTop: -4 }}>
         <p style={{ margin: "0 0 8px 4px", color: "rgba(255,255,255,0.54)", fontSize: 10, fontWeight: 900, letterSpacing: "0.16em" }}>HOLIDAY FLIGHT</p>
         <article

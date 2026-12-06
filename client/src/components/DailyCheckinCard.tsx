@@ -65,7 +65,7 @@ export default function DailyCheckinCard() {
   };
 
   return <>
-    {!claimed && !dismissed && <section aria-label="Daily Check-in Reward" style={{ marginBottom: 12 }}>
+    {!claimed && !dismissed && <section aria-label="Daily Check-in Reward">
       <div className="angular-page-card section-card--checkin" style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,

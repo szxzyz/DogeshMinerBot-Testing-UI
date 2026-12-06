@@ -3,8 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
-import DailyCheckinCard from '@/components/DailyCheckinCard';
-import PromoCodeInput from '@/components/PromoCodeInput';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import SpinSheet from '@/components/SpinSheet';
 import AdWatchingSection from '@/components/AdWatchingSection';
@@ -118,14 +116,6 @@ export default function Home() {
         <div style={{ marginBottom: 10 }}>
           <BalanceDashboard showEarnings={false} />
         </div>
-
-        <section aria-label="Daily check-in" style={{ marginBottom: 10 }}>
-          <DailyCheckinCard />
-        </section>
-
-        <section aria-label="Promo code" style={{ marginBottom: 10 }}>
-          <PromoCodeInput />
-        </section>
 
         <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 7, marginBottom: 16 }}>
           <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" className="home-shortcut-card home-shortcut-card--spin" style={shortcutStyle}>
