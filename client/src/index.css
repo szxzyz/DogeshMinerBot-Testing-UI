@@ -1077,17 +1077,24 @@ select {
   box-shadow: 0 8px 20px rgba(124,58,237,0.22) !important;
 }
 
-/* Balance and earnings controls use the same cyan-to-violet language as the reference. */
-.balance-dashboard-card > div:last-of-type > button:first-child {
-  border-color: rgba(34,211,238,0.48) !important;
-  color: var(--neon-cyan) !important;
-  background: rgba(34,211,238,0.08) !important;
+/* Balance dashboard uses a distinct amber-and-teal palette; earnings keeps its own theme. */
+.balance-dashboard-card {
+  --section-accent: #f59e0b;
+  --section-glow: rgba(245,158,11,0.15);
+  --section-shadow: rgba(245,158,11,0.12);
+  --section-border: rgba(45,212,191,0.22);
+  background: linear-gradient(145deg, #183b3c 0%, #121d21 100%) !important;
 }
 
-.balance-dashboard-card > div:last-of-type > button:last-child,
-.balance-dashboard-earnings .filter-button-group button[aria-pressed="true"] {
-  background: linear-gradient(100deg, #0ea5e9, #2563eb 52%, #7c3aed) !important;
-  box-shadow: 0 6px 16px rgba(37,99,235,0.25) !important;
+.balance-dashboard-card > div:last-of-type > button:first-child {
+  border-color: rgba(45,212,191,0.55) !important;
+  color: #2dd4bf !important;
+  background: rgba(45,212,191,0.08) !important;
+}
+
+.balance-dashboard-card > div:last-of-type > button:last-child {
+  background: linear-gradient(100deg, #f59e0b, #f97316) !important;
+  box-shadow: 0 6px 16px rgba(245,158,11,0.25) !important;
 }
 
 .balance-dashboard-earnings .filter-button-group button[aria-pressed="false"] {

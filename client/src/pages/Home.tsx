@@ -16,13 +16,6 @@ const AD_PROVIDERS = [
   { id: 'uslads', dailyLimit: 20, rewardPerAd: 0.0003 },
 ] as const;
 
-function formatSpinCountdown(nextFreeSpinAt: string, now: number) {
-  const seconds = Math.max(0, Math.floor((new Date(nextFreeSpinAt).getTime() - now) / 1000));
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
 function SpinSwirlIcon() {
   return (
     <svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true" style={{ color: '#ef4444', animation: 'spin 2.8s linear infinite' }}>
@@ -78,26 +71,17 @@ function FriendsShortcutIcon() {
 export default function Home() {
   const [location, setLocation] = useLocation();
   const [spinOpen, setSpinOpen] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
   const { data: spinStatus } = useQuery<any>({ queryKey: ['/api/spin/status'], staleTime: 15_000, refetchInterval: 30_000 });
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('section') !== 'ad-watch') return;
     window.requestAnimationFrame(() => document.getElementById('home-ad-watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, [location]);
 
-  const freeSpinCountdown = spinStatus?.nextFreeSpinAt ? formatSpinCountdown(spinStatus.nextFreeSpinAt, now) : null;
   const spinsRemaining = Math.max(0, Number(spinStatus?.referralSpins || 0)) + (spinStatus?.freeSpinAvailable ? 1 : 0);
-  const spinSubtitle = spinsRemaining > 0
-    ? `${spinsRemaining} spin${spinsRemaining === 1 ? '' : 's'} left`
-    : freeSpinCountdown || '0 spins left';
+  const spinSubtitle = `${spinsRemaining} spin${spinsRemaining === 1 ? '' : 's'} left`;
 
   const maxAdReward = appSettings ? AD_PROVIDERS.reduce((total, provider) => {
     if (appSettings[`${provider.id}Enabled`] === false) return total;

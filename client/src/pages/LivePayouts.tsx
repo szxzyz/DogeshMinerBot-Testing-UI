@@ -144,7 +144,7 @@ export default function LivePayouts() {
             })}
         </section>
         <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 10, color: "rgba(255,255,255,.35)", fontSize: 10 }}><BarChart3 size={12} /><span>Showing approved TON and USDT payouts</span><UsersRound size={12} /></div>
-        </> : <><WithdrawHistorySection /><EarningsPeriodCard /></>}
+        </> : <><EarningsPeriodCard /><WithdrawHistorySection /></>}
       </main>
     </Layout>
   );
