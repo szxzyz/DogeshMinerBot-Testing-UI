@@ -485,7 +485,7 @@
   }
 }
 
-/* Swag-bux Contest/Leaderboard styling: compact angular tabs, panels, podium and rank cards. */
+/* Contest/Leaderboard styling: compact angular tabs, panels, podium and rank cards. */
 .angular-contest-tabs,
 .angular-contest-panel,
 .angular-contest-stats,
@@ -613,7 +613,7 @@
   );
 }
 
-/* Match Swag-bux's angular corners on the fixed header controls. */
+/* Match the angular corners on fixed header controls. */
 .angular-header-control {
   --section-cut: 10px;
   border-radius: 0 !important;
@@ -1031,7 +1031,7 @@ select {
 
 .home-shortcut-card--spin,
 .section-card--promo { --section-accent: var(--neon-magenta); --section-glow: rgba(244,114,182,0.16); --section-shadow: rgba(244,114,182,0.12); --section-border: rgba(244,114,182,0.22); }
-.home-shortcut-card--play,
+.home-shortcut-card--ambassador,
 .section-group--daily { --section-accent: var(--neon-teal); --section-glow: rgba(45,212,191,0.15); --section-shadow: rgba(45,212,191,0.10); --section-border: rgba(45,212,191,0.20); }
 .home-shortcut-card--contest,
 .section-card--checkin { --section-accent: var(--neon-amber); --section-glow: rgba(251,191,36,0.14); --section-shadow: rgba(251,191,36,0.10); --section-border: rgba(251,191,36,0.20); }
@@ -1039,7 +1039,7 @@ select {
 .section-group--missions { --section-accent: var(--neon-violet); --section-glow: rgba(167,139,250,0.16); --section-shadow: rgba(167,139,250,0.12); --section-border: rgba(167,139,250,0.22); }
 
 .home-shortcut-card--spin,
-.home-shortcut-card--play,
+.home-shortcut-card--ambassador,
 .home-shortcut-card--contest,
 .home-shortcut-card--invite {
   background: linear-gradient(145deg, color-mix(in srgb, var(--section-accent) 13%, #101018), #0e0e15) !important;

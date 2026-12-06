@@ -1346,7 +1346,7 @@ function buildCustomEmojiMessage(parts: Array<{ text: string; emojiId?: string }
 
 export async function formatWelcomeMessage(userId: string, referralCode?: string, displayName = 'there'): Promise<{ message: string; entities: any[]; inlineKeyboard: any }> {
   const safeDisplayName = displayName.trim() || 'there';
-  const greeting = `👋 Hey ${safeDisplayName}, welcome to Swag Bux!`;
+  const greeting = `👋 Hey ${safeDisplayName}, welcome to Ad2Cash!`;
   const message = `${greeting}
 
 💸 Get rewarded for completing tasks, viewing ads, and referring friends.
@@ -1356,7 +1356,7 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
   const brandPrefix = `${namePrefix}${safeDisplayName}, welcome to `;
   const entities = [
     { type: 'bold', offset: utf16Len(namePrefix), length: utf16Len(safeDisplayName) },
-    { type: 'bold', offset: utf16Len(brandPrefix), length: utf16Len('Swag Bux') },
+    { type: 'bold', offset: utf16Len(brandPrefix), length: utf16Len('Ad2Cash') },
   ];
 
   const botUsername = await getBotUsername();
@@ -1376,7 +1376,7 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
   const payoutsUrl = 'https://t.me/SwagBux_payment';
   const supportUrl = 'https://t.me/szxzyz';
 
-  buttonRows.push([{ text: 'Open Swag Bux', url: appUrl }]);
+  buttonRows.push([{ text: 'Open Ad2Cash', url: appUrl }]);
   buttonRows.push([
     { text: '📣 News', url: newsUrl },
     { text: '💸 Payouts', url: payoutsUrl },
@@ -1564,8 +1564,8 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
     }
 
     // Get the share banner image URL - use public URL
-    const shareImageUrl = `${appUrl}/images/swagbux-invite-banner.png?v=swagbux-v2`;
-    const shareCaption = '🚀 <b>Swag Bux - Earn USD right in telegram!</b>\n\n✅ Earn <b>USDT</b> by Complete simple task, play games &amp; watching ads !\n\n👇🏻 <b>Tap the button and start earning!</b>';
+    const shareImageUrl = `${appUrl}/images/ad2cash-invite-banner.png?v=ad2cash-v1`;
+    const shareCaption = '🚀 <b>Ad2Cash - Earn USDT right in Telegram!</b>\n\n✅ Earn <b>USDT</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
     
     console.log(`📷 Share image URL: ${shareImageUrl}`);
     console.log(`🔗 Referral Link: ${referralLink}`);
@@ -1577,7 +1577,7 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
         id: `share_${user.referralCode}_${Date.now()}`,
         photo_url: shareImageUrl,
         thumbnail_url: shareImageUrl,
-        title: '🚀 Swag Bux - Earn USD in Telegram',
+        title: '🚀 Ad2Cash - Earn USDT in Telegram',
         description: shareCaption,
         caption: shareCaption,
         parse_mode: 'HTML',
@@ -1597,7 +1597,7 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
         type: 'article',
         id: `article_${user.referralCode}_${Date.now()}`,
         title: '💸 Share with friends',
-        description: 'Join Swag Bux and start earning with me.',
+        description: 'Join Ad2Cash and start earning with me.',
         thumbnail_url: shareImageUrl,
         input_message_content: {
           message_text: shareCaption,
@@ -3153,11 +3153,11 @@ Share your unique referral link and earn GEM when your friends join:
           const botLink = `https://t.me/${botUsername}/MyWAdz`;
           const referralLink = user?.referralCode ? `${botLink}?startapp=${encodeURIComponent(user.referralCode)}` : botLink;
           const shareAmount = Number.isFinite(netUsdtAmount) ? netUsdtAmount.toFixed(2) : '0.00';
-          const shareText = `🤑 My withdrawal of ${shareAmount} USDT has just been successfully completed! 💰\n\nJoin Swag Bux using my referral link and start earning together! 🚀`;
+          const shareText = `🤑 My withdrawal of ${shareAmount} USDT has just been successfully completed! 💰\n\nJoin Ad2Cash using my referral link and start earning together! 🚀`;
           const shareUrl = `https://t.me/share/url?text=${encodeURIComponent(`${shareText}\n\n${referralLink}`)}`;
           const successKeyboard = {
             inline_keyboard: [
-              [{ text: '💸 Open Swag Bux', url: referralLink }],
+              [{ text: '💸 Open Ad2Cash', url: referralLink }],
               [{ text: '👥 Share with friends', url: shareUrl }],
             ],
           };

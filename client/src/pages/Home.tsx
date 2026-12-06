@@ -22,13 +22,14 @@ function SpinSwirlIcon() {
   );
 }
 
-function GamepadShortcutIcon() {
+function AmbassadorShortcutIcon() {
   return (
-    <svg className="home-shortcut-svg home-shortcut-game-icon" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M11 12.5h18c3.9 0 7.3 2.8 8 6.6l1.3 6.1c.7 3.4-3.3 5.8-5.9 3.7l-4.2-3.5H11.8l-4.2 3.5c-2.6 2.1-6.6-.3-5.9-3.7L3 19.1c.7-3.8 4.1-6.6 8-6.6Z" fill="#115e59" stroke="#34d399" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M10 19.2v7M6.5 22.7h7" stroke="#d1fae5" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="28" cy="19.5" r="1.9" fill="#fbbf24" />
-      <circle cx="32" cy="23.5" r="1.9" fill="#fb7185" />
+    <svg className="home-shortcut-svg home-shortcut-ambassador-icon" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="m20 2.8 2.1 4.1 4.6.7-3.3 3.2.8 4.6-4.2-2.2-4.2 2.2.8-4.6-3.3-3.2 4.6-.7L20 2.8Z" fill="#facc15" stroke="#fef08a" strokeWidth="1.2" strokeLinejoin="round" />
+      <circle cx="20" cy="19" r="5.1" fill="#67e8f9" stroke="#cffafe" strokeWidth="1.3" />
+      <path d="M9 35c.4-6.6 4.1-10.1 11-10.1S30.6 28.4 31 35H9Z" fill="#6d28d9" stroke="#c4b5fd" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M6.5 20c-.3 4.6 1.1 8.9 4.1 11.9m22.9-11.9c.3 4.6-1.1 8.9-4.1 11.9" fill="none" stroke="#34d399" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="m8.3 25.2 3.6-.1m-2.8 3.7 3.5-.9m19.1-2.7-3.6-.1m2.8 3.7-3.5-.9" stroke="#a7f3d0" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -122,10 +123,10 @@ export default function Home() {
             <span style={shortcutLabelStyle}>Spin</span>
             <span style={shortcutMetaStyle}>{spinSubtitle}</span>
           </button>
-          <button type="button" onClick={() => setLocation('/game')} aria-label="Open Play" className="home-shortcut-card home-shortcut-card--play" style={shortcutStyle}>
-            <GamepadShortcutIcon />
-            <span style={shortcutLabelStyle}>Play</span>
-            <span style={shortcutMetaStyle}>Catch</span>
+          <button type="button" onClick={() => setLocation('/ambassador')} aria-label="Open Ambassador program" className="home-shortcut-card home-shortcut-card--ambassador" style={shortcutStyle}>
+            <AmbassadorShortcutIcon />
+            <span style={shortcutLabelStyle}>Ambassador</span>
+            <span style={shortcutMetaStyle}>Program</span>
           </button>
           <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open Contest leaderboard" className="home-shortcut-card home-shortcut-card--contest" style={shortcutStyle}>
             <ContestLeaderboardIcon />

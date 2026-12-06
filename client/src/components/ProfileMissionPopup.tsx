@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
 import { CopyActionIcon } from "@/components/TaskRewardIcons";
 
@@ -15,14 +16,16 @@ type Props = {
 
 export default function ProfileMissionPopup({ mode, open, checking, missing, referralLink, onClose, onCheck }: Props) {
   const isBio = mode === "referral_bio";
-  const copyValue = isBio ? referralLink : "@SwagBuxBot";
+  const { data: botInfo } = useQuery<{ username?: string }>({ queryKey: ["/api/bot-info"], staleTime: 5 * 60_000, retry: false });
+  const botTag = botInfo?.username ? `@${botInfo.username.replace(/^@/, "")}` : "";
+  const copyValue = isBio ? referralLink : botTag;
   const copyTag = async () => {
     try {
       if (!copyValue) throw new Error("Referral link is not ready yet");
       await navigator.clipboard.writeText(copyValue);
-      showNotification(isBio ? "Referral link copied" : "Copied @SwagBuxBot", "success");
+      showNotification(isBio ? "Referral link copied" : "Bot username copied", "success");
     } catch {
-      showNotification(isBio ? "Could not copy the referral link" : "Could not copy. Please enter @SwagBuxBot manually.", "error");
+      showNotification(isBio ? "Could not copy the referral link" : "Could not copy the bot username. Please try again.", "error");
     }
   };
   if (!open) return null;
@@ -37,10 +40,10 @@ export default function ProfileMissionPopup({ mode, open, checking, missing, ref
       <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/20" />
       <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border-0 bg-white/10 text-white/75"><X size={19} /></button>
       <h2 id={`${mode}-title`} className="m-0 pr-12 text-[22px] font-black tracking-tight">{isBio ? "Your link in bio" : "Name tag"}</h2>
-      <p className="mb-3 mt-2 text-[13px] leading-[1.4] text-white/65">{isBio ? <>Put your invite link in your Telegram bio. It pays <strong className="text-white">$0.0010</strong> every day while it is there.</> : <>Add <strong className="text-white">@SwagBuxBot</strong> to your Telegram first or last name to claim Daily Check-in. Your name is checked when you claim.</>}</p>
-      {missing && <p role="alert" className="mb-3 mt-0 text-[13px] leading-[1.4] text-[#ff625f]">{isBio ? "Your link is not in your bio yet. Copy it here and paste it into Telegram → Settings → Edit profile → Bio. Come back and tap Check; your bio must be visible to everyone." : "@SwagBuxBot isn’t in your name yet. Add it in Telegram → Settings → Edit name, then tap Check again."}</p>}
+      <p className="mb-3 mt-2 text-[13px] leading-[1.4] text-white/65">{isBio ? <>Put your invite link in your Telegram bio. It pays <strong className="text-white">$0.0010</strong> every day while it is there.</> : <>Add <strong className="text-white">{botTag || "the current bot username"}</strong> to your Telegram first or last name to claim Daily Check-in. Your name is checked when you claim.</>}</p>
+      {missing && <p role="alert" className="mb-3 mt-0 text-[13px] leading-[1.4] text-[#ff625f]">{isBio ? "Your link is not in your bio yet. Copy it here and paste it into Telegram → Settings → Edit profile → Bio. Come back and tap Check; your bio must be visible to everyone." : `${botTag || "The current bot username"} isn’t in your name yet. Add it in Telegram → Settings → Edit name, then tap Check again.`}</p>}
       <div className={`mb-3 rounded-2xl bg-white/[0.06] px-3 py-2.5 ${isBio ? "" : "flex items-center justify-between gap-2"}`}>
-        <div className={`break-all text-[15px] font-bold ${isBio ? "mb-2 leading-[1.35]" : ""}`}>{copyValue || "Loading referral link…"}</div>
+        <div className={`break-all text-[15px] font-bold ${isBio ? "mb-2 leading-[1.35]" : ""}`}>{copyValue || (isBio ? "Loading referral link…" : "Loading bot username…")}</div>
         <button type="button" onClick={() => void copyTag()} disabled={!copyValue} className={`flex h-9 items-center justify-center gap-1.5 rounded-full border-0 bg-[#168cff] px-3 text-[12px] font-extrabold text-white disabled:opacity-50 ${isBio ? "w-full" : "shrink-0"}`}><CopyActionIcon size={20} />{isBio ? "Copy link" : "Copy"}</button>
       </div>
       <div className="mb-3 rounded-2xl bg-white/[0.045] px-3">

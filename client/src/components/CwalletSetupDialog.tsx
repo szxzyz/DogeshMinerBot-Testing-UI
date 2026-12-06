@@ -280,8 +280,8 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-[#6b21a8] text-lg">
-            <img src="/swagbux-logo.png" alt="Swag Bux TON wallet" className="w-7 h-7 rounded-full object-cover" />
-            Swag Bux Wallet Connect
+            <img src="/ad2cash-logo.png" alt="Ad2Cash TON wallet" className="w-7 h-7 rounded-full object-cover" />
+            Ad2Cash Wallet Connect
           </DialogTitle>
         </DialogHeader>
 

@@ -19,7 +19,8 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
 import Mission from "@/pages/Mission";
-import SwagBux from "@/pages/SwagBux";
+import Ad2Cash from "@/pages/Ad2Cash";
+import Ambassador from "@/pages/Ambassador";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
 import Leaderboard from "@/pages/Leaderboard";
@@ -36,7 +37,8 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/mission" component={Mission} />
-        <Route path="/swagbux" component={SwagBux} />
+        <Route path="/ad2cash" component={Ad2Cash} />
+        <Route path="/ambassador" component={Ambassador} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/game" component={Game} />
@@ -97,7 +99,7 @@ function DeepLinkRedirector() {
       setLocation("/affiliates");
     } else if (param === "page_ambassador") {
       localStorage.removeItem("tg_start_param");
-      setLocation("/affiliates?tab=ambassador");
+      setLocation("/ambassador");
     }
   }, [setLocation]);
   return null;

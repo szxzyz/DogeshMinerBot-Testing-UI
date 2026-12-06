@@ -47,7 +47,7 @@ import { registerFlappyGameRoutes } from './flappyGame';
 import { registerDoodleGameRoutes } from './doodleGame';
 import { eq, sql, desc, and, gte, inArray, lt, asc } from "drizzle-orm";
 import crypto from "crypto";
-import { sendTelegramMessage, sendUserTelegramNotification, getWebappUrl, sendWelcomeMessage, handleTelegramMessage, setupTelegramWebhook, verifyChannelMembership, checkBotCanPostToChannel, sendSharePhotoToChat, withdrawalAdminMessages, sendWithdrawalRequestToAdmins } from "./telegram";
+import { sendTelegramMessage, sendUserTelegramNotification, getWebappUrl, getBotUsername, sendWelcomeMessage, handleTelegramMessage, setupTelegramWebhook, verifyChannelMembership, checkBotCanPostToChannel, sendSharePhotoToChat, withdrawalAdminMessages, sendWithdrawalRequestToAdmins } from "./telegram";
 import { authenticateTelegram, requireAuth } from "./auth";
 import { validateDeviceAndDetectDuplicate } from "./deviceTracking";
 import {
@@ -309,15 +309,19 @@ async function verifyDailyCheckinNameTag(userId: string): Promise<DailyCheckinNa
     liveProfile = await getLiveTelegramPrivateProfile(String(profile.telegramId));
   } catch (error) {
     console.warn('Live Telegram name check failed during daily check-in:', error);
-    return { ok: false, status: 503, error: 'Telegram could not return your live profile. Open the SwagBux bot chat once, then tap Check again.', requiresNameTag: false };
+    return { ok: false, status: 503, error: 'Telegram could not return your live profile. Open the Ad2Cash bot chat once, then tap Check again.', requiresNameTag: false };
   }
 
   const firstName = liveProfile.first_name || '';
   const lastName = liveProfile.last_name || '';
   const displayName = `${firstName} ${lastName}`;
   await db.update(users).set({ firstName, lastName, updatedAt: new Date() }).where(eq(users.id, userId));
-  if (!/@swagbuxbot/i.test(displayName)) {
-    return { ok: false, status: 403, error: 'Add @SwagBuxBot to your Telegram first or last name, then tap Check again.', requiresNameTag: true };
+  const botUsername = (await getBotUsername()).replace(/^@/, '').trim();
+  if (!botUsername) {
+    return { ok: false, status: 503, error: 'The Ad2Cash bot username is unavailable. Please try again later.', requiresNameTag: false };
+  }
+  if (!displayName.toLowerCase().includes(`@${botUsername.toLowerCase()}`)) {
+    return { ok: false, status: 403, error: `Add @${botUsername} to your Telegram first or last name, then tap Check again.`, requiresNameTag: true };
   }
   return { ok: true };
 }
@@ -4510,10 +4514,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const webAppUrl = `https://t.me/${botUsername}/MyWAdz?startapp=${encodeURIComponent(user.referralCode)}`;
 
       // Get share banner image URL
-      const shareImageUrl = `${appUrl}/images/swagbux-invite-banner.png?v=swagbux-v2`;
+      const shareImageUrl = `${appUrl}/images/ad2cash-invite-banner.png?v=ad2cash-v1`;
 
       // Caption for the share message
-      const caption = '🚀 <b>Swag Bux - Earn USD right in telegram!</b>\n\n✅ Earn <b>USDT</b> by Complete simple task, play games &amp; watching ads !\n\n👇🏻 <b>Tap the button and start earning!</b>';
+      const caption = '🚀 <b>Ad2Cash - Earn USDT right in Telegram!</b>\n\n✅ Earn <b>USDT</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
 
       // Send the photo message with inline button
       const result = await sendSharePhotoToChat(
@@ -12290,7 +12294,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         liveProfile = await getLiveTelegramPrivateProfile(profile.telegramId);
       } catch (error) {
         console.warn('Live Telegram bio check failed:', error);
-        return res.status(503).json({ error: 'Telegram could not return your live bio. Open the SwagBux bot chat once, then tap Check again.' });
+        return res.status(503).json({ error: 'Telegram could not return your live bio. Open the Ad2Cash bot chat once, then tap Check again.' });
       }
       const bio = String(liveProfile.bio || '');
       const expectedLink = `t.me/${botUsername}/MyWAdz?startapp=${encodeURIComponent(profile.referralCode)}`.toLocaleLowerCase();
@@ -12434,9 +12438,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null) ||
                     'https://vuuug.onrender.com';
 
-      const shareImageUrl = `${appUrl}/images/swagbux-invite-banner.png?v=swagbux-v2`;
-      const shareCaption = '🚀 <b>Swag Bux - Earn USD right in telegram!</b>\n\n✅ Earn <b>USDT</b> by Complete simple task, play games &amp; watching ads !\n\n👇🏻 <b>Tap the button and start earning!</b>';
-      const shareCaptionPlain = '🚀 Swag Bux - Earn USD right in telegram!\n\n✅ Earn USDT by Complete simple task, play games & watching ads !\n\n👇🏻 Tap the button and start earning!';
+      const shareImageUrl = `${appUrl}/images/ad2cash-invite-banner.png?v=ad2cash-v1`;
+      const shareCaption = '🚀 <b>Ad2Cash - Earn USDT right in Telegram!</b>\n\n✅ Earn <b>USDT</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
+      const shareCaptionPlain = '🚀 Ad2Cash - Earn USDT right in Telegram!\n\n✅ Earn USDT by completing simple tasks, playing games & watching ads!\n\n👇🏻 Tap the button and start earning!';
       const webAppUrl = referralLink;
 
       console.log(`📤 Preparing share message for user ${userId}`);
@@ -12452,7 +12456,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: `share_${user.referralCode}_${Date.now()}`,
         photo_url: shareImageUrl,
         thumbnail_url: shareImageUrl,
-        title: 'Swag Bux - Earn USD in Telegram',
+        title: 'Ad2Cash - Earn USDT in Telegram',
         description: shareCaption,
         caption: shareCaption,
         parse_mode: 'HTML',
