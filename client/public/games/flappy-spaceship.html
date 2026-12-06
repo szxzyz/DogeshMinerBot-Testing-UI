@@ -127,12 +127,10 @@
   let W = 0, H = 0, DPR = 1, floorH = 32;
   let state = 'ready';
   let gameSessionId = '';
-  let pendingAdSessionId = '';
   let pendingClaimAdSessionId = '';
   let rewardPending = false;
   let startingAttempt = false;
   let runStartedAt = 0;
-  let adUnlockRequired = false;
   let settlementStarted = false;
   let lastTime = 0;
   let elapsed = 0;
@@ -276,20 +274,23 @@
       const response = await fetch('/api/game/flappy/start', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       const data = await response.json();
       if (!response.ok || !data.success) {
-        adUnlockRequired = response.status === 429 || data.errorType === 'attempts_exhausted';
-        $('screenCopy').textContent = adUnlockRequired ? 'Your free attempts are used for today. Watch a verified rewarded ad to unlock one more flight.' : (data.message || 'Sign in to start a reward-eligible flight.');
-        mainButton.textContent = adUnlockRequired ? 'WATCH AD TO UNLOCK' : 'TRY AGAIN';
+        $('screenCopy').textContent = data.message || 'Sign in to start a reward-eligible flight.';
+        const blocked = data.errorType === 'claim_pending' || data.errorType === 'sessions_exhausted' || data.errorType === 'daily_cap_reached';
+        mainButton.textContent = data.errorType === 'claim_pending' ? 'REWARD PENDING' : blocked ? 'WAIT FOR RESET' : 'TRY AGAIN';
+        mainButton.disabled = blocked;
+        if (data.errorType === 'claim_pending') $('screenFoot').textContent = 'Claim the pending reward in the other game before starting another session.';
+        else if (blocked) $('screenFoot').textContent = 'Sessions and rewards reset with the app timer.';
         return;
       }
       gameSessionId = data.sessionId;
       runStartedAt = Date.now();
       settlementStarted = false;
-      adUnlockRequired = false;
     } catch (_) {
       $('screenCopy').textContent = 'Could not connect to the game service. Check your connection and try again.';
       mainButton.textContent = 'TRY AGAIN';
+      mainButton.disabled = false;
       return;
-    } finally { mainButton.disabled = false; startingAttempt = false; }
+    } finally { startingAttempt = false; }
     playTone(392, 523, .14, .035, 'sine');
     score = 0;
     elapsed = 0;
@@ -374,12 +375,13 @@
         mainButton.textContent = 'CLAIM REWARD';
         mainButton.disabled = false;
       } else {
-        $('screenCopy').textContent = 'The daily game earning limit has been reached. You can still play again, but this flight has no reward.';
-        $('screenFoot').textContent = 'Daily game earning limit reached. There is no reward available to claim.';
+        const sessionsRemaining = Number(result.sessionsRemaining ?? 0);
+        $('screenCopy').textContent = Number(result.reward || 0) > 0 ? 'The $0.005 reward limit is reached for this reset period.' : 'Reach 50 points to qualify for a game reward.';
+        $('screenFoot').textContent = `Daily game rewards are capped at $0.005 · ${sessionsRemaining} session${sessionsRemaining === 1 ? '' : 's'} left.`;
         mainButton.textContent = 'NO REWARD TO CLAIM';
         mainButton.disabled = true;
       }
-      if (!rewardPending) $('secondaryButton').classList.remove('hidden');
+      if (!rewardPending && Number(result.sessionsRemaining ?? 0) > 0) $('secondaryButton').classList.remove('hidden');
       else $('secondaryButton').classList.add('hidden');
     } catch (error) {
       settlementStarted = false;
@@ -392,8 +394,19 @@
     }
   }
 
+  function storePendingClaimAd(sessionId) {
+    pendingClaimAdSessionId = sessionId;
+    try { localStorage.setItem('floppy-claim-ad-' + gameSessionId, sessionId); } catch (_) { /* Server-side verification remains authoritative. */ }
+  }
+  function clearPendingClaimAd() {
+    try { if (gameSessionId) localStorage.removeItem('floppy-claim-ad-' + gameSessionId); } catch (_) { /* Storage is optional. */ }
+    pendingClaimAdSessionId = '';
+  }
   async function claimReward() {
     if (!gameSessionId || !rewardPending) return;
+    if (!pendingClaimAdSessionId) {
+      try { pendingClaimAdSessionId = localStorage.getItem('floppy-claim-ad-' + gameSessionId) || ''; } catch (_) { pendingClaimAdSessionId = ''; }
+    }
     mainButton.disabled = true;
     try {
       const cfg = await fetch('/api/config/app', { credentials: 'include', cache: 'no-store' }).then(r => r.json());
@@ -410,13 +423,13 @@
         const adSessionId = crypto.randomUUID();
         const registered = await fetch('/api/ads/register-session', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: adSessionId, adType: 'adsgram', context: 'flappy_reward_claim' }) });
         if (!registered.ok) { const err = await registered.json(); throw new Error(err.message || 'Could not register the reward-claim ad.'); }
-        pendingClaimAdSessionId = adSessionId;
+        storePendingClaimAd(adSessionId);
         try {
           const adResult = await window.Adsgram.init({ blockId }).show();
           if (adResult?.done === false || adResult?.error === true) throw new Error('The ad was not completed.');
         } catch (error) {
           await fetch('/api/ads/cancel-session', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: pendingClaimAdSessionId }) }).catch(() => undefined);
-          pendingClaimAdSessionId = '';
+          clearPendingClaimAd();
           throw error;
         }
       }
@@ -426,7 +439,7 @@
         claim = await response.json();
         if (response.ok && claim.success) break;
         if (response.status !== 202) {
-          if (['expired_ad_session', 'invalid_ad_session'].includes(claim.errorType)) pendingClaimAdSessionId = '';
+          if (['expired_ad_session', 'invalid_ad_session'].includes(claim.errorType)) clearPendingClaimAd();
           throw new Error(claim.message || 'The rewarded ad could not be verified.');
         }
         await new Promise(resolve => setTimeout(resolve, 1000));
@@ -437,8 +450,10 @@
       $('screenFoot').textContent = `Reward claimed after verified ad · Daily earnings $${Number(claim.dailyEarned).toFixed(3)} / $${Number(claim.dailyLimit).toFixed(3)}`;
       mainButton.textContent = 'REWARD CLAIMED';
       mainButton.disabled = true;
-      $('secondaryButton').classList.remove('hidden');
-      pendingClaimAdSessionId = '';
+      const sessionsRemaining = Number(claim.sessionsRemaining ?? 0);
+      if (sessionsRemaining > 0) $('secondaryButton').classList.remove('hidden');
+      else { $('secondaryButton').classList.add('hidden'); $('screenFoot').textContent += ' · No sessions remain until reset.'; }
+      clearPendingClaimAd();
       rewardPending = false;
       gameSessionId = '';
     } catch (error) {
@@ -446,47 +461,6 @@
       mainButton.textContent = pendingClaimAdSessionId ? 'RETRY CLAIM VERIFICATION' : 'CLAIM REWARD';
       mainButton.disabled = false;
     }
-  }
-
-  async function unlockAttempt() {
-    mainButton.disabled = true;
-    try {
-      const cfg = await fetch('/api/config/app', { credentials: 'include', cache: 'no-store' }).then(r => r.json());
-      const blockId = cfg.adsgramRewardBlockId || '';
-      if (!blockId) throw new Error('Rewarded ads are not configured for game attempts.');
-      let adsgramReady = typeof window.Adsgram !== 'undefined';
-      if (!adsgramReady) {
-        await new Promise((resolve, reject) => {
-          const script = document.createElement('script'); script.src = 'https://sad.adsgram.ai/js/sad.min.js'; script.async = true;
-          script.onload = resolve; script.onerror = () => reject(new Error('Could not load the ad provider.')); document.head.appendChild(script);
-        });
-      }
-      if (typeof window.Adsgram === 'undefined') throw new Error('Rewarded ads are temporarily unavailable.');
-      const sessionId = pendingAdSessionId || crypto.randomUUID();
-      if (!pendingAdSessionId) {
-        const registered = await fetch('/api/ads/register-session', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, adType: 'adsgram', context: 'flappy_attempt' }) });
-        if (!registered.ok) { const err = await registered.json(); throw new Error(err.message || 'Could not register an ad session.'); }
-        pendingAdSessionId = sessionId;
-        const adResult = await window.Adsgram.init({ blockId }).show();
-        if (adResult?.done === false || adResult?.error === true) throw new Error('The ad was not completed.');
-      }
-      let unlocked = null;
-      for (let i = 0; i < 10; i++) {
-        const response = await fetch('/api/game/flappy/ad-unlock', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId }) });
-        unlocked = await response.json();
-        if (response.ok && unlocked.success) break;
-        if (response.status !== 202) throw new Error(unlocked.message || 'The ad verification failed.');
-        await new Promise(resolve => setTimeout(resolve, 1000));
-      }
-      if (!unlocked?.success) throw new Error('Ad network verification is still pending. Please try again shortly.');
-      pendingAdSessionId = '';
-      adUnlockRequired = false;
-      $('screenCopy').textContent = 'One verified bonus flight is ready. Finish the flight, then claim its reward after a verified ad.';
-      mainButton.textContent = 'PLAY BONUS FLIGHT';
-    } catch (error) {
-      $('screenCopy').textContent = error instanceof Error ? error.message : 'Could not verify the ad.';
-      mainButton.textContent = pendingAdSessionId ? 'RETRY AD VERIFICATION' : 'TRY AGAIN';
-    } finally { mainButton.disabled = false; }
   }
 
   function showToast() {
@@ -704,7 +678,6 @@
   canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
   mainButton.addEventListener('click', () => {
     if (state === 'gameover') { if (rewardPending) void claimReward(); else if (!settlementStarted) void settleGame(); }
-    else if (adUnlockRequired) void unlockAttempt();
     else void startGame();
   });
   $('secondaryButton').addEventListener('click', () => { if (state === 'gameover' && !rewardPending) { gameSessionId = ''; setReadyScreen(); void startGame(); } });
@@ -715,7 +688,6 @@
     if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(event.code)) {
       event.preventDefault();
       if (state === 'playing') boost();
-      else if (state === 'ready' && adUnlockRequired) unlockAttempt();
       else if (state === 'ready') startGame();
     }
   }, { passive: false });
@@ -725,7 +697,52 @@
 
   resize();
   setReadyScreen();
-  fetch('/api/game/flappy/status', { credentials: 'include' }).then(r => r.json()).then(status => { if (status.success) { $('walletBalance').textContent = '$' + Number(status.usdBalance || 0).toFixed(3); $('screenFoot').textContent = `${status.freeAttemptsRemaining} free flights remain today · Daily reward cap $${status.dailyLimit}`; } }).catch(() => {});
+  async function restorePendingClaim() {
+    const response = await fetch('/api/game/flappy/claims', { credentials: 'include', cache: 'no-store' });
+    const result = await response.json();
+    const claim = response.ok && result.success && Array.isArray(result.claims) ? result.claims[0] : null;
+    if (!claim) return false;
+    gameSessionId = claim.sessionId;
+    try { pendingClaimAdSessionId = localStorage.getItem('floppy-claim-ad-' + gameSessionId) || ''; } catch (_) { pendingClaimAdSessionId = ''; }
+    score = Number(claim.score) || 0;
+    rewardPending = true;
+    settlementStarted = true;
+    state = 'gameover';
+    overlay.className = 'overlay gameover';
+    $('screenEyebrow').textContent = 'REWARD READY';
+    $('screenTitle').innerHTML = 'MISSION<br><span class="accent">OVER</span>';
+    $('screenCopy').textContent = 'Your unclaimed reward is saved. Watch a verified rewarded ad to claim it before starting another game.';
+    $('screenFoot').textContent = `Pending reward $${Number(claim.reward || 0).toFixed(3)} · Claim required to unlock either game.`;
+    $('finalScore').textContent = String(score);
+    $('finalBest').textContent = String(best);
+    $('finalReward').textContent = '$' + Number(claim.reward || 0).toFixed(3);
+    mainButton.textContent = 'CLAIM REWARD';
+    mainButton.disabled = false;
+    $('secondaryButton').classList.add('hidden');
+    setHud();
+    return true;
+  }
+  fetch('/api/game/flappy/status', { credentials: 'include', cache: 'no-store' }).then(async r => {
+    const status = await r.json();
+    if (!status.success) return;
+    $('walletBalance').textContent = '$' + Number(status.usdBalance || 0).toFixed(3);
+    if (await restorePendingClaim()) return;
+    if (status.pendingGameReward) {
+      $('screenCopy').textContent = `Claim your pending ${status.pendingGameReward.game === 'doodle' ? 'Doodle Jump' : 'Floppy Santa'} reward before playing another game.`;
+      $('screenFoot').textContent = 'The other game is locked until the pending reward is claimed.';
+      mainButton.textContent = 'REWARD PENDING';
+      mainButton.disabled = true;
+      return;
+    }
+    if (Number(status.sessionsRemaining) <= 0) {
+      $('screenCopy').textContent = Number(status.dailyEarned) >= Number(status.dailyLimit) ? 'The $0.005 reward cap is reached for this reset period.' : 'All five game sessions are used for this reset period.';
+      $('screenFoot').textContent = 'Games unlock when the app reset timer reaches its next boundary.';
+      mainButton.textContent = 'WAIT FOR RESET';
+      mainButton.disabled = true;
+      return;
+    }
+    $('screenFoot').textContent = `${status.sessionsRemaining} of 5 sessions available · Rewards reset with the app timer.`;
+  }).catch(() => { $('screenFoot').textContent = 'Connect to the game service to start a verified session.'; });
   render(0);
 })();
 </script>

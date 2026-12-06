@@ -5,7 +5,14 @@ type ActiveGame = "floppy" | "doodle" | null;
 
 function getDailyResetCountdown() {
   const now = new Date();
-  const nextReset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  const minuteOfDay = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const nextReset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (minuteOfDay < 6 * 60 + 30) nextReset.setUTCHours(6, 30, 0, 0);
+  else if (minuteOfDay < 18 * 60 + 30) nextReset.setUTCHours(18, 30, 0, 0);
+  else {
+    nextReset.setUTCDate(nextReset.getUTCDate() + 1);
+    nextReset.setUTCHours(6, 30, 0, 0);
+  }
   const secondsLeft = Math.max(0, Math.ceil((nextReset.getTime() - now.getTime()) / 1000));
   const hours = Math.floor(secondsLeft / 3600);
   const minutes = Math.floor((secondsLeft % 3600) / 60);

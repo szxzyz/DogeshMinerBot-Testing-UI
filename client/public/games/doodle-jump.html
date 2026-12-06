@@ -194,9 +194,10 @@
       document.getElementById('sessionsLeft').textContent = String(sessionsRemaining);
       if (state === 'ready') {
         if (sessionsRemaining <= 0) {
-          playButton.textContent = '5 SESSIONS USED';
+          const capReached = Number(data.dailyEarned || 0) >= Number(data.dailyLimit || 0.005);
+          playButton.textContent = capReached ? 'CAP REACHED' : '5 SESSIONS USED';
           playButton.disabled = true;
-          screenCopy.textContent = 'You have used all five Doodle Jump sessions for today. Come back after the daily reset.';
+          screenCopy.textContent = capReached ? 'The $0.005 game reward cap is reached for this reset period.' : 'You have used all five game sessions for this reset period.';
         } else {
           playButton.textContent = 'PLAY';
           playButton.disabled = false;
@@ -253,6 +254,13 @@
           return;
         }
         updateDailyStatus(result);
+        if (result.pendingGameReward && result.pendingGameReward.game !== 'doodle') {
+          screenCopy.textContent = 'Claim your pending Floppy Santa reward before starting Doodle Jump.';
+          screenFoot.textContent = 'Both games stay locked until that reward is claimed.';
+          playButton.textContent = 'REWARD PENDING';
+          playButton.disabled = true;
+          return;
+        }
         const claims = await loadPendingClaims();
         if (claims.length) showPendingClaim(claims[0]);
       } catch (_) {
@@ -265,8 +273,9 @@
       if (rewardPending) { void claimReward(); return; }
       if (sessionsRemaining <= 0) {
         playButton.disabled = true;
-        playButton.textContent = '5 SESSIONS USED';
-        screenCopy.textContent = 'You have used all five Doodle Jump sessions for today. Come back after the daily reset.';
+        const capReached = Number(dailyEarned) >= 0.005;
+        playButton.textContent = capReached ? 'CAP REACHED' : '5 SESSIONS USED';
+        screenCopy.textContent = capReached ? 'The $0.005 game reward cap is reached for this reset period.' : 'You have used all five game sessions for this reset period.';
         return;
       }
       starting = true;
@@ -278,8 +287,10 @@
         if (!response.ok || !result.success) {
           if (Number.isFinite(Number(result.sessionsRemaining))) updateDailyStatus(result);
           screenCopy.textContent = result.message || 'Sign in to start a verified game session.';
-          playButton.textContent = result.errorType === 'sessions_exhausted' ? '5 SESSIONS USED' : 'TRY AGAIN';
-          playButton.disabled = result.errorType === 'sessions_exhausted';
+          const blocked = ['sessions_exhausted', 'daily_cap_reached', 'claim_pending'].includes(result.errorType);
+          playButton.textContent = result.errorType === 'claim_pending' ? 'REWARD PENDING' : blocked ? 'WAIT FOR RESET' : 'TRY AGAIN';
+          playButton.disabled = blocked;
+          if (result.errorType === 'claim_pending') screenFoot.textContent = 'Claim the other game’s pending reward to unlock both games.';
           return;
         }
         gameSessionId = result.sessionId;
@@ -323,9 +334,10 @@
         rewardPending = false;
         gameSessionId = '';
         document.getElementById('eyebrow').textContent = Number(result.reward) > 0 ? 'SCORE VERIFIED' : 'NO REWARD THIS RUN';
-        screenCopy.textContent = Number(result.reward) > 0 ? 'This session has no claimable amount because the daily reward limit has been reached.' : 'Reach 50 points to unlock the first score-based reward. You can play another session if you have sessions left.';
+        const capReached = Number(result.dailyEarned || 0) >= Number(result.dailyLimit || 0.005);
+        screenCopy.textContent = capReached ? 'The $0.005 reward limit is reached for this reset period.' : 'Reach 50 points to unlock the first score-based reward. You can play another session if you have sessions left.';
         screenFoot.textContent = `Earned today ${money(result.dailyEarned)} of ${money(result.dailyLimit)} · ${sessionsRemaining} session${sessionsRemaining === 1 ? '' : 's'} left`;
-        playButton.textContent = sessionsRemaining > 0 ? 'PLAY AGAIN' : '5 SESSIONS USED';
+        playButton.textContent = sessionsRemaining > 0 ? 'PLAY AGAIN' : capReached ? 'CAP REACHED' : '5 SESSIONS USED';
         playButton.disabled = sessionsRemaining <= 0;
       }
       overlay.className = 'overlay gameover';
@@ -426,7 +438,7 @@
             document.getElementById('finalReward').textContent = '$0.000';
             screenCopy.textContent = 'The $0.005 daily reward limit has been reached. No more reward claims are available today.';
             screenFoot.textContent = `${sessionsRemaining} game session${sessionsRemaining === 1 ? '' : 's'} left; rewards reset at the next daily reset.`;
-            playButton.textContent = sessionsRemaining > 0 ? 'PLAY AGAIN' : '5 SESSIONS USED';
+            playButton.textContent = sessionsRemaining > 0 ? 'PLAY AGAIN' : Number(dailyEarned) >= Number(status.dailyLimit || 0.005) ? 'CAP REACHED' : '5 SESSIONS USED';
             playButton.disabled = sessionsRemaining <= 0;
             return;
           }
@@ -441,6 +453,8 @@
         rewardPending = false;
         walletBalance = String(claim.usdBalance ?? walletBalance);
         dailyEarned = String(claim.dailyEarned ?? dailyEarned);
+        sessionsRemaining = Math.max(0, Number(claim.sessionsRemaining ?? sessionsRemaining));
+        document.getElementById('sessionsLeft').textContent = String(sessionsRemaining);
         document.getElementById('finalReward').textContent = money(claim.reward);
         document.getElementById('walletBalance').textContent = money(walletBalance);
         document.getElementById('dailyEarned').textContent = money(dailyEarned);
@@ -451,7 +465,7 @@
           showPendingClaim(remainingClaims[0]);
         } else {
           gameSessionId = '';
-          playButton.textContent = sessionsRemaining > 0 ? 'PLAY AGAIN' : '5 SESSIONS USED';
+          playButton.textContent = sessionsRemaining > 0 ? 'PLAY AGAIN' : Number(dailyEarned) >= Number(claim.dailyLimit || 0.005) ? 'CAP REACHED' : '5 SESSIONS USED';
           playButton.disabled = sessionsRemaining <= 0;
         }
       } catch (error) {

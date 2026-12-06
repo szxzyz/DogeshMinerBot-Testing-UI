@@ -1271,6 +1271,15 @@ export async function ensureDatabaseSchema(): Promise<void> {
     }
 
     // Flappy game server-authoritative attempt, daily earning and reward ledger.
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS game_reward_periods (
+      user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      period_key VARCHAR(16) NOT NULL,
+      sessions_used INTEGER NOT NULL DEFAULT 0 CHECK (sessions_used >= 0),
+      daily_earned NUMERIC(12,3) NOT NULL DEFAULT 0 CHECK (daily_earned >= 0 AND daily_earned <= 0.005),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (user_id, period_key)
+    )`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS flappy_game_daily (
       user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       game_date DATE NOT NULL,
@@ -1299,6 +1308,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`);
     await db.execute(sql`ALTER TABLE flappy_game_sessions ADD COLUMN IF NOT EXISTS base_reward_amount NUMERIC(12,3) NOT NULL DEFAULT 0`);
+    await db.execute(sql`ALTER TABLE flappy_game_sessions ADD COLUMN IF NOT EXISTS reset_period_key VARCHAR(16)`);
     await db.execute(sql`ALTER TABLE flappy_game_sessions DROP CONSTRAINT IF EXISTS flappy_game_sessions_status_check`);
     await db.execute(sql`ALTER TABLE flappy_game_sessions ADD CONSTRAINT flappy_game_sessions_status_check CHECK (status IN ('playing','pending_claim','completed','rejected'))`);
     await db.execute(sql`CREATE INDEX IF NOT EXISTS flappy_game_sessions_user_date_idx ON flappy_game_sessions(user_id, game_date)`);
@@ -1339,6 +1349,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       transaction_id VARCHAR UNIQUE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`);
+    await db.execute(sql`ALTER TABLE doodle_game_sessions ADD COLUMN IF NOT EXISTS reset_period_key VARCHAR(16)`);
     await db.execute(sql`CREATE INDEX IF NOT EXISTS doodle_game_sessions_user_date_idx ON doodle_game_sessions(user_id, game_date)`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS doodle_game_reward_claims (
       game_session_id VARCHAR PRIMARY KEY REFERENCES doodle_game_sessions(id) ON DELETE CASCADE,

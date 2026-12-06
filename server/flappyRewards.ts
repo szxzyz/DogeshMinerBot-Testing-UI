@@ -1,20 +1,11 @@
-const SCORE_REWARDS: Array<[number, number]> = [
-  [0, 1],   // $0.001
-  [20, 2],  // $0.002
-  [50, 3],  // $0.003
-  [100, 5], // $0.005
-  [150, 10],// $0.010
-];
+import { eligibleGameRewardMilli, rewardMilliForGameScore } from './gameRewardPolicy';
 
-/** Returns the score reward in integer milli-USD units. */
-export function rewardMilliForScore(score: number): number {
-  return [...SCORE_REWARDS].reverse().find(([min]) => score >= min)?.[1] ?? 1;
-}
+/** Shared Floppy Santa score mapping, returned as integer milli-USD. */
+export const rewardMilliForScore = rewardMilliForGameScore;
 
-/** Applies the remaining daily cap without floating-point currency arithmetic. */
+/** Applies the shared $0.005 reset-period cap without floating-point arithmetic. */
 export function eligibleRewardMilli(score: number, dailyEarned: number): number {
-  const remainingMilli = Math.max(0, 50 - Math.round(dailyEarned * 1000));
-  return Math.min(rewardMilliForScore(score), remainingMilli);
+  return eligibleGameRewardMilli(rewardMilliForScore(score), dailyEarned);
 }
 
 export function milliUsd(value: number): string {

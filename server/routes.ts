@@ -1788,21 +1788,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid session ID", errorType: 'invalid_session' });
       }
 
-      const allowedContexts = ['ads_watch', 'mission_ad', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_attempt', 'flappy_reward_claim', 'doodle_reward_claim'];
+      const allowedContexts = ['ads_watch', 'mission_ad', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_reward_claim', 'doodle_reward_claim'];
       const normalizedContext = allowedContexts.includes(context ?? '') ? (context as string) : 'ads_watch';
       const allowedAdTypes =
         normalizedContext === 'mission_ad' ? ['monetag', 'gigapub']
         : normalizedContext === 'promo_code' ? ['monetag']
         : normalizedContext === 'daily_checkin' ? ['monetag']
         : normalizedContext === 'mystery_box' ? ['adsgram']
-        : ['flappy_attempt', 'flappy_reward_claim', 'doodle_reward_claim'].includes(normalizedContext) ? ['adsgram'] : ['adsgram', 'monetag', 'gigapub', 'uslads'];
+        : ['flappy_reward_claim', 'doodle_reward_claim'].includes(normalizedContext) ? ['adsgram'] : ['adsgram', 'monetag', 'gigapub', 'uslads'];
       const normalizedAdType = allowedAdTypes.includes(adType ?? '') ? (adType as string) : null;
       if (!normalizedAdType) {
         return res.status(400).json({ message: "Invalid ad type", errorType: 'invalid_ad_type' });
       }
       const adsgramUsesSdkCompletion = normalizedAdType === 'adsgram'
         && ['ads_watch', 'promo_code', 'daily_checkin', 'mystery_box', 'spin_ad'].includes(normalizedContext);
-      if (['flappy_attempt', 'flappy_reward_claim', 'doodle_reward_claim'].includes(normalizedContext) && !process.env.ADSGRAM_REWARD_SECRET?.trim()) {
+      if (['flappy_reward_claim', 'doodle_reward_claim'].includes(normalizedContext) && !process.env.ADSGRAM_REWARD_SECRET?.trim()) {
         return res.status(503).json({ message: 'Game rewards require AdsGram server-side reward verification to be configured.', errorType: 'provider_verification_unavailable' });
       }
       if (!hasTrustedRewardCallback(normalizedAdType) && !adsgramUsesSdkCompletion) {
@@ -1827,7 +1827,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // sessions after a short grace period so one failed claim cannot block
         // the user's next ad watch. Keep any session with provider proof intact.
         const abandonedBefore = new Date(Date.now() - 2 * 60_000);
-        const abandonedSessions = await db.select({ id: adSessions.id })
+        const abandonedSessions = await db.select({ id: adSessions.id, context: adSessions.context })
           .from(adSessions)
           .where(and(
             eq(adSessions.userId, userId),
@@ -1837,6 +1837,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             gte(adSessions.registeredAt, staleBefore),
           ));
         for (const abandoned of abandonedSessions) {
+          // Game reward claims remain pending while AdsGram delivers a delayed
+          // server callback. Do not retire them on the short interstitial grace.
+          if (['flappy_reward_claim', 'doodle_reward_claim'].includes(abandoned.context)) continue;
           const [callback] = await db.select({ id: adRewardCallbacks.id })
             .from(adRewardCallbacks)
             .where(and(
@@ -1854,7 +1857,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               ));
           }
         }
-        const activeAdsgramSessions = await db.select({ id: adSessions.id })
+        const activeAdsgramSessions = await db.select({ id: adSessions.id, context: adSessions.context })
           .from(adSessions)
           .where(and(
             eq(adSessions.userId, userId),
@@ -1863,16 +1866,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             gte(adSessions.registeredAt, staleBefore),
           ));
         for (const activeSession of activeAdsgramSessions) {
-          const [completion] = await db.select({ id: adRewardCallbacks.id })
-            .from(adRewardCallbacks)
-            .where(and(
-              eq(adRewardCallbacks.provider, 'adsgram'),
-              eq(adRewardCallbacks.sessionId, activeSession.id),
-            ))
-            .limit(1);
-          if (!completion) {
-            return res.status(409).json({ message: 'An AdsGram ad is already in progress. Finish it and try again.', errorType: 'ad_session_in_progress' });
-          }
+          // Keep one pending AdsGram session per user, including the interval
+          // between callback receipt and its claim consumption. AdsGram's
+          // Reward URL may contain only userid, so this avoids attributing a
+          // delayed/duplicate callback to a newer registered session.
+          return res.status(409).json({ message: 'An AdsGram ad session is already pending. Complete or claim it before starting another ad.', errorType: 'ad_session_in_progress', context: activeSession.context });
         }
       }
 
@@ -2040,7 +2038,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const [recentSession] = await db.select().from(adSessions)
         .where(and(
           eq(adSessions.userId, user.id),
-          inArray(adSessions.context, ['ads_watch', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_attempt', 'flappy_reward_claim', 'doodle_reward_claim']),
+          inArray(adSessions.context, ['ads_watch', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_reward_claim', 'doodle_reward_claim']),
           eq(adSessions.adType, 'adsgram'),
           gte(adSessions.registeredAt, recentCutoff),
         ))
