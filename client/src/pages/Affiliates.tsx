@@ -104,7 +104,7 @@ export default function Affiliates() {
 
   return (
     <Layout>
-      <main className="ad2cash-screen ad2cash-friends friends-page max-w-md mx-auto min-h-full px-3 pt-2 pb-24 text-white">
+      <main className="friends-page max-w-md mx-auto min-h-full px-3 pt-2 pb-24 text-white">
         <header style={{ margin: '2px 4px 14px' }}>
           <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>Friends earn —<br /><span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>you get a share</span></h1>
           <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>A share of your friends’ income. Their own earnings don’t go down.</p>
