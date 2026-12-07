@@ -6,6 +6,7 @@ import Layout from '@/components/Layout';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import SpinSheet from '@/components/SpinSheet';
 import AdWatchingSection from '@/components/AdWatchingSection';
+import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 
 function SpinSwirlIcon() {
   return (
@@ -116,6 +117,7 @@ export default function Home() {
         <div style={{ marginBottom: 10 }}>
           <BalanceDashboard showEarnings={false} />
         </div>
+        <LiveWithdrawalsTicker />
 
         <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 5, marginBottom: 8 }}>
           <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" className="home-shortcut-card home-shortcut-card--spin" style={shortcutStyle}>
