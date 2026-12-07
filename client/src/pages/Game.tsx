@@ -1,143 +1,53 @@
-import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { ArrowUpRight, X } from "lucide-react";
-import PromoCodeInput from "@/components/PromoCodeInput";
+import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { ArrowUpRight, Gamepad2, Grid2X2, Layers3, MemoryStick, Play, Puzzle, RefreshCw, Rocket, X } from 'lucide-react';
+import Layout from '@/components/Layout';
 
-type ActiveGame = "floppy" | "doodle" | null;
-
-function getDailyResetCountdown() {
-  const now = new Date();
-  const minuteOfDay = now.getUTCHours() * 60 + now.getUTCMinutes();
-  const nextReset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  if (minuteOfDay < 6 * 60 + 30) nextReset.setUTCHours(6, 30, 0, 0);
-  else if (minuteOfDay < 18 * 60 + 30) nextReset.setUTCHours(18, 30, 0, 0);
-  else {
-    nextReset.setUTCDate(nextReset.getUTCDate() + 1);
-    nextReset.setUTCHours(6, 30, 0, 0);
-  }
-  const secondsLeft = Math.max(0, Math.ceil((nextReset.getTime() - now.getTime()) / 1000));
-  const hours = Math.floor(secondsLeft / 3600);
-  const minutes = Math.floor((secondsLeft % 3600) / 60);
-  const seconds = secondsLeft % 60;
-  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
+type ActiveGame = 'flappy' | 'doodle' | null;
+type CatalogGame = { id: string; name: string; subtitle: string; Icon: typeof Gamepad2; color: string; available: boolean; open?: () => void };
 
 export default function GamePage() {
   const [activeGame, setActiveGame] = useState<ActiveGame>(null);
-  const [resetCountdown, setResetCountdown] = useState(getDailyResetCountdown);
   useEffect(() => {
     if (!activeGame) return;
     const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setActiveGame(null);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
-    };
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setActiveGame(null); };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', closeOnEscape);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', closeOnEscape); };
   }, [activeGame]);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setResetCountdown(getDailyResetCountdown()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const openFloppy = () => setActiveGame("floppy");
-  const openDoodle = () => setActiveGame("doodle");
-  const handleBannerKeyDown = (event: ReactKeyboardEvent<HTMLElement>, open: () => void) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      open();
-    }
+  const games: CatalogGame[] = [
+    { id: 'doodle', name: 'Doodle Jump', subtitle: 'Bounce higher. Beat your best.', Icon: Layers3, color: 'doodle', available: true, open: () => setActiveGame('doodle') },
+    { id: 'stack', name: 'Stack Jump', subtitle: 'Time each jump to the top.', Icon: Grid2X2, color: 'stack', available: false },
+    { id: 'flappy', name: 'Flappy Spaceship', subtitle: 'Navigate the stars, one tap at a time.', Icon: Rocket, color: 'space', available: true, open: () => setActiveGame('flappy') },
+    { id: '2048', name: '2048', subtitle: 'Combine tiles. Reach the goal.', Icon: Puzzle, color: 'tiles', available: false },
+    { id: 'snake', name: 'Snake', subtitle: 'A classic, reimagined.', Icon: RefreshCw, color: 'snake', available: false },
+    { id: 'memory', name: 'Memory Match', subtitle: 'Find the matching pairs.', Icon: MemoryStick, color: 'memory', available: false },
+  ];
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, open?: () => void) => {
+    if (open && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); open(); }
   };
-  const gameTitle = activeGame === "doodle" ? "Doodle Jump" : "Floppy Santa";
-  const gameSrc = activeGame === "doodle" ? "/games/doodle-jump.html" : "/games/flappy-spaceship.html";
+  const gameTitle = activeGame === 'doodle' ? 'Doodle Jump' : 'Flappy Spaceship';
+  const gameSrc = activeGame === 'doodle' ? '/games/doodle-jump.html' : '/games/flappy-spaceship.html';
 
-  return <>
-    <main className="game-page mx-auto max-w-xl px-3 pb-28 pt-2 text-white">
-      <header style={{ margin: "2px 4px 18px" }}>
-        <h1 style={{ margin: 0, color: "#fff", fontSize: "clamp(27px, 7vw, 34px)", lineHeight: 1.02, fontWeight: 950, letterSpacing: "-0.05em" }}>
-          The better you play<br />
-          <span style={{ background: "linear-gradient(90deg,#9657f5,#e143a7)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>The more you earn</span>
-        </h1>
-        <p style={{ display: "flex", alignItems: "center", gap: 7, margin: "8px 0 0", color: "rgba(235,232,242,0.68)", fontSize: 12, lineHeight: 1.4 }}>
-          <span>Paid runs reset in</span>
-          <time aria-label={`Paid game runs reset in ${resetCountdown} UTC`} style={{ color: "#e9d5ff", fontSize: 12, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{resetCountdown} UTC</time>
-        </p>
-      </header>
-      <section aria-label="Promo code" style={{ marginBottom: 14 }}>
-        <PromoCodeInput />
+  return <Layout>
+    <main className="ad2cash-screen ad2cash-games">
+      <header className="ad2cash-page-heading"><p className="ad2cash-eyebrow">ARCADE</p><h1>Games</h1><p>Play a little. Collect a little.</p></header>
+      <section className="ad2cash-game-catalog" aria-label="Game catalog">
+        <div className="ad2cash-section-heading"><h2>All games</h2><span className="ad2cash-section-caption">2 available · 4 coming soon</span></div>
+        <div className="ad2cash-game-grid">
+          {games.map(({ id, name, subtitle, Icon, color, available, open }) => <button key={id} type="button" className={`ad2cash-game-card game-${color}`} disabled={!available} onClick={open} onKeyDown={(event) => handleKeyDown(event, open)} aria-label={available ? `Play ${name}` : `${name}, coming soon`}>
+            <span className="ad2cash-game-art"><span className="ad2cash-game-art-orbit" /><Icon size={29} strokeWidth={1.65} /></span>
+            <span className="ad2cash-game-title">{name}</span><span className="ad2cash-game-description">{subtitle}</span>
+            <span className="ad2cash-game-stats"><span>Best score <strong>—</strong></span><span>Rewards <strong>{available ? 'Available' : 'Soon'}</strong></span></span>
+            <span className="ad2cash-game-meta"><span>{available ? 'Ready to play' : 'Coming soon'}</span>{available ? <span className="ad2cash-game-play"><Play size={12} fill="currentColor" /> Play</span> : <span className="ad2cash-game-soon">Soon</span>}</span>
+          </button>)}
+        </div>
       </section>
-      <section className="game-featured-section" aria-label="Holiday arcade" style={{ marginTop: -4 }}>
-        <p style={{ margin: "0 0 8px 4px", color: "rgba(255,255,255,0.54)", fontSize: 10, fontWeight: 900, letterSpacing: "0.16em" }}>HOLIDAY FLIGHT</p>
-        <article
-          className="floppy-santa-banner"
-          role="button"
-          tabIndex={0}
-          aria-label="Play Floppy Santa"
-          aria-haspopup="dialog"
-          onClick={openFloppy}
-          onKeyDown={(event) => handleBannerKeyDown(event, openFloppy)}
-        >
-          <div className="floppy-santa-banner__copy">
-            <div className="floppy-santa-banner__eyebrow"><span aria-hidden="true" /> HOLIDAY ARCADE</div>
-            <h2 className="floppy-santa-banner__title"><span className="floppy-santa-banner__floppy">Floppy<svg className="floppy-santa-banner__hat" viewBox="0 0 82 65" aria-hidden="true"><path d="M12 45C12 23 31 9 63 9c-10 12-6 22 8 31l-5 11c-16-8-35-7-52 0Z" fill="#ef334f" stroke="#25134f" strokeWidth="4" strokeLinejoin="round"/><path d="M10 43c17-9 41-10 63-2l-3 12c-20-7-40-6-57 2Z" fill="#fff" stroke="#25134f" strokeWidth="4" strokeLinejoin="round"/><circle cx="11" cy="53" r="8" fill="#fff" stroke="#25134f" strokeWidth="4"/></svg></span><br /><span className="floppy-santa-banner__santa">Santa</span></h2>
-            <p className="floppy-santa-banner__subtitle">Help Santa fly through the winter sky.</p>
-            <div className="floppy-santa-banner__hint"><span className="floppy-santa-banner__hint-play" aria-hidden="true" /> TAP TO FLY</div>
-          </div>
-          <div className="floppy-santa-banner__art" aria-hidden="true">
-            <img src="/assets/floppy-santa-rocket.png" alt="" />
-          </div>
-        </article>
-      </section>
-
-      <section className="game-doodle-section" aria-label="Doodle Jump endless platform game" style={{ marginTop: 20 }}>
-        <p style={{ margin: "0 0 8px 4px", color: "rgba(255,255,255,0.54)", fontSize: 10, fontWeight: 900, letterSpacing: "0.16em" }}>ENDLESS JUMP · NEW GAME</p>
-        <article
-          role="button"
-          tabIndex={0}
-          aria-label="Play Doodle Jump"
-          aria-haspopup="dialog"
-          onClick={openDoodle}
-          onKeyDown={(event) => handleBannerKeyDown(event, openDoodle)}
-          className="game-doodle-card"
-          style={{
-            position: "relative", isolation: "isolate", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
-            width: "100%", minHeight: 176, boxSizing: "border-box", overflow: "hidden", padding: "17px 17px 17px 20px",
-            border: "1px solid rgba(183,255,105,0.48)", borderRadius: 24,
-            background: "radial-gradient(ellipse at 87% 18%, rgba(139,233,255,.18), transparent 38%), linear-gradient(140deg, #263653 0%, #22223b 56%, #2a1f43 100%)",
-            boxShadow: "0 12px 30px rgba(7,8,27,.32), inset 0 1px 0 rgba(255,255,255,.1)", color: "#fff", cursor: "pointer",
-            WebkitTapHighlightColor: "transparent", touchAction: "manipulation", transition: "transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease",
-          }}
-        >
-          <div style={{ position: "relative", zIndex: 2, minWidth: 0, flex: "1 1 61%" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", border: "1px solid rgba(183,255,105,.38)", borderRadius: 999, background: "rgba(16,25,39,.56)", color: "#caff91", fontSize: 8, fontWeight: 900, letterSpacing: ".13em" }}><span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: "50%", background: "#b7ff69", boxShadow: "0 0 8px #b7ff69" }} /> TAP TO PLAY</span>
-            <h2 style={{ margin: "10px 0 4px", color: "#fff", fontSize: "clamp(30px,8vw,39px)", fontWeight: 950, fontStyle: "italic", letterSpacing: "-.055em", lineHeight: .92 }}>Doodle<br /><span style={{ color: "#b7ff69" }}>Jump!</span></h2>
-            <p style={{ maxWidth: 205, margin: 0, color: "rgba(238,244,255,.76)", fontSize: 11, fontWeight: 550, lineHeight: 1.4 }}>Bounce higher, dodge the drops, and chase your best score.</p>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 11, color: "#8be9ff", fontSize: 9, fontWeight: 900, letterSpacing: ".12em" }}>CLIMB THE SKY <ArrowUpRight size={14} aria-hidden="true" /></div>
-          </div>
-          <div aria-hidden="true" style={{ position: "relative", zIndex: 1, display: "grid", placeItems: "center", width: 124, height: 140, flex: "0 0 36%", marginRight: -7, borderRadius: 28, background: "radial-gradient(circle, rgba(183,255,105,.16), transparent 67%)" }}>
-            <div style={{ position: "absolute", right: 5, top: 24, width: 78, height: 14, borderRadius: 8, background: "linear-gradient(180deg,#caff78,#5aba66)", boxShadow: "0 4px 12px #0003" }} />
-            <div style={{ position: "absolute", left: 4, bottom: 25, width: 89, height: 13, borderRadius: 8, background: "linear-gradient(180deg,#8be9ff,#35a6ca)", transform: "rotate(-7deg)", boxShadow: "0 4px 12px #0003" }} />
-            <div style={{ position: "relative", width: 63, height: 70, marginTop: -8, border: "2px solid rgba(255,255,255,.5)", borderRadius: "48% 48% 44% 44%", background: "linear-gradient(150deg,#f3a8ff,#a86be5 82%)", boxShadow: "0 11px 24px #0004", transform: "rotate(-7deg)" }}>
-              <span style={{ position: "absolute", left: 15, top: 22, width: 6, height: 9, borderRadius: "50%", background: "#26314a", boxShadow: "17px 0 #26314a" }} />
-              <span style={{ position: "absolute", left: 23, top: 39, width: 13, height: 7, borderBottom: "2px solid #26314a", borderRadius: "0 0 50% 50%" }} />
-              <span style={{ position: "absolute", left: 29, top: -12, width: 2, height: 16, borderRadius: 2, background: "#f2c5ff", transform: "rotate(14deg)" }} />
-              <span style={{ position: "absolute", left: 32, top: -16, width: 7, height: 7, borderRadius: "50%", background: "#ffe879", boxShadow: "0 0 10px #ffe879" }} />
-            </div>
-            <span style={{ position: "absolute", left: 12, top: 15, color: "#ffe879", fontSize: 16 }}>✦</span>
-            <span style={{ position: "absolute", right: 8, bottom: 12, color: "#ff86c8", fontSize: 13 }}>✦</span>
-          </div>
-        </article>
-      </section>
+      {activeGame && <div role="dialog" aria-modal="true" aria-label={gameTitle} className="game-modal fixed inset-0 z-[10000] bg-[#11131f]">
+        <iframe title={gameTitle} src={gameSrc} allow="fullscreen" className="absolute inset-0 h-full w-full border-0 bg-[#11131f]" />
+        <button type="button" onClick={() => setActiveGame(null)} aria-label="Back to games" title="Back to games" className="game-back-button absolute bottom-[calc(env(safe-area-inset-bottom,0px)+46px)] right-3 z-10 flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 text-xs font-bold text-white shadow-lg backdrop-blur-md"><X size={16} aria-hidden="true" /><span>Back</span></button>
+      </div>}
     </main>
-    {activeGame && <div role="dialog" aria-modal="true" aria-label={gameTitle} className="game-modal fixed inset-0 z-[10000] bg-[#11131f]">
-      <iframe title={gameTitle} src={gameSrc} allow="fullscreen" className="absolute inset-0 h-full w-full border-0 bg-[#11131f]" />
-      <button type="button" onClick={() => setActiveGame(null)} aria-label="Back to games" title="Back to games" className="game-back-button absolute bottom-[calc(env(safe-area-inset-bottom,0px)+46px)] right-3 z-10 flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 text-xs font-bold text-white shadow-lg backdrop-blur-md">
-        <X size={16} aria-hidden="true" />
-        <span>Back</span>
-      </button>
-    </div>}
-  </>;
+  </Layout>;
 }

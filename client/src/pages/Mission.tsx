@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { ArrowRight, CalendarCheck2, Globe2, Layers3, ListChecks, Megaphone, Plus, Smartphone, UsersRound } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
@@ -21,6 +21,13 @@ export default function Mission() {
     refetchInterval: 30_000,
   });
 
+  const openCategory = (category: 'ads' | 'social' | 'web' | 'apps' | 'offers' | 'daily') => {
+    if (category === 'ads') { setLocation('/?section=ad-watch'); return; }
+    if (category === 'daily') { document.getElementById('daily-quests')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    setActiveTaskTab(category === 'social' ? 'social' : 'all');
+    window.requestAnimationFrame(() => document.getElementById('mission-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
   useEffect(() => {
     const section = new URLSearchParams(window.location.search).get('section');
     if (section === 'ad-watch') {
@@ -41,14 +48,26 @@ export default function Mission() {
 
   return (
     <Layout>
-      <main className="mission-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
+      <main className="ad2cash-screen ad2cash-earn mission-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         <header style={{ margin: '2px 4px 14px' }}>
-          <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>
-            Complete partner tasks<br />
-            <span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Get rewards to your balance</span>
-          </h1>
-          <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>Rewards in dollars to your balance.</p>
+          <p className="ad2cash-eyebrow">REWARD MARKETPLACE</p>
+          <h1 style={{ margin: '5px 0 4px', color: '#fff', fontSize: 23, lineHeight: 1.18, fontWeight: 720, letterSpacing: '-0.035em' }}>Earn rewards</h1>
+          <p style={{ margin: 0, color: '#9299A8', fontSize: 11, lineHeight: 1.5 }}>Explore opportunities and earn rewards.</p>
         </header>
+
+        <section className="ad2cash-section ad2cash-earn-categories" aria-label="Earning categories">
+          <div className="ad2cash-section-heading"><h2>Explore categories</h2><span className="ad2cash-section-caption">Choose a way to earn</span></div>
+          <div className="ad2cash-category-grid">
+            {[
+              { key: 'ads' as const, title: 'Watch ads', desc: 'Watch short advertisements.', Icon: Megaphone },
+              { key: 'social' as const, title: 'Telegram tasks', desc: 'Complete Telegram activities.', Icon: UsersRound },
+              { key: 'web' as const, title: 'Website tasks', desc: 'Explore sponsored websites.', Icon: Globe2 },
+              { key: 'apps' as const, title: 'App tasks', desc: 'Discover new applications.', Icon: Smartphone },
+              { key: 'offers' as const, title: 'Offerwall', desc: 'Browse partner opportunities.', Icon: Layers3 },
+              { key: 'daily' as const, title: 'Daily tasks', desc: 'Build a daily earning routine.', Icon: CalendarCheck2 },
+            ].map(({ key, title, desc, Icon }) => <button key={key} className="ad2cash-category-card" type="button" onClick={() => openCategory(key)}><span className="ad2cash-category-icon"><Icon size={17} /></span><span className="ad2cash-category-copy"><strong>{title}</strong><small>{desc}</small><em>Explore <ArrowRight size={12} /></em></span></button>)}
+          </div>
+        </section>
 
         <section id="daily-quests" className="section-group--daily" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>

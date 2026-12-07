@@ -24,6 +24,7 @@ export default function Layout(props: LayoutProps) {
 function LayoutShell({ children, hideWalletSummary = false }: LayoutProps) {
   const [location] = useLocation();
   const currentPath = location.split("?")[0];
+  const isAd2CashScreen = ["/", "/mission", "/game", "/affiliates", "/wallet"].includes(currentPath);
   const { isConnected } = useWebSocket();
   const { showSeasonEnd } = useSeasonEnd();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -85,7 +86,7 @@ function LayoutShell({ children, hideWalletSummary = false }: LayoutProps) {
 
   return (
     <SharedLayoutContext.Provider value={true}>
-      <div className="app-theme-background relative h-[100dvh] w-full flex flex-col overflow-hidden">
+      <div className={`app-theme-background relative h-[100dvh] w-full flex flex-col overflow-hidden${isAd2CashScreen ? " ad2cash-theme" : ""}`}>
       <Snowfall />
       <div className="relative z-[3] flex h-full min-h-0 w-full flex-col">
       <GameHeader hideWalletSummary={hideWalletSummary} />
