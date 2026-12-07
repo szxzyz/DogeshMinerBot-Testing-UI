@@ -23,18 +23,6 @@ function SpinSwirlIcon() {
   );
 }
 
-function AmbassadorShortcutIcon() {
-  return (
-    <svg className="home-shortcut-svg home-shortcut-ambassador-icon" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="m20 2.8 2.1 4.1 4.6.7-3.3 3.2.8 4.6-4.2-2.2-4.2 2.2.8-4.6-3.3-3.2 4.6-.7L20 2.8Z" fill="#facc15" stroke="#fef08a" strokeWidth="1.2" strokeLinejoin="round" />
-      <circle cx="20" cy="19" r="5.1" fill="#67e8f9" stroke="#cffafe" strokeWidth="1.3" />
-      <path d="M9 35c.4-6.6 4.1-10.1 11-10.1S30.6 28.4 31 35H9Z" fill="#6d28d9" stroke="#c4b5fd" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M6.5 20c-.3 4.6 1.1 8.9 4.1 11.9m22.9-11.9c.3 4.6-1.1 8.9-4.1 11.9" fill="none" stroke="#34d399" strokeWidth="1.7" strokeLinecap="round" />
-      <path d="m8.3 25.2 3.6-.1m-2.8 3.7 3.5-.9m19.1-2.7-3.6-.1m2.8 3.7-3.5-.9" stroke="#a7f3d0" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function FilmShortcutIcon() {
   return (
     <svg className="home-shortcut-svg home-shortcut-watch-icon" viewBox="0 0 40 40" aria-hidden="true" style={{ width: 22, height: 22 }}>
@@ -77,7 +65,6 @@ export default function Home() {
   const [location, setLocation] = useLocation();
   const [spinOpen, setSpinOpen] = useState(false);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
-  const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
   const { data: spinStatus } = useQuery<any>({ queryKey: ['/api/spin/status'], staleTime: 15_000, refetchInterval: 30_000 });
 
   useEffect(() => {
@@ -88,9 +75,6 @@ export default function Home() {
   const spinsRemaining = Math.max(0, Number(spinStatus?.referralSpins || 0)) + (spinStatus?.freeSpinAvailable ? 1 : 0);
   const spinSubtitle = `${spinsRemaining} spin${spinsRemaining === 1 ? '' : 's'} left`;
 
-  const inviteJoinReward = Number(appSettings?.referralJoinRewardGold ?? 0.0005) || 0;
-  const inviteActiveReward = Number(appSettings?.referralActiveRewardGold ?? 0.002) || 0;
-  const inviteReward = inviteJoinReward + inviteActiveReward;
 
   const shortcutStyle = {
     minWidth: 0,
@@ -119,16 +103,11 @@ export default function Home() {
         </div>
         <LiveWithdrawalsTicker />
 
-        <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 5, marginBottom: 8 }}>
+        <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 5, marginBottom: 8 }}>
           <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" className="home-shortcut-card home-shortcut-card--spin" style={shortcutStyle}>
             <SpinSwirlIcon />
             <span style={shortcutLabelStyle}>Spin</span>
             <span style={shortcutMetaStyle}>{spinSubtitle}</span>
-          </button>
-          <button type="button" onClick={() => setLocation('/ambassador')} aria-label="Open Ambassador program" className="home-shortcut-card home-shortcut-card--ambassador" style={shortcutStyle}>
-            <AmbassadorShortcutIcon />
-            <span style={shortcutLabelStyle}>Ambassador</span>
-            <span style={shortcutMetaStyle}>Program</span>
           </button>
           <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open Contest leaderboard" className="home-shortcut-card home-shortcut-card--contest" style={shortcutStyle}>
             <ContestLeaderboardIcon />
@@ -138,7 +117,7 @@ export default function Home() {
           <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" className="home-shortcut-card home-shortcut-card--invite" style={shortcutStyle}>
             <FriendsShortcutIcon />
             <span style={shortcutLabelStyle}>Invite</span>
-            <span style={shortcutMetaStyle}>+${inviteReward.toFixed(4)} each</span>
+            <span style={shortcutMetaStyle}>Earn rewards</span>
           </button>
         </section>
 
