@@ -1,27 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
-import SpinSheet from '@/components/SpinSheet';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
-
-function SpinSwirlIcon() {
-  return (
-    <svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true" style={{ color: '#ef4444', animation: 'spin 2.8s linear infinite' }}>
-      <defs>
-        <linearGradient id="spin-swirl-gradient" x1="5" y1="5" x2="27" y2="27" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#fb7185" />
-          <stop offset="1" stopColor="#dc2626" />
-        </linearGradient>
-      </defs>
-      <path d="M22.9 5.6C17.5 2.3 9.4 4.1 6.1 9.7c-3.6 6.1-1 13.9 5.3 16.5 6.8 2.8 14.2-1.6 14.2-8.5 0-4.5-3.6-8-7.8-7.5-3.2.4-5.3 3.4-4.5 6.2.6 2.1 3.1 3.2 5 2.2" stroke="url(#spin-swirl-gradient)" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="m22.5 4.1 1 3.3-3.4.6" stroke="url(#spin-swirl-gradient)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 function FilmShortcutIcon() {
   return (
@@ -63,37 +47,14 @@ function FriendsShortcutIcon() {
 
 export default function Home() {
   const [location, setLocation] = useLocation();
-  const [spinOpen, setSpinOpen] = useState(false);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
-  const { data: spinStatus } = useQuery<any>({ queryKey: ['/api/spin/status'], staleTime: 15_000, refetchInterval: 30_000 });
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('section') !== 'ad-watch') return;
     window.requestAnimationFrame(() => document.getElementById('home-ad-watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, [location]);
 
-  const spinsRemaining = Math.max(0, Number(spinStatus?.referralSpins || 0)) + (spinStatus?.freeSpinAvailable ? 1 : 0);
-  const spinSubtitle = `${spinsRemaining} spin${spinsRemaining === 1 ? '' : 's'} left`;
 
-
-  const shortcutStyle = {
-    minWidth: 0,
-    minHeight: 98,
-    padding: '9px 3px 8px',
-    display: 'flex',
-    flexDirection: 'column' as const,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    border: 0,
-    borderRadius: 14,
-    background: 'linear-gradient(145deg, #21182e, #19151f)',
-    color: '#fff',
-    cursor: 'pointer',
-    touchAction: 'manipulation' as const,
-  };
-  const shortcutLabelStyle = { fontSize: 13, fontWeight: 900, lineHeight: 1.05 };
-  const shortcutMetaStyle = { minHeight: 12, color: 'rgba(255,255,255,0.68)', fontSize: 10, fontWeight: 700, lineHeight: 1, textAlign: 'center' as const, whiteSpace: 'nowrap' as const };
 
   return (
     <Layout>
@@ -103,21 +64,19 @@ export default function Home() {
         </div>
         <LiveWithdrawalsTicker />
 
-        <section aria-label="Quick actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 5, marginBottom: 8 }}>
-          <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" className="home-shortcut-card home-shortcut-card--spin" style={shortcutStyle}>
-            <SpinSwirlIcon />
-            <span style={shortcutLabelStyle}>Spin</span>
-            <span style={shortcutMetaStyle}>{spinSubtitle}</span>
+        <section aria-label="Contest and referrals" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, margin: '10px 0 16px' }}>
+          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open Earning Contest" className="home-shortcut-card home-shortcut-card--contest" style={{ minWidth: 0, minHeight: 220, padding: '14px 12px', border: 0, borderRadius: 24, background: 'linear-gradient(145deg, #3d35d9, #5134dc)', color: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: '0 12px 26px rgba(62,51,211,.2)' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap' }}><ContestLeaderboardIcon /><span>Earning Contest</span></span>
+            <span style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '5px 4px', marginTop: 12, fontSize: 13, lineHeight: 1.25 }}><span>Weekly</span><strong style={{ color: '#ffd34f' }}>$0.50</strong><span>Monthly</span><strong style={{ color: '#ffd34f' }}>$5.00</strong><span>Referral</span><strong style={{ color: '#ffd34f' }}>$10.00</strong></span>
+            <span style={{ marginTop: 10, padding: '7px 9px', borderRadius: 14, background: 'rgba(255,255,255,.16)', fontSize: 12, fontWeight: 800 }}>Today: 0/3 steps done</span>
+            <span style={{ marginTop: 8, fontSize: 11, fontWeight: 700 }}>Weekly ends in 5d 20h</span>
+            <span style={{ marginTop: 'auto', paddingTop: 10, color: '#ffd34f', fontSize: 14, fontWeight: 900 }}>View contest ›</span>
           </button>
-          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open Contest leaderboard" className="home-shortcut-card home-shortcut-card--contest" style={shortcutStyle}>
-            <ContestLeaderboardIcon />
-            <span style={shortcutLabelStyle}>Contest</span>
-            <span style={shortcutMetaStyle}>Leaderboard</span>
-          </button>
-          <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Invite friends" className="home-shortcut-card home-shortcut-card--invite" style={shortcutStyle}>
-            <FriendsShortcutIcon />
-            <span style={shortcutLabelStyle}>Invite</span>
-            <span style={shortcutMetaStyle}>Earn rewards</span>
+          <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Refer and Earn" className="home-shortcut-card home-shortcut-card--invite" style={{ minWidth: 0, minHeight: 220, padding: '14px 12px', border: 0, borderRadius: 24, background: 'linear-gradient(145deg, #ffd13d, #ffbd28)', color: '#251d0b', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: '0 12px 26px rgba(255,189,40,.22)' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap' }}><FriendsShortcutIcon /><span>Refer &amp; Earn</span></span>
+            <strong style={{ marginTop: 12, fontSize: 'clamp(48px, 14vw, 66px)', lineHeight: .95, letterSpacing: '-.06em' }}>10%</strong>
+            <span style={{ marginTop: 9, fontSize: 13, fontWeight: 800, lineHeight: 1.45 }}>of everything your friends earn, forever</span>
+            <span style={{ marginTop: 'auto', paddingTop: 10, fontSize: 14, fontWeight: 900 }}>Invite friends ›</span>
           </button>
         </section>
 
@@ -132,7 +91,6 @@ export default function Home() {
           Open daily quests and game missions
         </button>
       </main>
-      <SpinSheet open={spinOpen} onClose={() => setSpinOpen(false)} status={spinStatus} />
     </Layout>
   );
 }
