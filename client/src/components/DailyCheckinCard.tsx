@@ -66,10 +66,10 @@ export default function DailyCheckinCard() {
 
   return <>
     {!claimed && !dismissed && <section aria-label="Daily Check-in Reward">
-      <div className="angular-page-card section-card--checkin fintech-reference-checkin" style={{
+      <div className="angular-page-card section-card--checkin" style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,
-        textAlign: "left",
+        background: "#1E1E26", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", textAlign: "left",
       }}>
         <span aria-hidden="true" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
           <DailyCheckinIcon size={42} />
@@ -85,10 +85,12 @@ export default function DailyCheckinCard() {
           onClick={checkIn}
           disabled={claimed || claimMutation.isPending}
           aria-label={claimed ? "Daily Check-in Reward completed" : "Claim Daily Check-in Reward"}
-          className="angular-cut-control fintech-reference-claim active:scale-[0.98] transition-transform"
+          className="angular-cut-control active:scale-[0.98] transition-transform"
           style={{
-             minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
-            flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap",
+            background: claimed || claimMutation.isPending ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #168cff, #2878df)",
+            color: claimed || claimMutation.isPending ? "rgba(255,255,255,0.55)" : "#fff",
+            border: "none", minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
+            flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed || claimMutation.isPending ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
             display: "flex", alignItems: "center", justifyContent: "center", cursor: claimed || claimMutation.isPending ? "not-allowed" : "pointer",
           }}
         >
