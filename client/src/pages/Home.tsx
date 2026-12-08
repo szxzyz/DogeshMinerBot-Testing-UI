@@ -6,6 +6,7 @@ import Layout from '@/components/Layout';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
+import DailyEarningsSummary from '@/components/DailyEarningsSummary';
 
 function FilmShortcutIcon() {
   return (
@@ -83,6 +84,8 @@ export default function Home() {
             <span style={{ marginTop: 'auto', paddingTop: 5, fontSize: 13, fontWeight: 900 }}>Invite friends ›</span>
           </button>
         </section>
+
+        <DailyEarningsSummary inviteCommissionPercent={inviteCommissionPercent} />
 
         <FeaturedTasksSection />
 
