@@ -6,8 +6,8 @@
   --history-surface: #101015;
   --app-section-surface: #101015;
   --app-inner-surface: #15131F;
-  --background: #08080C;
-  --foreground: #FFFFFF;
+  --background: #FFFFFF;
+  --foreground: #171717;
   --card: var(--app-inner-surface);
   --giveaway-card-surface: var(--app-section-surface);
   --card-foreground: #FFFFFF;
@@ -62,13 +62,13 @@
   html {
     overflow: hidden;
     height: 100dvh; /* Dynamic viewport height */
-    background: #08080C;
+    background: #FFFFFF;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply font-sans antialiased text-foreground;
-    background: #08080C;
+    background: #FFFFFF;
     font-family: Inter, ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-weight: 400;
     overflow: hidden;
@@ -167,7 +167,7 @@
 }
 
 .app-theme-background {
-  background: #08080C;
+  background: #FFFFFF;
 }
 
 .snowfall-layer {
