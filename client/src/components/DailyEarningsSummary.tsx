@@ -28,16 +28,13 @@ const AD_PROVIDERS = ["adsgram", "monetag", "gigapub", "uslads"] as const;
 
 function getConfiguredAdPotential(settings: AppSettings): number | null {
   let total = 0;
-
   for (const provider of AD_PROVIDERS) {
     if (settings[`${provider}Enabled` as keyof AppSettings] === false) continue;
-
     const limit = Number(settings[`${provider}AdLimit` as keyof AppSettings]);
     const reward = Number(settings[`${provider}RewardPerAd` as keyof AppSettings]);
     if (!Number.isFinite(limit) || limit < 0 || !Number.isFinite(reward) || reward < 0) return null;
     total += limit * reward;
   }
-
   return total;
 }
 
@@ -59,7 +56,6 @@ export default function DailyEarningsSummary({ inviteCommissionPercent }: DailyE
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
-
   const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<UserStats>({
     queryKey: ["/api/user/stats"],
     queryFn: async () => {
@@ -72,51 +68,50 @@ export default function DailyEarningsSummary({ inviteCommissionPercent }: DailyE
 
   const adPotential = settings ? getConfiguredAdPotential(settings) : null;
   const todayEarnings = stats?.todayEarnings == null ? null : Number(stats.todayEarnings);
+  const adTarget = settingsLoading || settingsError || adPotential === null ? "—" : formatUSD(adPotential);
 
   return (
-    <section
-      aria-label="Daily earning summary"
-      className="angular-page-card home-card-surface"
-      style={{
-        marginBottom: 16,
-        padding: "12px 14px",
-        background: "#15131F",
-        color: "#FFFFFF",
-        "--section-accent": "#4936D5",
-        "--section-glow": "rgba(73,54,213,0.08)",
-        "--section-shadow": "rgba(73,54,213,0.06)",
-        "--section-border": "rgba(117,101,234,0.20)",
-      } as React.CSSProperties}
-    >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <h2 style={{ margin: 0, color: "#FFFFFF", fontSize: 15, lineHeight: 1.2, fontWeight: 900 }}>
-          Daily earning summary
-        </h2>
-        {inviteCommissionPercent !== null && (
-          <span style={{ color: "#FFC928", fontSize: 11, lineHeight: 1.2, fontWeight: 800, whiteSpace: "nowrap" }}>
-            Referral {inviteCommissionPercent}%
-          </span>
-        )}
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
-        <div style={{ minWidth: 0, padding: "9px 10px", borderRadius: 12, background: "#101015" }}>
-          <div style={{ color: "#A9A5B8", fontSize: 11, lineHeight: 1.2, fontWeight: 700 }}>Ad potential today</div>
-          <strong style={{ display: "block", marginTop: 4, color: "#7565EA", fontSize: 18, lineHeight: 1.1, fontWeight: 900 }}>
-            {settingsLoading ? "…" : settingsError || adPotential === null ? "—" : formatUSD(adPotential)}
-          </strong>
+    <section aria-label="Complete all tasks earning summary" className="angular-page-card home-card-surface" style={{ marginBottom: 16, padding: "13px 14px", background: "#15131F", color: "#FFFFFF", "--section-accent": "#4936D5", "--section-glow": "rgba(73,54,213,0.08)", "--section-shadow": "rgba(73,54,213,0.06)", "--section-border": "rgba(117,101,234,0.20)" } as React.CSSProperties}>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+        <div>
+          <h2 style={{ margin: 0, color: "#FFFFFF", fontSize: 16, lineHeight: 1.15, fontWeight: 900 }}>💰 Complete all tasks</h2>
+          <p style={{ margin: "5px 0 0", color: "#A9A5B8", fontSize: 10, lineHeight: 1.3 }}>Earn from the rewards currently available in the app</p>
         </div>
-        <div style={{ minWidth: 0, padding: "9px 10px", borderRadius: 12, background: "#101015" }}>
-          <div style={{ color: "#A9A5B8", fontSize: 11, lineHeight: 1.2, fontWeight: 700 }}>Earned today</div>
-          <strong style={{ display: "block", marginTop: 4, color: "#20D987", fontSize: 18, lineHeight: 1.1, fontWeight: 900 }}>
-            {statsLoading ? "…" : statsError || todayEarnings === null || !Number.isFinite(todayEarnings) ? "—" : formatUSD(todayEarnings)}
-          </strong>
+        <div style={{ flex: "0 0 auto", textAlign: "right" }}>
+          <strong style={{ display: "block", color: "#FFC928", fontSize: 15, lineHeight: 1 }}>{adTarget}</strong>
+          <span style={{ color: "#777386", fontSize: 9 }}>ad potential today</span>
         </div>
       </div>
 
-      <p style={{ margin: "7px 0 0", color: "#777386", fontSize: 10, lineHeight: 1.35 }}>
-        Ad potential uses current admin-set rewards and daily limits; earned amount is your actual app total.
-      </p>
+      <div style={{ height: 6, margin: "12px 0 8px", overflow: "hidden", borderRadius: 999, background: "#101015" }}>
+        <span style={{ display: "block", width: "0%", height: "100%", borderRadius: 999, background: "linear-gradient(90deg, #4936D5, #7565EA)" }} />
+      </div>
+
+      <div style={{ display: "grid", gap: 0 }}>
+        {[
+          ["🎁", "Daily Bonus", "Daily check-in", "$0.0050", "#FFC928"],
+          ["▶️", "Reward ads", "Uses current ad settings", adTarget, "#7565EA"],
+          ["📋", "Sponsored tasks", "Game / social rewards vary", "Variable", "#A9A5B8"],
+          ["🔗", "Daily visits", "Rules not configured yet", "—", "#A9A5B8"],
+        ].map(([icon, title, detail, reward, color]) => (
+          <div key={title} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 39, borderTop: "1px solid rgba(255,255,255,.07)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 7, minWidth: 0 }}>
+              <span style={{ width: 22, textAlign: "center", fontSize: 15 }}>{icon}</span>
+              <div style={{ minWidth: 0 }}>
+                <strong style={{ display: "block", color: "#FFFFFF", fontSize: 11, lineHeight: 1.15 }}>{title}</strong>
+                <span style={{ display: "block", overflow: "hidden", color: "#777386", fontSize: 9, lineHeight: 1.15, textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{detail}</span>
+              </div>
+            </div>
+            <strong style={{ flex: "0 0 auto", color, fontSize: 10, lineHeight: 1.15, fontWeight: 900 }}>{reward}</strong>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 9, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,.07)" }}>
+        <span style={{ color: "#A9A5B8", fontSize: 10, fontWeight: 700 }}>Earned today</span>
+        <strong style={{ color: "#20D987", fontSize: 14, lineHeight: 1.1, fontWeight: 900 }}>{statsLoading ? "…" : statsError || todayEarnings === null || !Number.isFinite(todayEarnings) ? "—" : formatUSD(todayEarnings)}</strong>
+      </div>
+      {inviteCommissionPercent !== null && <p style={{ margin: "6px 0 0", color: "#777386", fontSize: 9, lineHeight: 1.3 }}>Referrals add {inviteCommissionPercent}% extra.</p>}
     </section>
   );
 }
