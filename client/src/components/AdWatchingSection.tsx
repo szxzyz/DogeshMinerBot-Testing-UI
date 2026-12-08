@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, memo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Clapperboard } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
 import { useAdSession } from "@/hooks/useAdSession";
@@ -19,22 +20,11 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 0, adType: "adsgram", title: "AdsGram", accentColor: "#4936D5" },
-  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#7565EA" },
-  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#4936D5" },
-  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#4936D5" },
+  { id: 0, adType: "adsgram" },
+  { id: 1, adType: "monetag" },
+  { id: 2, adType: "gigapub" },
+  { id: 3, adType: "uslads" },
 ];
-
-function AdWatchIcon() {
-  return <svg className="home-shortcut-svg home-shortcut-watch-icon" viewBox="0 0 40 40" aria-hidden="true" style={{ width: 28, height: 28 }}>
-    <path d="M7 15h26v20H7z" fill="#15131F" stroke="#FFC928" strokeWidth="1.8" strokeLinejoin="round" />
-    <g className="home-shortcut-watch-clapper">
-      <path d="m5 12 25-7 4 8-25 7z" fill="#4936D5" stroke="#7565EA" strokeWidth="1.7" strokeLinejoin="round" />
-      <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#A9A5B8" strokeWidth="1.8" strokeLinecap="round" />
-    </g>
-    <path d="m17 21 8 4.5-8 4.5z" fill="#FFC928" />
-  </svg>;
-}
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle, lightMode = false }: AdWatchingSectionProps) {
   const queryClient = useQueryClient();
@@ -321,14 +311,12 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   handleStartEarning(card.id);
                 }}
               >
-                <div style={{ padding: lightMode ? "10px 10px 9px" : "10px 12px", display: "flex", alignItems: "center", gap: 10 }}>
-                  <div className="angular-cut-control" style={{ width: 42, height: 42, borderRadius: 14, flexShrink: 0, display: "grid", placeItems: "center", background: `${card.accentColor}24` }}>
-                    <AdWatchIcon />
-                  </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68, boxSizing: "border-box", padding: lightMode ? "8px 10px" : "8px 12px" }}>
+                  <Clapperboard aria-hidden="true" style={{ width: 25, height: 25, flexShrink: 0, color: "#4936D5", strokeWidth: 2.3 }} />
 
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ margin: 0, color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.48)", fontSize: 10, fontWeight: 750, lineHeight: 1.2 }}>{card.title}</p>
-                    <p className="font-bold" style={{ margin: "3px 0 0", fontSize: 14, lineHeight: 1.2, color: lightMode ? "#17203d" : "#fff" }}>Watch {limit} ads</p>
+                  <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+                    <p className="font-bold" style={{ margin: 0, fontSize: 14, lineHeight: 1.1, fontWeight: 950, color: lightMode ? "#17203d" : "#fff" }}>Watch {limit} ads</p>
+                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#20D987", fontSize: 11, whiteSpace: "nowrap" }}>Reward ${reward.toFixed(4)} <span style={{ padding: "0 4px", color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.4)" }}>·</span>{watched}/{limit} ads</span>
                   </div>
 
                   <button
@@ -342,7 +330,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     disabled={isLoading || limitReached || !isProviderConfigured(card.adType)}
                     className="angular-cut-control ad-watch-action"
                     style={{
-                      height: 38, boxSizing: "border-box", padding: "0 14px", borderRadius: 12, minWidth: 84,
+                      height: 34, boxSizing: "border-box", padding: "0 10px", borderRadius: 10, minWidth: 82,
                       fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
                       letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
                       background: limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.12)") : "linear-gradient(90deg, #4168e8, #5277ee)",
@@ -356,16 +344,6 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   </button>
                 </div>
 
-                <div style={{ margin: "0 12px", padding: "9px 0 11px", borderTop: `1px solid ${lightMode ? "#e8ebf2" : "rgba(255,255,255,0.08)"}`, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                  <div>
-                    <p style={{ margin: "0 0 3px", fontSize: 9, color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.42)", fontWeight: 750, textTransform: "uppercase", letterSpacing: "0.1em" }}>Reward</p>
-                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#20D987" }}>${reward.toFixed(4)}</span>
-                  </div>
-                  <div style={{ textAlign: "right" }}>
-                    <p style={{ margin: "0 0 3px", fontSize: 9, color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.42)", fontWeight: 750, textTransform: "uppercase", letterSpacing: "0.1em" }}>Ad limit</p>
-                    <span style={{ fontSize: 14, fontWeight: 850, color: limitReached ? "#d14d57" : lightMode ? "#3d4c72" : "rgba(255,255,255,0.82)" }}>{watched}<span style={{ fontSize: 11, color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.45)", fontWeight: 550 }}>/{limit}</span></span>
-                  </div>
-                </div>
               </div>
             );
           })}
