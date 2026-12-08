@@ -3,10 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
-import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 import DailyEarningsSummary from '@/components/DailyEarningsSummary';
+import PromoCodeInput from '@/components/PromoCodeInput';
 
 function FilmShortcutIcon() {
   return (
@@ -87,7 +87,9 @@ export default function Home() {
 
         <DailyEarningsSummary inviteCommissionPercent={inviteCommissionPercent} />
 
-        <FeaturedTasksSection />
+        <section aria-label="Promo code" style={{ marginBottom: 12 }}>
+          <PromoCodeInput />
+        </section>
 
         <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
           <h2 style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}><FilmShortcutIcon />Ad watch</h2>
