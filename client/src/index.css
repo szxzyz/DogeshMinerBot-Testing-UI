@@ -1077,13 +1077,9 @@ select {
   box-shadow: 0 8px 20px rgba(124,58,237,0.22) !important;
 }
 
-/* Balance dashboard uses a distinct amber-and-teal palette; earnings keeps its own theme. */
+/* Balance dashboard matches the solid Earning Contest card; earnings keeps its own theme. */
 .balance-dashboard-card {
-  --section-accent: #f59e0b;
-  --section-glow: rgba(245,158,11,0.15);
-  --section-shadow: rgba(245,158,11,0.12);
-  --section-border: rgba(45,212,191,0.22);
-  background: linear-gradient(145deg, #183b3c 0%, #121d21 100%) !important;
+  background: #4636d6 !important;
 }
 
 .balance-dashboard-card > div:last-of-type > button:first-child {
@@ -1209,6 +1205,11 @@ select {
 #root .balance-dashboard-card,
 #root .ad-watch-card {
   border-radius: 18px !important;
+}
+
+#root .balance-dashboard-card {
+  background: #4636d6 !important;
+  box-shadow: none !important;
 }
 
 
