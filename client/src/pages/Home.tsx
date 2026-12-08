@@ -48,6 +48,10 @@ function FriendsShortcutIcon() {
 export default function Home() {
   const [location, setLocation] = useLocation();
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
+  const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
+  const inviteCommissionPercent = appSettings && Number.isFinite(Number(appSettings.l1CommissionPercent))
+    ? Number(appSettings.l1CommissionPercent)
+    : null;
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('section') !== 'ad-watch') return;
@@ -65,8 +69,8 @@ export default function Home() {
         <LiveWithdrawalsTicker />
 
         <section aria-label="Contest and referrals" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, margin: '10px 0 16px' }}>
-          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open Earning Contest" className="home-shortcut-card home-shortcut-card--contest" style={{ minWidth: 0, minHeight: 220, padding: '14px 12px', border: 0, borderRadius: 24, background: 'linear-gradient(145deg, #3d35d9, #5134dc)', color: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: '0 12px 26px rgba(62,51,211,.2)' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap' }}><ContestLeaderboardIcon /><span>Earning Contest</span></span>
+          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open High Earning Contest" className="home-shortcut-card home-shortcut-card--contest" style={{ minWidth: 0, minHeight: 220, padding: '14px 12px', border: 0, borderRadius: 24, background: 'linear-gradient(145deg, #3d35d9, #5134dc)', color: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: '0 12px 26px rgba(62,51,211,.2)' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap' }}><ContestLeaderboardIcon /><span>High Earning Contest</span></span>
             <span style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '5px 4px', marginTop: 12, fontSize: 13, lineHeight: 1.25 }}><span>Weekly</span><strong style={{ color: '#ffd34f' }}>$0.50</strong><span>Monthly</span><strong style={{ color: '#ffd34f' }}>$5.00</strong><span>Referral</span><strong style={{ color: '#ffd34f' }}>$10.00</strong></span>
             <span style={{ marginTop: 10, padding: '7px 9px', borderRadius: 14, background: 'rgba(255,255,255,.16)', fontSize: 12, fontWeight: 800 }}>Today: 0/3 steps done</span>
             <span style={{ marginTop: 8, fontSize: 11, fontWeight: 700 }}>Weekly ends in 5d 20h</span>
@@ -74,7 +78,7 @@ export default function Home() {
           </button>
           <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Refer and Earn" className="home-shortcut-card home-shortcut-card--invite" style={{ minWidth: 0, minHeight: 220, padding: '14px 12px', border: 0, borderRadius: 24, background: 'linear-gradient(145deg, #ffd13d, #ffbd28)', color: '#251d0b', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: '0 12px 26px rgba(255,189,40,.22)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap' }}><FriendsShortcutIcon /><span>Refer &amp; Earn</span></span>
-            <strong style={{ marginTop: 12, fontSize: 'clamp(48px, 14vw, 66px)', lineHeight: .95, letterSpacing: '-.06em' }}>10%</strong>
+            <strong style={{ marginTop: 12, fontSize: 'clamp(48px, 14vw, 66px)', lineHeight: .95, letterSpacing: '-.06em' }}>{inviteCommissionPercent === null ? '—' : `${inviteCommissionPercent}%`}</strong>
             <span style={{ marginTop: 9, fontSize: 13, fontWeight: 800, lineHeight: 1.45 }}>of everything your friends earn, forever</span>
             <span style={{ marginTop: 'auto', paddingTop: 10, fontSize: 14, fontWeight: 900 }}>Invite friends ›</span>
           </button>
