@@ -1,24 +1,85 @@
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+
 interface DailyEarningsSummaryProps {
   inviteCommissionPercent: number | null;
 }
 
-// Display-only values from the reference mockup. Daily visits remain a placeholder
-// until their completion and reward logic is provided.
-const summaryRows = [
-  { icon: "🎁", label: "Daily Bonus", progress: "$0.0000 / $0.0001" },
-  { icon: "▶️", label: "Reward ads (0/3)", progress: "$0.0000 / $0.0003" },
-  { icon: "📋", label: "Sponsored tasks (0/1)", progress: "$0.0000 / $0.0002" },
-  { icon: "🔗", label: "Daily visits (0/43)", progress: "$0.0000 / $0.0086" },
-];
+interface AppSettings {
+  adsgramEnabled?: boolean;
+  adsgramAdLimit?: number | string;
+  adsgramRewardPerAd?: number | string;
+  monetagEnabled?: boolean;
+  monetagAdLimit?: number | string;
+  monetagRewardPerAd?: number | string;
+  gigapubEnabled?: boolean;
+  gigapubAdLimit?: number | string;
+  gigapubRewardPerAd?: number | string;
+  usladsEnabled?: boolean;
+  usladsAdLimit?: number | string;
+  usladsRewardPerAd?: number | string;
+}
+
+interface UserStats {
+  todayEarnings?: number | string;
+}
+
+const AD_PROVIDERS = ["adsgram", "monetag", "gigapub", "uslads"] as const;
+
+function getConfiguredAdPotential(settings: AppSettings): number | null {
+  let total = 0;
+
+  for (const provider of AD_PROVIDERS) {
+    if (settings[`${provider}Enabled` as keyof AppSettings] === false) continue;
+
+    const limit = Number(settings[`${provider}AdLimit` as keyof AppSettings]);
+    const reward = Number(settings[`${provider}RewardPerAd` as keyof AppSettings]);
+    if (!Number.isFinite(limit) || limit < 0 || !Number.isFinite(reward) || reward < 0) return null;
+    total += limit * reward;
+  }
+
+  return total;
+}
+
+function formatUSD(value: number): string {
+  if (!Number.isFinite(value)) return "—";
+  const rounded = value.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+  const decimalPlaces = rounded.split(".")[1]?.length ?? 0;
+  return `$${value.toFixed(Math.max(4, decimalPlaces))}`;
+}
 
 export default function DailyEarningsSummary({ inviteCommissionPercent }: DailyEarningsSummaryProps) {
+  const { data: settings, isLoading: settingsLoading, isError: settingsError } = useQuery<AppSettings>({
+    queryKey: ["/api/app-settings"],
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/app-settings");
+      if (!response.ok) throw new Error("Could not load app settings");
+      return response.json();
+    },
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+
+  const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<UserStats>({
+    queryKey: ["/api/user/stats"],
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/user/stats");
+      if (!response.ok) throw new Error("Could not load earnings");
+      return response.json();
+    },
+    staleTime: 30_000,
+  });
+
+  const adPotential = settings ? getConfiguredAdPotential(settings) : null;
+  const todayEarnings = stats?.todayEarnings == null ? null : Number(stats.todayEarnings);
+
   return (
     <section
-      aria-label="Complete all tasks"
+      aria-label="Daily earning summary"
       className="angular-page-card home-card-surface"
       style={{
         marginBottom: 16,
-        padding: "16px 14px",
+        padding: "12px 14px",
         background: "#15131F",
         color: "#FFFFFF",
         "--section-accent": "#4936D5",
@@ -27,53 +88,35 @@ export default function DailyEarningsSummary({ inviteCommissionPercent }: DailyE
         "--section-border": "rgba(117,101,234,0.20)",
       } as React.CSSProperties}
     >
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "start", gap: 10 }}>
-        <div style={{ minWidth: 0 }}>
-          <h2 style={{ display: "flex", alignItems: "center", gap: 7, margin: 0, color: "#FFFFFF", fontSize: 18, lineHeight: 1.15, fontWeight: 900 }}>
-            <span aria-hidden="true">💰</span>
-            Complete all tasks
-          </h2>
-          <p style={{ margin: "5px 0 0", color: "#A9A5B8", fontSize: 13, lineHeight: 1.35 }}>
-            Bonus + 3 ads + 1 sponsored + 43 channel visits
-          </p>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <h2 style={{ margin: 0, color: "#FFFFFF", fontSize: 15, lineHeight: 1.2, fontWeight: 900 }}>
+          Daily earning summary
+        </h2>
+        {inviteCommissionPercent !== null && (
+          <span style={{ color: "#FFC928", fontSize: 11, lineHeight: 1.2, fontWeight: 800, whiteSpace: "nowrap" }}>
+            Referral {inviteCommissionPercent}%
+          </span>
+        )}
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
+        <div style={{ minWidth: 0, padding: "9px 10px", borderRadius: 12, background: "#101015" }}>
+          <div style={{ color: "#A9A5B8", fontSize: 11, lineHeight: 1.2, fontWeight: 700 }}>Ad potential today</div>
+          <strong style={{ display: "block", marginTop: 4, color: "#7565EA", fontSize: 18, lineHeight: 1.1, fontWeight: 900 }}>
+            {settingsLoading ? "…" : settingsError || adPotential === null ? "—" : formatUSD(adPotential)}
+          </strong>
         </div>
-        <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-          <strong style={{ display: "block", color: "#7565EA", fontSize: "clamp(28px, 8vw, 36px)", lineHeight: 1, fontWeight: 950 }}>$0.0092</strong>
-          <span style={{ color: "#777386", fontSize: 11, fontWeight: 700 }}>per day</span>
+        <div style={{ minWidth: 0, padding: "9px 10px", borderRadius: 12, background: "#101015" }}>
+          <div style={{ color: "#A9A5B8", fontSize: 11, lineHeight: 1.2, fontWeight: 700 }}>Earned today</div>
+          <strong style={{ display: "block", marginTop: 4, color: "#20D987", fontSize: 18, lineHeight: 1.1, fontWeight: 900 }}>
+            {statsLoading ? "…" : statsError || todayEarnings === null || !Number.isFinite(todayEarnings) ? "—" : formatUSD(todayEarnings)}
+          </strong>
         </div>
       </div>
 
-      <div aria-hidden="true" style={{ height: 8, margin: "12px 0 8px", overflow: "hidden", borderRadius: 999, background: "rgba(255,255,255,0.12)" }}>
-        <div style={{ width: "0%", height: "100%", borderRadius: 999, background: "#FFC928" }} />
-      </div>
-
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, color: "#A9A5B8", fontSize: 12, lineHeight: 1.3, fontWeight: 750 }}>
-        <span>Earned today <strong style={{ color: "#20D987" }}>$0.0000</strong></span>
-        <strong style={{ color: "#FFC928", whiteSpace: "nowrap" }}>$0.0092 left</strong>
-      </div>
-
-      <div style={{ display: "grid", gap: 10, marginTop: 15 }}>
-        {summaryRows.map((row) => (
-          <div key={row.label} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "center", gap: 8, color: "#FFFFFF", fontSize: 13, lineHeight: 1.25, fontWeight: 750 }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
-              <span aria-hidden="true" style={{ flex: "0 0 auto", fontSize: 15 }}>{row.icon}</span>
-              <span>{row.label}</span>
-            </span>
-            <span style={{ color: "#A9A5B8", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>{row.progress}</span>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ marginTop: 14, paddingTop: 11, borderTop: "1px dashed rgba(169,165,184,0.24)", color: "#A9A5B8", fontSize: 12, lineHeight: 1.5 }}>
-        <p style={{ margin: 0 }}>Do this every day: ≈ <strong style={{ color: "#FFFFFF" }}>$0.0644</strong> per week · ≈ <strong style={{ color: "#FFFFFF" }}>$0.2760</strong> per month.</p>
-        <p style={{ margin: 0 }}>Plus <strong style={{ color: "#FFFFFF" }}>$0.0086</strong> one-time for joining 43 more channels.</p>
-        <p style={{ margin: 0 }}>Invite friends to earn an extra <strong style={{ color: "#FFFFFF" }}>{inviteCommissionPercent === null ? "—" : `${inviteCommissionPercent}%`}</strong> of what they earn.</p>
-      </div>
-
-      <div style={{ marginTop: 12, padding: "10px 11px", borderRadius: 14, border: "1px solid rgba(255,201,40,0.22)", background: "rgba(255,201,40,0.10)", color: "#FFD84D", fontSize: 12, lineHeight: 1.4, fontWeight: 800 }}>
-        <div>🏆 Finish all of these to count today as a full contest day:</div>
-        <div style={{ marginTop: 3 }}>🎁 Bonus × · ▶️ Ads 0/3 · 🔗 Visits 0/43</div>
-      </div>
+      <p style={{ margin: "7px 0 0", color: "#777386", fontSize: 10, lineHeight: 1.35 }}>
+        Ad potential uses current admin-set rewards and daily limits; earned amount is your actual app total.
+      </p>
     </section>
   );
 }
