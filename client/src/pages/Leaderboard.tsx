@@ -4,6 +4,11 @@ import Layout from '@/components/Layout';
 import ReferralContestSection from '@/components/ReferralContestSection';
 import AdWatchContestSection from '@/components/AdWatchContestSection';
 type ContestTab = 'weekly' | 'monthly' | 'ref';
+const TAB_ACCENT: Record<ContestTab, string> = {
+  weekly: 'linear-gradient(90deg, #4936D5, #5B48E8)',
+  monthly: 'linear-gradient(90deg, #4936D5, #5B48E8)',
+  ref: 'linear-gradient(90deg, #0f766e, #14b8a6)',
+};
 function getContestTab(): ContestTab {
   const params = new URLSearchParams(window.location.search);
   const tab = params.get('contest') || params.get('section');
@@ -35,7 +40,7 @@ export default function Leaderboard() {
         <div className="filter-button-group" role="tablist" aria-label="Leaderboard contests" style={{ display: 'flex', gap: 6, padding: 4, margin: '0 12px 10px', background: '#101015', borderRadius: 16 }}>
           {([['weekly', 'Weekly'], ['monthly', 'Monthly'], ['ref', 'Referral']] as const).map(([id, label]) => {
             const selected = activeTab === id;
-            return <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => selectContest(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 8px', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? 'linear-gradient(90deg, #4936D5, #5B48E8)' : '#15131F', border: 0, borderRadius: 12, fontSize: 13, fontWeight: 850, whiteSpace: 'nowrap', cursor: 'pointer' }}>{label}</button>;
+            return <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => selectContest(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 8px', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', background: selected ? TAB_ACCENT[id] : '#15131F', border: 0, borderRadius: 12, fontSize: 13, fontWeight: 850, whiteSpace: 'nowrap', cursor: 'pointer' }}>{label}</button>;
           })}
         </div>
         {activeTab === 'ref' ? <ReferralContestSection /> : <AdWatchContestSection contestPeriod={activeTab} />}
