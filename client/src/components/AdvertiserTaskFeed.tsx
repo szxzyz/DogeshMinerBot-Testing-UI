@@ -37,16 +37,18 @@ interface AdvertiserTaskFeedProps {
   hideTitle?: boolean;
   hideEmptyState?: boolean;
   featuredCarousel?: boolean;
+  lightMode?: boolean;
+  onTaskCompleted?: () => void;
 }
 
-function TaskAvatar({ link, isBot }: { link: string | null; isBot: boolean }) {
+function TaskAvatar({ link, isBot, lightMode = false }: { link: string | null; isBot: boolean; lightMode?: boolean }) {
   const [imageOk, setImageOk] = React.useState(Boolean(link));
   const src = link ? `/api/advertiser-tasks/avatar?link=${encodeURIComponent(link)}` : "";
 
   return (
     <div className="angular-cut-control" style={{
       width: 42, height: 42, borderRadius: 15, flexShrink: 0,
-      overflow: "hidden", background: "rgba(73,54,213,0.12)",
+      overflow: "hidden", background: lightMode ? "#eef2ff" : "rgba(73,54,213,0.12)",
       display: "flex", alignItems: "center", justifyContent: "center",
     }}>
       {imageOk && src ? (
@@ -72,6 +74,7 @@ function TaskCard({
   directCooling,
   onClaimDirect,
   featuredCarousel = false,
+  lightMode = false,
 }: {
   task: UnifiedTask;
   onGo: (task: UnifiedTask) => void;
@@ -79,6 +82,7 @@ function TaskCard({
   directCooling?: boolean;
   onClaimDirect?: () => void;
   featuredCarousel?: boolean;
+  lightMode?: boolean;
 }) {
   const isBot = task.taskType === "bot";
   const reward = task.rewardUSD ?? task.rewardGems ?? 0;
@@ -92,14 +96,14 @@ function TaskCard({
       style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: "8px 10px", borderRadius: 18, overflow: "hidden",
-        background: "#15131F", border: "none", boxShadow: "0 8px 22px rgba(0,0,0,0.25)",
-        color: "#fff", cursor: "pointer",
+        background: lightMode ? "#fff" : "#15131F", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)",
+        color: lightMode ? "#17203d" : "#fff", cursor: "pointer",
       }}
       className={`angular-page-card active:scale-[0.99] transition-transform ${featuredCarousel ? "featured-task-slide-in" : ""}`}
     >
-      <TaskAvatar link={task.link} isBot={isBot} />
+      <TaskAvatar link={task.link} isBot={isBot} lightMode={lightMode} />
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-        <p className="text-white font-bold" style={{ fontSize: 15, lineHeight: 1.1, fontWeight: 950, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        <p className="font-bold" style={{ fontSize: 14, lineHeight: 1.1, fontWeight: 950, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: lightMode ? "#17203d" : "#fff" }}>
           {task.title}
         </p>
         <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#20D987" }}>
@@ -115,11 +119,11 @@ function TaskCard({
         disabled={disabled || Boolean(directCooling)}
         className="angular-cut-control"
         style={{
-          height: 38, boxSizing: "border-box", padding: "0 10px", borderRadius: 12, minWidth: 92,
+          height: 34, boxSizing: "border-box", padding: "0 10px", borderRadius: 10, minWidth: 82,
           fontSize: 12, fontWeight: 950, border: "none", cursor: disabled || directCooling ? "not-allowed" : "pointer",
           letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-          background: disabled ? "rgba(255,255,255,0.08)" : "linear-gradient(90deg, #4936D5, #5B48E8)",
-          color: disabled ? "rgba(255,255,255,0.55)" : "#fff",
+          background: disabled ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.08)") : "linear-gradient(90deg, #4168e8, #5277ee)",
+          color: disabled ? (lightMode ? "#7b86a1" : "rgba(255,255,255,0.55)") : "#fff",
           boxShadow: disabled ? "none" : "0 5px 15px rgba(73,54,213,0.16)",
         }}
       >
@@ -128,7 +132,7 @@ function TaskCard({
     </div>
   );
 }
-export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, title, subtitle, allowCreate = false, hideTitle = false, hideEmptyState = false, featuredCarousel = false }: AdvertiserTaskFeedProps) {
+export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, title, subtitle, allowCreate = false, hideTitle = false, hideEmptyState = false, featuredCarousel = false, lightMode = false, onTaskCompleted }: AdvertiserTaskFeedProps) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const [activeTask, setActiveTask] = React.useState<UnifiedTask | null>(null);
@@ -169,6 +173,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
         ?? data?.reward ?? data?.amount ?? variables.reward ?? 0);
       showNotification("Task claimed", "success", reward > 0 ? reward : undefined);
       setClaimedTaskIds((previous) => new Set(previous).add(variables.taskId));
+      onTaskCompleted?.();
       setActiveTask(null);
       setDirectTaskId(null);
       setDirectCooling(false);
@@ -293,13 +298,13 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       )}
 
       {isLoading ? (
-        <div style={{ display: "flex", justifyContent: "center", padding: "30px 0" }}><Loader2 className="animate-spin text-white/20" /></div>
+        <div style={{ display: "flex", justifyContent: "center", padding: "20px 0", color: lightMode ? "#8892ac" : undefined }}><Loader2 className={lightMode ? "animate-spin" : "animate-spin text-white/20"} /></div>
       ) : tasks.length === 0 ? hideEmptyState ? null : (
         <div
           role="status"
           aria-live="polite"
           className="angular-page-card"
-          style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: "#15131F", border: "none", boxShadow: "0 5px 14px rgba(0,0,0,0.16)", color: "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
+          style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: lightMode ? "#fff" : "#15131F", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 5px 14px rgba(0,0,0,0.16)", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
         >
           {kind === "all" ? "No game or social tasks are available right now." : kind === "social" || kind === "game" ? "No task available" : "No partner tasks are available right now."}
         </div>
@@ -314,6 +319,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
               directCooling={directTaskId === task.id && directCooling}
               onClaimDirect={() => handleDirectClaim(task.id)}
               featuredCarousel={featuredCarousel}
+              lightMode={lightMode}
             />
           ))}
         </div>

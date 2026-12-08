@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "wouter";
 
 interface GameHeaderProps {
   hideWalletSummary?: boolean;
 }
 
 export default function GameHeader(_props: GameHeaderProps) {
+  const [location] = useLocation();
+  const isMission = location.split("?")[0] === "/mission";
   const timerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
 
@@ -39,7 +42,7 @@ export default function GameHeader(_props: GameHeaderProps) {
 
   return (
     <div ref={timerRef} className="fixed top-0 left-0 right-0 z-[1200]" style={{ paddingTop: overlayTop }}>
-      <div aria-hidden="true" style={{ height: 0 }} />
+      {isMission ? <div className="mission-reference-header"><span>Telegram Task</span><span className="mission-reference-header__dot" /></div> : <div aria-hidden="true" style={{ height: 0 }} />}
     </div>
   );
 }
