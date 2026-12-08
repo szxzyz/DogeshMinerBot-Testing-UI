@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, memo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Clapperboard } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { showNotification } from "@/components/AppNotification";
 import { useAdSession } from "@/hooks/useAdSession";
@@ -20,10 +19,10 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 0, adType: "adsgram" },
-  { id: 1, adType: "monetag" },
-  { id: 2, adType: "gigapub" },
-  { id: 3, adType: "uslads" },
+  { id: 0, adType: "adsgram", title: "AdsGram", accentColor: "#4936D5", logo: "/adsgram-logo.jpg" },
+  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#7565EA", logo: "/monetag-logo.jpg" },
+  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#4936D5", logo: "/gigapub-logo.jpg" },
+  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#4936D5", logo: "/usl-logo.jpg" },
 ];
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle, lightMode = false }: AdWatchingSectionProps) {
@@ -311,12 +310,42 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   handleStartEarning(card.id);
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68, boxSizing: "border-box", padding: lightMode ? "8px 10px" : "8px 12px" }}>
-                  <Clapperboard aria-hidden="true" style={{ width: 25, height: 25, flexShrink: 0, color: "#4936D5", strokeWidth: 2.3 }} />
+                <div style={{ display: "flex", alignItems: "center", gap: 10, padding: lightMode ? "9px 10px" : "10px 12px" }}>
+                  <div className="angular-cut-control" style={{
+                    width: 40, height: 40, borderRadius: 10, flexShrink: 0,
+                    overflow: "hidden", background: `${card.accentColor}18`,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                  }}>
+                    <img src={card.logo} alt="" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  </div>
 
-                  <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-                    <p className="font-bold" style={{ margin: 0, fontSize: 14, lineHeight: 1.1, fontWeight: 950, color: lightMode ? "#17203d" : "#fff" }}>Watch {limit} ads</p>
-                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#20D987", fontSize: 11, whiteSpace: "nowrap" }}>Reward ${reward.toFixed(4)} <span style={{ padding: "0 4px", color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.4)" }}>·</span>{watched}/{limit} ads</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ fontSize: 10, color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.42)", lineHeight: 1.3, marginBottom: 2 }}>
+                      Sponsored by
+                    </p>
+                    <p className="font-bold" style={{ fontSize: 13, lineHeight: 1.2, color: lightMode ? "#17203d" : "#fff" }}>
+                      {card.title}
+                    </p>
+                  </div>
+
+                  <div style={{ textAlign: "right", flexShrink: 0 }}>
+                    <p style={{ fontSize: 9, color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 2 }}>
+                      Ad Limit
+                    </p>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: limitReached ? "#d14d57" : lightMode ? "#3d4c72" : "rgba(255,255,255,0.75)" }}>
+                      {watched}<span style={{ fontSize: 10, color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.38)", fontWeight: 500 }}>/{limit}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ padding: lightMode ? "0 10px 9px" : "0 12px 12px", display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ fontSize: 9, color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>
+                      Reward
+                    </p>
+                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#20D987" }}>
+                      ${reward.toFixed(4)}
+                    </span>
                   </div>
 
                   <button
@@ -330,7 +359,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     disabled={isLoading || limitReached || !isProviderConfigured(card.adType)}
                     className="angular-cut-control ad-watch-action"
                     style={{
-                      height: 34, boxSizing: "border-box", padding: "0 10px", borderRadius: 10, minWidth: 82,
+                      height: 34, boxSizing: "border-box", padding: "0 14px", borderRadius: 10, minWidth: 84,
                       fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
                       letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
                       background: limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.12)") : "linear-gradient(90deg, #4168e8, #5277ee)",
@@ -343,7 +372,6 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "Watch"}
                   </button>
                 </div>
-
               </div>
             );
           })}
