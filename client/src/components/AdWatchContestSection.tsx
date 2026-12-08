@@ -118,7 +118,7 @@ function AdPodium({ entriesByRank, prizeAt }: { entriesByRank: Map<number, AdEnt
   </div>;
 }
 
-export default function AdWatchContestSection({ highlighted = false }: { highlighted?: boolean }) {
+export default function AdWatchContestSection({ highlighted = false, contestPeriod = 'weekly' }: { highlighted?: boolean; contestPeriod?: 'weekly' | 'monthly' }) {
   const [, setLocation] = useLocation();
   const { user } = useAuth() as any;
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 0, refetchInterval: 15000 });
@@ -144,23 +144,41 @@ export default function AdWatchContestSection({ highlighted = false }: { highlig
   const entriesByRank = new Map((data?.leaderboard || []).map((entry) => [entry.rank, entry]));
   const userRank = data?.userRank && data.contestActive ? data.userRank : null;
   const prizeAt = (rank: number) => data?.prizes?.[rank - 1] || '—';
+  const prizePool = (data?.prizes || []).reduce((sum, prize) => sum + (Number(String(prize).replace(/[^0-9.]/g, '')) || 0), 0);
   const showPlayerList = !isLoading && !isError && !!data?.contestActive;
 
   return (
     <div id="ad-watch-contest" className="angular-contest" style={{ margin: '12px 16px 0', borderRadius: 20, scrollMarginTop: 'calc(var(--reset-timer-height, 28px) + 16px)', transition: 'box-shadow 250ms ease', boxShadow: highlighted ? '0 0 0 3px rgba(59,130,246,0.95), 0 0 26px rgba(37,99,235,0.55)' : 'none' }}>
-      <section className="angular-contest-panel" aria-label="Weekly contest countdown" style={{ padding: 12, borderRadius: 18, background: SURFACE, boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 15, fontWeight: 900 }}>Season Ends In</div><div style={{ color: 'rgba(255,255,255,0.52)', fontSize: 11, fontWeight: 700, marginTop: 5 }}>Top ad watchers win reward</div></div>
-          <div className="angular-contest-timer" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4, flex: '0 0 57%' }}>
-            {[['DAYS', countdown.d], ['HRS', countdown.h], ['MIN', countdown.m], ['SEC', countdown.s]].map(([label, value]) => <div key={String(label)} className="angular-contest-timer-cell" style={{ minWidth: 0, padding: '7px 3px', borderRadius: 10, background: 'rgba(255,255,255,0.12)', textAlign: 'center' }}><div style={{ color: '#fff', fontSize: 16, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{String(value).padStart(2, '0')}</div><div style={{ color: 'rgba(255,255,255,0.55)', fontSize: 7, fontWeight: 800, marginTop: 4 }}>{label}</div></div>)}
+      <section className="angular-contest-panel" aria-label="Contest countdown and prize pool" style={{ padding: 16, borderRadius: 22, background: 'linear-gradient(135deg, #263fd0 0%, #5034dc 100%)', boxShadow: '0 14px 30px rgba(61,55,200,0.28)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+          <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span aria-hidden="true" style={{ width: 48, height: 48, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'grid', placeItems: 'center', fontSize: 25 }}>🏆</span>
+            <div style={{ color: '#fff', fontSize: 20, lineHeight: 1.1, fontWeight: 950 }}>{contestPeriod === 'monthly' ? 'Monthly contest' : 'Weekly contest'}</div>
           </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 16 }}>
+          <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 14, fontWeight: 900 }}>Season Ends In</div><div style={{ color: 'rgba(255,255,255,0.68)', fontSize: 10, fontWeight: 700, marginTop: 4 }}>Top ad watchers win rewards</div></div>
+          <div className="angular-contest-timer" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 3, flex: '0 0 58%' }}>
+            {[['DAYS', countdown.d], ['HRS', countdown.h], ['MIN', countdown.m], ['SEC', countdown.s]].map(([label, value]) => <div key={String(label)} className="angular-contest-timer-cell" style={{ minWidth: 0, padding: '7px 2px', borderRadius: 9, background: 'rgba(255,255,255,0.2)', textAlign: 'center' }}><div style={{ color: '#fff', fontSize: 14, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{String(value).padStart(2, '0')}</div><div style={{ color: 'rgba(255,255,255,0.72)', fontSize: 7, fontWeight: 800, marginTop: 4 }}>{label}</div></div>)}
+          </div>
+        </div>
+        <div style={{ color: 'rgba(255,255,255,0.92)', fontSize: 15, fontWeight: 750, marginBottom: 4 }}>Prize pool</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+          <span aria-hidden="true" style={{ width: 42, height: 42, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)', fontSize: 22, fontWeight: 900 }}>₮</span>
+          <strong style={{ color: '#FFC928', fontSize: 52, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `$${prizePool.toFixed(2)}`}</strong>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+          {[1, 2, 3].map((rank) => <div key={rank} style={{ minWidth: 0, padding: '9px 4px', borderRadius: 17, border: `2px solid ${rank === 2 ? 'rgba(255,255,255,0.72)' : 'rgba(255,200,40,0.92)'}`, background: 'rgba(255,255,255,0.1)', textAlign: 'center' }}>
+            <div style={{ color: '#fff', fontSize: 12, fontWeight: 850 }}>{rank}{rank === 1 ? 'st' : rank === 2 ? 'nd' : 'rd'}</div>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 4, marginTop: 5, color: '#FFC928', fontSize: 15, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><span style={{ width: 17, height: 17, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', fontSize: 10 }}>₮</span>{prizeAt(rank)}</div>
+          </div>)}
         </div>
 
         {isLoading ? <div style={{ padding: '20px 0 8px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Loading ad watch contest…</div>
           : isError ? <div style={{ padding: '20px 6px 8px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Unable to load the ad watch contest. Tap refresh to try again.</div>
             : !data?.contestActive ? <div style={{ padding: '20px 6px 8px', textAlign: 'center' }}><div style={{ fontSize: 34, marginBottom: 8 }}>🔒</div><p style={{ margin: '0 0 5px', color: 'rgba(255,255,255,0.65)', fontSize: 14, fontWeight: 800 }}>Contest Not Active</p><p style={{ margin: 0, color: 'rgba(255,255,255,0.35)', fontSize: 11 }}>Admin will start the next Ad Watch Contest soon.</p></div>
               : <div className="angular-contest-stats" style={{ marginTop: 10, padding: 10, borderRadius: 12, background: 'rgba(255,255,255,0.045)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
-                {[['Your Rank', userRank ? rankLabel(userRank.rank) : '—'], ['Ads Watched', (data?.userStars || userRank?.weeklyStars || 0).toLocaleString()], ['Potential Reward', userRank?.eligible ? prizeAt(userRank.rank) : '—']].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
+                {[['Your Rank', userRank ? rankLabel(userRank.rank) : '—'], ['Ads Watched', (data?.userStars || userRank?.weeklyStars || 0).toLocaleString()], ['Prize Pool', `$${prizePool.toFixed(2)}`]].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: label === 'Prize Pool' ? '#FFC928' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
               </div>}
       </section>
 

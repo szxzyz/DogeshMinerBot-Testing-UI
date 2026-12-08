@@ -19,11 +19,20 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 0, adType: "adsgram", title: "AdsGram", accentColor: "#4936D5", logo: "/adsgram-logo.jpg" },
-  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#7565EA", logo: "/monetag-logo.jpg" },
-  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#4936D5", logo: "/gigapub-logo.jpg" },
-  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#4936D5", logo: "/usl-logo.jpg" },
+  { id: 0, adType: "adsgram" },
+  { id: 1, adType: "monetag" },
+  { id: 2, adType: "gigapub" },
+  { id: 3, adType: "uslads" },
 ];
+
+function AdWatchIcon({ size = 34 }: { size?: number }) {
+  return <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" style={{ width: size, height: size, flexShrink: 0 }}>
+    <path d="M7 15h26v20H7z" fill="#92400e" stroke="#fbbf24" strokeWidth="1.8" strokeLinejoin="round" />
+    <path d="m5 12 25-7 4 8-25 7z" fill="#b91c1c" stroke="#fb7185" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#ffedd5" strokeWidth="1.8" strokeLinecap="round" />
+    <path d="m17 21 8 4.5-8 4.5z" fill="#fef3c7" />
+  </svg>;
+}
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle, lightMode = false }: AdWatchingSectionProps) {
   const queryClient = useQueryClient();
@@ -311,20 +320,11 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 10, padding: lightMode ? "9px 10px" : "10px 12px" }}>
-                  <div className="angular-cut-control" style={{
-                    width: 40, height: 40, borderRadius: 10, flexShrink: 0,
-                    overflow: "hidden", background: `${card.accentColor}18`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}>
-                    <img src={card.logo} alt="" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  </div>
+                  <AdWatchIcon />
 
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: 10, color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.42)", lineHeight: 1.3, marginBottom: 2 }}>
-                      Sponsored by
-                    </p>
                     <p className="font-bold" style={{ fontSize: 13, lineHeight: 1.2, color: lightMode ? "#17203d" : "#fff" }}>
-                      {card.title}
+                      Watch {limit} ads
                     </p>
                   </div>
 

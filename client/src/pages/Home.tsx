@@ -14,19 +14,6 @@ import CreatePanel from '@/components/CreatePanel';
 
 type HomeTaskTab = 'all' | 'game' | 'social';
 
-function FilmShortcutIcon() {
-  return (
-    <svg className="home-shortcut-svg home-shortcut-watch-icon" viewBox="0 0 40 40" aria-hidden="true" style={{ width: 22, height: 22 }}>
-      <path d="M7 15h26v20H7z" fill="#92400e" stroke="#fbbf24" strokeWidth="1.8" strokeLinejoin="round" />
-      <g className="home-shortcut-watch-clapper">
-        <path d="m5 12 25-7 4 8-25 7z" fill="#b91c1c" stroke="#fb7185" strokeWidth="1.7" strokeLinejoin="round" />
-        <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#ffedd5" strokeWidth="1.8" strokeLinecap="round" />
-      </g>
-      <path d="m17 21 8 4.5-8 4.5z" fill="#fef3c7" />
-    </svg>
-  );
-}
-
 function ContestLeaderboardIcon({ size = 26 }: { size?: number }) {
   return (
     <svg className="home-shortcut-svg home-shortcut-contest-icon" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ width: size, height: size }}>
@@ -104,7 +91,7 @@ export default function Home() {
         </section>
 
         <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
-          <h2 style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}><FilmShortcutIcon />Daily bonus and ads</h2>
+          <h2 style={{ margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Daily bonus and ads</h2>
           <AdWatchingSection user={user} hideTitle />
         </section>
 
@@ -134,8 +121,8 @@ export default function Home() {
           {activeTaskTab === 'social' && <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />}
         </section>
 
-        <button type="button" onClick={() => setLocation('/mission')} className="angular-page-card home-card-surface" style={{ width: '100%', minHeight: 52, padding: '0 14px', border: 0, color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}>
-          Open daily quest details
+        <button type="button" onClick={() => setLocation('/leaderboard')} className="angular-page-card home-card-surface" style={{ width: '100%', minHeight: 52, padding: '0 14px', border: 0, color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}>
+          View ranks
         </button>
         <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
       </main>

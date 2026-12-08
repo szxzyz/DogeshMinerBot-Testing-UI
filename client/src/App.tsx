@@ -18,7 +18,6 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
-import Mission from "@/pages/Mission";
 import Ad2Cash from "@/pages/Ad2Cash";
 import Ambassador from "@/pages/Ambassador";
 import Affiliates from "@/pages/Affiliates";
@@ -36,7 +35,7 @@ function Router() {
     <Suspense fallback={null}>
       <Switch>
         <Route path="/" component={Home} />
-        <Route path="/mission" component={Mission} />
+        <Route path="/mission" component={LegacyTaskRedirect} />
         <Route path="/ad2cash" component={Ad2Cash} />
         <Route path="/ambassador" component={Ambassador} />
         <Route path="/statistics" component={LivePayouts} />
@@ -70,7 +69,7 @@ function LegacyTaskRedirect() {
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    setLocation("/mission");
+    setLocation("/leaderboard");
   }, [setLocation]);
 
   return null;

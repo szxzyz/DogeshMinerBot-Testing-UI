@@ -1,24 +1,25 @@
 import { useRef } from "react";
 import { useLocation } from "wouter";
-import { NavigationFriendsIcon, NavigationGameIcon, NavigationHomeIcon, NavigationMissionIcon } from "@/components/TaskRewardIcons";
+import { BarChart3 } from "lucide-react";
+import { NavigationFriendsIcon, NavigationGameIcon, NavigationMissionIcon } from "@/components/TaskRewardIcons";
 
 const DIM = "#777386";
 const TAB_ACCENTS: Record<TabKind, string> = {
   home: "#4936D5",
-  mission: "#4936D5",
+  rank: "#4936D5",
   cash: "#4936D5",
   game: "#4936D5",
   friends: "#4936D5",
 };
 
-type TabKind = "home" | "mission" | "cash" | "game" | "friends";
+type TabKind = "home" | "rank" | "cash" | "game" | "friends";
 
 function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; color: string }) {
   if (kind === "home") {
-    return <NavigationHomeIcon size={28} active={active} />;
-  }
-  if (kind === "mission") {
     return <NavigationMissionIcon size={28} active={active} />;
+  }
+  if (kind === "rank") {
+    return <BarChart3 size={26} strokeWidth={2.4} color={color} aria-hidden="true" />;
   }
   if (kind === "cash") {
     return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.8" y="5" width="16.2" height="14" rx="4" fill={active ? color : "none"} opacity={active ? 0.14 : 1} stroke={color} strokeWidth="1.7"/><path d="M9.2 9.1 14 12l-4.8 2.9V9.1Z" fill={color} stroke={color} strokeWidth="1.1" strokeLinejoin="round"/><path d="m19 9 2.2-1.5v9L19 15" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
@@ -32,13 +33,13 @@ function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; colo
 
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
   { id: "home", label: "Earnings", path: "/", kind: "home" },
-  { id: "mission", label: "Mission", path: "/mission", kind: "mission" },
+  { id: "rank", label: "Rank", path: "/leaderboard", kind: "rank" },
   { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
   { id: "game", label: "Game", path: "/game", kind: "game" },
   { id: "cash", label: "Cash", path: "/ad2cash", kind: "cash" },
 ];
 
-export const TasksIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="mission" active={active} color={c} />;
+export const TasksIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="rank" active={active} color={c} />;
 export const FriendsIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="friends" active={active} color={c} />;
 export const AdsIcon = ({ active, c }: { active: boolean; c: string }) => <TabIcon kind="cash" active={active} color={c} />;
 export const SpinIcon = () => <TabIcon kind="game" active color="#fff" />;
@@ -47,7 +48,7 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const [location, setLocation] = useLocation();
   const lastHomeTapAt = useRef(0);
   const currentPath = location.split("?")[0];
-  const isMission = currentPath === "/mission";
+  const isRank = currentPath === "/leaderboard";
 
   const handleTabClick = (tab: typeof TABS[number]) => {
     if (tab.id === "home") {
@@ -76,7 +77,7 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
 
   const home = TABS[0];
   const groupedTabs = TABS.slice(1);
-  return <nav className={isMission ? "mission-reference-nav" : undefined} aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(380px, calc(100% - 16px))", height: 64, boxSizing: "border-box", display: "flex", alignItems: "stretch", gap: 8, zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
+  return <nav className={isRank ? "mission-reference-nav" : undefined} aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(380px, calc(100% - 16px))", height: 64, boxSizing: "border-box", display: "flex", alignItems: "stretch", gap: 8, zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
     <div style={{ width: 72, flex: "0 0 72px", padding: 5, boxSizing: "border-box", display: "flex", borderRadius: 32, background: "var(--dashboard-earnings-card-bg)", boxShadow: "0 12px 30px rgba(0,0,0,0.52)", backdropFilter: "blur(18px) saturate(150%)", WebkitBackdropFilter: "blur(18px) saturate(150%)" }}>
       {renderTab(home)}
     </div>
