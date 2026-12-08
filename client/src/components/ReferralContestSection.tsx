@@ -35,8 +35,6 @@ interface ReferralContestData {
   sponsorship?: ContestSponsorInfo;
 }
 
-const SURFACE = 'var(--giveaway-card-surface)';
-
 function rankLabel(rank: number) {
   return `#${rank}`;
 }
@@ -137,16 +135,38 @@ export default function ReferralContestSection({ highlighted = false }: { highli
   const entriesByRank = new Map((data?.leaderboard || []).map((entry) => [entry.rank, entry]));
   const userRank = data?.userRank && data.contestActive ? data.userRank : null;
   const prizeAt = (rank: number) => data?.prizes?.[rank - 1] || '—';
+  const prizePool = (data?.prizes || []).reduce((sum, prize) => sum + (Number(String(prize).replace(/[^0-9.]/g, '')) || 0), 0);
+  const topThreeRewards = [prizeAt(1), prizeAt(2), prizeAt(3)];
+  const rewardsSentence = topThreeRewards.every((prize) => prize !== '—')
+    ? `${topThreeRewards[0]}, ${topThreeRewards[1]} and ${topThreeRewards[2]}`
+    : 'USD rewards';
   const showPlayerList = !isLoading && !isError && !!data?.contestActive;
 
   return (
     <div id="referral-contest" className="angular-contest" style={{ margin: '12px 16px 0', borderRadius: 20, scrollMarginTop: 'calc(var(--reset-timer-height, 28px) + 16px)', transition: 'box-shadow 250ms ease', boxShadow: highlighted ? '0 0 0 3px rgba(59,130,246,0.95), 0 0 26px rgba(37,99,235,0.55)' : 'none' }}>
-      <section className="angular-contest-panel" aria-label="Referral contest countdown" style={{ padding: 10, borderRadius: 16, background: SURFACE, boxShadow: '0 6px 16px rgba(0,0,0,0.2)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>Season Ends In</div><div style={{ color: 'rgba(255,255,255,0.52)', fontSize: 9, fontWeight: 700, marginTop: 3 }}>Top referrals win reward</div></div>
-          <div className="angular-contest-timer" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 3, flex: '0 0 57%' }}>
-            {[['DAYS', countdown.d], ['HRS', countdown.h], ['MIN', countdown.m], ['SEC', countdown.s]].map(([label, value]) => <div key={String(label)} className="angular-contest-timer-cell" style={{ minWidth: 0, padding: '5px 2px', borderRadius: 8, background: 'rgba(255,255,255,0.12)', textAlign: 'center' }}><div style={{ color: '#fff', fontSize: 13, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{String(value).padStart(2, '0')}</div><div style={{ color: 'rgba(255,255,255,0.55)', fontSize: 6, fontWeight: 800, marginTop: 3 }}>{label}</div></div>)}
+      <section className="angular-contest-panel" aria-label="Referral contest countdown" style={{ padding: 11, borderRadius: 18, background: 'linear-gradient(135deg, #263fd0 0%, #5034dc 100%)', boxShadow: '0 10px 22px rgba(61,55,200,0.22)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'grid', placeItems: 'center', fontSize: 18 }}>🏆</span>
+            <div style={{ color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 950 }}>Referral contest</div>
           </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 9 }}>
+          <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>Season Ends In</div><div style={{ color: 'rgba(255,255,255,0.68)', fontSize: 9, fontWeight: 700, marginTop: 3 }}>Top referrers win rewards</div></div>
+          <div className="angular-contest-timer" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 3, flex: '0 0 58%' }}>
+            {[['DAYS', countdown.d], ['HRS', countdown.h], ['MIN', countdown.m], ['SEC', countdown.s]].map(([label, value]) => <div key={String(label)} className="angular-contest-timer-cell" style={{ minWidth: 0, padding: '5px 2px', borderRadius: 8, background: 'rgba(255,255,255,0.2)', textAlign: 'center' }}><div style={{ color: '#fff', fontSize: 12, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{String(value).padStart(2, '0')}</div><div style={{ color: 'rgba(255,255,255,0.72)', fontSize: 6, fontWeight: 800, marginTop: 3 }}>{label}</div></div>)}
+          </div>
+        </div>
+        <div style={{ color: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: 750, marginBottom: 2 }}>Prize pool</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 9 }}>
+          <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)', fontSize: 16, fontWeight: 900 }}>₮</span>
+          <strong style={{ color: '#FFC928', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `$${prizePool.toFixed(2)}`}</strong>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+          {[1, 2, 3].map((rank) => <div key={rank} style={{ minWidth: 0, padding: '6px 3px', borderRadius: 12, border: `1px solid ${rank === 2 ? 'rgba(255,255,255,0.72)' : 'rgba(255,200,40,0.92)'}`, background: 'rgba(255,255,255,0.1)', textAlign: 'center' }}>
+            <div style={{ color: '#fff', fontSize: 10, fontWeight: 850 }}>{rank}{rank === 1 ? 'st' : rank === 2 ? 'nd' : 'rd'}</div>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#FFC928', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><span style={{ width: 14, height: 14, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', fontSize: 8 }}>₮</span>{prizeAt(rank)}</div>
+          </div>)}
         </div>
 
         {isLoading ? <div style={{ padding: '20px 0 8px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Loading referral contest…</div>
@@ -181,7 +201,7 @@ export default function ReferralContestSection({ highlighted = false }: { highli
           {[
             ['01', 'Invite friends', 'Share your referral link with friends during the contest.'],
             ['02', 'Earn verified referrals', 'Friends count after they complete the required activity.'],
-            ['03', 'Win USD rewards', 'The top 3 referrers receive $0.50, $0.30, and $0.20, credited automatically when the contest ends.'],
+            ['03', 'Win USD rewards', `The top 3 referrers receive ${rewardsSentence}, credited automatically when the contest ends.`],
           ].map(([number, title, description]) => <article key={number} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 11, padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>
             <span aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 12, color: '#E9E5FF', background: 'linear-gradient(145deg, #253d7a, #3d2f82)', fontSize: 12, fontWeight: 900 }}>{number}</span>
             <div style={{ flex: 1, minWidth: 0 }}>

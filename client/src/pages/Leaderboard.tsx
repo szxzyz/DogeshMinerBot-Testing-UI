@@ -27,10 +27,10 @@ export default function Leaderboard() {
 
   return (
     <Layout>
-      <main style={{ background: '#fff', minHeight: '100%', paddingBottom: 'calc(76px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px))' }}>
+      <main style={{ background: 'transparent', minHeight: '100%', paddingBottom: 'calc(76px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px))' }}>
         <header style={{ margin: '16px 16px 12px' }}>
-          <h1 style={{ margin: 0, color: '#171717', fontSize: 24, lineHeight: 1.2, fontWeight: 900, letterSpacing: '-0.03em' }}>Ranks</h1>
-          <p style={{ margin: '4px 0 0', color: '#6b7280', fontSize: 13, lineHeight: 1.4, fontWeight: 500 }}>Weekly, monthly and referral contests. Compete, rank up, win.</p>
+          <h1 style={{ margin: 0, color: '#fff', fontSize: 24, lineHeight: 1.2, fontWeight: 900, letterSpacing: '-0.03em' }}>Ranks</h1>
+          <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,0.62)', fontSize: 13, lineHeight: 1.4, fontWeight: 500 }}>Weekly, monthly and referral contests. Compete, rank up, win.</p>
         </header>
         <div className="filter-button-group" role="tablist" aria-label="Leaderboard contests" style={{ display: 'flex', gap: 6, padding: 4, margin: '0 12px 10px', background: '#101015', borderRadius: 16 }}>
           {([['weekly', 'Weekly'], ['monthly', 'Monthly'], ['ref', 'Referral']] as const).map(([id, label]) => {

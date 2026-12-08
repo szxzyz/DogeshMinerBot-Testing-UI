@@ -3,13 +3,7 @@ import { useLocation } from "wouter";
 import { BarChart3, CircleDollarSign, Gamepad2, UsersRound, Wallet } from "lucide-react";
 
 const DIM = "#777386";
-const TAB_ACCENTS: Record<TabKind, string> = {
-  home: "#4936D5",
-  rank: "#4936D5",
-  cash: "#4936D5",
-  game: "#4936D5",
-  friends: "#4936D5",
-};
+const ACTIVE = "#FFFFFF";
 
 type TabKind = "home" | "rank" | "cash" | "game" | "friends";
 
@@ -41,7 +35,6 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const [location, setLocation] = useLocation();
   const lastHomeTapAt = useRef(0);
   const currentPath = location.split("?")[0];
-  const isRank = currentPath === "/leaderboard";
 
   const handleTabClick = (tab: typeof TABS[number]) => {
     if (tab.id === "home") {
@@ -61,8 +54,8 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
 
   const renderTab = (tab: typeof TABS[number]) => {
     const active = currentPath === tab.path;
-    const color = active ? TAB_ACCENTS[tab.kind] : DIM;
-    return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={tab.label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 28, background: active ? `color-mix(in srgb, ${color} 16%, transparent)` : "transparent", boxShadow: active ? `inset 0 1px 0 color-mix(in srgb, ${color} 38%, transparent), 0 0 16px color-mix(in srgb, ${color} 12%, transparent)` : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
+    const color = active ? ACTIVE : DIM;
+    return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={tab.label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 28, background: active ? "rgba(255,255,255,0.14)" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(255,255,255,0.3)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
       <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 28 }}><TabIcon kind={tab.kind} color={color} /></span>
       <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 750 : 550, color, lineHeight: 1, whiteSpace: "nowrap" }}>{tab.label}</span>
     </button>;
@@ -70,7 +63,7 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
 
   const home = TABS[0];
   const groupedTabs = TABS.slice(1);
-  return <nav className={isRank ? "mission-reference-nav" : undefined} aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(380px, calc(100% - 16px))", height: 64, boxSizing: "border-box", display: "flex", alignItems: "stretch", gap: 8, zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
+  return <nav aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(380px, calc(100% - 16px))", height: 64, boxSizing: "border-box", display: "flex", alignItems: "stretch", gap: 8, zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
     <div style={{ width: 72, flex: "0 0 72px", padding: 5, boxSizing: "border-box", display: "flex", borderRadius: 32, background: "var(--dashboard-earnings-card-bg)", boxShadow: "0 12px 30px rgba(0,0,0,0.52)", backdropFilter: "blur(18px) saturate(150%)", WebkitBackdropFilter: "blur(18px) saturate(150%)" }}>
       {renderTab(home)}
     </div>
