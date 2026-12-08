@@ -160,7 +160,7 @@ export default function WalletSection({ padBalance, usdBalance, uid, isAdmin, on
         <div className="flex items-center justify-between gap-3">
           {/* USD Balance */}
           <div className="flex items-center gap-2">
-            <span className="text-[#20D987] text-xl font-black">$</span>
+            <span className="text-[#F9D601] text-xl font-black">$</span>
             <div className="text-white font-bold text-xl">${Number(usdBalance || 0).toFixed(4)} USD</div>
           </div>
 

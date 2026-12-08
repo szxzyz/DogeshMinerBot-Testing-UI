@@ -12,7 +12,7 @@ function formatUSD(usd: number): string {
   if (!Number.isFinite(usd) || usd === 0) return '$0.0000';
   return '$' + usd.toFixed(4);
 }
-const CARD = '#101015';
+const CARD = '#1E1E1E';
 
 function StatCard({ label, value, isLoading }: { label: string; value: string; isLoading: boolean }) {
   const num = parseFloat(value || '0');
@@ -23,7 +23,7 @@ function StatCard({ label, value, isLoading }: { label: string; value: string; i
       {isLoading ? (
         <div style={{ height: 22, width: 60, background: 'rgba(255,255,255,0.08)', borderRadius: 6, marginBottom: 2 }} />
       ) : (
-        <p style={{ fontSize: 16, fontWeight: 700, color: '#fff', letterSpacing: '-0.5px', lineHeight: 1.2, margin: 0 }}>
+        <p style={{ fontSize: 16, fontWeight: 700, color: '#EFEFEF', letterSpacing: '-0.5px', lineHeight: 1.2, margin: 0 }}>
           {formatted}
         </p>
       )}

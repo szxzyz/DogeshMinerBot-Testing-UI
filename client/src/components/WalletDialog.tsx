@@ -91,7 +91,7 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
             <img src="/ad2cash-logo.png" alt="Ad2Cash TON wallet" className="w-7 h-7 rounded-full object-cover" />
             Ad2Cash Wallet Connect
           </DialogTitle>
-          <DialogDescription className="text-[#A9A5B8]">
+          <DialogDescription className="text-[#A3A3A3]">
             {initialPaymentType === 'stars' ? 'Set your Telegram Stars payout username for gift rewards' : 'Enter your payment details to withdraw earned funds'}
           </DialogDescription>
         </DialogHeader>
@@ -102,7 +102,7 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
                 type="button"
                 variant={paymentType === 'ton' ? 'default' : 'outline'}
                 onClick={() => setPaymentType('ton')}
-                className={`rounded-[20px] ${paymentType === 'ton' ? 'bg-[#4936D5] hover:bg-[#4936D5]' : 'border-[#302A42] text-[#A9A5B8] hover:text-white'}`}
+                className={`rounded-[20px] ${paymentType === 'ton' ? 'bg-[#3670FF] hover:bg-[#3670FF]' : 'border-[#2E2E2E] text-[#A3A3A3] hover:text-white'}`}
               >
                 <img src="/ton-icon.png" alt="" aria-hidden="true" className="w-4 h-4 mr-2 object-contain" />
                 TON Coin
@@ -111,7 +111,7 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
                 type="button"
                 variant={paymentType === 'stars' ? 'default' : 'outline'}
                 onClick={() => setPaymentType('stars')}
-                className={`rounded-[20px] ${paymentType === 'stars' ? 'bg-[#4936D5] hover:bg-[#4936D5]' : 'border-[#302A42] text-[#A9A5B8] hover:text-white'}`}
+                className={`rounded-[20px] ${paymentType === 'stars' ? 'bg-[#3670FF] hover:bg-[#3670FF]' : 'border-[#2E2E2E] text-[#A3A3A3] hover:text-white'}`}
               >
                 <Star className="w-4 h-4 mr-2" />
                 Stars
@@ -122,24 +122,24 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
               <div className="space-y-4">
                 <div>
                   <p className="text-sm font-medium text-white mb-1">TON Payment</p>
-                  <p className="text-xs text-[#A9A5B8] mb-4">Enter your payment details to withdraw earned funds.</p>
+                  <p className="text-xs text-[#A3A3A3] mb-4">Enter your payment details to withdraw earned funds.</p>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[#A9A5B8]">TON Address</Label>
+                  <Label className="text-[#A3A3A3]">TON Address</Label>
                   <Input
                     placeholder="Enter TON address"
                     value={tonAddress}
                     onChange={(e) => setTonAddress(e.target.value)}
-                    className="bg-transparent border-[#302A42] text-white placeholder:text-[#A9A5B8] focus:border-[#7565EA] focus:ring-[#7565EA] rounded-[10px]"
+                    className="bg-transparent border-[#2E2E2E] text-white placeholder:text-[#A3A3A3] focus:border-[#6B94FF] focus:ring-[#6B94FF] rounded-[10px]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[#A9A5B8]">Comment (optional)</Label>
+                  <Label className="text-[#A3A3A3]">Comment (optional)</Label>
                   <Input
                     placeholder="Enter comment"
                     value={tonComment}
                     onChange={(e) => setTonComment(e.target.value)}
-                    className="bg-transparent border-[#302A42] text-white placeholder:text-[#A9A5B8] focus:border-[#7565EA] focus:ring-[#7565EA] rounded-[10px]"
+                    className="bg-transparent border-[#2E2E2E] text-white placeholder:text-[#A3A3A3] focus:border-[#6B94FF] focus:ring-[#6B94FF] rounded-[10px]"
                   />
                 </div>
               </div>
@@ -147,15 +147,15 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
               <div className="space-y-4">
                 <div>
                   <p className="text-sm font-medium text-white mb-1">Star Payment</p>
-                  <p className="text-xs text-[#A9A5B8] mb-4">Enter your payment details to withdraw earned funds.</p>
+                  <p className="text-xs text-[#A3A3A3] mb-4">Enter your payment details to withdraw earned funds.</p>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[#A9A5B8]">Telegram Username</Label>
+                  <Label className="text-[#A3A3A3]">Telegram Username</Label>
                   <Input
                     placeholder="Enter Telegram username"
                     value={telegramUsername}
                     onChange={(e) => setTelegramUsername(e.target.value)}
-                    className="bg-transparent border-[#302A42] text-white placeholder:text-[#A9A5B8] focus:border-[#7565EA] focus:ring-[#7565EA] rounded-[10px]"
+                    className="bg-transparent border-[#2E2E2E] text-white placeholder:text-[#A3A3A3] focus:border-[#6B94FF] focus:ring-[#6B94FF] rounded-[10px]"
                   />
                 </div>
               </div>
@@ -163,7 +163,7 @@ export default function WalletDialog({ open, onOpenChange, initialPaymentType = 
 
             <div className="mt-4">
               <Button
-                className="w-full bg-[#4936D5] hover:bg-[#4936D5] text-white rounded-[20px]"
+                className="w-full bg-[#3670FF] hover:bg-[#3670FF] text-white rounded-[20px]"
                 onClick={handleSave}
                 disabled={saveWalletMutation.isPending}
               >

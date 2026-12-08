@@ -84,35 +84,35 @@ export default function LivePayouts() {
   return (
     <Layout>
       <main className="max-w-md mx-auto min-h-full px-3 pt-2 pb-28 text-white">
-        <div className="filter-button-group" role="tablist" aria-label="Payout pages" style={{ display: "flex", gap: 6, padding: 4, margin: "0 0 10px", background: "#101015", borderRadius: 16 }}>
+        <div className="filter-button-group" role="tablist" aria-label="Payout pages" style={{ display: "flex", gap: 6, padding: 4, margin: "0 0 10px", background: "#1E1E1E", borderRadius: 16 }}>
           {([['live', 'Live Payout'], ['history', 'My History']] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => selectTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 8px", color: activeTab === id ? "#fff" : "rgba(255,255,255,0.68)", background: activeTab === id ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "#15131F", border: 0, borderRadius: 12, fontSize: 13, fontWeight: 850, whiteSpace: "nowrap", cursor: "pointer" }}>{label}</button>
+            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => selectTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 8px", color: activeTab === id ? "#EFEFEF" : "rgba(255,255,255,0.68)", background: activeTab === id ? "linear-gradient(90deg, #3670FF, #4A82FF)" : "#242424", border: 0, borderRadius: 12, fontSize: 13, fontWeight: 850, whiteSpace: "nowrap", cursor: "pointer" }}>{label}</button>
           ))}
         </div>
 
         {activeTab === "live" ? <>
-        <section className="angular-page-card" aria-label="Payout statistics" style={{ overflow: "hidden", marginBottom: 10, padding: "12px 11px 10px", background: "#111216", border: "1px solid rgba(255,255,255,.07)", boxShadow: "0 8px 22px rgba(0,0,0,.25)" }}>
+        <section className="angular-page-card" aria-label="Payout statistics" style={{ overflow: "hidden", marginBottom: 10, padding: "12px 11px 10px", background: "#1A1A1A", border: "1px solid rgba(255,255,255,.07)", boxShadow: "0 8px 22px rgba(0,0,0,.25)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <span style={{ color: "rgba(255,255,255,.6)", fontSize: 11, fontWeight: 900, letterSpacing: ".18em" }}>PAYOUTS</span>
             <span style={{ color: "rgba(255,255,255,.55)", fontSize: 11 }}>Updated {lastUpdated}</span>
           </div>
-          <div style={{ marginTop: 8, fontSize: "clamp(36px, 10.5vw, 46px)", lineHeight: 1, fontWeight: 950, letterSpacing: "-.06em", fontVariantNumeric: "tabular-nums" }}>{money(data?.summary.totalUsd ?? 0)}</div>
-          <div style={{ marginTop: 5, color: "rgba(245,242,246,.72)", fontSize: 12, lineHeight: 1.3 }}>sent to {(data?.summary.peoplePaid ?? 0).toLocaleString()} people in {periodLabel}</div>
+          <div style={{ marginTop: 8, color: "#F9D601", fontSize: "clamp(36px, 10.5vw, 46px)", lineHeight: 1, fontWeight: 950, letterSpacing: "-.06em", fontVariantNumeric: "tabular-nums" }}>{money(data?.summary.totalUsd ?? 0)}</div>
+          <div style={{ marginTop: 5, color: "rgba(239, 239, 239,.72)", fontSize: 12, lineHeight: 1.3 }}>sent to {(data?.summary.peoplePaid ?? 0).toLocaleString()} people in {periodLabel}</div>
 
           <div className="filter-button-group" style={{ display: "flex", gap: 6, marginTop: 10 }}>
-            {(["all", 12, 48] as const).map((value) => <button key={value} type="button" onClick={() => { setHours(value); setSelectedBucket(0); }} aria-pressed={hours === value} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 30, padding: "0 5px", border: hours === value ? "1px solid rgba(216,180,254,0.38)" : 0, background: hours === value ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "#15131F", color: hours === value ? "#fff" : "rgba(255,255,255,0.68)", fontSize: 11, fontWeight: 800 }}>{value === "all" ? "All-Time" : `${value} hours`}</button>)}
+            {(["all", 12, 48] as const).map((value) => <button key={value} type="button" onClick={() => { setHours(value); setSelectedBucket(0); }} aria-pressed={hours === value} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 30, padding: "0 5px", border: hours === value ? "1px solid rgba(183, 204, 255,0.38)" : 0, background: hours === value ? "linear-gradient(90deg, #3670FF, #4A82FF)" : "#242424", color: hours === value ? "#EFEFEF" : "rgba(255,255,255,0.68)", fontSize: 11, fontWeight: 800 }}>{value === "all" ? "All-Time" : `${value} hours`}</button>)}
           </div>
 
           <div aria-label="Payout amount activity" style={{ height: 78, display: "flex", alignItems: "flex-end", gap: 3, marginTop: 10, padding: "0 1px", borderBottom: "1px solid rgba(255,255,255,.22)" }}>
             {chartBars.map((bucket) => {
               const height = bucket.totalUsd ? Math.max(5, (bucket.totalUsd / maxBucket) * 70) : 3;
               const isSelected = bucket.index === (activeBucket?.index ?? 0);
-              return <button key={bucket.index} type="button" onClick={() => setSelectedBucket(bucket.index)} aria-label={`${chartLabel(bucket.index)}: ${money(bucket.totalUsd)} from ${bucket.payoutCount} payouts`} aria-pressed={isSelected} title={`${chartLabel(bucket.index)} · ${money(bucket.totalUsd)} · ${bucket.payoutCount} payouts`} style={{ flex: 1, minWidth: 2, height, padding: 0, border: 0, cursor: "pointer", background: isSelected ? "#5B48E8" : "linear-gradient(180deg, #4936D5, #5B48E8)", opacity: bucket.totalUsd ? 1 : .4, clipPath: "polygon(5px 0, 100% 0, 100% 100%, 0 100%, 0 5px)", boxShadow: isSelected ? "0 0 10px rgba(216,180,254,.4)" : "none" }} />;
+              return <button key={bucket.index} type="button" onClick={() => setSelectedBucket(bucket.index)} aria-label={`${chartLabel(bucket.index)}: ${money(bucket.totalUsd)} from ${bucket.payoutCount} payouts`} aria-pressed={isSelected} title={`${chartLabel(bucket.index)} · ${money(bucket.totalUsd)} · ${bucket.payoutCount} payouts`} style={{ flex: 1, minWidth: 2, height, padding: 0, border: 0, cursor: "pointer", background: isSelected ? "#4A82FF" : "linear-gradient(180deg, #3670FF, #4A82FF)", opacity: bucket.totalUsd ? 1 : .4, clipPath: "polygon(5px 0, 100% 0, 100% 100%, 0 100%, 0 5px)", boxShadow: isSelected ? "0 0 10px rgba(183, 204, 255,.4)" : "none" }} />;
             })}
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 5, color: "rgba(255,255,255,.48)", fontSize: 10 }}><span>{hours === "all" ? "12d ago" : `${hours}h ago`}</span><span>{hours === "all" ? "6d ago" : `${hours / 2}h ago`}</span><span>Today</span></div>
-          <div style={{ marginTop: 8, color: "rgba(255,255,255,.76)", fontSize: 11 }}><strong style={{ color: "#fff" }}>{chartLabel(activeBucket?.index ?? 0)}</strong> &nbsp;{money(activeBucket?.totalUsd ?? 0)} · {(activeBucket?.payoutCount ?? 0).toLocaleString()} payouts</div>
-          <div style={{ display: "flex", gap: 14, marginTop: 7, color: "rgba(255,255,255,.68)", fontSize: 11 }}><span>Today: <strong style={{ color: "#fff" }}>{money(data?.summary.todayTotalUsd ?? 0)}</strong></span><span>{(data?.summary.todayPayoutCount ?? 0).toLocaleString()} payouts</span></div>
+          <div style={{ marginTop: 8, color: "rgba(255,255,255,.76)", fontSize: 11 }}><strong style={{ color: "#EFEFEF" }}>{chartLabel(activeBucket?.index ?? 0)}</strong> &nbsp;{money(activeBucket?.totalUsd ?? 0)} · {(activeBucket?.payoutCount ?? 0).toLocaleString()} payouts</div>
+          <div style={{ display: "flex", gap: 14, marginTop: 7, color: "rgba(255,255,255,.68)", fontSize: 11 }}><span>Today: <strong style={{ color: "#EFEFEF" }}>{money(data?.summary.todayTotalUsd ?? 0)}</strong></span><span>{(data?.summary.todayPayoutCount ?? 0).toLocaleString()} payouts</span></div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10, paddingTop: 9, borderTop: "1px solid rgba(255,255,255,.12)" }}>
             <div><div style={{ color: "rgba(255,255,255,.56)", fontSize: 10 }}>Payouts</div><strong style={{ display: "block", marginTop: 3, fontSize: 16 }}>{(data?.summary.payoutCount ?? 0).toLocaleString()}</strong></div>
             <div><div style={{ color: "rgba(255,255,255,.56)", fontSize: 10 }}>People paid</div><strong style={{ display: "block", marginTop: 3, fontSize: 16 }}>{(data?.summary.peoplePaid ?? 0).toLocaleString()}</strong></div>
@@ -120,24 +120,24 @@ export default function LivePayouts() {
           </div>
         </section>
 
-        <section className="angular-page-card" aria-label="Latest payouts" style={{ overflow: "hidden", background: "#101015", border: "1px solid rgba(255,255,255,.07)" }}>
+        <section className="angular-page-card" aria-label="Latest payouts" style={{ overflow: "hidden", background: "#1E1E1E", border: "1px solid rgba(255,255,255,.07)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "10px 10px", borderBottom: "1px solid rgba(255,255,255,.08)" }}>
             <div><h2 style={{ margin: 0, fontSize: 16, fontWeight: 950 }}>Latest payouts</h2><p style={{ margin: "3px 0 0", color: "rgba(255,255,255,.48)", fontSize: 11 }}>{periodLabel}</p></div>
             <div className="filter-button-group" style={{ display: "flex", gap: 6 }}>
-              {(["newest", "largest"] as const).map((value) => <button key={value} type="button" onClick={() => setSort(value)} aria-pressed={sort === value} className="angular-cut-control" style={{ minWidth: 62, minHeight: 30, padding: "0 8px", border: sort === value ? "1px solid rgba(216,180,254,0.38)" : 0, background: sort === value ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "#15131F", color: sort === value ? "#fff" : "rgba(255,255,255,0.68)", fontSize: 11, fontWeight: 800 }}>{value === "newest" ? "Newest" : "Largest"}</button>)}
+              {(["newest", "largest"] as const).map((value) => <button key={value} type="button" onClick={() => setSort(value)} aria-pressed={sort === value} className="angular-cut-control" style={{ minWidth: 62, minHeight: 30, padding: "0 8px", border: sort === value ? "1px solid rgba(183, 204, 255,0.38)" : 0, background: sort === value ? "linear-gradient(90deg, #3670FF, #4A82FF)" : "#242424", color: sort === value ? "#EFEFEF" : "rgba(255,255,255,0.68)", fontSize: 11, fontWeight: 800 }}>{value === "newest" ? "Newest" : "Largest"}</button>)}
             </div>
           </div>
           {isLoading ? <div style={{ padding: 22, textAlign: "center", color: "rgba(255,255,255,.5)", fontSize: 12 }}>Loading payout history…</div>
-            : isError ? <div style={{ padding: 22, textAlign: "center", color: "#fca5a5", fontSize: 12 }}>Payout history is temporarily unavailable.</div>
+            : isError ? <div style={{ padding: 22, textAlign: "center", color: "#FF6B6B", fontSize: 12 }}>Payout history is temporarily unavailable.</div>
             : displayedPayouts.length === 0 ? <div style={{ padding: 22, textAlign: "center", color: "rgba(255,255,255,.5)", fontSize: 12 }}>{sort === "largest" ? "No payouts above $0.20 in this period." : "No completed payouts in this period yet."}</div>
             : displayedPayouts.map((payout, index) => {
               const txUrl = getTransactionUrl(payout.transactionHash);
               return <article key={`${payout.transactionHash}-${index}`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 9px", borderBottom: "1px solid rgba(255,255,255,.07)" }}>
-                <span aria-hidden="true" style={{ width: 37, height: 37, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: "50%", background: "rgba(32,217,135,.12)", color: "#45d7b3" }}><CircleDollarSign size={20} /></span>
+                <span aria-hidden="true" style={{ width: 37, height: 37, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: "50%", background: "rgba(249, 214, 1,.12)", color: "#F9D601" }}><CircleDollarSign size={20} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 6 }}><strong style={{ color: "#fff", fontSize: 13, fontWeight: 900 }}>{payout.name}</strong><span style={{ color: "rgba(255,255,255,.52)", fontSize: 10 }}>{payout.paymentNumber}</span></div>
+                  <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 6 }}><strong style={{ color: "#EFEFEF", fontSize: 13, fontWeight: 900 }}>{payout.name}</strong><span style={{ color: "rgba(255,255,255,.52)", fontSize: 10 }}>{payout.paymentNumber}</span></div>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5, marginTop: 4, color: "rgba(255,255,255,.55)", fontSize: 10 }}><span>{payout.network === "TON" ? "TON network" : "USDT payout"}</span><span>·</span><span>{payout.amountTon > 0 ? `${payout.amountTon.toFixed(4)} TON` : payout.network === "USDT" ? "USDT" : "TON payout"}</span></div>
-                  {txUrl && <a href={txUrl} target="_blank" rel="noreferrer" aria-label={`View transaction ${payout.transactionHash}`} style={{ display: "inline-block", marginTop: 5, color: "#7565EA", fontSize: 10, lineHeight: 1, fontWeight: 800, textDecoration: "none" }}>View</a>}
+                  {txUrl && <a href={txUrl} target="_blank" rel="noreferrer" aria-label={`View transaction ${payout.transactionHash}`} style={{ display: "inline-block", marginTop: 5, color: "#6B94FF", fontSize: 10, lineHeight: 1, fontWeight: 800, textDecoration: "none" }}>View</a>}
                 </div>
                 <div style={{ flexShrink: 0, textAlign: "right" }}><strong style={{ display: "block", fontSize: 14, fontWeight: 950 }}>{money(payout.amountUsd)}</strong><span style={{ display: "inline-flex", alignItems: "center", gap: 3, marginTop: 4, color: "rgba(255,255,255,.49)", fontSize: 10 }}><Clock3 size={10} />{timeAgo(payout.paidAt)}</span></div>
               </article>;

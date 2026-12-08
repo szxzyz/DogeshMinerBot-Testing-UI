@@ -175,7 +175,7 @@ export default function TurnstileActionModal({
       >
         <div style={{
           width: "100%", maxWidth: 360,
-          background: "#111111",
+          background: "#1A1A1A",
           borderRadius: 20,
           padding: "28px 24px 24px",
           display: "flex", flexDirection: "column", alignItems: "center", gap: 16,
@@ -205,15 +205,15 @@ export default function TurnstileActionModal({
           {/* Status icon */}
           <div style={{
             width: 48, height: 48, borderRadius: "50%",
-            background: isErr ? "rgba(255,160,0,0.1)" : "rgba(61,21,128,0.12)",
-            border: `1.5px solid ${isErr ? "rgba(255,160,0,0.3)" : "rgba(61,21,128,0.25)"}`,
+            background: isErr ? "rgba(249, 214, 1,0.1)" : "rgba(30, 40, 90,0.12)",
+            border: `1.5px solid ${isErr ? "rgba(249, 214, 1,0.3)" : "rgba(30, 40, 90,0.25)"}`,
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             {state === "loading"
-              ? <Loader2 size={22} style={{ color: "#4936D5", animation: "spin 1s linear infinite" }} />
+              ? <Loader2 size={22} style={{ color: "#3670FF", animation: "spin 1s linear infinite" }} />
               : isErr
-                ? <AlertTriangle size={22} style={{ color: "#ffa000" }} />
-                : <ShieldCheck size={22} style={{ color: "#6b21a8" }} />
+                ? <AlertTriangle size={22} style={{ color: "#F9D601" }} />
+                : <ShieldCheck size={22} style={{ color: "#1E4FCC" }} />
             }
           </div>
 
@@ -221,7 +221,7 @@ export default function TurnstileActionModal({
 
           {/* Title + description */}
           <div style={{ textAlign: "center" }}>
-            <p style={{ color: "#fff", fontSize: 16, fontWeight: 700, margin: "0 0 5px", letterSpacing: "-0.2px" }}>
+            <p style={{ color: "#EFEFEF", fontSize: 16, fontWeight: 700, margin: "0 0 5px", letterSpacing: "-0.2px" }}>
               {isErr ? "Verification error" : title}
             </p>
             {!isErr && description && (
@@ -240,7 +240,7 @@ export default function TurnstileActionModal({
               </p>
             )}
             {isErr && (
-              <p style={{ color: "rgba(255,160,0,0.8)", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
+              <p style={{ color: "rgba(249, 214, 1,0.8)", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
                 {msg}
               </p>
             )}
@@ -257,7 +257,7 @@ export default function TurnstileActionModal({
               onClick={retry}
               style={{
                 display: "flex", alignItems: "center", gap: 7,
-                background: "#4936D5", color: "#fff",
+                background: "#3670FF", color: "#EFEFEF",
                 border: "none", borderRadius: 10,
                 padding: "10px 22px", fontSize: 14, fontWeight: 600,
                 cursor: "pointer", width: "100%", justifyContent: "center",

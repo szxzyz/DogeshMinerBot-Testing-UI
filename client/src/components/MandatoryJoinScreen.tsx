@@ -159,7 +159,7 @@ export default function MandatoryJoinScreen({ telegramId, onVerified }: Mandator
         <button
           onClick={handleContinue}
           disabled={isChecking}
-          className="w-full py-4 px-6 bg-white text-black font-semibold rounded-xl transition-all hover:bg-white/90 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full py-4 px-6 bg-[#F9D601] text-[#171717] font-semibold rounded-xl transition-all hover:bg-[#FFE45C] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isChecking ? (
             <span className="flex items-center justify-center gap-2">

@@ -58,13 +58,13 @@ export default function PromoCodeDialog({ open, onOpenChange }: PromoCodeDialogP
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md rounded-[20px] bg-black/95 overflow-hidden border border-white/10 p-0">
-        <div className="h-1 w-full bg-gradient-to-r from-transparent via-[#4936D5] to-transparent" />
+        <div className="h-1 w-full bg-gradient-to-r from-transparent via-[#3670FF] to-transparent" />
         <div className="p-6 pt-5">
         <DialogHeader>
           <DialogTitle className="text-white">
             Redeem Promo Code
           </DialogTitle>
-          <DialogDescription className="text-[#A9A5B8]">
+          <DialogDescription className="text-[#A3A3A3]">
             Enter your promo code to claim rewards and bonuses
           </DialogDescription>
         </DialogHeader>
@@ -78,7 +78,7 @@ export default function PromoCodeDialog({ open, onOpenChange }: PromoCodeDialogP
               onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
               disabled={redeemPromoMutation.isPending}
               data-testid="input-promo-code"
-              className="bg-transparent border-[#302A42] text-white placeholder:text-[#A9A5B8] focus:border-[#7565EA] focus:ring-[#7565EA]"
+              className="bg-transparent border-[#2E2E2E] text-white placeholder:text-[#A3A3A3] focus:border-[#6B94FF] focus:ring-[#6B94FF]"
             />
           </div>
 
@@ -86,7 +86,7 @@ export default function PromoCodeDialog({ open, onOpenChange }: PromoCodeDialogP
             <Button
               onClick={handleSubmit}
               disabled={redeemPromoMutation.isPending || !promoCode.trim()}
-              className="flex-1 bg-[#4936D5] hover:bg-[#4936D5] text-white rounded-[20px]"
+              className="flex-1 bg-[#3670FF] hover:bg-[#3670FF] text-white rounded-[20px]"
               data-testid="button-redeem-promo"
             >
               {redeemPromoMutation.isPending ? (

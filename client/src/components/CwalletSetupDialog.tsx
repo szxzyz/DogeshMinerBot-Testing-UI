@@ -279,7 +279,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
         hideCloseButton={true}
       >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[#4936D5] text-lg">
+          <DialogTitle className="flex items-center gap-2 text-[#3670FF] text-lg">
             <img src="/ad2cash-logo.png" alt="Ad2Cash TON wallet" className="w-7 h-7 rounded-full object-cover" />
             Ad2Cash Wallet Connect
           </DialogTitle>
@@ -288,20 +288,20 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
         <div className="space-y-4 py-4">
           {/* Wallet Type Selector - List View */}
           <div className="space-y-2">
-            <label className="text-xs text-[#A9A5B8]">Select Wallet Type</label>
+            <label className="text-xs text-[#A3A3A3]">Select Wallet Type</label>
             <div className="space-y-2">
               <button
                 onClick={() => setSelectedWalletType('TON')}
                 className={`w-full flex items-center space-x-2 p-3 rounded-lg border-2 transition-all ${
                   selectedWalletType === 'TON'
-                    ? 'border-[#4936D5] bg-[#4936D5]/10'
-                    : 'border-[#2a2a2a] bg-[#15131F] hover:border-[#4936D5]/50'
+                    ? 'border-[#3670FF] bg-[#3670FF]/10'
+                    : 'border-[#2A2A2A] bg-[#242424] hover:border-[#3670FF]/50'
                 }`}
               >
                 <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                  selectedWalletType === 'TON' ? 'border-[#4936D5] bg-[#4936D5]' : 'border-[#A9A5B8]'
+                  selectedWalletType === 'TON' ? 'border-[#3670FF] bg-[#3670FF]' : 'border-[#A3A3A3]'
                 }`}>
-                  {selectedWalletType === 'TON' && <Check className="w-3 h-3 text-black" />}
+                  {selectedWalletType === 'TON' && <Check className="w-3 h-3 text-[#EFEFEF]" />}
                 </div>
                 <div className="flex-1 flex items-center gap-2">
                   <img src="/ton-icon.png" alt="" aria-hidden="true" className="w-5 h-5 object-contain" />
@@ -312,17 +312,17 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                 onClick={() => setSelectedWalletType('USDT')}
                 className={`w-full flex items-center space-x-2 p-3 rounded-lg border-2 transition-all ${
                   selectedWalletType === 'USDT'
-                    ? 'border-[#4936D5] bg-[#4936D5]/10'
-                    : 'border-[#2a2a2a] bg-[#15131F] hover:border-[#4936D5]/50'
+                    ? 'border-[#3670FF] bg-[#3670FF]/10'
+                    : 'border-[#2A2A2A] bg-[#242424] hover:border-[#3670FF]/50'
                 }`}
               >
                 <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                  selectedWalletType === 'USDT' ? 'border-[#4936D5] bg-[#4936D5]' : 'border-[#A9A5B8]'
+                  selectedWalletType === 'USDT' ? 'border-[#3670FF] bg-[#3670FF]' : 'border-[#A3A3A3]'
                 }`}>
-                  {selectedWalletType === 'USDT' && <Check className="w-3 h-3 text-black" />}
+                  {selectedWalletType === 'USDT' && <Check className="w-3 h-3 text-[#EFEFEF]" />}
                 </div>
                 <div className="flex-1 flex items-center gap-2">
-                  <DollarSign className="w-5 h-5 text-[#6b21a8]" />
+                  <DollarSign className="w-5 h-5 text-[#1E4FCC]" />
                   <span className="text-white">USDT (Optimism)</span>
                 </div>
               </button>
@@ -330,17 +330,17 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                 onClick={() => setSelectedWalletType('STARS')}
                 className={`w-full flex items-center space-x-2 p-3 rounded-lg border-2 transition-all ${
                   selectedWalletType === 'STARS'
-                    ? 'border-[#4936D5] bg-[#4936D5]/10'
-                    : 'border-[#2a2a2a] bg-[#15131F] hover:border-[#4936D5]/50'
+                    ? 'border-[#3670FF] bg-[#3670FF]/10'
+                    : 'border-[#2A2A2A] bg-[#242424] hover:border-[#3670FF]/50'
                 }`}
               >
                 <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                  selectedWalletType === 'STARS' ? 'border-[#4936D5] bg-[#4936D5]' : 'border-[#A9A5B8]'
+                  selectedWalletType === 'STARS' ? 'border-[#3670FF] bg-[#3670FF]' : 'border-[#A3A3A3]'
                 }`}>
-                  {selectedWalletType === 'STARS' && <Check className="w-3 h-3 text-black" />}
+                  {selectedWalletType === 'STARS' && <Check className="w-3 h-3 text-[#EFEFEF]" />}
                 </div>
                 <div className="flex-1 flex items-center gap-2">
-                  <Star className="w-5 h-5 text-[#6b21a8]" />
+                  <Star className="w-5 h-5 text-[#1E4FCC]" />
                   <span className="text-white">Telegram Stars</span>
                 </div>
               </button>
@@ -352,50 +352,50 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
             <>
               {isTonWalletSet && !isChangingTonWallet ? (
                 <>
-                  <div className="flex items-center gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/20">
+                  <div className="flex items-center gap-2 p-3 bg-[#3670FF]/10 rounded-lg border border-[#3670FF]/20">
                     <Check className="w-4 h-4 text-green-500" />
-                    <p className="text-xs text-[#20D987]">TON wallet linked successfully</p>
+                    <p className="text-xs text-[#F9D601]">TON wallet linked successfully</p>
                   </div>
                   <div className="space-y-2">
                     <Input
                       type="text"
                       value={tonWalletId}
                       disabled={true}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
                     />
                   </div>
                 </>
               ) : isChangingTonWallet ? (
                 <>
                   <div className="space-y-2">
-                    <label className="text-xs text-[#A9A5B8]">Current Wallet</label>
+                    <label className="text-xs text-[#A3A3A3]">Current Wallet</label>
                     <Input
                       type="text"
                       value={tonWalletId}
                       disabled={true}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs text-[#A9A5B8]">New TON Wallet Address</label>
+                    <label className="text-xs text-[#A3A3A3]">New TON Wallet Address</label>
                     <Input
                       type="text"
                       placeholder="Enter TON wallet address (UQ... or EQ...)"
                       value={newTonWalletId}
                       onChange={(e) => setNewTonWalletId(e.target.value)}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11"
                     />
                   </div>
-                  <div className="flex items-start gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/30">
-                    <Info className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
-                    <div className="text-xs text-[#A9A5B8]">
-                      Fee: <span className="text-[#4936D5] font-semibold">{walletChangeFee} Gold</span> will be deducted
+                  <div className="flex items-start gap-2 p-3 bg-[#3670FF]/10 rounded-lg border border-[#3670FF]/30">
+                    <Info className="w-4 h-4 text-[#1E4FCC] mt-0.5 flex-shrink-0" />
+                    <div className="text-xs text-[#A3A3A3]">
+                      Fee: <span className="text-[#3670FF] font-semibold">{walletChangeFee} Gold</span> will be deducted
                     </div>
                   </div>
                 </>
               ) : (
                 <>
-                  <p className="text-xs text-[#A9A5B8]">
+                  <p className="text-xs text-[#A3A3A3]">
                     <span className="text-red-500 font-semibold">One time setup</span> • Used for TON withdrawals
                   </p>
                   <div className="space-y-2">
@@ -404,22 +404,22 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                       placeholder="Enter TON wallet address (UQ... or EQ...)"
                       value={tonWalletId}
                       onChange={(e) => setTonWalletId(e.target.value)}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11"
                     />
                     <p className="text-xs text-red-500 font-medium flex items-center gap-1">
                       <Info className="w-3 h-3" />
                       Set carefully – one-time setup only!
                     </p>
                   </div>
-                  <div className="flex items-start gap-2 p-3 bg-[#101015] rounded-lg border border-white/5">
-                    <HelpCircle className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
-                    <div className="text-xs text-[#A9A5B8]">
+                  <div className="flex items-start gap-2 p-3 bg-[#1E1E1E] rounded-lg border border-white/5">
+                    <HelpCircle className="w-4 h-4 text-[#1E4FCC] mt-0.5 flex-shrink-0" />
+                    <div className="text-xs text-[#A3A3A3]">
                       Don't have a TON wallet?{' '}
                       <a
                         href="https://ton.org/wallets"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#4936D5] hover:text-[#7565EA] underline transition-colors"
+                        className="text-[#3670FF] hover:text-[#6B94FF] underline transition-colors"
                       >
                         Get one here
                       </a>
@@ -435,51 +435,51 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
             <>
               {isUsdtWalletSet && !isChangingUsdtWallet ? (
                 <>
-                  <div className="flex items-center gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/20">
+                  <div className="flex items-center gap-2 p-3 bg-[#3670FF]/10 rounded-lg border border-[#3670FF]/20">
                     <Check className="w-4 h-4 text-green-500" />
-                    <p className="text-xs text-[#20D987]">USDT wallet linked successfully</p>
+                    <p className="text-xs text-[#F9D601]">USDT wallet linked successfully</p>
                   </div>
                   <div className="space-y-2">
                     <Input
                       type="text"
                       value={usdtWalletAddress}
                       disabled={true}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
                     />
                   </div>
                 </>
               ) : isChangingUsdtWallet ? (
                 <>
                   <div className="space-y-2">
-                    <label className="text-xs text-[#A9A5B8]">Current Wallet</label>
+                    <label className="text-xs text-[#A3A3A3]">Current Wallet</label>
                     <Input
                       type="text"
                       value={usdtWalletAddress}
                       disabled={true}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs text-[#A9A5B8]">New USDT Wallet Address</label>
+                    <label className="text-xs text-[#A3A3A3]">New USDT Wallet Address</label>
                     <Input
                       type="text"
                       placeholder="Enter USDT wallet address (0x...)"
                       value={newUsdtWalletAddress}
                       onChange={(e) => setNewUsdtWalletAddress(e.target.value)}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11"
                     />
                   </div>
-                  <div className="flex items-start gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/30">
-                    <Info className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
-                    <div className="text-xs text-[#A9A5B8]">
-                      Fee: <span className="text-[#4936D5] font-semibold">{walletChangeFee} Gold</span> will be deducted
+                  <div className="flex items-start gap-2 p-3 bg-[#3670FF]/10 rounded-lg border border-[#3670FF]/30">
+                    <Info className="w-4 h-4 text-[#1E4FCC] mt-0.5 flex-shrink-0" />
+                    <div className="text-xs text-[#A3A3A3]">
+                      Fee: <span className="text-[#3670FF] font-semibold">{walletChangeFee} Gold</span> will be deducted
                     </div>
                   </div>
                 </>
               ) : (
                 <>
-                  <p className="text-xs text-[#A9A5B8]">
-                    Set up your <span className="text-[#4936D5] font-semibold">Optimism Network</span> USDT wallet
+                  <p className="text-xs text-[#A3A3A3]">
+                    Set up your <span className="text-[#3670FF] font-semibold">Optimism Network</span> USDT wallet
                   </p>
                   <div className="space-y-2">
                     <Input
@@ -487,22 +487,22 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                       placeholder="Enter USDT wallet address (0x...)"
                       value={usdtWalletAddress}
                       onChange={(e) => setUsdtWalletAddress(e.target.value)}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11"
                     />
                     <p className="text-xs text-red-500 font-medium flex items-center gap-1">
                       <Info className="w-3 h-3" />
                       Optimism network only – not TRON, BNB, or Ethereum
                     </p>
                   </div>
-                  <div className="flex items-start gap-2 p-3 bg-[#101015] rounded-lg border border-white/5">
-                    <HelpCircle className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
-                    <div className="text-xs text-[#A9A5B8]">
+                  <div className="flex items-start gap-2 p-3 bg-[#1E1E1E] rounded-lg border border-white/5">
+                    <HelpCircle className="w-4 h-4 text-[#1E4FCC] mt-0.5 flex-shrink-0" />
+                    <div className="text-xs text-[#A3A3A3]">
                       Need an Optimism wallet?{' '}
                       <a
                         href="https://www.optimism.io/apps/wallets"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#4936D5] hover:text-[#7565EA] underline transition-colors"
+                        className="text-[#3670FF] hover:text-[#6B94FF] underline transition-colors"
                       >
                         Learn more
                       </a>
@@ -518,51 +518,51 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
             <>
               {isTelegramStarsSet && !isChangingStarsUsername ? (
                 <>
-                  <div className="flex items-center gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/20">
+                  <div className="flex items-center gap-2 p-3 bg-[#3670FF]/10 rounded-lg border border-[#3670FF]/20">
                     <Check className="w-4 h-4 text-green-500" />
-                    <p className="text-xs text-[#20D987]">Telegram username set successfully</p>
+                    <p className="text-xs text-[#F9D601]">Telegram username set successfully</p>
                   </div>
                   <div className="space-y-2">
                     <Input
                       type="text"
                       value={telegramUsername}
                       disabled={true}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
                     />
                   </div>
                 </>
               ) : isChangingStarsUsername ? (
                 <>
                   <div className="space-y-2">
-                    <label className="text-xs text-[#A9A5B8]">Current Username</label>
+                    <label className="text-xs text-[#A3A3A3]">Current Username</label>
                     <Input
                       type="text"
                       value={telegramUsername}
                       disabled={true}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11 disabled:opacity-60 disabled:cursor-not-allowed"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs text-[#A9A5B8]">New Telegram Username</label>
+                    <label className="text-xs text-[#A3A3A3]">New Telegram Username</label>
                     <Input
                       type="text"
                       placeholder="Your Telegram username (e.g., szxzyz)"
                       value={newTelegramUsername}
                       onChange={(e) => setNewTelegramUsername(e.target.value)}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11"
                     />
                   </div>
-                  <div className="flex items-start gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/30">
-                    <Info className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
-                    <div className="text-xs text-[#A9A5B8]">
-                      Fee: <span className="text-[#4936D5] font-semibold">{walletChangeFee} Gold</span> will be deducted
+                  <div className="flex items-start gap-2 p-3 bg-[#3670FF]/10 rounded-lg border border-[#3670FF]/30">
+                    <Info className="w-4 h-4 text-[#1E4FCC] mt-0.5 flex-shrink-0" />
+                    <div className="text-xs text-[#A3A3A3]">
+                      Fee: <span className="text-[#3670FF] font-semibold">{walletChangeFee} Gold</span> will be deducted
                     </div>
                   </div>
                 </>
               ) : (
                 <>
-                  <p className="text-xs text-[#A9A5B8]">
-                    Enter your Telegram username for <span className="text-[#4936D5] font-semibold">Stars</span> withdrawals
+                  <p className="text-xs text-[#A3A3A3]">
+                    Enter your Telegram username for <span className="text-[#3670FF] font-semibold">Stars</span> withdrawals
                   </p>
                   <div className="space-y-2">
                     <Input
@@ -570,9 +570,9 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                       placeholder="Your Telegram username (e.g., szxzyz)"
                       value={telegramUsername}
                       onChange={(e) => setTelegramUsername(e.target.value)}
-                      className="bg-[#101015] border-white/20 text-white placeholder:text-[#777386] focus:border-[#4936D5] transition-colors rounded-lg h-11"
+                      className="bg-[#1E1E1E] border-white/20 text-white placeholder:text-[#8A8A8A] focus:border-[#3670FF] transition-colors rounded-lg h-11"
                     />
-                    <p className="text-xs text-[#A9A5B8] flex items-center gap-1">
+                    <p className="text-xs text-[#A3A3A3] flex items-center gap-1">
                       <Info className="w-3 h-3" />
                       @ will be added automatically. Letters, numbers, and underscores only.
                     </p>
@@ -590,13 +590,13 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               <Button
                 variant="outline"
                 onClick={() => setIsChangingTonWallet(true)}
-                className="flex-1 bg-transparent border-[#4936D5]/50 text-[#4936D5] hover:bg-[#4936D5]/10"
+                className="flex-1 bg-transparent border-[#3670FF]/50 text-[#3670FF] hover:bg-[#3670FF]/10"
               >
                 Change Wallet
               </Button>
               <Button
                 onClick={() => onOpenChange(false)}
-                className="flex-1 bg-[#4936D5] hover:bg-[#7565EA] text-black font-semibold"
+                className="flex-1 bg-[#3670FF] hover:bg-[#6B94FF] text-[#EFEFEF] font-semibold"
               >
                 Close
               </Button>
@@ -616,7 +616,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               <Button
                 onClick={handleChangeTonWallet}
                 disabled={changeTonWalletMutation.isPending}
-                className="flex-1 bg-[#4936D5] hover:bg-[#7565EA] text-black font-semibold"
+                className="flex-1 bg-[#3670FF] hover:bg-[#6B94FF] text-[#EFEFEF] font-semibold"
               >
                 {changeTonWalletMutation.isPending ? "Processing..." : `Pay ${walletChangeFee} Gold & Confirm`}
               </Button>
@@ -633,7 +633,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               <Button
                 onClick={handleSaveTonWallet}
                 disabled={saveTonWalletMutation.isPending}
-                className="flex-1 bg-[#4936D5] hover:bg-[#7565EA] text-black font-semibold"
+                className="flex-1 bg-[#3670FF] hover:bg-[#6B94FF] text-[#EFEFEF] font-semibold"
               >
                 {saveTonWalletMutation.isPending ? "Saving..." : "Save TON Wallet"}
               </Button>
@@ -643,13 +643,13 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               <Button
                 variant="outline"
                 onClick={() => setIsChangingUsdtWallet(true)}
-                className="flex-1 bg-transparent border-[#4936D5]/50 text-[#4936D5] hover:bg-[#4936D5]/10"
+                className="flex-1 bg-transparent border-[#3670FF]/50 text-[#3670FF] hover:bg-[#3670FF]/10"
               >
                 Change Wallet
               </Button>
               <Button
                 onClick={() => onOpenChange(false)}
-                className="flex-1 bg-[#4936D5] hover:bg-[#7565EA] text-black font-semibold"
+                className="flex-1 bg-[#3670FF] hover:bg-[#6B94FF] text-[#EFEFEF] font-semibold"
               >
                 Close
               </Button>
@@ -669,7 +669,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               <Button
                 onClick={handleChangeUsdtWallet}
                 disabled={changeUsdtWalletMutation.isPending}
-                className="flex-1 bg-[#4936D5] hover:bg-[#7565EA] text-black font-semibold"
+                className="flex-1 bg-[#3670FF] hover:bg-[#6B94FF] text-[#EFEFEF] font-semibold"
               >
                 {changeUsdtWalletMutation.isPending ? "Processing..." : "Update USDT Wallet"}
               </Button>
@@ -686,7 +686,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               <Button
                 onClick={handleSaveUsdtWallet}
                 disabled={saveUsdtWalletMutation.isPending}
-                className="flex-1 bg-[#4936D5] hover:bg-[#7565EA] text-black font-semibold"
+                className="flex-1 bg-[#3670FF] hover:bg-[#6B94FF] text-[#EFEFEF] font-semibold"
               >
                 {saveUsdtWalletMutation.isPending ? "Saving..." : "Save USDT Wallet"}
               </Button>
@@ -696,13 +696,13 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               <Button
                 variant="outline"
                 onClick={() => setIsChangingStarsUsername(true)}
-                className="flex-1 bg-transparent border-[#4936D5]/50 text-[#4936D5] hover:bg-[#4936D5]/10"
+                className="flex-1 bg-transparent border-[#3670FF]/50 text-[#3670FF] hover:bg-[#3670FF]/10"
               >
                 Change Username
               </Button>
               <Button
                 onClick={() => onOpenChange(false)}
-                className="flex-1 bg-[#4936D5] hover:bg-[#7565EA] text-black font-semibold"
+                className="flex-1 bg-[#3670FF] hover:bg-[#6B94FF] text-[#EFEFEF] font-semibold"
               >
                 Close
               </Button>
@@ -722,7 +722,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               <Button
                 onClick={handleChangeTelegramStars}
                 disabled={changeTelegramStarsMutation.isPending}
-                className="flex-1 bg-[#4936D5] hover:bg-[#7565EA] text-black font-semibold"
+                className="flex-1 bg-[#3670FF] hover:bg-[#6B94FF] text-[#EFEFEF] font-semibold"
               >
                 {changeTelegramStarsMutation.isPending ? "Processing..." : "Update Username"}
               </Button>
@@ -739,7 +739,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               <Button
                 onClick={handleSaveTelegramStars}
                 disabled={saveTelegramStarsMutation.isPending}
-                className="flex-1 bg-[#4936D5] hover:bg-[#7565EA] text-black font-semibold"
+                className="flex-1 bg-[#3670FF] hover:bg-[#6B94FF] text-[#EFEFEF] font-semibold"
               >
                 {saveTelegramStarsMutation.isPending ? "Saving..." : "Save Username"}
               </Button>
@@ -747,7 +747,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
           ) : (
             <Button
               onClick={() => onOpenChange(false)}
-              className="w-full bg-[#4936D5] hover:bg-[#7565EA] text-black font-semibold"
+              className="w-full bg-[#3670FF] hover:bg-[#6B94FF] text-[#EFEFEF] font-semibold"
             >
               Close
             </Button>

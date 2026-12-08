@@ -4,10 +4,10 @@ import { apiRequest } from "@/lib/queryClient";
 import { Megaphone, Users, ExternalLink } from "lucide-react";
 
 const CARD = "rgba(255,255,255,0.07)";
-const TEXT = "#fff";
+const TEXT = "#EFEFEF";
 const TEXT_DIM = "rgba(255,255,255,0.45)";
-const PINK = "#ec4899";
-const BLUE = "#4936D5";
+const PINK = "#3670FF";
+const BLUE = "#3670FF";
 
 interface AmbassadorEntry {
   id: string;
@@ -84,8 +84,8 @@ function AmbassadorCard({ amb }: { amb: AmbassadorEntry }) {
               padding: "0 14px",
               borderRadius: 10,
               border: "none",
-              background: `linear-gradient(135deg, ${PINK}, #7565EA)`,
-              color: "#fff",
+              background: `linear-gradient(135deg, ${PINK}, #6B94FF)`,
+              color: "#EFEFEF",
               fontSize: 12,
               fontWeight: 700,
               cursor: "pointer",
@@ -144,7 +144,7 @@ export default function AmbassadorDirectory() {
           padding: "12px 14px",
           marginBottom: 18,
         }}>
-          <p style={{ color: "#f9a8d4", fontSize: 12, fontWeight: 600, margin: 0 }}>
+          <p style={{ color: "#6B94FF", fontSize: 12, fontWeight: 600, margin: 0 }}>
             💌 Join ambassador channels and use their promo codes to earn <strong>2,000 Gold</strong> per channel!
           </p>
         </div>

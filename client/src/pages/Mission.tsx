@@ -36,11 +36,11 @@ export default function Mission() {
     <Layout>
       <main className="mission-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         <header style={{ margin: '2px 4px 14px' }}>
-          <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>
+          <h1 style={{ margin: 0, color: '#EFEFEF', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>
             Daily quests<br />
-            <span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Earn rewards every day</span>
+            <span style={{ background: 'linear-gradient(90deg,#F9D601,#FFE45C)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Earn rewards every day</span>
           </h1>
-          <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
+          <p style={{ margin: '8px 0 0', color: 'rgba(239, 239, 239,0.68)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
         </header>
 
         <section id="daily-quests" className="section-group--daily" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>

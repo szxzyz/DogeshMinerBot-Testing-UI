@@ -160,7 +160,7 @@ export default function CountryControlsPage() {
             <h1 className="text-2xl font-semibold text-white mb-4">Access Denied</h1>
             <p className="text-white/50 text-sm mb-8">You don't have permission to access this page.</p>
             <Link href="/">
-              <button className="px-6 py-3 bg-white text-black font-medium rounded-xl">
+              <button className="px-6 py-3 bg-[#F9D601] text-[#171717] font-medium rounded-xl">
                 Return Home
               </button>
             </Link>

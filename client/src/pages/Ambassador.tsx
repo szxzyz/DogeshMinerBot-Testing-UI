@@ -19,7 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { CopyActionIcon } from "@/components/TaskRewardIcons";
 
-const SECTION_BG = "linear-gradient(145deg, #1a1c20 0%, #121317 100%)";
+const SECTION_BG = "linear-gradient(145deg, #1B1B1B 0%, #1A1A1A 100%)";
 
 function AmbassadorShell({ embedded, children }: { embedded: boolean; children: ReactNode }) {
   return embedded ? <>{children}</> : <Layout>{children}</Layout>;
@@ -275,17 +275,17 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
         </DrawerHeader>
         <div className="px-4 pb-6 overflow-y-auto space-y-1">
           {[
-            { n: 1, color: "#5B48E8", bg: "rgba(59,130,246,0.15)", title: t("hiw_step1_title"), sub: t("hiw_step1_sub") },
-            { n: 2, color: "#5B48E8", bg: "rgba(59,130,246,0.15)", title: t("hiw_step2_title"), sub: t("hiw_step2_sub", { bot: botName }) },
-            { n: 3, color: "#5B48E8", bg: "rgba(59,130,246,0.15)", title: t("hiw_step3_title"), sub: t("hiw_step3_sub") },
-            { n: 4, color: "#20D987", bg: "rgba(34,197,94,0.15)", title: t("hiw_step4_title"), sub: t("hiw_step4_sub") },
+            { n: 1, color: "#4A82FF", bg: "rgba(54, 112, 255,0.15)", title: t("hiw_step1_title"), sub: t("hiw_step1_sub") },
+            { n: 2, color: "#4A82FF", bg: "rgba(54, 112, 255,0.15)", title: t("hiw_step2_title"), sub: t("hiw_step2_sub", { bot: botName }) },
+            { n: 3, color: "#4A82FF", bg: "rgba(54, 112, 255,0.15)", title: t("hiw_step3_title"), sub: t("hiw_step3_sub") },
+            { n: 4, color: "#F9D601", bg: "rgba(249, 214, 1,0.15)", title: t("hiw_step4_title"), sub: t("hiw_step4_sub") },
           ].map(({ n, color, bg, title, sub }) => (
             <div key={n} className="flex items-start gap-3 py-3 border-b border-white/5 last:border-none">
               <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-black"
                 style={{ background: bg, color }}>{n}</div>
               <div>
                 <p className="text-white text-sm font-semibold">{title}</p>
-                <p className="text-[#888] text-xs mt-0.5">{sub}</p>
+                <p className="text-[#8A8A8A] text-xs mt-0.5">{sub}</p>
               </div>
             </div>
           ))}
@@ -316,33 +316,33 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
             <h1 className="text-lg font-black text-white tracking-tight mb-1">
               {t("under_review_title")}
             </h1>
-            <p className="text-[#888] text-xs leading-relaxed">
+            <p className="text-[#8A8A8A] text-xs leading-relaxed">
               {t("under_review_desc")}
             </p>
           </div>
 
           <div className="rounded-[16px] p-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
             <div className="flex items-center justify-between py-2 border-b border-white/5">
-              <p className="text-[#888] text-xs font-semibold uppercase tracking-wider">{t("channel_label")}</p>
+              <p className="text-[#8A8A8A] text-xs font-semibold uppercase tracking-wider">{t("channel_label")}</p>
               <p className="text-white text-sm font-medium">{status.application.channelLink}</p>
             </div>
             {status.application.channelTitle && (
               <div className="flex items-center justify-between py-2 border-b border-white/5">
-                <p className="text-[#888] text-xs font-semibold uppercase tracking-wider">{t("title_label")}</p>
+                <p className="text-[#8A8A8A] text-xs font-semibold uppercase tracking-wider">{t("title_label")}</p>
                 <p className="text-white text-sm font-medium">{status.application.channelTitle}</p>
               </div>
             )}
             {status.application.subscriberCount && (
               <div className="flex items-center justify-between pt-2">
-                <p className="text-[#888] text-xs font-semibold uppercase tracking-wider">{t("subscribers_label")}</p>
+                <p className="text-[#8A8A8A] text-xs font-semibold uppercase tracking-wider">{t("subscribers_label")}</p>
                 <p className="text-white text-sm font-medium">{status.application.subscriberCount.toLocaleString()}</p>
               </div>
             )}
           </div>
 
-          <div className="mt-3 rounded-[16px] p-3 flex items-center gap-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)", border: "1px solid rgba(234,179,8,0.18)" }}>
-            <Loader2 className="w-4 h-4 text-[#FFC928] animate-spin flex-shrink-0" />
-            <p className="text-[#FFC928] text-xs font-semibold">{t("review_in_progress")}</p>
+          <div className="mt-3 rounded-[16px] p-3 flex items-center gap-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)", border: "1px solid rgba(249, 214, 1,0.18)" }}>
+            <Loader2 className="w-4 h-4 text-[#F9D601] animate-spin flex-shrink-0" />
+            <p className="text-[#F9D601] text-xs font-semibold">{t("review_in_progress")}</p>
           </div>
         </main>
       </AmbassadorShell>
@@ -358,14 +358,14 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
             <h1 className="text-lg font-black text-white tracking-tight mb-1">
               {t("not_approved_title")}
             </h1>
-            <p className="text-[#888] text-xs leading-relaxed">
+            <p className="text-[#8A8A8A] text-xs leading-relaxed">
               {status.application.rejectionReason
                 ? <><span className="text-white font-semibold">{t("reason_label")}: </span>{status.application.rejectionReason}</>
                 : t("application_not_approved_text")}
             </p>
           </div>
 
-          <div className="rounded-[16px] p-3 mb-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)", border: "1px solid rgba(239,68,68,0.2)" }}>
+          <div className="rounded-[16px] p-3 mb-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)", border: "1px solid rgba(255, 92, 92,0.2)" }}>
             <div className="flex items-center gap-3">
               <XCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
               <p className="text-red-400 text-sm font-medium">{t("application_rejected")}</p>
@@ -383,7 +383,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               }));
             }}
             className="w-full h-[38px] rounded-xl flex items-center justify-center active:scale-95 transition-transform"
-            style={{ background: "linear-gradient(135deg, #4936D5, #5B48E8)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+            style={{ background: "linear-gradient(135deg, #3670FF, #4A82FF)", boxShadow: "0 8px 22px rgba(54, 112, 255,0.22)" }}
           >
             <span className="text-white font-bold text-xs">{t("apply_again")}</span>
           </button>
@@ -406,7 +406,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
             <h1 className="text-lg font-black text-white tracking-tight mb-1">
               {t("ambassador_dashboard")}
             </h1>
-            <p className="text-[#888] text-xs leading-relaxed">
+            <p className="text-[#8A8A8A] text-xs leading-relaxed">
               Code prefix: <span className="text-white font-bold tracking-widest">{promoPrefix}</span>
             </p>
           </div>
@@ -422,8 +422,8 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                 onClick={() => setAmbActiveTab(tab.key)}
                 className="flex-1 h-[38px] text-[11px] font-bold transition-all"
                 style={{
-                  background: ambActiveTab === tab.key ? "linear-gradient(135deg, #4936D5, #5B48E8)" : "transparent",
-                  color: ambActiveTab === tab.key ? "#fff" : "rgba(255,255,255,0.4)",
+                  background: ambActiveTab === tab.key ? "linear-gradient(135deg, #3670FF, #4A82FF)" : "transparent",
+                  color: ambActiveTab === tab.key ? "#EFEFEF" : "rgba(255,255,255,0.4)",
                   borderRadius: 10,
                 }}
               >
@@ -438,13 +438,13 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               {/* Stats Cards */}
               <div className="grid grid-cols-2 gap-2 mb-3">
                 {[
-                  { label: t("todays_claims"), value: stats?.todayClaims ?? 0, color: "#5B48E8" },
-                  { label: t("total_promo_claims"), value: stats?.lifetimeClaims ?? 0, color: "#fff" },
-                  { label: "Active Codes", value: dashboard?.activePromos?.length ?? 0, color: "#fff" },
-                  { label: "Total Commission", value: `${Math.round(Math.max(0, totalEarnings) * 100000).toLocaleString()} Gold`, color: "#20D987" },
+                  { label: t("todays_claims"), value: stats?.todayClaims ?? 0, color: "#4A82FF" },
+                  { label: t("total_promo_claims"), value: stats?.lifetimeClaims ?? 0, color: "#EFEFEF" },
+                  { label: "Active Codes", value: dashboard?.activePromos?.length ?? 0, color: "#EFEFEF" },
+                  { label: "Total Commission", value: `${Math.round(Math.max(0, totalEarnings) * 100000).toLocaleString()} Gold`, color: "#F9D601" },
                 ].map((stat, i) => (
                   <div key={i} className="rounded-[16px] p-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
-                    <p className="text-[#666] text-[10px] font-semibold uppercase tracking-wider mb-1">{stat.label}</p>
+                    <p className="text-[#6B6B6B] text-[10px] font-semibold uppercase tracking-wider mb-1">{stat.label}</p>
                     {dashLoading ? <StatSkeleton /> : (
                       <p className="font-black text-lg" style={{ color: stat.color }}>{stat.value}</p>
                     )}
@@ -455,14 +455,14 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               {/* Channel Info */}
               {(amb as any).channelId && (
                 <div className="rounded-[16px] p-3 mb-3 overflow-hidden" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
-                  <p className="text-[#888] text-xs font-semibold uppercase tracking-wider mb-3">Channel</p>
+                  <p className="text-[#8A8A8A] text-xs font-semibold uppercase tracking-wider mb-3">Channel</p>
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-white text-sm font-semibold">{(amb as any).channelTitle || (amb as any).channelId}</p>
-                      {(amb as any).channelUsername && <p className="text-[#888] text-xs mt-0.5">@{(amb as any).channelUsername}</p>}
+                      {(amb as any).channelUsername && <p className="text-[#8A8A8A] text-xs mt-0.5">@{(amb as any).channelUsername}</p>}
                     </div>
                     <span className={`text-[9px] font-bold px-2 py-1 rounded-full uppercase tracking-wider ${
-                      (amb as any).channelVerified ? "bg-[#4936D5]/15 text-[#20D987]" : "bg-[#FFC928]/15 text-[#FFC928]"
+                      (amb as any).channelVerified ? "bg-[#3670FF]/15 text-[#F9D601]" : "bg-[#F9D601]/15 text-[#F9D601]"
                     }`}>
                       {(amb as any).channelVerified ? "Verified" : "Unverified"}
                     </span>
@@ -472,7 +472,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                       onClick={() => verifyChannelMutation.mutate()}
                       disabled={verifyChannelMutation.isPending}
                       className="w-full h-10 mt-3 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-40"
-                      style={{ background: "#5B48E8" }}
+                      style={{ background: "#4A82FF" }}
                     >
                       {verifyChannelMutation.isPending
                         ? <Loader2 className="w-4 h-4 text-white animate-spin" />
@@ -480,19 +480,19 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                     </button>
                   )}
                   {verifyMsg && (
-                    <p className={`text-xs mt-2 font-medium ${verifyMsg.ok ? "text-[#20D987]" : "text-red-400"}`}>{verifyMsg.text}</p>
+                    <p className={`text-xs mt-2 font-medium ${verifyMsg.ok ? "text-[#F9D601]" : "text-red-400"}`}>{verifyMsg.text}</p>
                   )}
                 </div>
               )}
 
               {/* Custom Promo Code Name */}
               <div className="rounded-2xl p-4 mb-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
-                <p className="text-[#888] text-xs font-semibold uppercase tracking-wider mb-3">{t("custom_promo_name")}</p>
+                <p className="text-[#8A8A8A] text-xs font-semibold uppercase tracking-wider mb-3">{t("custom_promo_name")}</p>
 
                 <div className="flex items-center justify-between py-2 border-b border-white/5 mb-3">
                   <div>
                     <p className="text-white text-sm font-semibold">{t("current_prefix_label")}</p>
-                    <p className="text-[#888] text-xs mt-0.5">{t("used_as_code_prefix")}</p>
+                    <p className="text-[#8A8A8A] text-xs mt-0.5">{t("used_as_code_prefix")}</p>
                   </div>
                   <span className="text-white font-black tracking-widest">{promoPrefix}</span>
                 </div>
@@ -501,14 +501,14 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                   <div className="flex items-center justify-between py-2 border-b border-white/5 mb-3">
                     <div>
                       <p className="text-white text-sm font-semibold">{t("requested_name_label")}</p>
-                      <p className="text-[#888] text-xs mt-0.5">{amb.customPromoRequest}</p>
+                      <p className="text-[#8A8A8A] text-xs mt-0.5">{amb.customPromoRequest}</p>
                     </div>
                     <Badge className={
                       amb.customPromoRequestStatus === "approved"
-                        ? "bg-[#4936D5]/20 text-[#20D987] border-[#4936D5]/30"
+                        ? "bg-[#3670FF]/20 text-[#F9D601] border-[#3670FF]/30"
                         : amb.customPromoRequestStatus === "rejected"
                         ? "bg-red-600/20 text-red-400 border-red-600/30"
-                        : "bg-[#FFC928]/20 text-[#FFC928] border-[#FFC928]/30"
+                        : "bg-[#F9D601]/20 text-[#F9D601] border-[#F9D601]/30"
                     }>
                       {amb.customPromoRequestStatus === "approved" ? t("status_approved") :
                        amb.customPromoRequestStatus === "rejected" ? t("status_rejected") : t("status_pending")}
@@ -531,7 +531,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                       onClick={() => promoNameMutation.mutate(customPromoInput)}
                       disabled={customPromoInput.length < 3 || promoNameMutation.isPending}
                       className="h-11 px-4 rounded-xl flex items-center justify-center active:scale-95 transition-transform disabled:opacity-40"
-                      style={{ background: "#5B48E8" }}
+                      style={{ background: "#4A82FF" }}
                     >
                       {promoNameMutation.isPending
                         ? <Loader2 className="w-4 h-4 text-white animate-spin" />
@@ -544,8 +544,8 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               {/* Posting Mode + Schedule */}
               <div className="rounded-2xl p-4 mb-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
                 <div className="flex items-center gap-2 mb-3">
-                  <Clock className="w-4 h-4 text-[#5B48E8]" />
-                  <p className="text-[#888] text-xs font-semibold uppercase tracking-wider">{t("posting_schedule_label")}</p>
+                  <Clock className="w-4 h-4 text-[#4A82FF]" />
+                  <p className="text-[#8A8A8A] text-xs font-semibold uppercase tracking-wider">{t("posting_schedule_label")}</p>
                 </div>
 
                 {/* Mode toggle */}
@@ -556,8 +556,8 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                       onClick={() => setPostingMode(m)}
                       className="flex-1 h-10 flex items-center justify-center gap-1.5 text-xs font-semibold transition-all"
                       style={{
-                        background: postingMode === m ? "rgba(37,99,235,0.22)" : "transparent",
-                        color: postingMode === m ? "#5B48E8" : "#555",
+                        background: postingMode === m ? "rgba(54, 112, 255,0.22)" : "transparent",
+                        color: postingMode === m ? "#4A82FF" : "#5A5A5A",
                       }}
                     >
                       {m === "automatic" ? <Clock className="w-3 h-3" /> : <Zap className="w-3 h-3" />}
@@ -568,7 +568,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
 
                 {postingMode === "automatic" ? (
                   <>
-                    <p className="text-[#555] text-xs mb-4 leading-relaxed">
+                    <p className="text-[#5A5A5A] text-xs mb-4 leading-relaxed">
                       {t("posting_schedule_desc")}
                     </p>
                     <div className="space-y-2 mb-3">
@@ -586,7 +586,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                           <button
                             onClick={() => setScheduleSlots(prev => prev.filter((_, i) => i !== idx))}
                             className="w-10 h-10 rounded-xl flex items-center justify-center active:scale-95 transition-transform flex-shrink-0"
-                            style={{ background: "rgba(239,68,68,0.10)" }}
+                            style={{ background: "rgba(255, 92, 92,0.10)" }}
                           >
                             <Trash2 className="w-4 h-4 text-red-400" />
                           </button>
@@ -606,14 +606,14 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                   </>
                 ) : (
                   <div className="mb-4">
-                    <p className="text-[#555] text-xs mb-4 leading-relaxed">{t("post_promo_desc")}</p>
+                    <p className="text-[#5A5A5A] text-xs mb-4 leading-relaxed">{t("post_promo_desc")}</p>
                     {postNowCountdown !== null ? (
                       <div
                         className="w-full h-12 rounded-xl flex items-center justify-center gap-2"
                         style={{ background: "rgba(255,255,255,0.04)" }}
                       >
-                        <Timer className="w-4 h-4 text-[#888]" />
-                        <span className="text-[#888] text-sm font-semibold">
+                        <Timer className="w-4 h-4 text-[#8A8A8A]" />
+                        <span className="text-[#8A8A8A] text-sm font-semibold">
                           {t("next_post_in")}{" "}
                           {String(Math.floor(postNowCountdown / 3600000)).padStart(2, "0")}:
                           {String(Math.floor((postNowCountdown % 3600000) / 60000)).padStart(2, "0")}:
@@ -625,7 +625,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                         onClick={() => postNowMutation.mutate()}
                         disabled={postNowMutation.isPending}
                         className="w-full h-12 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-40"
-                        style={{ background: "#5B48E8" }}
+                        style={{ background: "#4A82FF" }}
                       >
                         {postNowMutation.isPending
                           ? <Loader2 className="w-4 h-4 text-white animate-spin" />
@@ -645,20 +645,20 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                 >
                   <div>
                     <p className="text-white text-sm font-semibold">{t("require_channel_join")}</p>
-                    <p className="text-[#555] text-xs mt-0.5">{t("require_channel_join_desc")}</p>
+                    <p className="text-[#5A5A5A] text-xs mt-0.5">{t("require_channel_join_desc")}</p>
                   </div>
                   <button
                     onClick={() => setRequireChannelJoin(prev => !prev)}
                     className="relative w-12 h-6 rounded-full transition-all flex-shrink-0"
                     style={{
-                      background: requireChannelJoin ? "#5B48E8" : "rgba(255,255,255,0.1)",
-                      border: requireChannelJoin ? "1.5px solid rgba(37,99,235,0.5)" : "1.5px solid rgba(255,255,255,0.12)",
+                      background: requireChannelJoin ? "#4A82FF" : "rgba(255,255,255,0.1)",
+                      border: requireChannelJoin ? "1.5px solid rgba(54, 112, 255,0.5)" : "1.5px solid rgba(255,255,255,0.12)",
                     }}
                   >
                     <span
                       className="absolute top-0.5 w-4 h-4 rounded-full transition-all"
                       style={{
-                        background: "#fff",
+                        background: "#EFEFEF",
                         left: requireChannelJoin ? "calc(100% - 18px)" : "2px",
                       }}
                     />
@@ -669,7 +669,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                   onClick={() => scheduleMutation.mutate()}
                   disabled={scheduleMutation.isPending || (postingMode === "automatic" && scheduleSlots.length === 0)}
                   className="w-full h-11 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-40"
-                  style={{ background: "#5B48E8" }}
+                  style={{ background: "#4A82FF" }}
                 >
                   {scheduleMutation.isPending
                     ? <Loader2 className="w-4 h-4 text-white animate-spin" />
@@ -690,7 +690,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                 <button
                   onClick={() => setHistoryOpen(true)}
                   className="w-full h-[38px] rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
-                  style={{ background: "linear-gradient(135deg, #4936D5, #5B48E8)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+                  style={{ background: "linear-gradient(135deg, #3670FF, #4A82FF)", boxShadow: "0 8px 22px rgba(54, 112, 255,0.22)" }}
                 >
                   <Scroll className="w-4 h-4 text-white" />
                   <span className="text-white font-bold text-sm">{t("claim_history_label")}</span>
@@ -722,13 +722,13 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                         <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-white/5">
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="font-mono text-white text-sm font-bold truncate">{pc.promoCode}</span>
-                            <button type="button" onClick={() => copyPromoCode(pc.promoCode)} className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 active:scale-95 transition-transform" style={{ background: "linear-gradient(135deg, #4936D5, #5B48E8)" }} title="Copy promo code" aria-label={`Copy promo code ${pc.promoCode}`}>
+                            <button type="button" onClick={() => copyPromoCode(pc.promoCode)} className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 active:scale-95 transition-transform" style={{ background: "linear-gradient(135deg, #3670FF, #4A82FF)" }} title="Copy promo code" aria-label={`Copy promo code ${pc.promoCode}`}>
                               <CopyActionIcon size={19} />
                             </button>
                           </div>
                           <span className={`text-[9px] font-bold px-2 py-1 rounded-full uppercase tracking-wider flex-shrink-0 ${
                             pc.status === "active"
-                              ? "bg-[#4936D5]/15 text-[#20D987]"
+                              ? "bg-[#3670FF]/15 text-[#F9D601]"
                               : "bg-white/10 text-white/40"
                           }`}>{pc.status}</span>
                         </div>
@@ -736,37 +736,37 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                         {/* Stats */}
                         <div className="px-3 py-2 grid grid-cols-3 gap-x-2 gap-y-1.5">
                           <div>
-                            <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Reward</p>
+                            <p className="text-[#5A5A5A] text-[9px] font-semibold uppercase tracking-wider truncate">Reward</p>
                             <p className="reward-amount-green text-xs font-bold mt-0.5 truncate">{rewardPow.toLocaleString()} Gold</p>
                           </div>
                           <div>
-                            <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Limit</p>
+                            <p className="text-[#5A5A5A] text-[9px] font-semibold uppercase tracking-wider truncate">Limit</p>
                             <p className="text-white text-xs font-bold mt-0.5 truncate">{maxClaims !== null ? maxClaims.toLocaleString() : "∞"}</p>
                           </div>
                           <div>
-                            <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Claims</p>
+                            <p className="text-[#5A5A5A] text-[9px] font-semibold uppercase tracking-wider truncate">Claims</p>
                             <p className="text-white text-xs font-bold mt-0.5 truncate">{claimsUsed.toLocaleString()}</p>
                           </div>
                           <div>
-                            <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Left</p>
+                            <p className="text-[#5A5A5A] text-[9px] font-semibold uppercase tracking-wider truncate">Left</p>
                             <p className={`text-xs font-bold mt-0.5 truncate ${remaining !== null && remaining === 0 ? "text-red-400" : "text-white"}`}>
                               {remaining !== null ? remaining.toLocaleString() : "∞"}
                             </p>
                           </div>
                           <div>
-                            <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Paid</p>
+                            <p className="text-[#5A5A5A] text-[9px] font-semibold uppercase tracking-wider truncate">Paid</p>
                             <p className="reward-amount-green text-xs font-bold mt-0.5 truncate">{totalRewarded.toLocaleString()} Gold</p>
                           </div>
                           {pc.expiresAt && (
                             <div>
-                              <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Expires</p>
+                              <p className="text-[#5A5A5A] text-[9px] font-semibold uppercase tracking-wider truncate">Expires</p>
                               <p className="text-white/60 text-xs font-semibold mt-0.5 truncate">
                                 {new Date(pc.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                               </p>
                             </div>
                           )}
                             <div>
-                              <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Created</p>
+                              <p className="text-[#5A5A5A] text-[9px] font-semibold uppercase tracking-wider truncate">Created</p>
                               <p className="text-white/60 text-xs font-semibold mt-0.5 truncate">
                               {new Date(pc.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                             </p>
@@ -823,7 +823,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                               : <ChevronRight className="w-4 h-4 text-white/40 flex-shrink-0" />}
                             <div className="min-w-0 text-left">
                               <p className="text-white text-xs font-mono font-bold">{item.promoCode}</p>
-                              <p className="text-[#666] text-[10px] mt-0.5">
+                              <p className="text-[#6B6B6B] text-[10px] mt-0.5">
                                 Created {new Date(item.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                               </p>
                             </div>
@@ -835,7 +835,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                             </div>
                             <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                               item.status === "active"
-                                ? "bg-[#4936D5]/15 text-[#20D987]"
+                                ? "bg-[#3670FF]/15 text-[#F9D601]"
                                 : "bg-white/10 text-white/40"
                             }`}>
                               {item.status}
@@ -849,25 +849,25 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                             {/* Stats rows */}
                             <div className="py-2 border-b border-white/5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[10px]">
                               <div className="flex items-center justify-between">
-                                <span className="text-[#888]">{t("reward_per_claim")}</span>
+                                <span className="text-[#8A8A8A]">{t("reward_per_claim")}</span>
                                 <span className="reward-amount-green font-semibold">{parseInt(item.rewardAmount || "0").toLocaleString()} Gold</span>
                               </div>
                               <div className="flex items-center justify-between">
-                                <span className="text-[#888]">Max Claims</span>
+                                <span className="text-[#8A8A8A]">Max Claims</span>
                                 <span className="text-white font-semibold">{item.usageLimit !== null ? item.usageLimit?.toLocaleString() : "∞"}</span>
                               </div>
                               <div className="flex items-center justify-between">
-                                <span className="text-[#888]">Claims Used</span>
+                                <span className="text-[#8A8A8A]">Claims Used</span>
                                 <span className="text-white font-semibold">{(item.usageCount ?? 0).toLocaleString()}</span>
                               </div>
                               <div className="flex items-center justify-between">
-                                <span className="text-[#888]">Remaining</span>
+                                <span className="text-[#8A8A8A]">Remaining</span>
                                 <span className={`font-semibold ${item.remainingClaims === 0 ? "text-red-400" : "text-white"}`}>
                                   {item.remainingClaims !== null ? item.remainingClaims?.toLocaleString() : "∞"}
                                 </span>
                               </div>
                               <div className="flex items-center justify-between col-span-2">
-                                <span className="text-[#888]">Total Distributed</span>
+                                <span className="text-[#8A8A8A]">Total Distributed</span>
                                 <span className="reward-amount-green font-semibold">{Math.round(parseFloat(item.totalRewardsDistributed || "0")).toLocaleString()} Gold</span>
                               </div>
                             </div>
@@ -876,21 +876,21 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                             ) : (
                               <>
                                 <div className="grid grid-cols-3 gap-1 pt-2 pb-1">
-                                  <span className="text-[#555] text-[9px] font-semibold uppercase tracking-wider">{t("table_user")}</span>
-                                  <span className="text-[#555] text-[9px] font-semibold uppercase tracking-wider text-center">{t("table_date_time")}</span>
-                                  <span className="text-[#555] text-[9px] font-semibold uppercase tracking-wider text-right">{t("table_reward")}</span>
+                                  <span className="text-[#5A5A5A] text-[9px] font-semibold uppercase tracking-wider">{t("table_user")}</span>
+                                  <span className="text-[#5A5A5A] text-[9px] font-semibold uppercase tracking-wider text-center">{t("table_date_time")}</span>
+                                  <span className="text-[#5A5A5A] text-[9px] font-semibold uppercase tracking-wider text-right">{t("table_reward")}</span>
                                 </div>
                                 <div className="space-y-0">
                                   {item.claims.map((claim) => (
                                     <div key={claim.id} className="grid grid-cols-3 gap-1 items-center py-1.5 border-b border-white/5 last:border-none">
-                                      <p className="text-[#A9A5B8] text-[10px] truncate">
+                                      <p className="text-[#A3A3A3] text-[10px] truncate">
                                         {claim.username ? `@${claim.username}` : claim.firstName || "User"}
                                       </p>
-                                      <p className="text-[#666] text-[10px] text-center">
+                                      <p className="text-[#6B6B6B] text-[10px] text-center">
                                         {new Date(claim.claimedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}{" "}
                                         {new Date(claim.claimedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
                                       </p>
-                                      <p className="text-[#20D987] text-[10px] font-bold text-right">
+                                      <p className="text-[#F9D601] text-[10px] font-bold text-right">
                                         {parseInt(claim.rewardGranted || "10000").toLocaleString()} Gold
                                       </p>
                                     </div>
@@ -924,7 +924,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
           <h1 className="text-lg font-black text-white tracking-tight mb-1">
             Ambassador program
           </h1>
-          <p className="text-[#888] text-xs leading-relaxed">
+          <p className="text-[#8A8A8A] text-xs leading-relaxed">
             Promote <span className="text-white font-semibold">{botName || 'our Telegram bot'}</span> on your channel and earn $0.0005 for every user who claims your promo code.
           </p>
         </div>
@@ -933,7 +933,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
         <button
           onClick={() => setHowItWorksOpen(true)}
           className="w-full h-[38px] rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform mb-3"
-          style={{ background: "linear-gradient(135deg, #4936D5, #5B48E8)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+          style={{ background: "linear-gradient(135deg, #3670FF, #4A82FF)", boxShadow: "0 8px 22px rgba(54, 112, 255,0.22)" }}
         >
           <Info className="w-4 h-4 text-white" />
           <span className="text-white font-bold text-xs">{t("how_it_works_title")}</span>
@@ -941,7 +941,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
 
         {/* Apply Now */}
         <div className="rounded-[16px] p-3 mb-3 overflow-hidden" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
-          <p className="text-[#888] text-xs font-semibold uppercase tracking-wider mb-3">{t("apply_now_label")}</p>
+          <p className="text-[#8A8A8A] text-xs font-semibold uppercase tracking-wider mb-3">{t("apply_now_label")}</p>
 
           {/* Channel link */}
           <div className="mb-4">
@@ -967,32 +967,32 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
 
           {/* Channel Setup step */}
           <div className="border-t border-white/5 pt-4 mb-4">
-            <p className="text-[#888] text-xs font-semibold uppercase tracking-wider mb-3">{t("channel_verification_label")}</p>
+            <p className="text-[#8A8A8A] text-xs font-semibold uppercase tracking-wider mb-3">{t("channel_verification_label")}</p>
 
             {channelAdded ? (
               <div className="space-y-3">
-                <div className="flex items-center gap-3 py-2 px-3 rounded-xl" style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
+                <div className="flex items-center gap-3 py-2 px-3 rounded-xl" style={{ background: "rgba(249, 214, 1,0.08)", border: "1px solid rgba(249, 214, 1,0.2)" }}>
                   <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0" />
                   <div>
-                    <p className="text-[#20D987] text-sm font-semibold">{t("channel_verified_label")}</p>
-                    <p className="text-[#888] text-xs mt-0.5">{t("bot_has_permission", { bot: botName })}</p>
+                    <p className="text-[#F9D601] text-sm font-semibold">{t("channel_verified_label")}</p>
+                    <p className="text-[#8A8A8A] text-xs mt-0.5">{t("bot_has_permission", { bot: botName })}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => { setChannelAdded(false); setPreVerifyResult(null); }}
-                  className="text-xs text-[#A9A5B8] hover:text-[#A9A5B8] transition-colors"
+                  className="text-xs text-[#A3A3A3] hover:text-[#A3A3A3] transition-colors"
                 >
                   {t("use_different_channel")}
                 </button>
               </div>
             ) : (
               <>
-                <div className="rounded-xl p-3 mb-3" style={{ background: "rgba(234,179,8,0.08)" }}>
+                <div className="rounded-xl p-3 mb-3" style={{ background: "rgba(249, 214, 1,0.08)" }}>
                   <div className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-[#FFC928] flex-shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-4 h-4 text-[#F9D601] flex-shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-[#FFC928] text-sm font-semibold">{t("required_add_bot_admin")}</p>
-                      <p className="text-[#888] text-xs mt-1 leading-relaxed">
+                      <p className="text-[#F9D601] text-sm font-semibold">{t("required_add_bot_admin")}</p>
+                      <p className="text-[#8A8A8A] text-xs mt-1 leading-relaxed">
                         {t("bot_admin_instructions_pre")}{" "}
                         <span className="text-white font-semibold">{botName}</span> {t("bot_admin_instructions_mid")}{" "}
                         <span className="text-white font-semibold">{t("post_messages_permission_label")}</span> {t("bot_admin_instructions_post")}
@@ -1003,7 +1003,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
 
                 {/* Pre-verify result message */}
                 {preVerifyResult && !preVerifyResult.ok && (
-                  <div className="rounded-xl p-3 mb-3 flex items-start gap-2" style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
+                  <div className="rounded-xl p-3 mb-3 flex items-start gap-2" style={{ background: "rgba(255, 92, 92,0.08)", border: "1px solid rgba(255, 92, 92,0.2)" }}>
                     <XCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
                     <p className="text-red-400 text-xs leading-relaxed">{preVerifyResult.text}</p>
                   </div>
@@ -1020,7 +1020,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                   }}
                   disabled={preVerifyMutation.isPending}
                   className="w-full h-[38px] rounded-xl flex items-center justify-center active:scale-95 transition-transform disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #4936D5, #5B48E8)", boxShadow: "0 8px 22px rgba(37,99,235,0.22)" }}
+                  style={{ background: "linear-gradient(135deg, #3670FF, #4A82FF)", boxShadow: "0 8px 22px rgba(54, 112, 255,0.22)" }}
                 >
                   {preVerifyMutation.isPending && <Loader2 className="w-4 h-4 text-white animate-spin" />}
                   <span className="text-white font-bold text-xs">
@@ -1037,13 +1037,13 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               onClick={() => setTermsAccepted(!termsAccepted)}
               className="w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5 cursor-pointer transition-all"
               style={{
-                background: termsAccepted ? "#5B48E8" : "rgba(255,255,255,0.08)",
+                background: termsAccepted ? "#4A82FF" : "rgba(255,255,255,0.08)",
                 border: termsAccepted ? "none" : "1px solid rgba(255,255,255,0.2)",
               }}
             >
               {termsAccepted && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
             </div>
-            <span className="text-[#888] text-xs leading-relaxed">
+            <span className="text-[#8A8A8A] text-xs leading-relaxed">
               I agree to post only legitimate promotional content and to maintain bot admin permissions for auto-posting to work.
             </span>
           </label>
@@ -1054,7 +1054,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
           onClick={() => applyMutation.mutate({ channelLink, termsAccepted })}
           disabled={!canSubmit || applyMutation.isPending}
           className="w-full h-[38px] rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-40 mb-4"
-          style={{ background: canSubmit ? "linear-gradient(135deg, #4936D5, #5B48E8)" : "rgba(255,255,255,0.12)", boxShadow: canSubmit ? "0 8px 22px rgba(37,99,235,0.22)" : "none" }}
+          style={{ background: canSubmit ? "linear-gradient(135deg, #3670FF, #4A82FF)" : "rgba(255,255,255,0.12)", boxShadow: canSubmit ? "0 8px 22px rgba(54, 112, 255,0.22)" : "none" }}
         >
           {applyMutation.isPending
             ? <Loader2 className="w-4 h-4 text-white animate-spin" />
@@ -1066,7 +1066,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
 
         {/* Requirements */}
         <div className="rounded-2xl p-4" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
-          <p className="text-[#888] text-xs font-semibold uppercase tracking-wider mb-2">{t("requirements_label")}</p>
+          <p className="text-[#8A8A8A] text-xs font-semibold uppercase tracking-wider mb-2">{t("requirements_label")}</p>
           <div className="space-y-1.5">
             {[
               t("req_active_channel"),
@@ -1075,8 +1075,8 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
               t("req_genuine_followers"),
             ].map((req, i) => (
               <div key={i} className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-[#4936D5]/50 flex-shrink-0" />
-                <span className="text-[#888] text-xs">{req}</span>
+                <div className="w-1.5 h-1.5 rounded-full bg-[#3670FF]/50 flex-shrink-0" />
+                <span className="text-[#8A8A8A] text-xs">{req}</span>
               </div>
             ))}
           </div>

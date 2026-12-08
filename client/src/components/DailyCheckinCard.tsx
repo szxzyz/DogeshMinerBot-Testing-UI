@@ -69,14 +69,14 @@ export default function DailyCheckinCard({ referenceStyle = false }: { reference
       <div className="angular-page-card section-card--checkin" style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,
-        background: referenceStyle ? "#fff" : "#15131F", boxShadow: referenceStyle ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)", color: referenceStyle ? "#17203d" : "#fff", textAlign: "left",
+        background: referenceStyle ? "#EFEFEF" : "#242424", boxShadow: referenceStyle ? "0 4px 12px rgba(30, 30, 30, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)", color: referenceStyle ? "#1E1E1E" : "#EFEFEF", textAlign: "left",
       }}>
         <span aria-hidden="true" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
           <DailyCheckinIcon size={42} />
         </span>
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-          <span style={{ color: referenceStyle ? "#17203d" : "#fff", fontSize: 13, lineHeight: 1, fontWeight: 800 }}>Daily Check-in Reward</span>
-          <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: referenceStyle ? "#4168e8" : "#FFC928" }}>
+          <span style={{ color: referenceStyle ? "#1E1E1E" : "#EFEFEF", fontSize: 13, lineHeight: 1, fontWeight: 800 }}>Daily Check-in Reward</span>
+          <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: referenceStyle ? "#3670FF" : "#F9D601" }}>
             ${formatUserReward(DAILY_BONUS_USD)}
           </span>
         </span>
@@ -87,10 +87,10 @@ export default function DailyCheckinCard({ referenceStyle = false }: { reference
           aria-label={claimed ? "Daily Check-in Reward completed" : "Claim Daily Check-in Reward"}
           className="angular-cut-control active:scale-[0.98] transition-transform"
           style={{
-            background: claimed || claimMutation.isPending ? (referenceStyle ? "#e8edf7" : "rgba(255,255,255,0.08)") : "linear-gradient(90deg, #4168e8, #5277ee)",
-            color: claimed || claimMutation.isPending ? (referenceStyle ? "#7b86a1" : "rgba(255,255,255,0.55)") : "#fff",
+            background: claimed || claimMutation.isPending ? (referenceStyle ? "#1E1E1E" : "rgba(255,255,255,0.08)") : "linear-gradient(90deg, #3670FF, #4A82FF)",
+            color: claimed || claimMutation.isPending ? (referenceStyle ? "#A3A3A3" : "rgba(255,255,255,0.55)") : "#EFEFEF",
             border: "none", minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
-            flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed || claimMutation.isPending ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
+            flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed || claimMutation.isPending ? "none" : "0 5px 15px rgba(30, 62, 140,0.24)",
             display: "flex", alignItems: "center", justifyContent: "center", cursor: claimed || claimMutation.isPending ? "not-allowed" : "pointer",
           }}
         >
