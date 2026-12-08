@@ -104,11 +104,12 @@ export function BalanceFireIcon({ size = 18 }: IconProps) {
 
 export function NavigationHomeIcon({ size = 28, active }: NavIconProps) {
   return <svg className="task-reward-icon task-reward-icon--nav-home" width={size} height={size} viewBox="0 0 40 40" fill="none" data-active={active} aria-hidden="true" focusable="false">
-    <path d="m4.5 18.2 15.5-13 15.5 13v14.1a3 3 0 0 1-3 3H7.5a3 3 0 0 1-3-3V18.2Z" fill="#164E63" stroke="#67E8F9" strokeWidth="2" strokeLinejoin="round" />
-    <path d="m3.5 18.4 16.5-14 16.5 14" stroke="#22D3EE" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M15 35V23h10v12" fill="#F59E0B" stroke="#FDE68A" strokeWidth="1.8" strokeLinejoin="round" />
-    <path d="M8.8 21h3.5v4H8.8zm18.9 0h3.5v4h-3.5z" fill="#A7F3D0" />
-    <circle cx="31.8" cy="8" r="4.3" fill="#FBBF24" stroke="#FEF3C7" strokeWidth="1.2" />
+    <path d="M12.5 15.5C9.8 10.4 5.7 9 2.8 10.3c2.7.4 3.6 2.4 3.1 4.5-1.8-.2-3.1.9-3.3 2.9 3.2-1.5 6.5-.2 9.2 2.4l2.4-2.4-1.7-2.2Z" fill="#22D3EE" stroke="#67E8F9" strokeWidth="1.1" strokeLinejoin="round" />
+    <path d="M27.5 15.5c2.7-5.1 6.8-6.5 9.7-5.2-2.7.4-3.6 2.4-3.1 4.5 1.8-.2 3.1.9 3.3 2.9-3.2-1.5-6.5-.2-9.2 2.4l-2.4-2.4 1.7-2.2Z" fill="#FB7185" stroke="#FDA4AF" strokeWidth="1.1" strokeLinejoin="round" />
+    <rect x="10" y="12" width="20" height="17" rx="3.2" fill="#0E7490" stroke="#67E8F9" strokeWidth="1.8" />
+    <path d="M13 16c1.7 0 2.6-.8 3-2h8c.4 1.2 1.3 2 3 2v9c-1.7 0-2.6.8-3 2h-8c-.4-1.2-1.3-2-3-2v-9Z" fill="#164E63" stroke="#22D3EE" strokeWidth="1.1" />
+    <path d="M21.8 17.1c-.5-.6-1.1-.9-1.9-.9-1.1 0-1.9.6-1.9 1.5 0 2.3 4.5 1.1 4.5 3.7 0 1.1-1 1.9-2.4 1.9-.9 0-1.8-.4-2.4-1.2m2.4-6.4v8.7" stroke="#FDE68A" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M8.3 8.5 9.5 11M31.7 8.5 30.5 11M20 5.5v3" stroke="#FBBF24" strokeWidth="1.7" strokeLinecap="round" />
   </svg>;
 }
 

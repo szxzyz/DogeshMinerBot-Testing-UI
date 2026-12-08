@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useLocation } from "wouter";
-import { NavigationFriendsIcon, NavigationGameIcon, NavigationMissionIcon } from "@/components/TaskRewardIcons";
+import { NavigationFriendsIcon, NavigationGameIcon, NavigationHomeIcon, NavigationMissionIcon } from "@/components/TaskRewardIcons";
 
 const DIM = "#777386";
 const TAB_ACCENTS: Record<TabKind, string> = {
@@ -15,7 +15,7 @@ type TabKind = "home" | "mission" | "cash" | "game" | "friends";
 
 function TabIcon({ kind, active, color }: { kind: TabKind; active: boolean; color: string }) {
   if (kind === "home") {
-    return <NavigationMissionIcon size={28} active={active} />;
+    return <NavigationHomeIcon size={28} active={active} />;
   }
   if (kind === "mission") {
     return <NavigationMissionIcon size={28} active={active} />;
