@@ -52,15 +52,15 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
         </div>
 
         <div style={{ fontSize: 'clamp(42px, 12vw, 54px)', lineHeight: 1, fontWeight: 950, letterSpacing: '-0.065em', fontVariantNumeric: 'tabular-nums', marginBottom: 10 }}>{formatUserReward(balance)}</div>
-        <div style={{ height: 7, overflow: 'hidden', background: 'rgba(144,145,150,0.2)', marginBottom: 7, borderRadius: 999 }}><div style={{ width: `${progress}%`, height: '100%', background: '#9092DA', boxShadow: '0 0 12px rgba(144,146,218,0.35)', borderRadius: 999 }} /></div>
+        <div style={{ height: 7, overflow: 'hidden', background: 'rgba(0,0,0,0.2)', marginBottom: 7, borderRadius: 999 }}><div style={{ width: `${progress}%`, height: '100%', background: '#ffd34f', boxShadow: 'none', borderRadius: 999 }} /></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 11, color: 'rgba(234,232,237,0.7)', fontSize: 11, lineHeight: 1.3, fontWeight: 600 }}>
           <span>You can withdraw from <strong style={{ color: '#fff' }}>{formatUserReward(withdrawalMinimum)}</strong></span>
           <span style={{ whiteSpace: 'nowrap' }}><strong style={{ color: '#fff' }}>{formatUserReward(Math.max(0, withdrawalMinimum - balance))}</strong> to go</span>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <button type="button" onClick={() => setLocation('/statistics')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: '1px solid rgba(144,146,218,0.55)', background: 'transparent', color: '#9092DA', fontSize: 13, fontWeight: 900, boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}><StatisticsIcon size={24} /> Statistics</button>
-          <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: 'linear-gradient(to right, #168cff, #2878df)', color: '#fff', fontSize: 13, fontWeight: 850, boxShadow: '0 5px 13px rgba(22,140,255,.24)' }}>Withdraw</button>
+          <button type="button" onClick={() => setLocation('/statistics')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#000', color: '#fff', fontSize: 13, fontWeight: 900, boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}><StatisticsIcon size={24} /> Statistics</button>
+          <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#000', color: '#fff', fontSize: 13, fontWeight: 850, boxShadow: 'none' }}>Withdraw</button>
         </div>
 
       </section>
