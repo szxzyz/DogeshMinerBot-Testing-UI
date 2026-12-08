@@ -20,9 +20,9 @@ function FilmShortcutIcon() {
   );
 }
 
-function ContestLeaderboardIcon() {
+function ContestLeaderboardIcon({ size = 26 }: { size?: number }) {
   return (
-    <svg className="home-shortcut-svg home-shortcut-contest-icon" viewBox="0 0 40 40" aria-hidden="true">
+    <svg className="home-shortcut-svg home-shortcut-contest-icon" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ width: size, height: size }}>
       <path d="m20 3.5 2.1 4.2 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L20 3.5Z" fill="#facc15" stroke="#fde68a" strokeWidth="1.2" strokeLinejoin="round" />
       <path d="M5 21.5h9v12H5z" fill="#0e7490" stroke="#67e8f9" strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M15.5 17h9v16.5h-9z" fill="#6d28d9" stroke="#c4b5fd" strokeWidth="1.5" strokeLinejoin="round" />
@@ -32,9 +32,9 @@ function ContestLeaderboardIcon() {
   );
 }
 
-function FriendsShortcutIcon() {
+function FriendsShortcutIcon({ size = 26 }: { size?: number }) {
   return (
-    <svg className="home-shortcut-svg home-shortcut-friends-icon" viewBox="0 0 40 40" aria-hidden="true">
+    <svg className="home-shortcut-svg home-shortcut-friends-icon" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ width: size, height: size }}>
       <path d="M4 34c0-5.2 2.3-8.4 5.5-8.4 2.3 0 4.1 1.7 5 4.5-.8 1.7-1.3 3.7-1.4 5.9H4z" fill="#f59e0b" />
       <path d="M26 30.1c.9-2.8 2.7-4.5 5-4.5 3.2 0 5.5 3.2 5.5 8.4h-9.1c-.1-2.2-.6-4.2-1.4-5.9Z" fill="#fb7185" />
       <path d="M12 34c0-7.2 3.4-11.7 8-11.7s8 4.5 8 11.7v2H12z" fill="#0891b2" />
@@ -69,18 +69,18 @@ export default function Home() {
         <LiveWithdrawalsTicker />
 
         <section aria-label="Contest and referrals" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, margin: '10px 0 16px' }}>
-          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open High Earning Contest" className="home-shortcut-card home-shortcut-card--contest" style={{ minWidth: 0, minHeight: 220, padding: '14px 12px', border: 0, borderRadius: 24, background: 'linear-gradient(145deg, #3d35d9, #5134dc)', color: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: '0 12px 26px rgba(62,51,211,.2)' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap' }}><ContestLeaderboardIcon /><span>High Earning Contest</span></span>
-            <span style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '5px 4px', marginTop: 12, fontSize: 13, lineHeight: 1.25 }}><span>Weekly</span><strong style={{ color: '#ffd34f' }}>$0.50</strong><span>Monthly</span><strong style={{ color: '#ffd34f' }}>$5.00</strong><span>Referral</span><strong style={{ color: '#ffd34f' }}>$10.00</strong></span>
-            <span style={{ marginTop: 10, padding: '7px 9px', borderRadius: 14, background: 'rgba(255,255,255,.16)', fontSize: 12, fontWeight: 800 }}>Today: 0/3 steps done</span>
-            <span style={{ marginTop: 8, fontSize: 11, fontWeight: 700 }}>Weekly ends in 5d 20h</span>
-            <span style={{ marginTop: 'auto', paddingTop: 10, color: '#ffd34f', fontSize: 14, fontWeight: 900 }}>View contest ›</span>
+          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open High Earning Contest" style={{ boxSizing: 'border-box', width: '100%', height: 220, minWidth: 0, padding: '12px 10px', border: 0, borderRadius: 24, background: '#4636d6', color: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: 'none', overflow: 'visible' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'clamp(10px, 3.2vw, 14px)', lineHeight: 1.05, fontWeight: 900, whiteSpace: 'normal' }}><ContestLeaderboardIcon size={26} /><span>High Earning Contest</span></span>
+            <span style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '4px 4px', marginTop: 8, fontSize: 12, lineHeight: 1.2 }}><span>Weekly</span><strong style={{ color: '#ffd34f' }}>$0.50</strong><span>Monthly</span><strong style={{ color: '#ffd34f' }}>$5.00</strong><span>Referral</span><strong style={{ color: '#ffd34f' }}>$10.00</strong></span>
+            <span style={{ marginTop: 7, padding: '6px 7px', borderRadius: 12, background: 'rgba(255,255,255,.16)', fontSize: 11, lineHeight: 1.15, fontWeight: 800 }}>Today: 0/3 steps done</span>
+            <span style={{ marginTop: 5, fontSize: 10, lineHeight: 1.15, fontWeight: 700 }}>Weekly ends in 5d 20h</span>
+            <span style={{ marginTop: 'auto', paddingTop: 5, color: '#ffd34f', fontSize: 13, fontWeight: 900 }}>View contest ›</span>
           </button>
-          <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Refer and Earn" className="home-shortcut-card home-shortcut-card--invite" style={{ minWidth: 0, minHeight: 220, padding: '14px 12px', border: 0, borderRadius: 24, background: 'linear-gradient(145deg, #ffd13d, #ffbd28)', color: '#251d0b', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: '0 12px 26px rgba(255,189,40,.22)' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap' }}><FriendsShortcutIcon /><span>Refer &amp; Earn</span></span>
-            <strong style={{ marginTop: 12, fontSize: 'clamp(48px, 14vw, 66px)', lineHeight: .95, letterSpacing: '-.06em' }}>{inviteCommissionPercent === null ? '—' : `${inviteCommissionPercent}%`}</strong>
-            <span style={{ marginTop: 9, fontSize: 13, fontWeight: 800, lineHeight: 1.45 }}>of everything your friends earn, forever</span>
-            <span style={{ marginTop: 'auto', paddingTop: 10, fontSize: 14, fontWeight: 900 }}>Invite friends ›</span>
+          <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Refer and Earn" style={{ boxSizing: 'border-box', width: '100%', height: 220, minWidth: 0, padding: '12px 10px', border: 0, borderRadius: 24, background: '#ffc52e', color: '#251d0b', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: 'none', overflow: 'visible' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'clamp(11px, 3.5vw, 15px)', lineHeight: 1.05, fontWeight: 900, whiteSpace: 'normal' }}><FriendsShortcutIcon size={26} /><span>Refer &amp; Earn</span></span>
+            <strong style={{ marginTop: 10, fontSize: 'clamp(42px, 13vw, 62px)', lineHeight: .9, letterSpacing: '-.06em' }}>{inviteCommissionPercent === null ? '—' : `${inviteCommissionPercent}%`}</strong>
+            <span style={{ marginTop: 8, fontSize: 12, fontWeight: 800, lineHeight: 1.25 }}>of everything your friends earn, forever</span>
+            <span style={{ marginTop: 'auto', paddingTop: 5, fontSize: 13, fontWeight: 900 }}>Invite friends ›</span>
           </button>
         </section>
 
