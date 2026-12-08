@@ -1,258 +1,83 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, ClipboardList, Gift, Link2, PlaySquare, Users } from 'lucide-react';
+import AutumnEventCard from '@/components/AutumnEventCard';
 import Layout from '@/components/Layout';
+import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
-import AdWatchingSection from '@/components/AdWatchingSection';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import CreatePanel from '@/components/CreatePanel';
 
-type MissionTab = 'game' | 'social';
-
-const DAILY_TARGET_USD = 0.0092;
-const DAILY_VISITS_TARGET = 43;
-const ADS_TARGET = 3;
-
-function formatUsd(value: number) {
-  return `$${Math.max(0, value).toFixed(4)}`;
-}
-
-function scrollToSection(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function SummaryRow({
-  icon,
-  title,
-  progress,
-  reward,
-  tone,
-  onClick,
-  muted = false,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  progress: string;
-  reward: string;
-  tone: string;
-  onClick?: () => void;
-  muted?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      className={`mission-summary-row${muted ? ' mission-summary-row--muted' : ''}`}
-      onClick={onClick}
-      disabled={!onClick}
-      aria-label={onClick ? `Open ${title}` : title}
-    >
-      <span className="mission-summary-row__title">
-        <span className="mission-summary-row__icon" style={{ color: tone }} aria-hidden="true">{icon}</span>
-        <span>{title} <span className="mission-summary-row__progress">{progress}</span></span>
-      </span>
-      <span className="mission-summary-row__reward">{reward}</span>
-    </button>
-  );
-}
-
-function TaskSummary({
-  checkinDone,
-  adsDone,
-  sponsoredDone,
-}: {
-  checkinDone: boolean;
-  adsDone: number;
-  sponsoredDone: number;
-}) {
-  const earnedToday = useMemo(() => {
-    const dailyBonus = checkinDone ? 0.0001 : 0;
-    const rewardAds = Math.min(ADS_TARGET, adsDone) * 0.0001;
-    const sponsored = sponsoredDone > 0 ? 0.0002 : 0;
-    return dailyBonus + rewardAds + sponsored;
-  }, [adsDone, checkinDone, sponsoredDone]);
-  const leftToday = Math.max(0, DAILY_TARGET_USD - earnedToday);
-  const completion = Math.min(100, (earnedToday / DAILY_TARGET_USD) * 100);
-
-  return (
-    <section className="mission-summary-card" aria-labelledby="mission-summary-title">
-      <div className="mission-summary-card__heading">
-        <div>
-          <h1 id="mission-summary-title"><span aria-hidden="true">💰</span> Complete all tasks</h1>
-          <p>Bonus + 3 ads + 1 sponsored + {DAILY_VISITS_TARGET} channel visits</p>
-        </div>
-        <div className="mission-summary-card__daily-total">
-          <strong>{formatUsd(DAILY_TARGET_USD)}</strong>
-          <span>per day</span>
-        </div>
-      </div>
-
-      <div className="mission-summary-card__progress-track" aria-label={`${Math.round(completion)} percent of daily target completed`}>
-        <span style={{ width: `${completion}%` }} />
-      </div>
-      <div className="mission-summary-card__totals">
-        <strong>Earned today {formatUsd(earnedToday)}</strong>
-        <strong>{formatUsd(leftToday)} left</strong>
-      </div>
-
-      <div className="mission-summary-list">
-        <SummaryRow
-          icon={<Gift size={24} strokeWidth={2.4} />}
-          title="Daily Bonus"
-          progress={checkinDone ? '(1/1)' : '(0/1)'}
-          reward={formatUsd(0.0001)}
-          tone="#e63946"
-          onClick={() => scrollToSection('daily-checkin')}
-        />
-        <SummaryRow
-          icon={<PlaySquare size={24} strokeWidth={2.4} />}
-          title="Reward ads"
-          progress={`(${Math.min(ADS_TARGET, adsDone)}/${ADS_TARGET})`}
-          reward={formatUsd(0.0003)}
-          tone="#f28c28"
-          onClick={() => scrollToSection('reward-ads')}
-        />
-        <SummaryRow
-          icon={<ClipboardList size={24} strokeWidth={2.4} />}
-          title="Sponsored tasks"
-          progress={`(${sponsoredDone > 0 ? 1 : 0}/1)`}
-          reward={formatUsd(0.0002)}
-          tone="#5b7890"
-          onClick={() => scrollToSection('sponsored-tasks')}
-        />
-        <SummaryRow
-          icon={<Link2 size={24} strokeWidth={2.4} />}
-          title="Daily visits"
-          progress={`(0/${DAILY_VISITS_TARGET})`}
-          reward={formatUsd(0.0086)}
-          tone="#438da5"
-          muted
-        />
-      </div>
-
-      <div className="mission-summary-divider" />
-      <p className="mission-summary-note">Do this every day: ≈ $0.0644 per week · ≈ $0.2760 per month</p>
-      <p className="mission-summary-note">Plus <strong>$0.0086</strong> one-time for joining {DAILY_VISITS_TARGET} more channels.</p>
-      <p className="mission-summary-note">Invite friends to earn an extra 10% of what they earn.</p>
-
-      <div className="mission-summary-callout">
-        <strong>🏆 Finish all of these to count today as a full contest day:</strong>
-        <span>🎁 Bonus × · ▶️ Ads {Math.min(ADS_TARGET, adsDone)}/{ADS_TARGET} · 🔗 Visits 0/{DAILY_VISITS_TARGET}</span>
-      </div>
-    </section>
-  );
-}
-
-function SectionHeader({ icon, title, trailing }: { icon: React.ReactNode; title: string; trailing?: React.ReactNode }) {
-  return (
-    <div className="mission-section-header">
-      <h2><span aria-hidden="true">{icon}</span>{title}</h2>
-      {trailing}
-    </div>
-  );
-}
+type MissionTab = 'all' | 'game' | 'social';
 
 export default function Mission() {
-  const [location] = useLocation();
-  const [activeTaskTab, setActiveTaskTab] = useState<MissionTab>('game');
+  const [location, setLocation] = useLocation();
+  const [activeTaskTab, setActiveTaskTab] = useState<MissionTab>('all');
   const [createTaskOpen, setCreateTaskOpen] = useState(false);
-  const [sponsoredDone, setSponsoredDone] = useState(0);
-
-  const { data: user } = useQuery<any>({
-    queryKey: ['/api/auth/user'],
-    retry: false,
+  const { data: appSettings } = useQuery<any>({
+    queryKey: ['/api/app-settings'],
     staleTime: 15_000,
+    refetchInterval: 30_000,
   });
-  const { data: checkinStatus } = useQuery<any>({
-    queryKey: ['/api/daily-checkin/status'],
-    retry: false,
-    staleTime: 15_000,
-  });
-  const { data: missionStatus } = useQuery<any>({
-    queryKey: ['/api/missions/status'],
-    retry: false,
-    staleTime: 15_000,
-  });
-
-  const adsDone = useMemo(() => {
-    const total = Number(user?.adsWatchedToday || 0)
-      + Number(user?.monetagAdsWatchedToday || 0)
-      + Number(user?.gigapubAdsWatchedToday || 0)
-      + Number(user?.usladsAdsWatchedToday || 0);
-    return Number.isFinite(total) ? total : 0;
-  }, [user]);
-  const checkinDone = Boolean(checkinStatus?.alreadyClaimedToday || missionStatus?.dailyCheckin?.claimed);
 
   useEffect(() => {
     const section = new URLSearchParams(window.location.search).get('section');
     if (section === 'ad-watch') {
-      scrollToSection('reward-ads');
+      setLocation('/?section=ad-watch');
       return;
     }
     if (section === 'game-tasks') setActiveTaskTab('game');
-    if (section === 'social-tasks') setActiveTaskTab('social');
-    if (section === 'game-tasks' || section === 'social-tasks') {
-      window.requestAnimationFrame(() => scrollToSection('sponsored-tasks'));
+    else if (section === 'social-tasks') setActiveTaskTab('social');
+    else if (section === 'all-tasks') setActiveTaskTab('all');
+
+    const targetId = section === 'daily-quests' ? 'daily-quests'
+      : section === 'game-tasks' || section === 'social-tasks' || section === 'all-tasks' ? 'mission-tabs'
+      : null;
+    if (targetId) {
+      window.requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
   }, [location]);
 
   return (
     <Layout>
-      <main className="mission-reference-page">
-        <div className="mission-reference-page__inner">
-          <TaskSummary checkinDone={checkinDone} adsDone={adsDone} sponsoredDone={sponsoredDone} />
+      <main className="mission-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
+        <header style={{ margin: '2px 4px 14px' }}>
+          <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>
+            Complete partner tasks<br />
+            <span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Get rewards to your balance</span>
+          </h1>
+          <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>Rewards in dollars to your balance.</p>
+        </header>
 
-          <section className="mission-reference-section" aria-label="Daily Bonus and Ads">
-            <SectionHeader icon="🎁" title="Daily Bonus & Ads" trailing={<span className="mission-section-count">{Math.min(ADS_TARGET, adsDone)}/{ADS_TARGET} ads</span>} />
-            <div id="daily-checkin" className="mission-reference-section__body mission-anchor">
-              <div className="mission-subsection-label"><span>🎁</span><strong>Daily Bonus</strong><span className="mission-subsection-caption">Daily check-in reward</span></div>
-              <DailyCheckinCard referenceStyle />
-            </div>
-            <div id="reward-ads" className="mission-reference-section__body mission-anchor">
-              <div className="mission-subsection-label"><span>▶️</span><strong>Reward ads ({Math.min(ADS_TARGET, adsDone)}/{ADS_TARGET})</strong><span className="mission-subsection-caption">Watch ads to complete today’s bonus</span></div>
-              <AdWatchingSection user={user} hideTitle lightMode sectionTitle="Reward ads" />
-            </div>
-          </section>
+        <section id="daily-quests" className="section-group--daily" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+          <p style={{ margin: '0 0 8px 4px', color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 1.4 }}>Complete daily quests and get rewards.</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <DailyCheckinCard />
+            <DailyMissionTasks />
+            <StarterTasksSection hideTitle />
+          </div>
+        </section>
 
-          <section id="sponsored-tasks" className="mission-reference-section mission-anchor" aria-label="Sponsored tasks">
-            <SectionHeader icon="📋" title="Sponsored tasks" trailing={<span className="mission-section-count">{sponsoredDone}/1</span>} />
-            <div className="mission-reference-section__body">
-              <div className="mission-sponsored-intro">Complete one game or social task to finish this daily requirement.</div>
-              <div className="mission-task-tabs" role="tablist" aria-label="Sponsored task type">
-                {(['game', 'social'] as const).map((tab) => (
-                  <button key={tab} type="button" role="tab" aria-selected={activeTaskTab === tab} onClick={() => setActiveTaskTab(tab)}>
-                    {tab === 'game' ? <BarChart3 size={15} /> : <Users size={15} />}
-                    {tab === 'game' ? 'Game tasks' : 'Social tasks'}
-                  </button>
-                ))}
-              </div>
-              <AdvertiserTaskFeed
-                kind={activeTaskTab}
-                title={activeTaskTab === 'game' ? 'Game tasks' : 'Social tasks'}
-                hideTitle
-                lightMode
-                onTaskCompleted={() => setSponsoredDone(1)}
-              />
-            </div>
-          </section>
+        <section id="mission-tabs" className="section-group--missions" aria-label="Mission categories" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+          <div role="tablist" aria-label="Mission category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 12, background: '#101015', borderRadius: 16 }}>
+            {(['all', 'game', 'social'] as const).map((tab) => {
+              const selected = activeTaskTab === tab;
+              const label = tab === 'all' ? 'All' : tab === 'game' ? 'Game' : 'Social';
+              return <button key={tab} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTaskTab(tab)} className="angular-cut-control" style={{ flex: 1, minHeight: 38, padding: '0 8px', border: 0, borderRadius: 12, background: selected ? 'linear-gradient(90deg, #4936D5, #5B48E8)' : '#15131F', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}>{label}</button>;
+            })}
+          </div>
 
-          <section className="mission-reference-section mission-visits-placeholder" aria-label="Daily visits">
-            <SectionHeader icon="🔗" title="Daily visits" trailing={<span className="mission-section-count mission-section-count--muted">0/{DAILY_VISITS_TARGET}</span>} />
-            <div className="mission-reference-section__body">
-              <div className="mission-visits-placeholder__content">
-                <Link2 size={20} aria-hidden="true" />
-                <div>
-                  <strong>Channel visits will appear here</strong>
-                  <p>Daily visits are ready for the next step once you share the visit rules.</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <button type="button" className="mission-add-task-link" onClick={() => setCreateTaskOpen(true)}>
-            <span>＋</span> Add your task
+          <button type="button" aria-label="Add your task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control mission-add-task-button" style={{ width: '100%', minHeight: 44, marginBottom: 12, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', background: 'linear-gradient(90deg, #7565EA, #4936D5)', border: 0, fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', cursor: 'pointer' }}>
+            <Plus size={16} strokeWidth={3} aria-hidden="true" />ADD YOUR TASK
           </button>
-        </div>
+
+          {activeTaskTab === 'all' && <AdvertiserTaskFeed kind="all" title="All Tasks" hideTitle />}
+          {activeTaskTab === 'game' && <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />}
+          {activeTaskTab === 'social' && <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />}
+        </section>
+
+        {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
       </main>
     </Layout>

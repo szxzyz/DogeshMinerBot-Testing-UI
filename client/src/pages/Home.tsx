@@ -6,6 +6,8 @@ import Layout from '@/components/Layout';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 import PromoCodeInput from '@/components/PromoCodeInput';
+import DailyCheckinCard from '@/components/DailyCheckinCard';
+import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 
 function FilmShortcutIcon() {
   return (
@@ -91,6 +93,15 @@ export default function Home() {
         <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
           <h2 style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}><FilmShortcutIcon />Daily bonus and ads</h2>
           <AdWatchingSection user={user} hideTitle />
+        </section>
+
+        <section id="daily-quests" aria-label="Daily quests" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
+          <h2 style={{ margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Daily quests</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <DailyCheckinCard />
+            <DailyMissionTasks />
+            <StarterTasksSection hideTitle />
+          </div>
         </section>
 
         <button type="button" onClick={() => setLocation('/mission')} className="angular-page-card home-card-surface" style={{ width: '100%', minHeight: 52, padding: '0 14px', border: 0, color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}>
