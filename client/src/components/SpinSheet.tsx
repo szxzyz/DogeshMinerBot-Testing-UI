@@ -134,9 +134,9 @@ export default function SpinSheet({ open, onClose, status }: Props) {
         {Number(status?.referralSpins || 0) > 0 && <div className="mb-3 flex items-center gap-2 text-[11px] font-bold text-white/55"><Users size={14} /><span>{status?.referralSpins} invite spin{status?.referralSpins === 1 ? "" : "s"}</span></div>}
 
         <div ref={viewportRef} className="relative -mx-4 mb-4 w-[calc(100%+32px)] overflow-hidden py-1" style={{ maskImage: "linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent)", WebkitMaskImage: "linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent)" }}>
-          <div className="pointer-events-none absolute left-1/2 top-0 z-40 h-full w-[2px] -translate-x-1/2 bg-[#168cff] shadow-[0_0_12px_rgba(22,140,255,.75)]" />
-          <div className="pointer-events-none absolute left-1/2 top-[-1px] z-20 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: "9px solid transparent", borderRight: "9px solid transparent", borderTop: "13px solid #168cff" }} />
-          <div className="pointer-events-none absolute bottom-[-1px] left-1/2 z-20 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: "9px solid transparent", borderRight: "9px solid transparent", borderBottom: "13px solid #168cff" }} />
+          <div className="pointer-events-none absolute left-1/2 top-0 z-40 h-full w-[2px] -translate-x-1/2 bg-[#4936D5] shadow-[0_0_12px_rgba(22,140,255,.75)]" />
+          <div className="pointer-events-none absolute left-1/2 top-[-1px] z-20 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: "9px solid transparent", borderRight: "9px solid transparent", borderTop: "13px solid #4936D5" }} />
+          <div className="pointer-events-none absolute bottom-[-1px] left-1/2 z-20 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: "9px solid transparent", borderRight: "9px solid transparent", borderBottom: "13px solid #4936D5" }} />
           <div className="flex" style={{ gap: CARD_GAP, transform: `translate3d(${trackOffset}px,0,0)`, transition: trackTransition, willChange: "transform", paddingTop: 4, paddingBottom: 4 }}>
             {repeatedPrizes.map(({ prize, index, loop }) => <div key={`${loop}-${prize.label}-${index}`} className="flex h-[120px] w-[142px] shrink-0 flex-col items-center justify-center rounded-2xl border text-center" style={{ borderColor: "rgba(255,255,255,.08)", background: prize.type === "TON" ? "#24333d" : "#343438" }}>
               <span className="mb-2 grid h-9 w-9 place-items-center rounded-full bg-white/15 text-[11px] font-black text-white/90">{prize.type === "TON" ? "$TON" : "USD"}</span>
@@ -146,7 +146,7 @@ export default function SpinSheet({ open, onClose, status }: Props) {
           </div>
         </div>
 
-        <button type="button" onClick={() => void spin()} disabled={busy || !canSpin} className="flex min-h-[48px] w-full items-center justify-center rounded-full border-0 bg-[#168cff] text-[16px] font-black text-white shadow-[0_7px_18px_rgba(22,140,255,.28)] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/45 disabled:shadow-none">
+        <button type="button" onClick={() => void spin()} disabled={busy || !canSpin} className="flex min-h-[48px] w-full items-center justify-center rounded-full border-0 bg-[#4936D5] text-[16px] font-black text-white shadow-[0_7px_18px_rgba(22,140,255,.28)] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/45 disabled:shadow-none">
           {busy ? <><Loader2 size={22} className="mr-2 animate-spin" />Spinning…</> : canSpin ? "Spin" : status?.nextFreeSpinAt ? remaining : "Spin"}
         </button>
       </section>

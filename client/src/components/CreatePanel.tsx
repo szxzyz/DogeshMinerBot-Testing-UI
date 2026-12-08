@@ -297,7 +297,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                 maxHeight: "88dvh",
                 boxSizing: "border-box",
                 overflow: "hidden",
-                background: "#1E1E26",
+                background: "#15131F",
                 border: "1px solid rgba(192,132,252,0.18)",
                 borderBottom: 0,
                 borderRadius: "26px 26px 0 0",
@@ -315,7 +315,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               {flow === "advertise" ? (
                 <div style={{
                   flexShrink: 0,
-                  background: "#1E1E26",
+                  background: "#15131F",
                   paddingTop: "env(safe-area-inset-top, 6px)",
                 }}>
                   <div style={{ padding: "10px 16px 12px" }}>
@@ -324,7 +324,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                         onClick={() => setAdvTab("add")}
                         className="angular-cut-control flex-1 h-full flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         style={{
-                          background: advTab === "add" ? "linear-gradient(90deg, #168cff, #2878df)" : "transparent",
+                          background: advTab === "add" ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "transparent",
                           border: "none", cursor: "pointer",
                         }}
                       >
@@ -335,7 +335,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                         onClick={() => setAdvTab("mine")}
                         className="angular-cut-control flex-1 h-full flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         style={{
-                          background: advTab === "mine" ? "linear-gradient(90deg, #168cff, #2878df)" : "transparent",
+                          background: advTab === "mine" ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "transparent",
                           border: "none", cursor: "pointer",
                         }}
                       >
@@ -348,7 +348,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               ) : (
                 <div style={{
                   flexShrink: 0,
-                  background: "#1E1E26",
+                  background: "#15131F",
                   borderBottom: "1px solid rgba(255,255,255,0.06)",
                   paddingTop: 6,
                 }}>
@@ -481,7 +481,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                                 <p style={{ color: "rgba(253,230,138,0.8)", fontSize: 12, lineHeight: 1.6 }}>
                                   {chState === "err" && chError
                                     ? chError
-                                    : <>Add <strong style={{ color: "#fbbf24" }}>{getBotName(botInfo?.username)}</strong> as <strong>Admin</strong> in your channel, then tap <strong>Verify</strong>.</>
+                                    : <>Add <strong style={{ color: "#FFC928" }}>{getBotName(botInfo?.username)}</strong> as <strong>Admin</strong> in your channel, then tap <strong>Verify</strong>.</>
                                   }
                                 </p>
                               </div>
@@ -545,7 +545,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
 
               {/* ════ COMPACT STICKY ACTION BAR ════ */}
               {flow === "advertise" && (
-                <footer style={{ flexShrink: 0, padding: "10px 14px calc(env(safe-area-inset-bottom, 0px) + 8px)", display: "flex", alignItems: "center", gap: 8, background: "#1E1E26", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                <footer style={{ flexShrink: 0, padding: "10px 14px calc(env(safe-area-inset-bottom, 0px) + 8px)", display: "flex", alignItems: "center", gap: 8, background: "#15131F", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
                   <button type="button" aria-label="Deposit TON" onClick={() => setDepositOpen(true)} style={{ height: 46, display: "flex", alignItems: "center", gap: 7, padding: "0 11px", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, background: "rgba(255,255,255,0.045)", color: "#fff", cursor: "pointer", flexShrink: 0 }}>
                       <img src="/images/ton.png" alt="TON" style={{ width: 19, height: 19, objectFit: "cover", borderRadius: "50%" }} />
                       <span style={{ fontSize: 12, fontWeight: 850, fontVariantNumeric: "tabular-nums" }}>{tonFormatted}</span>
@@ -556,7 +556,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                     onClick={() => canSubmit && createMutation.mutate()}
                     disabled={!canSubmit}
                     whileTap={{ scale: canSubmit ? 0.98 : 1 }}
-                    style={{ minWidth: 0, flex: 1, height: 46, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 14px", border: 0, borderRadius: 16, background: canSubmit ? "linear-gradient(100deg, #168cff, #2878df)" : "rgba(255,255,255,0.08)", color: canSubmit ? "#fff" : "rgba(255,255,255,0.42)", fontSize: 13, fontWeight: 900, cursor: canSubmit ? "pointer" : "not-allowed", boxShadow: canSubmit ? "0 5px 16px rgba(107,33,168,0.24)" : "none" }}
+                    style={{ minWidth: 0, flex: 1, height: 46, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 14px", border: 0, borderRadius: 16, background: canSubmit ? "linear-gradient(100deg, #4936D5, #5B48E8)" : "rgba(255,255,255,0.08)", color: canSubmit ? "#fff" : "rgba(255,255,255,0.42)", fontSize: 13, fontWeight: 900, cursor: canSubmit ? "pointer" : "not-allowed", boxShadow: canSubmit ? "0 5px 16px rgba(107,33,168,0.24)" : "none" }}
                   >
                     {createMutation.isPending
                       ? <><Loader2 size={15} style={{ animation: "spin 0.8s linear infinite" }} /> {t("creating_ellipsis")}</>
@@ -585,10 +585,10 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
 function MissionStatusBadge({ status }: { status: string }) {
   const { t } = useLanguage();
   const map: Record<string, { label: string; color: string; bg: string }> = {
-    running:      { label: t("status_running"),       color: "#4ade80", bg: "rgba(34,197,94,0.14)" },
-    under_review: { label: t("status_under_review"),  color: "#facc15", bg: "rgba(234,179,8,0.14)" },
+    running:      { label: t("status_running"),       color: "#20D987", bg: "rgba(34,197,94,0.14)" },
+    under_review: { label: t("status_under_review"),  color: "#FFC928", bg: "rgba(234,179,8,0.14)" },
     paused:       { label: t("status_paused"),        color: "#fb923c", bg: "rgba(251,146,60,0.14)" },
-    completed:    { label: t("status_completed"),     color: "#4ade80", bg: "rgba(34,197,94,0.14)" },
+    completed:    { label: t("status_completed"),     color: "#20D987", bg: "rgba(34,197,94,0.14)" },
     rejected:     { label: t("status_rejected"),      color: "#f87171", bg: "rgba(248,113,113,0.14)" },
   };
   const s = map[status] || { label: status, color: "rgba(255,255,255,0.5)", bg: "rgba(255,255,255,0.08)" };
@@ -774,7 +774,7 @@ function PillToggle({ options, value, onChange }: {
           <button key={opt.id} onClick={() => onChange(opt.id)}
             style={{
               flex: 1, padding: "9px 6px", borderRadius: 0, border: "none",
-              background: sel ? "linear-gradient(90deg, #168cff, #2878df)" : "transparent",
+              background: sel ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "transparent",
               color: sel ? "#fff" : "rgba(255,255,255,0.52)",
               fontSize: 12.5, fontWeight: sel ? 600 : 400,
               cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
@@ -828,8 +828,8 @@ function verifyBtnStyle(state: "idle" | "checking" | "ok" | "err", hasLink: bool
   const ok = state === "ok";
   return {
     flexShrink: 0, height: 46, padding: "0 14px", borderRadius: 0, border: "1px solid rgba(192,132,252,0.24)",
-    background: ok || hasLink ? "linear-gradient(90deg, #168cff, #2878df)" : "rgba(107,33,168,0.2)",
-    color: ok || hasLink ? "#fff" : "#c084fc", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
+    background: ok || hasLink ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "rgba(107,33,168,0.2)",
+    color: ok || hasLink ? "#fff" : "#7565EA", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
     fontSize: 12, fontWeight: 700, whiteSpace: "nowrap",
     display: "flex", alignItems: "center", gap: 5,
     cursor: state === "checking" || ok ? "default" : "pointer",

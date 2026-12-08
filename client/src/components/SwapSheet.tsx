@@ -66,16 +66,16 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
                 {[...goldAmountPresets, Math.floor(balanceGold)].map((preset, index) => {
                   const label = index === 3 ? 'All' : `${preset / 1000}K`.replace('1000K', '1M');
                   const selected = preset > 0 && amount === preset;
-                  return <button className="angular-cut-control" key={`${index}-${preset}`} type="button" onClick={() => setInput(String(preset))} style={{ height: 40, padding: '0 4px', borderRadius: 12, border: selected ? '1px solid #f0bf4c' : border, background: selected ? 'rgba(240,191,76,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#f4c85d' : '#fff', fontSize: 12, fontWeight: 850 }}>{label}</button>;
+                  return <button className="angular-cut-control" key={`${index}-${preset}`} type="button" onClick={() => setInput(String(preset))} style={{ height: 40, padding: '0 4px', borderRadius: 12, border: selected ? '1px solid #f0bf4c' : border, background: selected ? 'rgba(240,191,76,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#FFC928' : '#fff', fontSize: 12, fontWeight: 850 }}>{label}</button>;
                 })}
               </div>
               <div style={{ height: 1, margin: '12px 0 9px', borderTop: '1px dashed rgba(255,255,255,0.15)' }} />
               <div style={{ color: 'rgba(255,255,255,0.5)', textAlign: 'center', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>YOU GET</div>
-              <div aria-live="polite" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 7, marginTop: 5, color: '#f4c85d', fontSize: 'clamp(20px, 6vw, 29px)', fontWeight: 950, letterSpacing: '-0.035em', fontVariantNumeric: 'tabular-nums' }}>
+              <div aria-live="polite" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 7, marginTop: 5, color: '#FFC928', fontSize: 'clamp(20px, 6vw, 29px)', fontWeight: 950, letterSpacing: '-0.035em', fontVariantNumeric: 'tabular-nums' }}>
                 <TonIcon size={24} />
                 <span>{received}</span>
               </div>
-              {parsed > balanceGold && <p style={{ margin: '8px 0 0', color: '#fb7185', textAlign: 'center', fontSize: 12 }}>Amount is greater than your Gold balance.</p>}
+              {parsed > balanceGold && <p style={{ margin: '8px 0 0', color: '#7565EA', textAlign: 'center', fontSize: 12 }}>Amount is greater than your Gold balance.</p>}
             </section>
 
             <section aria-label="Exchange rate and limit" style={{ display: 'grid', gap: 7, padding: '11px 13px', marginBottom: 11, borderRadius: 17, background: 'rgba(0,0,0,0.2)' }}>
@@ -88,8 +88,8 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
               {isPending && <Loader2 size={19} style={{ animation: 'spin 1s linear infinite' }} />}
               {exchangesRemaining <= 0 ? 'Daily limit reached' : 'Exchange'}
             </button>
-            <button className="angular-cut-control" type="button" onClick={onClose} style={{ width: '100%', height: 50, border: border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#f3f4f6', fontSize: 16, fontWeight: 850 }}>Close</button>
-            <style>{`@keyframes spin { to { transform: rotate(360deg) } } .exchange-amount-input::placeholder{color:#6ee7b7 !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
+            <button className="angular-cut-control" type="button" onClick={onClose} style={{ width: '100%', height: 50, border: border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#FFFFFF', fontSize: 16, fontWeight: 850 }}>Close</button>
+            <style>{`@keyframes spin { to { transform: rotate(360deg) } } .exchange-amount-input::placeholder{color:#20D987 !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
           </motion.div>
         </>
       )}

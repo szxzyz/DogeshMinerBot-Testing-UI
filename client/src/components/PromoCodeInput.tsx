@@ -135,7 +135,7 @@ export default function PromoCodeInput() {
   const isLoading  = busy || redeemPromoMutation.isPending;
 
   return (
-    <div className="angular-page-card section-card--promo" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 18, background: "#1E1E26", boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}>
+    <div className="angular-page-card section-card--promo" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 18, background: "#15131F", boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}>
       {inlineError && <p role="alert" style={{ margin: "0 0 2px", fontSize: 11, fontWeight: 700, color: "#f87171" }}>{inlineError}</p>}
 
       <form onSubmit={(event) => { event.preventDefault(); if (!isDisabled) handleSubmit(); }} style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -156,7 +156,7 @@ export default function PromoCodeInput() {
         <button
           type="submit"
           disabled={isDisabled}
-          style={{ width: 76, height: 38, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: isDisabled ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #168cff, #2878df)", color: isDisabled ? "rgba(255,255,255,0.3)" : "#fff", fontSize: 12, fontWeight: 800, letterSpacing: "0.03em", cursor: isDisabled ? "not-allowed" : "pointer", boxShadow: isDisabled ? "none" : "0 2px 12px rgba(61,21,128,0.4)" }}
+          style={{ width: 76, height: 38, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: isDisabled ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #4936D5, #5B48E8)", color: isDisabled ? "rgba(255,255,255,0.3)" : "#fff", fontSize: 12, fontWeight: 800, letterSpacing: "0.03em", cursor: isDisabled ? "not-allowed" : "pointer", boxShadow: isDisabled ? "none" : "0 2px 12px rgba(61,21,128,0.4)" }}
           className={`angular-cut-control ${isDisabled ? "" : "active:scale-95 transition-transform"}`}
         >
           {isLoading ? <span style={{ width: 12, height: 12, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.2)", borderTopColor: "#fff", display: "inline-block", animation: "spin 0.7s linear infinite" }} /> : "APPLY"}
@@ -200,7 +200,7 @@ export default function PromoCodeInput() {
               type="button"
               onClick={handleRetryAfterJoin}
               disabled={isLoading || redeemPromoMutation.isPending}
-              className="h-11 rounded-xl bg-blue-600 text-sm font-bold text-white disabled:opacity-50"
+              className="h-11 rounded-xl bg-[#4936D5] text-sm font-bold text-white disabled:opacity-50"
             >
               {isLoading ? "Checking membership…" : "Verify & Claim"}
             </button>

@@ -16,7 +16,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
   const steps = [
     {
       icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b21a8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4936D5" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="5 3 19 12 5 21 5 3"/>
         </svg>
       ),
@@ -25,7 +25,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
     },
     {
       icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#20D987" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
         </svg>
       ),
@@ -64,7 +64,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
     },
     {
       icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFC928" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
         </svg>
       ),
@@ -73,7 +73,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
     },
     {
       icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7565EA" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/>
         </svg>
       ),
@@ -164,8 +164,8 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
             onClick={() => setChecked(p => !p)}
             style={{
               width: 22, height: 22, borderRadius: 6, flexShrink: 0, marginTop: 1,
-              border: `2px solid ${checked ? "#6b21a8" : "rgba(255,255,255,0.2)"}`,
-              background: checked ? "#3d1580" : "transparent",
+              border: `2px solid ${checked ? "#4936D5" : "rgba(255,255,255,0.2)"}`,
+              background: checked ? "#4936D5" : "transparent",
               display: "flex", alignItems: "center", justifyContent: "center",
               transition: "all 0.18s ease",
             }}
@@ -192,7 +192,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
           style={{
             width: "100%", padding: "14px 0",
             background: checked
-              ? "linear-gradient(135deg, #168cff, #2878df)"
+              ? "linear-gradient(135deg, #4936D5, #5B48E8)"
               : "rgba(255,255,255,0.06)",
             border: "none", borderRadius: 16,
             color: checked ? "#fff" : "rgba(255,255,255,0.25)",

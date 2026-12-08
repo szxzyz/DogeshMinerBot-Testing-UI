@@ -18,10 +18,10 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 0, adType: "adsgram", title: "AdsGram", accentColor: "#3b82f6", logo: "/adsgram-logo.jpg" },
-  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#a855f7", logo: "/monetag-logo.jpg" },
-  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6", logo: "/gigapub-logo.jpg" },
-  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", logo: "/usl-logo.jpg" },
+  { id: 0, adType: "adsgram", title: "AdsGram", accentColor: "#4936D5", logo: "/adsgram-logo.jpg" },
+  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#7565EA", logo: "/monetag-logo.jpg" },
+  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#4936D5", logo: "/gigapub-logo.jpg" },
+  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#4936D5", logo: "/usl-logo.jpg" },
 ];
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle }: AdWatchingSectionProps) {
@@ -342,7 +342,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     <p style={{ fontSize: 9, color: "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>
                       Reward
                     </p>
-                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#f4ce48" }}>
+                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#20D987" }}>
                       ${reward.toFixed(4)}
                     </span>
                   </div>
@@ -361,7 +361,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
                       fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
                       letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #168cff, #2878df)",
+                      background: limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #4936D5, #5B48E8)",
                       color:      limitReached || !isProviderConfigured(card.adType) ? "rgba(255,255,255,0.48)" : "#fff",
                       transition: "opacity 0.2s",
                     }}

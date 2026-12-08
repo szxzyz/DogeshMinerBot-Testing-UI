@@ -153,7 +153,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
         aria-modal="true"
         aria-labelledby="ton-deposit-title"
         style={{
-          background: "#1E1E26",
+          background: "#15131F",
           border: "1px solid rgba(255,255,255,0.10)",
           boxShadow: "0 18px 55px rgba(0,0,0,0.5)",
         }}
@@ -215,7 +215,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                 disabled={!amount || !connectedAddress}
                 className="w-full py-3.5 rounded-2xl text-white font-bold text-sm tracking-wide transition-all active:scale-[0.98]"
                 style={{
-                  background: connectedAddress && amount ? "linear-gradient(135deg, #168cff, #2878df)" : "rgba(255,255,255,0.07)",
+                  background: connectedAddress && amount ? "linear-gradient(135deg, #4936D5, #5B48E8)" : "rgba(255,255,255,0.07)",
                   boxShadow: "0 4px 16px rgba(61,21,128,0.35)",
                 }}
               >
@@ -243,7 +243,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                 className="w-16 h-16 rounded-full flex items-center justify-center"
                 style={{ background: "rgba(76,211,255,0.1)", border: "1px solid rgba(76,211,255,0.2)" }}
               >
-                <Loader2 className="w-8 h-8 text-[#6b21a8] animate-spin" />
+                <Loader2 className="w-8 h-8 text-[#4936D5] animate-spin" />
               </div>
               <div className="text-center">
                 <p className="text-white font-bold text-base">Processing Deposit</p>
@@ -259,7 +259,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                 className="w-16 h-16 rounded-full flex items-center justify-center"
                 style={{ background: "rgba(34,197,94,0.12)", border: "1px solid rgba(34,197,94,0.25)" }}
               >
-                <CheckCircle2 className="w-8 h-8 text-green-400" />
+                <CheckCircle2 className="w-8 h-8 text-[#20D987]" />
               </div>
               <div className="text-center">
                 <p className="text-white font-bold text-base">Deposit Successful!</p>
@@ -284,7 +284,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                 className="w-16 h-16 rounded-full flex items-center justify-center"
                 style={{ background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.25)" }}
               >
-                <Clock className="w-8 h-8 text-yellow-400" />
+                <Clock className="w-8 h-8 text-[#FFC928]" />
               </div>
               <div className="text-center">
                 <p className="text-white font-bold text-base">Transaction Sent ✓</p>

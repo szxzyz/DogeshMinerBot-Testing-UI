@@ -27,7 +27,7 @@ export function EarningsPeriodCard() {
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}><strong style={{ color: '#fff', fontSize: 21, lineHeight: 1.1, letterSpacing: '-0.045em' }}>+{formatUserReward(periodEarned)}</strong><span style={{ color: 'rgba(233,213,255,0.78)', fontSize: 10 }}>earned</span></div>
         </div>
         <div className="filter-button-group" style={{ display: 'flex', gap: 6 }}>
-          {([7, 30] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 30, padding: '0 8px', border: period === days ? '1px solid rgba(216,180,254,0.38)' : 0, background: period === days ? 'linear-gradient(90deg, #168cff, #2878df)' : '#323136', color: period === days ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 11, fontWeight: 800 }}>{days} days</button>)}
+          {([7, 30] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 30, padding: '0 8px', border: period === days ? '1px solid rgba(216,180,254,0.38)' : 0, background: period === days ? 'linear-gradient(90deg, #4936D5, #5B48E8)' : '#15131F', color: period === days ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 11, fontWeight: 800 }}>{days} days</button>)}
         </div>
       </div>
     </section>
@@ -47,20 +47,20 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
     <>
       <section className="angular-page-card home-card-surface balance-dashboard-card" aria-label="Balance dashboard" style={{ position: 'relative', overflow: 'hidden', marginBottom: 10, padding: '14px 12px 8px', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7 }}>
-          <span style={{ fontSize: 11, letterSpacing: '0.16em', fontWeight: 850, color: 'rgba(238,238,244,0.78)' }}>BALANCE</span>
-          <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#e8e5f2', fontSize: 11, fontWeight: 750 }}><BalanceFireIcon size={18} />1 day in a row</span>
+          <span style={{ fontSize: 11, letterSpacing: '0.16em', fontWeight: 850, color: '#A9A5B8' }}>BALANCE</span>
+          <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#FFFFFF', fontSize: 11, fontWeight: 750 }}><BalanceFireIcon size={18} />1 day in a row</span>
         </div>
 
         <div style={{ fontSize: 'clamp(42px, 12vw, 54px)', lineHeight: 1, fontWeight: 950, letterSpacing: '-0.065em', fontVariantNumeric: 'tabular-nums', marginBottom: 10 }}>{formatUserReward(balance)}</div>
-        <div style={{ height: 7, overflow: 'hidden', background: 'rgba(0,0,0,0.2)', marginBottom: 7, borderRadius: 999 }}><div style={{ width: `${progress}%`, height: '100%', background: '#ffd34f', boxShadow: 'none', borderRadius: 999 }} /></div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 11, color: 'rgba(234,232,237,0.7)', fontSize: 11, lineHeight: 1.3, fontWeight: 600 }}>
+        <div style={{ height: 7, overflow: 'hidden', background: 'rgba(0,0,0,0.2)', marginBottom: 7, borderRadius: 999 }}><div style={{ width: `${progress}%`, height: '100%', background: '#FFC928', boxShadow: 'none', borderRadius: 999 }} /></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 11, color: '#A9A5B8', fontSize: 11, lineHeight: 1.3, fontWeight: 600 }}>
           <span>You can withdraw from <strong style={{ color: '#fff' }}>{formatUserReward(withdrawalMinimum)}</strong></span>
           <span style={{ whiteSpace: 'nowrap' }}><strong style={{ color: '#fff' }}>{formatUserReward(Math.max(0, withdrawalMinimum - balance))}</strong> to go</span>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <button type="button" onClick={() => setLocation('/statistics')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#000', color: '#fff', fontSize: 13, fontWeight: 900, boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}><StatisticsIcon size={24} /> Statistics</button>
-          <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#000', color: '#fff', fontSize: 13, fontWeight: 850, boxShadow: 'none' }}>Withdraw</button>
+          <button type="button" onClick={() => setLocation('/statistics')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#101015', color: '#fff', fontSize: 13, fontWeight: 900, boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}><StatisticsIcon size={24} /> Statistics</button>
+          <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#4936D5', color: '#fff', fontSize: 13, fontWeight: 850, boxShadow: 'none' }}>Withdraw</button>
         </div>
 
       </section>

@@ -162,7 +162,7 @@ export default function AppNotification() {
 
   const getIconStyle = () => ({
     backgroundColor: type === "success" ? "rgba(244, 206, 72, 0.20)" : type === "error" || type === "destructive" ? "rgba(248, 113, 113, 0.20)" : "rgba(96, 165, 250, 0.20)",
-    color: type === "success" ? "#f4ce48" : type === "error" || type === "destructive" ? "#f87171" : "#60a5fa",
+    color: type === "success" ? "#FFC928" : type === "error" || type === "destructive" ? "#f87171" : "#7565EA",
     border: "1px solid rgba(255,255,255,0.08)",
     fontSize: 16,
     fontWeight: 900,
@@ -172,7 +172,7 @@ export default function AppNotification() {
     <div 
       className="angular-page-card fixed left-1/2 z-[99999] px-4 py-3 text-white font-semibold text-sm flex items-center gap-3 w-[min(92vw,420px)] max-w-[92vw]"
       style={{
-        backgroundColor: '#1E1E26',
+        backgroundColor: '#15131F',
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 92px)',
         transform: 'translateX(-50%)',
         pointerEvents: 'auto',

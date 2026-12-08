@@ -109,7 +109,7 @@ export default function GigapubShortLinkTasks() {
   return (
     <section className="space-y-3">
       <div className="flex items-center gap-2 px-1">
-        <Gift className="w-4 h-4 text-[#f59e0b]" />
+        <Gift className="w-4 h-4 text-[#FFC928]" />
         <h2 className="text-white text-sm font-bold">Sponsored by Gigapub</h2>
       </div>
       {LINKS.map((_, index) => {
@@ -118,7 +118,7 @@ export default function GigapubShortLinkTasks() {
         const isReady = step === 'ready';
         return (
           <div key={index} className="minimal-card rounded-xl p-3 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FFC928] to-[#FFC928] flex items-center justify-center shrink-0">
               <ExternalLink className="w-5 h-5 text-white" />
             </div>
             <div className="flex-1 min-w-0">
@@ -129,7 +129,7 @@ export default function GigapubShortLinkTasks() {
               type="button"
               disabled={step === 'completed' || step === 'claiming' || isWaiting}
               onClick={() => isReady ? claimTask(index) : startTask(index)}
-              className={`shrink-0 min-w-[76px] h-9 rounded-lg px-3 text-xs font-bold text-white flex items-center justify-center gap-1 ${step === 'completed' ? 'bg-emerald-600' : isReady ? 'bg-emerald-500' : isWaiting ? 'bg-gray-600' : 'bg-gradient-to-r from-[#168cff] to-[#2878df]'}`}
+              className={`shrink-0 min-w-[76px] h-9 rounded-lg px-3 text-xs font-bold text-white flex items-center justify-center gap-1 ${step === 'completed' ? 'bg-[#4936D5]' : isReady ? 'bg-[#4936D5]' : isWaiting ? 'bg-[#15131F]' : 'bg-gradient-to-r from-[#4936D5] to-[#5B48E8]'}`}
             >
               {step === 'completed' ? <><Check className="w-3 h-3" />Done</> : step === 'claiming' ? <Loader2 className="w-4 h-4 animate-spin" /> : isWaiting ? '3s…' : isReady ? 'Claim' : 'Visit'}
             </button>

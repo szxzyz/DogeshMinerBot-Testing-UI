@@ -3,55 +3,55 @@
 @tailwind utilities;
 
 :root {
-  --history-surface: #1C1C1E;
-  --app-section-surface: #1C1C1E;
-  --app-inner-surface: #323136;
-  --background: #000000;
-  --foreground: #909196;
+  --history-surface: #101015;
+  --app-section-surface: #101015;
+  --app-inner-surface: #15131F;
+  --background: #08080C;
+  --foreground: #FFFFFF;
   --card: var(--app-inner-surface);
   --giveaway-card-surface: var(--app-section-surface);
-  --card-foreground: #909196;
-  --popover: #1C1C1E;
-  --popover-foreground: #909196;
-  --primary: #9092DA;
-  --primary-foreground: #000000;
-  --button-primary-shade: #7E80D0;
-  --button-primary-shadow: rgba(144, 146, 218, 0.30);
-  --secondary: #1C1C1E;
-  --secondary-foreground: #909196;
+  --card-foreground: #FFFFFF;
+  --popover: #101015;
+  --popover-foreground: #FFFFFF;
+  --primary: #4936D5;
+  --primary-foreground: #FFFFFF;
+  --button-primary-shade: #5B48E8;
+  --button-primary-shadow: rgba(73, 54, 213, 0.18);
+  --secondary: #101015;
+  --secondary-foreground: #A9A5B8;
   --muted: var(--app-inner-surface);
-  --muted-foreground: #909196;
-  --accent: #9092DA;
-  --accent-foreground: #000000;
+  --muted-foreground: #A9A5B8;
+  --accent: #4936D5;
+  --accent-foreground: #FFFFFF;
   --destructive: #ef4444;
   --destructive-foreground: #FFFFFF;
-  --border: #3B3A42;
+  --border: #302A42;
   --input: var(--app-inner-surface);
-  --ring: #9092DA;
-  --chart-1: #9092DA;
-  --chart-2: #00A8E8;
-  --chart-3: #00C9A7;
-  --chart-4: #9092DA;
-  --chart-5: #00A8E8;
-  --sidebar: #070711;
+  --ring: #4936D5;
+  --chart-1: #4936D5;
+  --chart-2: #4936D5;
+  --chart-3: #20D987;
+  --chart-4: #4936D5;
+  --chart-5: #4936D5;
+  --sidebar: #101015;
   --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #9092DA;
-  --sidebar-primary-foreground: #17161B;
-  --sidebar-accent: #1C1C1E;
-  --sidebar-accent-foreground: #909196;
-  --sidebar-border: #3B3A42;
-  --sidebar-ring: #9092DA;
+  --sidebar-primary: #4936D5;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #101015;
+  --sidebar-accent-foreground: #A9A5B8;
+  --sidebar-border: #302A42;
+  --sidebar-ring: #4936D5;
   --font-sans: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --font-serif: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --font-mono: "Roboto Mono", monospace;
   --radius: 20px;
-  --dashboard-earnings-card-bg: linear-gradient(145deg, #27133a 0%, #1a0d28 100%);
-  --neon-cyan: #22d3ee;
-  --neon-blue: #60a5fa;
-  --neon-violet: #a78bfa;
-  --neon-magenta: #f472b6;
-  --neon-teal: #2dd4bf;
-  --neon-amber: #fbbf24;
+  --dashboard-earnings-card-bg: #101015;
+  --neon-cyan: #7565EA;
+  --neon-blue: #7565EA;
+  --neon-violet: #7565EA;
+  --neon-magenta: #7565EA;
+  --neon-teal: #4936D5;
+  --neon-amber: #FFC928;
 }
 
 @layer base {
@@ -62,13 +62,13 @@
   html {
     overflow: hidden;
     height: 100dvh; /* Dynamic viewport height */
-    background: #000000;
+    background: #08080C;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply font-sans antialiased text-foreground;
-    background: #000000;
+    background: #08080C;
     font-family: Inter, ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-weight: 400;
     overflow: hidden;
@@ -84,15 +84,15 @@
   
   h1, h2, h3, h4, h5, h6 {
     font-weight: 700;
-    color: #F1F1F3;
+    color: #FFFFFF;
   }
 
   input, textarea, select {
     font-family: Inter, ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background-color: var(--app-inner-surface) !important;
-    border: 1px solid #3B3A42 !important;
+    border: 1px solid #302A42 !important;
     outline: none !important;
-    color: #909196 !important;
+    color: #FFFFFF !important;
     border-radius: 12px !important;
     /* The global `body` rule above disables selection + the long-press
        callout menu for the whole app (inherited by every child element).
@@ -107,7 +107,7 @@
   }
 
   input::placeholder, textarea::placeholder {
-    color: #888888 !important;
+    color: #777386 !important;
   }
 
   /* ── ANTI-LEAK PROTECTION ────────────────────────────────────────────
@@ -131,8 +131,8 @@
   }
 
   input:focus, textarea:focus, select:focus {
-    border: 1px solid #9092DA !important;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1) !important;
+    border: 1px solid #4936D5 !important;
+    box-shadow: 0 0 0 3px rgba(73, 54, 213, 0.16) !important;
     outline: none !important;
   }
 
@@ -167,7 +167,7 @@
 }
 
 .app-theme-background {
-  background: #000000;
+  background: #08080C;
 }
 
 .snowfall-layer {
@@ -201,20 +201,20 @@
 
 /* Minimal Dark Theme Card Styling */
 .minimal-card {
-  background: linear-gradient(145deg, rgba(62, 62, 70, 0.76), rgba(27, 26, 33, 0.92));
+  background: #15131F;
   border-radius: 26px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255,255,255,0.1);
   border: 1px solid rgba(255,255,255,0.14) !important;
 }
 
 .minimal-card-inner {
-  background: rgba(28, 27, 32, 0.86);
+  background: #101015;
   border-radius: 20px;
 }
 
 /* Task Box Styling (like reference image) */
 .task-box {
-  background: linear-gradient(145deg, rgba(62, 62, 70, 0.76), rgba(27, 26, 33, 0.92));
+  background: #15131F;
   border-radius: 24px;
   padding: 16px;
   margin-bottom: 12px;
@@ -223,7 +223,7 @@
 
 /* Primary Button Styling */
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary), var(--button-primary-shade));
+  background: #4936D5;
   color: #FFFFFF;
   border: none;
   border-radius: 12px;
@@ -233,9 +233,9 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--primary), #7476C5);
+  background: #5B48E8;
   transform: translateY(-1px);
-  box-shadow: 0 6px 17px rgba(144, 146, 218, 0.38);
+  box-shadow: 0 6px 17px rgba(73, 54, 213, 0.20);
 }
 
 @keyframes featured-task-slide-in {
@@ -252,15 +252,15 @@
 }
 
 .btn-primary:disabled {
-  background: #333333;
-  color: #888888;
+  background: #302A42;
+  color: #777386;
   cursor: not-allowed;
 }
 
 /* Secondary/Inactive Button */
 .btn-secondary {
-  background: rgba(255,255,255,0.08);
-  color: #F1F1F3;
+  background: #101015;
+  color: #A9A5B8;
   border: none;
   border-radius: 12px;
   font-weight: 500;
@@ -268,54 +268,54 @@
 
 /* Recolor enabled buttons that still use the old bright-blue primary palette. */
 :where(button, [role="button"]):is(
-  [style*="#168cff"],
-  [style*="#2878df"],
+  [style*="#4936D5"],
+  [style*="#5B48E8"],
   [style*="rgb(22, 140, 255)"],
   [style*="rgb(40, 120, 223)"],
-  [class*="bg-[#168cff]"],
-  [class*="from-[#168cff]"],
-  [class*="bg-blue-600"]
+  [class*="bg-[#4936D5]"],
+  [class*="from-[#4936D5]"],
+  [class*="bg-[#4936D5]"]
 ):not(:disabled):not([aria-label*="payouts"]) {
-  background: linear-gradient(135deg, var(--primary), var(--button-primary-shade)) !important;
+  background: #4936D5 !important;
   box-shadow: 0 4px 14px var(--button-primary-shadow) !important;
 }
 
 :where(button, [role="button"]):is(
-  [class*="bg-[#168cff]"],
-  [class*="from-[#168cff]"],
-  [class*="bg-blue-600"]
+  [class*="bg-[#4936D5]"],
+  [class*="from-[#4936D5]"],
+  [class*="bg-[#4936D5]"]
 ):disabled {
   background: rgba(255, 255, 255, 0.14) !important;
   box-shadow: none !important;
 }
 
-:where(button, [role="button"])[class*="text-[#168cff]"] {
+:where(button, [role="button"])[class*="text-[#4936D5]"] {
   color: var(--primary) !important;
   text-shadow: 0 0 8px rgba(144, 146, 218, 0.28);
 }
 
-:where(button, [role="button"])[class*="border-[#168cff]"] {
-  border-color: rgba(144, 146, 218, 0.42) !important;
+:where(button, [role="button"])[class*="border-[#4936D5]"] {
+  border-color: rgba(117, 101, 234, 0.40) !important;
 }
 
-:where(button, [role="button"])[class*="hover:bg-[#168cff]"]:hover:not(:disabled) {
-  background-color: rgba(144, 146, 218, 0.12) !important;
-  box-shadow: 0 4px 12px rgba(144, 146, 218, 0.20) !important;
+:where(button, [role="button"])[class*="hover:bg-[#4936D5]"]:hover:not(:disabled) {
+  background-color: rgba(73, 54, 213, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(73, 54, 213, 0.16) !important;
 }
 
 /* Badge Styling */
 .reward-badge {
-  background: rgba(0, 123, 255, 0.15);
-  border: 1px solid rgba(0, 123, 255, 0.3);
+  background: rgba(73, 54, 213, 0.15);
+  border: 1px solid rgba(117, 101, 234, 0.28);
   border-radius: 8px;
   padding: 4px 12px;
-  color: #6b21a8;
+  color: #4936D5;
   font-weight: 600;
   font-size: 14px;
 }
 
 .frosted-glass, .neon-glow-border, .neon-glow-border-strong {
-  background: linear-gradient(145deg, rgba(62, 62, 70, 0.78), rgba(27, 26, 33, 0.94)) !important;
+  background: #15131F !important;
   border: 1px solid rgba(255,255,255,0.13) !important;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.08) !important;
 }
@@ -632,11 +632,11 @@
   font-weight: 950;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: #22c55e !important;
+  color: #20D987 !important;
 }
 
 .reward-amount-green {
-  color: #22c55e !important;
+  color: #20D987 !important;
 }
 
 
@@ -836,7 +836,7 @@ select {
   border: 1px solid rgba(255, 212, 51, 0.78);
   border-radius: 999px;
   background: rgba(18, 15, 66, 0.62);
-  color: #ffdb45;
+  color: #FFC928;
   font-size: 9px;
   font-weight: 850;
   letter-spacing: 0.15em;
@@ -867,7 +867,7 @@ select {
 }
 
 .floppy-santa-banner__title > .floppy-santa-banner__santa {
-  color: #ffd633;
+  color: #FFC928;
   text-shadow: 0 3px 0 rgba(176, 92, 5, 0.42), 0 4px 17px rgba(247, 170, 30, 0.18);
 }
 
@@ -921,7 +921,7 @@ select {
   height: 0;
   border-top: 10px solid transparent;
   border-bottom: 10px solid transparent;
-  border-left: 15px solid #ffda3f;
+  border-left: 15px solid #FFC928;
   filter: drop-shadow(0 1px 2px rgba(255, 214, 63, .35));
 }
 
@@ -1009,15 +1009,15 @@ select {
 
 .angular-page-card,
 .minimal-card {
-  border: 1px solid var(--section-border, rgba(255,255,255,0.08)) !important;
-  box-shadow: 0 10px 26px rgba(0,0,0,0.28), 0 0 22px var(--section-shadow, rgba(96,165,250,0.07)) !important;
+  border: 1px solid var(--section-border, rgba(117,101,234,0.18)) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.28), 0 0 22px var(--section-shadow, rgba(73,54,213,0.05)) !important;
 }
 
 .home-shortcut-card {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--section-border, rgba(255,255,255,0.08)) !important;
-  box-shadow: 0 8px 18px rgba(0,0,0,0.28), 0 0 18px var(--section-shadow, rgba(96,165,250,0.08));
+  border: 1px solid var(--section-border, rgba(117,101,234,0.18)) !important;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.28), 0 0 18px var(--section-shadow, rgba(73,54,213,0.05));
 }
 
 .home-shortcut-card::after {
@@ -1030,57 +1030,63 @@ select {
 }
 
 .home-shortcut-card--spin,
-.section-card--promo { --section-accent: var(--neon-magenta); --section-glow: rgba(244,114,182,0.16); --section-shadow: rgba(244,114,182,0.12); --section-border: rgba(244,114,182,0.22); }
+.section-card--promo { --section-accent: var(--neon-magenta); --section-glow: rgba(73,54,213,0.16); --section-shadow: rgba(73,54,213,0.12); --section-border: rgba(73,54,213,0.22); }
 .home-shortcut-card--ambassador,
-.section-group--daily { --section-accent: var(--neon-teal); --section-glow: rgba(45,212,191,0.15); --section-shadow: rgba(45,212,191,0.10); --section-border: rgba(45,212,191,0.20); }
+.section-group--daily { --section-accent: var(--neon-teal); --section-glow: rgba(73,54,213,0.15); --section-shadow: rgba(73,54,213,0.10); --section-border: rgba(73,54,213,0.20); }
 .home-shortcut-card--contest,
-.section-card--checkin { --section-accent: var(--neon-amber); --section-glow: rgba(251,191,36,0.14); --section-shadow: rgba(251,191,36,0.10); --section-border: rgba(251,191,36,0.20); }
+.section-card--checkin { --section-accent: var(--neon-amber); --section-glow: rgba(255,201,40,0.14); --section-shadow: rgba(255,201,40,0.10); --section-border: rgba(255,201,40,0.20); }
 .home-shortcut-card--invite,
-.section-group--missions { --section-accent: var(--neon-violet); --section-glow: rgba(167,139,250,0.16); --section-shadow: rgba(167,139,250,0.12); --section-border: rgba(167,139,250,0.22); }
+.section-group--missions { --section-accent: var(--neon-violet); --section-glow: rgba(117,101,234,0.16); --section-shadow: rgba(117,101,234,0.12); --section-border: rgba(117,101,234,0.22); }
 
 .home-shortcut-card--spin,
 .home-shortcut-card--ambassador,
 .home-shortcut-card--contest,
 .home-shortcut-card--invite {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--section-accent) 13%, #101018), #0e0e15) !important;
+  background: color-mix(in srgb, var(--section-accent) 8%, #101015) !important;
 }
 
 .balance-dashboard-card {
   --section-accent: var(--neon-cyan);
-  --section-glow: rgba(34,211,238,0.18);
-  --section-shadow: rgba(34,211,238,0.12);
-  --section-border: rgba(34,211,238,0.24);
-  background: linear-gradient(145deg, #102e46 0%, #11152a 55%, #190f28 100%) !important;
+  --section-glow: rgba(73,54,213,0.10);
+  --section-shadow: rgba(73,54,213,0.08);
+  --section-border: rgba(117,101,234,0.22);
+  background: linear-gradient(135deg, #4936D5, #5B48E8) !important;
 }
 
 .balance-dashboard-earnings {
   --section-accent: var(--neon-violet);
-  --section-glow: rgba(167,139,250,0.16);
-  --section-shadow: rgba(167,139,250,0.12);
-  --section-border: rgba(167,139,250,0.22);
-  background: linear-gradient(145deg, #241b42 0%, #171326 100%) !important;
+  --section-glow: rgba(117,101,234,0.16);
+  --section-shadow: rgba(117,101,234,0.12);
+  --section-border: rgba(117,101,234,0.22);
+  background: #15131F !important;
 }
 
 .section-card--checkin,
 .section-card--promo {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--section-accent) 12%, #171722), #101018) !important;
+  background: color-mix(in srgb, var(--section-accent) 8%, #15131F) !important;
 }
 
 .section-group--missions > div[role="tablist"] {
-  border: 1px solid rgba(167,139,250,0.18);
-  background: linear-gradient(145deg, rgba(44,31,75,0.72), rgba(18,16,28,0.92)) !important;
+  border: 1px solid rgba(117,101,234,0.18);
+  background: #101015 !important;
   box-shadow: 0 8px 20px rgba(0,0,0,0.2);
 }
 
 .mission-page .mission-add-task-button {
-  background: linear-gradient(100deg, #0ea5e9, #7c3aed 58%, #db2777) !important;
-  box-shadow: 0 8px 20px rgba(124,58,237,0.22) !important;
+  background: #4936D5 !important;
+  box-shadow: 0 8px 20px rgba(73,54,213,0.16) !important;
 }
 
-/* Balance dashboard matches the solid Earning Contest card; earnings keeps its own theme. */
+/* Balance dashboard uses a restrained premium purple gradient; secondary earnings surfaces stay dark. */
 .balance-dashboard-card {
-  background: #4636d6 !important;
+  color: #FFFFFF !important;
+  --section-accent: #4936D5;
+  --section-glow: rgba(73,54,213,0.10);
+  --section-shadow: rgba(73,54,213,0.12);
+  --section-border: rgba(117,101,234,0.24);
+  background: linear-gradient(135deg, #4936D5, #5B48E8) !important;
 }
+.balance-dashboard-earnings { background: #15131F !important; }
 
 .balance-dashboard-card > div:last-of-type > button:first-child {
   border: 0 !important;
@@ -1091,8 +1097,8 @@ select {
 
 .balance-dashboard-card > div:last-of-type > button:last-child {
   border: 0 !important;
-  background: #000 !important;
-  color: #fff !important;
+  background: #4936D5 !important;
+  color: #FFFFFF !important;
   box-shadow: none !important;
 }
 
@@ -1101,106 +1107,119 @@ select {
   color: rgba(255,255,255,0.62) !important;
 }
 
-/* Featured task cards alternate violet and magenta accents, while staying readable. */
+/* Featured task cards use a consistent dark surface and purple accent. */
 .featured-tasks-section .angular-page-card {
   --section-accent: var(--neon-violet);
-  --section-glow: rgba(167,139,250,0.15);
-  --section-shadow: rgba(167,139,250,0.10);
-  --section-border: rgba(167,139,250,0.20);
-  background: linear-gradient(145deg, #211943, #141226) !important;
+  --section-glow: rgba(117,101,234,0.15);
+  --section-shadow: rgba(117,101,234,0.10);
+  --section-border: rgba(117,101,234,0.20);
+  background: #15131F !important;
 }
 
 .featured-tasks-section .angular-page-card:nth-child(even) {
-  --section-accent: var(--neon-magenta);
-  --section-glow: rgba(244,114,182,0.14);
-  --section-shadow: rgba(244,114,182,0.10);
-  --section-border: rgba(244,114,182,0.20);
-  background: linear-gradient(145deg, #351a3a, #171121) !important;
+  --section-accent: var(--primary);
+  --section-glow: rgba(73,54,213,0.10);
+  --section-shadow: rgba(73,54,213,0.08);
+  --section-border: rgba(117,101,234,0.20);
+  background: #15131F !important;
 }
 
-/* Every ad provider gets its own accent, matching its logo without changing card behavior. */
-.ad-watch-card--adsgram { --section-accent: var(--neon-cyan); --section-glow: rgba(34,211,238,0.16); --section-border: rgba(34,211,238,0.22); background: linear-gradient(145deg, #102d43, #111522) !important; }
-.ad-watch-card--monetag { --section-accent: var(--neon-amber); --section-glow: rgba(251,191,36,0.14); --section-border: rgba(251,191,36,0.21); background: linear-gradient(145deg, #332715, #17141a) !important; }
-.ad-watch-card--gigapub { --section-accent: var(--neon-violet); --section-glow: rgba(167,139,250,0.15); --section-border: rgba(167,139,250,0.21); background: linear-gradient(145deg, #281b45, #151225) !important; }
-.ad-watch-card--uslads { --section-accent: var(--neon-magenta); --section-glow: rgba(244,114,182,0.14); --section-border: rgba(244,114,182,0.21); background: linear-gradient(145deg, #381a37, #171120) !important; }
+/* Ad-watch providers share the charcoal surface, restrained purple accents, and primary action color. */
+.ad-watch-card--adsgram,
+.ad-watch-card--monetag,
+.ad-watch-card--gigapub,
+.ad-watch-card--uslads {
+  --section-accent: var(--primary);
+  --section-glow: rgba(73,54,213,0.10);
+  --section-border: rgba(117,101,234,0.22);
+  background: #15131F !important;
+}
 
 .ad-watch-card .ad-watch-action:not(:disabled) {
-  background: linear-gradient(100deg, color-mix(in srgb, var(--section-accent) 82%, #2563eb), var(--section-accent)) !important;
-  box-shadow: 0 5px 14px var(--section-shadow) !important;
+  background: #4936D5 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 5px 14px rgba(73,54,213,0.16) !important;
 }
 
-/* Friends page: teal for people, pink for sharing, violet for filters. */
+.ad-watch-card .reward-amount,
+.ad-watch-card .card-reward-amount,
+.featured-tasks-section .reward-amount,
+.featured-tasks-section .card-reward-amount {
+  color: #20D987 !important;
+}
+
+/* Friends page uses the shared dark surface and purple accent. */
 .friends-page .friends-rules-section > .angular-page-card,
 .friends-page .friends-card {
-  --section-accent: var(--neon-teal);
-  --section-glow: rgba(45,212,191,0.15);
-  --section-shadow: rgba(45,212,191,0.10);
-  --section-border: rgba(45,212,191,0.20);
-  background: linear-gradient(145deg, #102f35, #121923) !important;
+  --section-accent: var(--primary);
+  --section-glow: rgba(73,54,213,0.10);
+  --section-shadow: rgba(73,54,213,0.08);
+  --section-border: rgba(117,101,234,0.20);
+  background: #15131F !important;
 }
 
 .friends-page .friends-rules-section > div[style*="grid-template-columns"] > .angular-page-card:first-child {
-  --section-accent: var(--neon-cyan);
-  background: linear-gradient(145deg, #102d43, #111522) !important;
+  --section-accent: var(--primary);
+  background: #15131F !important;
 }
 
 .friends-page .friends-rules-section > div[style*="grid-template-columns"] > .angular-page-card:last-child {
   --section-accent: var(--neon-amber);
-  background: linear-gradient(145deg, #332715, #17141a) !important;
+  background: #15131F !important;
 }
 
 .friends-tablist {
-  border: 1px solid rgba(167,139,250,0.20) !important;
-  background: linear-gradient(145deg, rgba(45,31,72,0.82), rgba(17,15,29,0.96)) !important;
+  border: 1px solid rgba(117,101,234,0.20) !important;
+  background: #101015 !important;
 }
 
 .friends-tablist [role="tab"][aria-selected="true"] {
-  background: linear-gradient(100deg, #7c3aed, #db2777) !important;
-  box-shadow: 0 5px 14px rgba(219,39,119,0.20);
+  background: #4936D5 !important;
+  box-shadow: 0 5px 14px rgba(73,54,213,0.16);
 }
 
 .friends-invite-button {
-  background: linear-gradient(100deg, #0ea5e9, #14b8a6 55%, #22c55e) !important;
-  box-shadow: 0 6px 16px rgba(20,184,166,0.22) !important;
+  background: #4936D5 !important;
+  box-shadow: 0 6px 16px rgba(73,54,213,0.16) !important;
 }
 
 .friends-copy-button {
-  border-color: rgba(167,139,250,0.32) !important;
-  background: rgba(167,139,250,0.12) !important;
-  color: #ddd6fe !important;
+  border-color: rgba(117,101,234,0.32) !important;
+  background: rgba(117,101,234,0.12) !important;
+  color: #A9A5B8 !important;
 }
 
-/* Game page cards and play popup use the reference blue-violet arcade gradient. */
+/* Game page cards and play popup use dark surfaces with purple accents. */
 .game-page .floppy-santa-banner {
-  border-color: rgba(34,211,238,0.42);
-  box-shadow: 0 12px 30px rgba(7,8,27,.36), 0 0 24px rgba(34,211,238,.10), inset 0 1px 0 rgba(255,255,255,.12);
+  border-color: rgba(117,101,234,0.30);
+  box-shadow: 0 12px 30px rgba(7,8,27,.36), 0 0 24px rgba(73,54,213,.08), inset 0 1px 0 rgba(255,255,255,.12);
 }
 
 .game-page .game-doodle-card {
-  border-color: rgba(167,139,250,0.42) !important;
-  background: radial-gradient(ellipse at 87% 18%, rgba(34,211,238,.18), transparent 38%), linear-gradient(140deg, #102f4b 0%, #241d50 56%, #3b174d 100%) !important;
-  box-shadow: 0 12px 30px rgba(7,8,27,.38), 0 0 24px rgba(167,139,250,.12), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  border-color: rgba(117,101,234,0.30) !important;
+  background: #15131F !important;
+  box-shadow: 0 12px 30px rgba(7,8,27,.38), 0 0 24px rgba(73,54,213,.08), inset 0 1px 0 rgba(255,255,255,.12) !important;
 }
 
 .game-modal {
-  background: linear-gradient(145deg, #071a2c, #171038 55%, #260f2e) !important;
+  background: #101015 !important;
 }
 
 .game-modal iframe {
-  background: #090b18 !important;
+  background: #08080C !important;
 }
 
 .game-back-button {
-  border-color: rgba(34,211,238,0.34) !important;
-  background: linear-gradient(100deg, rgba(14,165,233,0.72), rgba(124,58,237,0.72)) !important;
-  box-shadow: 0 8px 20px rgba(14,165,233,0.20) !important;
+  border-color: rgba(117,101,234,0.32) !important;
+  background: #4936D5 !important;
+  box-shadow: 0 8px 20px rgba(73,54,213,0.16) !important;
 }
 
-/* Mission create sheet: violet/pink modal treatment, preserving the existing sheet layout. */
+/* Mission create sheet uses the shared dark surface and subtle purple border. */
 .mission-create-panel {
-  background: linear-gradient(145deg, #241743, #151126 72%) !important;
-  border-color: rgba(192,132,252,0.28) !important;
-  box-shadow: 0 -18px 60px rgba(124,58,237,0.18), 0 -8px 28px rgba(0,0,0,0.55) !important;
+  background: #15131F !important;
+  border-color: rgba(117,101,234,0.24) !important;
+  box-shadow: 0 -18px 60px rgba(73,54,213,0.10), 0 -8px 28px rgba(0,0,0,0.55) !important;
 }
 
 
@@ -1211,15 +1230,15 @@ select {
 }
 
 #root .balance-dashboard-card {
-  background: #4636d6 !important;
+  background: linear-gradient(135deg, #4936D5, #5B48E8) !important;
   box-shadow: none !important;
 }
 
 
-/* Match paid-Adz's neutral ad cards and blue watch action. */
+/* Ad-watch cards use the shared charcoal surface and purple watch action. */
 #root .ad-watch-card {
-  background: #1a1a1a !important;
-  border: 0 !important;
+  background: #15131F !important;
+  border: 1px solid rgba(117,101,234,0.18) !important;
   box-shadow: none !important;
 }
 
@@ -1228,7 +1247,7 @@ select {
 }
 
 #root .ad-watch-card .ad-watch-action:not(:disabled) {
-  background: #3b82f6 !important;
+  background: #4936D5 !important;
   box-shadow: none !important;
 }
 
@@ -1243,4 +1262,10 @@ select {
   .angular-podium > div
 ) {
   border-radius: 18px !important;
+}
+
+
+/* Theme utility color refinements */
+:where(button, [role="button"])[class*="bg-[#FFC928]"] {
+  color: #101015 !important;
 }

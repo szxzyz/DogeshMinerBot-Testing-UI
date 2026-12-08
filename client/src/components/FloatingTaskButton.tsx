@@ -87,7 +87,7 @@ export default function FloatingTaskButton() {
   return (
     <div
       ref={buttonRef}
-      className="fixed z-[100] flex items-center gap-2 px-4 py-2.5 rounded-full bg-white shadow-lg border border-gray-200 transition-transform active:scale-95 touch-none select-none cursor-grab active:cursor-grabbing"
+      className="fixed z-[100] flex items-center gap-2 px-4 py-2.5 rounded-full bg-white shadow-lg border border-[#302A42] transition-transform active:scale-95 touch-none select-none cursor-grab active:cursor-grabbing"
       style={{
         left: position.x,
         top: position.y,

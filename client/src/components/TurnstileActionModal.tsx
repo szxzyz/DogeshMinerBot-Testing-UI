@@ -210,10 +210,10 @@ export default function TurnstileActionModal({
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             {state === "loading"
-              ? <Loader2 size={22} style={{ color: "#6b21a8", animation: "spin 1s linear infinite" }} />
+              ? <Loader2 size={22} style={{ color: "#4936D5", animation: "spin 1s linear infinite" }} />
               : isErr
                 ? <AlertTriangle size={22} style={{ color: "#ffa000" }} />
-                : <ShieldCheck size={22} style={{ color: "#6b21a8" }} />
+                : <ShieldCheck size={22} style={{ color: "#4936D5" }} />
             }
           </div>
 
@@ -257,7 +257,7 @@ export default function TurnstileActionModal({
               onClick={retry}
               style={{
                 display: "flex", alignItems: "center", gap: 7,
-                background: "#6b21a8", color: "#fff",
+                background: "#4936D5", color: "#fff",
                 border: "none", borderRadius: 10,
                 padding: "10px 22px", fontSize: 14, fontWeight: 600,
                 cursor: "pointer", width: "100%", justifyContent: "center",

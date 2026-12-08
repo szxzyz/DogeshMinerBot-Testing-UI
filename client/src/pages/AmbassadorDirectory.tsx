@@ -7,7 +7,7 @@ const CARD = "rgba(255,255,255,0.07)";
 const TEXT = "#fff";
 const TEXT_DIM = "rgba(255,255,255,0.45)";
 const PINK = "#ec4899";
-const BLUE = "#6b21a8";
+const BLUE = "#4936D5";
 
 interface AmbassadorEntry {
   id: string;
@@ -84,7 +84,7 @@ function AmbassadorCard({ amb }: { amb: AmbassadorEntry }) {
               padding: "0 14px",
               borderRadius: 10,
               border: "none",
-              background: `linear-gradient(135deg, ${PINK}, #f472b6)`,
+              background: `linear-gradient(135deg, ${PINK}, #7565EA)`,
               color: "#fff",
               fontSize: 12,
               fontWeight: 700,

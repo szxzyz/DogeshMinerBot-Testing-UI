@@ -96,13 +96,13 @@ export default function BanScreen({ reason }: BanScreenProps) {
                   <p className="text-xs font-semibold text-red-400/70 mb-1">
                     {t('ban_details')}
                   </p>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-[#A9A5B8]">
                     {reason}
                   </p>
                 </div>
               )}
 
-              <p className="text-gray-400 text-sm mt-4">
+              <p className="text-[#A9A5B8] text-sm mt-4">
                 {t('all_features_disabled')}{' '}
                 <button onClick={handleContactSupport} className="text-red-500 hover:text-red-400 font-semibold underline underline-offset-4 transition-colors">
                   {t('support_team')}
@@ -111,8 +111,8 @@ export default function BanScreen({ reason }: BanScreenProps) {
             </div>
 
             {unbanSuccess && (
-              <div className="w-full p-3 bg-green-950/30 border border-green-500/30 rounded-lg">
-                <p className="text-green-400 text-sm font-semibold">
+              <div className="w-full p-3 bg-[#4936D5]/30 border border-[#4936D5]/30 rounded-lg">
+                <p className="text-[#20D987] text-sm font-semibold">
                   {t('unbanned_successfully')}
                 </p>
               </div>
@@ -128,7 +128,7 @@ export default function BanScreen({ reason }: BanScreenProps) {
               <button
                 onClick={handleSelfUnban}
                 disabled={isUnbanning}
-                className="w-full py-3 px-6 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 px-6 bg-gradient-to-r from-[#4936D5] to-[#4936D5] hover:from-[#4936D5] hover:to-[#4936D5] text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isUnbanning ? (
                   <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>

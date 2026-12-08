@@ -34,8 +34,8 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
     terms: {
       title: t('terms_conditions'),
       content: (
-        <div className="space-y-4 text-gray-300 text-sm">
-          <p className="text-[#B9FF66] font-bold">{t('legal_last_updated')}</p>
+        <div className="space-y-4 text-[#A9A5B8] text-sm">
+          <p className="text-[#FFD84D] font-bold">{t('legal_last_updated')}</p>
           <p>{t('legal_terms_intro')}</p>
           <div><h4 className="text-white font-bold mb-1">{t('legal_terms_eligibility_title')}</h4><p>{t('legal_terms_eligibility')}</p></div>
           <div><h4 className="text-white font-bold mb-1">{t('legal_terms_rewards_title')}</h4><p>{t('legal_terms_gem')}</p><p className="mt-2">{t('legal_terms_referrals')}</p></div>
@@ -48,7 +48,7 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
     privacy: {
       title: t('privacy_policy'),
       content: (
-        <div className="space-y-4 text-gray-300 text-sm">
+        <div className="space-y-4 text-[#A9A5B8] text-sm">
           <p>{t('legal_privacy_intro')}</p>
           <div><h4 className="text-white font-bold mb-1">{t('legal_privacy_data_title')}</h4><p>{t('legal_privacy_data')}</p></div>
           <div><h4 className="text-white font-bold mb-1">{t('legal_privacy_wallet_title')}</h4><p>{t('legal_privacy_wallet')}</p></div>
@@ -61,14 +61,14 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
     acceptable: {
       title: t('acceptable_use'),
       content: (
-        <div className="space-y-4 text-gray-300 text-sm">
+        <div className="space-y-4 text-[#A9A5B8] text-sm">
           <p>{t('legal_acceptable_intro')}</p>
           <div>
             <h4 className="text-rose-400 font-bold mb-1 flex items-center gap-2"><X className="w-4 h-4" />{t('legal_acceptable_rules_title')}</h4>
             <p>{t('legal_acceptable_prohibited')}</p>
           </div>
           <div>
-            <h4 className="text-white font-bold mb-1 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#B9FF66]" />{t('legal_acceptable_enforcement_title')}</h4>
+            <h4 className="text-white font-bold mb-1 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#FFD84D]" />{t('legal_acceptable_enforcement_title')}</h4>
             <p>{t('legal_acceptable_enforcement')}</p>
           </div>
         </div>
@@ -93,7 +93,7 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 bg-black/70 flex items-end justify-center z-[1300] animate-in fade-in duration-200 backdrop-blur-sm" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="relative bg-[#0f0f0f] rounded-t-2xl w-full max-w-md max-h-[90vh] border border-white/10 overflow-hidden shadow-2xl flex flex-col" onClick={(e) => e.stopPropagation()}>
+      <div className="relative bg-[#101015] rounded-t-2xl w-full max-w-md max-h-[90vh] border border-white/10 overflow-hidden shadow-2xl flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-center pt-3 pb-1"><div className="w-10 h-1 rounded-full bg-white/20" /></div>
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-white/5">
           <h2 className="text-white font-bold text-base">Settings</h2>
@@ -106,7 +106,7 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
               icon={<CopyActionIcon size={20} />}
               label={`${t('my_uid')}: ${uid}`}
               onClick={copyUid}
-              rightIcon={copied ? <Check className="w-3 h-3 text-green-500" /> : null}
+              rightIcon={copied ? <Check className="w-3 h-3 text-[#20D987]" /> : null}
             />
 
             {/* Language */}
@@ -126,7 +126,7 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
 
             {/* Contact Support */}
             <LegalItem
-              icon={<MessageSquare className="w-4 h-4 text-blue-400" />}
+              icon={<MessageSquare className="w-4 h-4 text-[#7565EA]" />}
               label={t('contact_support')}
               onClick={() => {
                 if (!supportLink) { showNotification('Support link is not configured', 'error'); return; }
@@ -136,15 +136,15 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
 
             {/* Legal Section */}
             <div className="pt-4 pb-2">
-              <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider mb-3 px-1">{t('legal_info')}</p>
+              <p className="text-[#A9A5B8] text-[10px] uppercase font-bold tracking-wider mb-3 px-1">{t('legal_info')}</p>
               <div className="space-y-2">
                 <LegalItem
-                  icon={<ShieldCheck className="w-4 h-4 text-emerald-400" />}
+                  icon={<ShieldCheck className="w-4 h-4 text-[#20D987]" />}
                   label={t('terms_conditions')}
                   onClick={() => setSelectedLegal('terms')}
                 />
                 <LegalItem
-                  icon={<FileText className="w-4 h-4 text-orange-400" />}
+                  icon={<FileText className="w-4 h-4 text-[#FFC928]" />}
                   label={t('privacy_policy')}
                   onClick={() => setSelectedLegal('privacy')}
                 />
@@ -159,7 +159,7 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
 
           <Button
             onClick={onClose}
-            className="w-full mt-6 h-12 bg-gradient-to-r from-[#168cff] to-[#2878df] text-white font-bold rounded-xl shadow-[0_0_20px_rgba(76,211,255,0.3)]"
+            className="w-full mt-6 h-12 bg-gradient-to-r from-[#4936D5] to-[#5B48E8] text-white font-bold rounded-xl shadow-[0_0_20px_rgba(76,211,255,0.3)]"
           >
             {t('close')}
           </Button>
@@ -168,12 +168,12 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
 
       {/* Legal Detail Overlay */}
       {selectedLegal && (
-        <div className="absolute inset-0 bg-[#0d0d0d] z-[110] animate-in slide-in-from-right duration-300">
+        <div className="absolute inset-0 bg-[#101015] z-[110] animate-in slide-in-from-right duration-300">
           <div className="h-full flex flex-col">
-            <div className="p-6 border-b border-[#1a1a1a] flex items-center justify-between">
+            <div className="p-6 border-b border-[#15131F] flex items-center justify-between">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                {selectedLegal === 'terms' && <ShieldCheck className="w-5 h-5 text-emerald-400" />}
-                {selectedLegal === 'privacy' && <FileText className="w-5 h-5 text-orange-400" />}
+                {selectedLegal === 'terms' && <ShieldCheck className="w-5 h-5 text-[#20D987]" />}
+                {selectedLegal === 'privacy' && <FileText className="w-5 h-5 text-[#FFC928]" />}
                 {selectedLegal === 'acceptable' && <ShieldCheck className="w-5 h-5 text-rose-400" />}
                 {legalContent[selectedLegal].title}
               </h2>
@@ -200,7 +200,7 @@ const LegalItem = ({ icon, label, onClick, rightIcon }: { icon: React.ReactNode,
       <div className="w-7 h-7 rounded-lg bg-white/[0.05] flex items-center justify-center">
         {icon}
       </div>
-      <span className="text-gray-300 text-xs font-medium">{label}</span>
+      <span className="text-[#A9A5B8] text-xs font-medium">{label}</span>
     </div>
     {rightIcon}
   </div>

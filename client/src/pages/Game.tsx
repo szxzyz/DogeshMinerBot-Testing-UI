@@ -75,8 +75,8 @@ export default function GamePage() {
         <PromoCodeInput />
       </section>
       <button type="button" onClick={() => setSpinOpen(true)} aria-label="Open Spin" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", minHeight: 64, marginBottom: 18, padding: "12px 16px", border: "1px solid rgba(251,113,133,.32)", borderRadius: 18, background: "linear-gradient(110deg, rgba(127,29,29,.42), rgba(58,24,46,.72))", color: "#fff", textAlign: "left", cursor: "pointer" }}>
-        <span style={{ display: "flex", alignItems: "center", gap: 11 }}><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" style={{ animation: "spin 2.8s linear infinite" }}><path d="M22.9 5.6C17.5 2.3 9.4 4.1 6.1 9.7c-3.6 6.1-1 13.9 5.3 16.5 6.8 2.8 14.2-1.6 14.2-8.5 0-4.5-3.6-8-7.8-7.5-3.2.4-5.3 3.4-4.5 6.2.6 2.1 3.1 3.2 5 2.2" stroke="#fb7185" strokeWidth="2.8" strokeLinecap="round"/><path d="m22.5 4.1 1 3.3-3.4.6" stroke="#dc2626" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg><span><strong style={{ display: "block", fontSize: 15, fontWeight: 900 }}>Spin</strong><span style={{ color: "rgba(255,255,255,.66)", fontSize: 11 }}>{spinsRemaining} spin{spinsRemaining === 1 ? "" : "s"} left</span></span></span>
-        <span style={{ color: "#fda4af", fontSize: 20, fontWeight: 900 }} aria-hidden="true">›</span>
+        <span style={{ display: "flex", alignItems: "center", gap: 11 }}><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" style={{ animation: "spin 2.8s linear infinite" }}><path d="M22.9 5.6C17.5 2.3 9.4 4.1 6.1 9.7c-3.6 6.1-1 13.9 5.3 16.5 6.8 2.8 14.2-1.6 14.2-8.5 0-4.5-3.6-8-7.8-7.5-3.2.4-5.3 3.4-4.5 6.2.6 2.1 3.1 3.2 5 2.2" stroke="#7565EA" strokeWidth="2.8" strokeLinecap="round"/><path d="m22.5 4.1 1 3.3-3.4.6" stroke="#dc2626" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg><span><strong style={{ display: "block", fontSize: 15, fontWeight: 900 }}>Spin</strong><span style={{ color: "rgba(255,255,255,.66)", fontSize: 11 }}>{spinsRemaining} spin{spinsRemaining === 1 ? "" : "s"} left</span></span></span>
+        <span style={{ color: "#7565EA", fontSize: 20, fontWeight: 900 }} aria-hidden="true">›</span>
       </button>
       <section className="game-featured-section" aria-label="Holiday arcade" style={{ marginTop: -4 }}>
         <p style={{ margin: "0 0 8px 4px", color: "rgba(255,255,255,0.54)", fontSize: 10, fontWeight: 900, letterSpacing: "0.16em" }}>HOLIDAY FLIGHT</p>
@@ -133,9 +133,9 @@ export default function GamePage() {
               <span style={{ position: "absolute", left: 15, top: 22, width: 6, height: 9, borderRadius: "50%", background: "#26314a", boxShadow: "17px 0 #26314a" }} />
               <span style={{ position: "absolute", left: 23, top: 39, width: 13, height: 7, borderBottom: "2px solid #26314a", borderRadius: "0 0 50% 50%" }} />
               <span style={{ position: "absolute", left: 29, top: -12, width: 2, height: 16, borderRadius: 2, background: "#f2c5ff", transform: "rotate(14deg)" }} />
-              <span style={{ position: "absolute", left: 32, top: -16, width: 7, height: 7, borderRadius: "50%", background: "#ffe879", boxShadow: "0 0 10px #ffe879" }} />
+              <span style={{ position: "absolute", left: 32, top: -16, width: 7, height: 7, borderRadius: "50%", background: "#FFD84D", boxShadow: "0 0 10px #FFD84D" }} />
             </div>
-            <span style={{ position: "absolute", left: 12, top: 15, color: "#ffe879", fontSize: 16 }}>✦</span>
+            <span style={{ position: "absolute", left: 12, top: 15, color: "#FFD84D", fontSize: 16 }}>✦</span>
             <span style={{ position: "absolute", right: 8, bottom: 12, color: "#ff86c8", fontSize: 13 }}>✦</span>
           </div>
         </article>
@@ -144,7 +144,7 @@ export default function GamePage() {
     <SpinSheet open={spinOpen} onClose={() => setSpinOpen(false)} status={spinStatus} />
     {activeGame && <div role="dialog" aria-modal="true" aria-label={gameTitle} className="game-modal fixed inset-0 z-[10000] bg-[#11131f]">
       <iframe title={gameTitle} src={gameSrc} allow="fullscreen" className="absolute inset-0 h-full w-full border-0 bg-[#11131f]" />
-      <button type="button" onClick={() => setActiveGame(null)} aria-label="Back to games" title="Back to games" className="game-back-button absolute bottom-[calc(env(safe-area-inset-bottom,0px)+46px)] right-3 z-10 flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 text-xs font-bold text-white shadow-lg backdrop-blur-md">
+      <button type="button" onClick={() => setActiveGame(null)} aria-label="Back to games" title="Back to games" className="game-back-button absolute bottom-[calc(env(safe-area-inset-bottom,0px)+46px)] right-3 z-10 flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-[#15131F]/80 px-3 text-xs font-bold text-white shadow-lg backdrop-blur-md">
         <X size={16} aria-hidden="true" />
         <span>Back</span>
       </button>

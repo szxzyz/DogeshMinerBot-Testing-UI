@@ -131,10 +131,10 @@ export default function HamburgerMenu() {
   return (
     <Drawer open={menuOpen} onOpenChange={setMenuOpen}>
       <DrawerTrigger asChild>
-        <button className="cursor-pointer flex flex-col gap-[3px] p-2 rounded-xl bg-[#1a1a1a] border border-[#333] hover:border-cyan-500/50 transition-all">
-          <span className="w-4 h-[2px] bg-cyan-400 rounded-full"></span>
-          <span className="w-3 h-[2px] bg-cyan-400 rounded-full"></span>
-          <span className="w-4 h-[2px] bg-cyan-400 rounded-full"></span>
+        <button className="cursor-pointer flex flex-col gap-[3px] p-2 rounded-xl bg-[#15131F] border border-[#333] hover:border-[#7565EA]/50 transition-all">
+          <span className="w-4 h-[2px] bg-[#4936D5] rounded-full"></span>
+          <span className="w-3 h-[2px] bg-[#4936D5] rounded-full"></span>
+          <span className="w-4 h-[2px] bg-[#4936D5] rounded-full"></span>
         </button>
       </DrawerTrigger>
       <DrawerContent className="bg-black/95 backdrop-blur-xl border-t-0 rounded-t-[24px] shadow-[0_-10px_40px_rgba(76,211,255,0.15)] max-h-[85vh]">
@@ -142,7 +142,7 @@ export default function HamburgerMenu() {
           <div className="space-y-6">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Ticket className="w-5 h-5 text-[#6b21a8]" />
+                <Ticket className="w-5 h-5 text-[#4936D5]" />
                 <span className="text-sm font-semibold text-white">Promo Code</span>
               </div>
               <div className="flex items-center gap-2">
@@ -152,13 +152,13 @@ export default function HamburgerMenu() {
                     value={promoCode}
                     onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                     disabled={redeemPromoMutation.isPending}
-                    className="bg-[#1a1a1a] border-[#333] text-white placeholder:text-gray-500 h-11 rounded-xl"
+                    className="bg-[#15131F] border-[#333] text-white placeholder:text-[#A9A5B8] h-11 rounded-xl"
                   />
                 </div>
                 <Button
                   onClick={handleSubmit}
                   disabled={redeemPromoMutation.isPending || isShowingAds || !promoCode.trim()}
-                  className="h-11 px-6 bg-[#6b21a8] hover:bg-[#6ddeff] text-black transition-all active:scale-[0.97] font-semibold rounded-xl"
+                  className="h-11 px-6 bg-[#4936D5] hover:bg-[#7565EA] text-black transition-all active:scale-[0.97] font-semibold rounded-xl"
                 >
                   {redeemPromoMutation.isPending || isShowingAds ? <Loader2 className="w-4 h-4 animate-spin" /> : "Apply"}
                 </Button>

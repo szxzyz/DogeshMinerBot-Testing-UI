@@ -6,8 +6,8 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 
-const BLUE_ACCENT = "#3b82f6";
-const APP_BLUE = "#2563eb";
+const BLUE_ACCENT = "#4936D5";
+const APP_BLUE = "#5B48E8";
 
 /** Returns true only for public t.me/username links the avatar proxy can resolve. */
 function hasTelegramAvatar(link: string | null | undefined): boolean {
@@ -176,7 +176,7 @@ function ActionBtn({
   const colors: Record<string, { bg: string; border: string; text: string }> = {
     // primary CTA — matches the Withdraw page's action button
     indigo: { bg: APP_BLUE, border: "transparent", text: "#fff" },
-    green:  { bg: "#22c55e", border: "transparent", text: "#fff" },
+    green:  { bg: "#20D987", border: "transparent", text: "#fff" },
     blue:   { bg: APP_BLUE, border: "transparent", text: "#fff" },
     ghost:  { bg: "rgba(255,255,255,0.05)", border: "rgba(255,255,255,0.09)", text: TEXT_DIM },
   };
@@ -369,7 +369,7 @@ export default function AdvertiserTaskSheet({
       <StepRow num={1} Icon={ExternalLink} accent={BLUE_ACCENT}
         title="Open the profile and follow it"
         body="The link opens after you start." />
-      <StepRow num={2} Icon={Check} accent="#22c55e"
+      <StepRow num={2} Icon={Check} accent="#20D987"
         title="Confirm your follow"
         body="We check it by ourselves. No screenshot is needed." />
       {opened && verifyError && (
@@ -452,7 +452,7 @@ export default function AdvertiserTaskSheet({
                       {isChannel ? "Follow on Telegram" : task.title}
                     </h2>
                     {startedAt && (
-                      <p style={{ color: "#60a5fa", fontSize: "12px", fontWeight: 700, marginTop: "4px" }}>
+                      <p style={{ color: "#7565EA", fontSize: "12px", fontWeight: 700, marginTop: "4px" }}>
                         In progress
                       </p>
                     )}

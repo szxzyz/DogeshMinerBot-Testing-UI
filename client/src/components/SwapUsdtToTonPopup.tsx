@@ -150,7 +150,7 @@ export default function SwapUsdtToTonPopup({ open, onOpenChange, usdBalance }: S
                   style={{
                     background: "rgba(76,211,255,0.12)",
                     border: "1px solid rgba(76,211,255,0.25)",
-                    color: "#6b21a8",
+                    color: "#4936D5",
                     fontSize: 11,
                     padding: "4px 10px",
                   }}
@@ -166,7 +166,7 @@ export default function SwapUsdtToTonPopup({ open, onOpenChange, usdBalance }: S
               >
                 <span
                   className="text-xl font-bold"
-                  style={{ color: loadingPrice ? "rgba(255,255,255,0.3)" : "#6b21a8" }}
+                  style={{ color: loadingPrice ? "rgba(255,255,255,0.3)" : "#4936D5" }}
                 >
                   {loadingPrice ? "…" : estimatedTon !== null ? estimatedTon.toFixed(6) : "0.000000"}
                 </span>
@@ -189,7 +189,7 @@ export default function SwapUsdtToTonPopup({ open, onOpenChange, usdBalance }: S
                 disabled={clampedAmount <= 0}
                 className="w-full py-3.5 rounded-2xl text-white font-bold text-sm tracking-wide transition-all active:scale-[0.98]"
                 style={{
-                  background: clampedAmount > 0 ? "linear-gradient(135deg, #168cff, #2878df)" : "rgba(255,255,255,0.08)",
+                  background: clampedAmount > 0 ? "linear-gradient(135deg, #4936D5, #5B48E8)" : "rgba(255,255,255,0.08)",
                   color: clampedAmount > 0 ? "#fff" : "rgba(255,255,255,0.3)",
                   boxShadow: clampedAmount > 0 ? "0 4px 16px rgba(61,21,128,0.35)" : "none",
                   cursor: clampedAmount > 0 ? "pointer" : "not-allowed",
@@ -219,7 +219,7 @@ export default function SwapUsdtToTonPopup({ open, onOpenChange, usdBalance }: S
                 className="w-16 h-16 rounded-full flex items-center justify-center"
                 style={{ background: "rgba(76,211,255,0.1)", border: "1px solid rgba(76,211,255,0.2)" }}
               >
-                <Loader2 className="w-8 h-8 text-[#6b21a8] animate-spin" />
+                <Loader2 className="w-8 h-8 text-[#4936D5] animate-spin" />
               </div>
               <div className="text-center">
                 <p className="text-white font-bold text-base">Swapping…</p>
@@ -235,7 +235,7 @@ export default function SwapUsdtToTonPopup({ open, onOpenChange, usdBalance }: S
                 className="w-16 h-16 rounded-full flex items-center justify-center"
                 style={{ background: "rgba(34,197,94,0.12)", border: "1px solid rgba(34,197,94,0.25)" }}
               >
-                <CheckCircle2 className="w-8 h-8 text-green-400" />
+                <CheckCircle2 className="w-8 h-8 text-[#20D987]" />
               </div>
               <div className="text-center">
                 <p className="text-white font-bold text-base">Swap Successful!</p>
