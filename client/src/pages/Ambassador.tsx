@@ -972,7 +972,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
             {channelAdded ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-3 py-2 px-3 rounded-xl" style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
-                  <CheckCircle2 className="w-5 h-5 text-[#20D987] flex-shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0" />
                   <div>
                     <p className="text-[#20D987] text-sm font-semibold">{t("channel_verified_label")}</p>
                     <p className="text-[#888] text-xs mt-0.5">{t("bot_has_permission", { bot: botName })}</p>

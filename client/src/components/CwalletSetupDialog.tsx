@@ -322,7 +322,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                   {selectedWalletType === 'USDT' && <Check className="w-3 h-3 text-black" />}
                 </div>
                 <div className="flex-1 flex items-center gap-2">
-                  <DollarSign className="w-5 h-5 text-[#4936D5]" />
+                  <DollarSign className="w-5 h-5 text-[#6b21a8]" />
                   <span className="text-white">USDT (Optimism)</span>
                 </div>
               </button>
@@ -340,7 +340,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                   {selectedWalletType === 'STARS' && <Check className="w-3 h-3 text-black" />}
                 </div>
                 <div className="flex-1 flex items-center gap-2">
-                  <Star className="w-5 h-5 text-[#4936D5]" />
+                  <Star className="w-5 h-5 text-[#6b21a8]" />
                   <span className="text-white">Telegram Stars</span>
                 </div>
               </button>
@@ -353,7 +353,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               {isTonWalletSet && !isChangingTonWallet ? (
                 <>
                   <div className="flex items-center gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/20">
-                    <Check className="w-4 h-4 text-[#20D987]" />
+                    <Check className="w-4 h-4 text-green-500" />
                     <p className="text-xs text-[#20D987]">TON wallet linked successfully</p>
                   </div>
                   <div className="space-y-2">
@@ -387,7 +387,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                     />
                   </div>
                   <div className="flex items-start gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/30">
-                    <Info className="w-4 h-4 text-[#4936D5] mt-0.5 flex-shrink-0" />
+                    <Info className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
                     <div className="text-xs text-[#A9A5B8]">
                       Fee: <span className="text-[#4936D5] font-semibold">{walletChangeFee} Gold</span> will be deducted
                     </div>
@@ -412,7 +412,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                     </p>
                   </div>
                   <div className="flex items-start gap-2 p-3 bg-[#101015] rounded-lg border border-white/5">
-                    <HelpCircle className="w-4 h-4 text-[#4936D5] mt-0.5 flex-shrink-0" />
+                    <HelpCircle className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
                     <div className="text-xs text-[#A9A5B8]">
                       Don't have a TON wallet?{' '}
                       <a
@@ -436,7 +436,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               {isUsdtWalletSet && !isChangingUsdtWallet ? (
                 <>
                   <div className="flex items-center gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/20">
-                    <Check className="w-4 h-4 text-[#20D987]" />
+                    <Check className="w-4 h-4 text-green-500" />
                     <p className="text-xs text-[#20D987]">USDT wallet linked successfully</p>
                   </div>
                   <div className="space-y-2">
@@ -470,7 +470,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                     />
                   </div>
                   <div className="flex items-start gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/30">
-                    <Info className="w-4 h-4 text-[#4936D5] mt-0.5 flex-shrink-0" />
+                    <Info className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
                     <div className="text-xs text-[#A9A5B8]">
                       Fee: <span className="text-[#4936D5] font-semibold">{walletChangeFee} Gold</span> will be deducted
                     </div>
@@ -495,7 +495,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                     </p>
                   </div>
                   <div className="flex items-start gap-2 p-3 bg-[#101015] rounded-lg border border-white/5">
-                    <HelpCircle className="w-4 h-4 text-[#4936D5] mt-0.5 flex-shrink-0" />
+                    <HelpCircle className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
                     <div className="text-xs text-[#A9A5B8]">
                       Need an Optimism wallet?{' '}
                       <a
@@ -519,7 +519,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
               {isTelegramStarsSet && !isChangingStarsUsername ? (
                 <>
                   <div className="flex items-center gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/20">
-                    <Check className="w-4 h-4 text-[#20D987]" />
+                    <Check className="w-4 h-4 text-green-500" />
                     <p className="text-xs text-[#20D987]">Telegram username set successfully</p>
                   </div>
                   <div className="space-y-2">
@@ -553,7 +553,7 @@ export default function CwalletSetupDialog({ open, onOpenChange }: CwalletSetupD
                     />
                   </div>
                   <div className="flex items-start gap-2 p-3 bg-[#4936D5]/10 rounded-lg border border-[#4936D5]/30">
-                    <Info className="w-4 h-4 text-[#4936D5] mt-0.5 flex-shrink-0" />
+                    <Info className="w-4 h-4 text-[#6b21a8] mt-0.5 flex-shrink-0" />
                     <div className="text-xs text-[#A9A5B8]">
                       Fee: <span className="text-[#4936D5] font-semibold">{walletChangeFee} Gold</span> will be deducted
                     </div>

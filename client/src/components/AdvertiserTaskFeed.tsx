@@ -59,9 +59,9 @@ function TaskAvatar({ link, isBot, lightMode = false }: { link: string | null; i
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : isBot ? (
-        <Bot style={{ width: 20, height: 20, color: "#4936D5" }} />
+        <Bot style={{ width: 20, height: 20, color: "#3b82f6" }} />
       ) : (
-        <Send style={{ width: 20, height: 20, color: "#4936D5" }} />
+        <Send style={{ width: 20, height: 20, color: "#3b82f6" }} />
       )}
     </div>
   );

@@ -235,7 +235,7 @@ export default function SwapUsdtToTonPopup({ open, onOpenChange, usdBalance }: S
                 className="w-16 h-16 rounded-full flex items-center justify-center"
                 style={{ background: "rgba(34,197,94,0.12)", border: "1px solid rgba(34,197,94,0.25)" }}
               >
-                <CheckCircle2 className="w-8 h-8 text-[#20D987]" />
+                <CheckCircle2 className="w-8 h-8 text-green-400" />
               </div>
               <div className="text-center">
                 <p className="text-white font-bold text-base">Swap Successful!</p>

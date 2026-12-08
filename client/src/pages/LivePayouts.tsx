@@ -133,7 +133,7 @@ export default function LivePayouts() {
             : displayedPayouts.map((payout, index) => {
               const txUrl = getTransactionUrl(payout.transactionHash);
               return <article key={`${payout.transactionHash}-${index}`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 9px", borderBottom: "1px solid rgba(255,255,255,.07)" }}>
-                <span aria-hidden="true" style={{ width: 37, height: 37, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: "50%", background: "rgba(32,217,135,.12)", color: "#20D987" }}><CircleDollarSign size={20} /></span>
+                <span aria-hidden="true" style={{ width: 37, height: 37, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: "50%", background: "rgba(32,217,135,.12)", color: "#45d7b3" }}><CircleDollarSign size={20} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 6 }}><strong style={{ color: "#fff", fontSize: 13, fontWeight: 900 }}>{payout.name}</strong><span style={{ color: "rgba(255,255,255,.52)", fontSize: 10 }}>{payout.paymentNumber}</span></div>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5, marginTop: 4, color: "rgba(255,255,255,.55)", fontSize: 10 }}><span>{payout.network === "TON" ? "TON network" : "USDT payout"}</span><span>·</span><span>{payout.amountTon > 0 ? `${payout.amountTon.toFixed(4)} TON` : payout.network === "USDT" ? "USDT" : "TON payout"}</span></div>

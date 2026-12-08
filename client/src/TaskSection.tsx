@@ -145,7 +145,7 @@ export default function TaskSection() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-[#4936D5] text-[#7565EA]">
-                <Tv size={20} />
+                <Tv size={20} color="#fff" />
               </div>
               <div>
                 <CardTitle className="text-lg">🎯 Task {task.level}</CardTitle>
@@ -239,7 +239,7 @@ export default function TaskSection() {
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Tv className="text-[#7565EA]" size={20} />
+              <Tv className="text-purple-600" size={20} />
               <span className="font-medium">Ads Watched Today</span>
             </div>
             <Badge variant="secondary" className="text-lg px-3 py-1">

@@ -68,7 +68,7 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
             <p>{t('legal_acceptable_prohibited')}</p>
           </div>
           <div>
-            <h4 className="text-white font-bold mb-1 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#FFD84D]" />{t('legal_acceptable_enforcement_title')}</h4>
+            <h4 className="text-white font-bold mb-1 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#B9FF66]" />{t('legal_acceptable_enforcement_title')}</h4>
             <p>{t('legal_acceptable_enforcement')}</p>
           </div>
         </div>
@@ -139,7 +139,7 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
               <p className="text-[#A9A5B8] text-[10px] uppercase font-bold tracking-wider mb-3 px-1">{t('legal_info')}</p>
               <div className="space-y-2">
                 <LegalItem
-                  icon={<ShieldCheck className="w-4 h-4 text-[#20D987]" />}
+                  icon={<ShieldCheck className="w-4 h-4 text-emerald-400" />}
                   label={t('terms_conditions')}
                   onClick={() => setSelectedLegal('terms')}
                 />
@@ -172,7 +172,7 @@ export const SettingsPopup: React.FC<SettingsPopupProps> = ({ onClose }) => {
           <div className="h-full flex flex-col">
             <div className="p-6 border-b border-[#15131F] flex items-center justify-between">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                {selectedLegal === 'terms' && <ShieldCheck className="w-5 h-5 text-[#20D987]" />}
+                {selectedLegal === 'terms' && <ShieldCheck className="w-5 h-5 text-emerald-400" />}
                 {selectedLegal === 'privacy' && <FileText className="w-5 h-5 text-[#FFC928]" />}
                 {selectedLegal === 'acceptable' && <ShieldCheck className="w-5 h-5 text-rose-400" />}
                 {legalContent[selectedLegal].title}

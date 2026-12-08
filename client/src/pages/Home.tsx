@@ -17,12 +17,12 @@ type HomeTaskTab = 'all' | 'game' | 'social';
 function FilmShortcutIcon() {
   return (
     <svg className="home-shortcut-svg home-shortcut-watch-icon" viewBox="0 0 40 40" aria-hidden="true" style={{ width: 22, height: 22 }}>
-      <path d="M7 15h26v20H7z" fill="#15131F" stroke="#FFC928" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M7 15h26v20H7z" fill="#92400e" stroke="#fbbf24" strokeWidth="1.8" strokeLinejoin="round" />
       <g className="home-shortcut-watch-clapper">
-        <path d="m5 12 25-7 4 8-25 7z" fill="#4936D5" stroke="#7565EA" strokeWidth="1.7" strokeLinejoin="round" />
-        <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#A9A5B8" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="m5 12 25-7 4 8-25 7z" fill="#b91c1c" stroke="#fb7185" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#ffedd5" strokeWidth="1.8" strokeLinecap="round" />
       </g>
-      <path d="m17 21 8 4.5-8 4.5z" fill="#FFC928" />
+      <path d="m17 21 8 4.5-8 4.5z" fill="#fef3c7" />
     </svg>
   );
 }
@@ -30,11 +30,11 @@ function FilmShortcutIcon() {
 function ContestLeaderboardIcon({ size = 26 }: { size?: number }) {
   return (
     <svg className="home-shortcut-svg home-shortcut-contest-icon" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ width: size, height: size }}>
-      <path d="m20 3.5 2.1 4.2 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L20 3.5Z" fill="#FFC928" stroke="#FFD84D" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M5 21.5h9v12H5z" fill="#4936D5" stroke="#7565EA" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M15.5 17h9v16.5h-9z" fill="#5B48E8" stroke="#7565EA" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M26 24h9v9.5h-9z" fill="#7565EA" stroke="#A9A5B8" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M3.5 35h33" stroke="#A9A5B8" strokeWidth="2" strokeLinecap="round" />
+      <path d="m20 3.5 2.1 4.2 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L20 3.5Z" fill="#facc15" stroke="#fde68a" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M5 21.5h9v12H5z" fill="#0e7490" stroke="#67e8f9" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M15.5 17h9v16.5h-9z" fill="#6d28d9" stroke="#c4b5fd" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M26 24h9v9.5h-9z" fill="#be185d" stroke="#f9a8d4" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M3.5 35h33" stroke="#e0e7ff" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -42,12 +42,12 @@ function ContestLeaderboardIcon({ size = 26 }: { size?: number }) {
 function FriendsShortcutIcon({ size = 26 }: { size?: number }) {
   return (
     <svg className="home-shortcut-svg home-shortcut-friends-icon" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ width: size, height: size }}>
-      <path d="M4 34c0-5.2 2.3-8.4 5.5-8.4 2.3 0 4.1 1.7 5 4.5-.8 1.7-1.3 3.7-1.4 5.9H4z" fill="#FFC928" />
-      <path d="M26 30.1c.9-2.8 2.7-4.5 5-4.5 3.2 0 5.5 3.2 5.5 8.4h-9.1c-.1-2.2-.6-4.2-1.4-5.9Z" fill="#7565EA" />
-      <path d="M12 34c0-7.2 3.4-11.7 8-11.7s8 4.5 8 11.7v2H12z" fill="#4936D5" />
-      <circle cx="9.5" cy="17" r="4" fill="#FFC928" />
-      <circle cx="30.5" cy="17" r="4" fill="#7565EA" />
-      <circle cx="20" cy="12.5" r="5" fill="#7565EA" />
+      <path d="M4 34c0-5.2 2.3-8.4 5.5-8.4 2.3 0 4.1 1.7 5 4.5-.8 1.7-1.3 3.7-1.4 5.9H4z" fill="#f59e0b" />
+      <path d="M26 30.1c.9-2.8 2.7-4.5 5-4.5 3.2 0 5.5 3.2 5.5 8.4h-9.1c-.1-2.2-.6-4.2-1.4-5.9Z" fill="#fb7185" />
+      <path d="M12 34c0-7.2 3.4-11.7 8-11.7s8 4.5 8 11.7v2H12z" fill="#0891b2" />
+      <circle cx="9.5" cy="17" r="4" fill="#fbbf24" />
+      <circle cx="30.5" cy="17" r="4" fill="#fb7185" />
+      <circle cx="20" cy="12.5" r="5" fill="#22d3ee" />
     </svg>
   );
 }

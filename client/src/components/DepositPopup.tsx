@@ -147,7 +147,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
               </section>
 
               {busy && <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#d8b4fe', fontSize: 12, fontWeight: 700, margin: '0 0 8px' }}><Loader2 size={15} style={{ animation: 'deposit-spin 1s linear infinite' }} />{status === 'sending' ? 'Opening wallet…' : 'Verifying on blockchain…'}</div>}
-              {status === 'success' && <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 8px', color: '#20D987', fontSize: 12, fontWeight: 700 }}><CheckCircle2 size={17} />{message}</div>}
+              {status === 'success' && <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 8px', color: '#20D987', fontSize: 12, fontWeight: 700 }}><CheckCircle2 size={17} style={{ color: '#4ade80' }} />{message}</div>}
               {status === 'error' && <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, margin: '0 0 8px', color: '#f87171', fontSize: 12, lineHeight: 1.4 }}><XCircle size={17} style={{ flexShrink: 0 }} />{message}</div>}
 
               <button className="angular-cut-control" type="button" onClick={buyTon} disabled={!canPay} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canPay ? '#fff' : 'rgba(255,255,255,0.18)', color: canPay ? '#16171d' : 'rgba(255,255,255,0.4)', fontSize: 16, fontWeight: 900, cursor: canPay ? 'pointer' : 'not-allowed' }}>

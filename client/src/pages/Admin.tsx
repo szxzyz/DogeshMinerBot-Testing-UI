@@ -3451,7 +3451,7 @@ function SettingsSection() {
 
             {/* Daily Missions Divider */}
             <div className="md:col-span-2 p-3 border rounded-lg bg-[#4936D5]/5 border-[#7565EA]/20">
-              <p className="text-xs text-[#7565EA] font-semibold mb-1 flex items-center gap-1"><CheckCircle2 size={12}/>Daily Mission Rewards (USD)</p>
+              <p className="text-xs text-[#7565EA] font-semibold mb-1 flex items-center gap-1"><CheckCircle2 size={12} className="text-purple-400" />Daily Mission Rewards (USD)</p>
               <p className="text-xs text-muted-foreground">Rewards given when users complete daily missions (once per day).</p>
             </div>
 

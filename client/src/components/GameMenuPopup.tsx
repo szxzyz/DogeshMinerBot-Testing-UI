@@ -147,10 +147,10 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
   const getStatusIcon = (status: string) => {
     const s = status?.toLowerCase();
     if (s?.includes("approved") || s?.includes("success") || s?.includes("paid"))
-      return <CheckCircle className="w-4 h-4 text-[#20D987]" />;
+      return <CheckCircle className="w-4 h-4 text-green-400" />;
     if (s?.includes("reject") || s?.includes("failed"))
       return <XCircle className="w-4 h-4 text-red-400" />;
-    return <Clock className="w-4 h-4 text-[#FFC928]" />;
+    return <Clock className="w-4 h-4 text-yellow-400" />;
   };
 
   const getStatusColor = (status: string) => {
@@ -247,7 +247,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                 className="w-full flex items-center gap-3 bg-white/5 rounded-2xl p-4 hover:bg-white/10 transition-all active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3">
-                  <Receipt className="w-5 h-5 text-[#FFC928]" />
+                  <Receipt className="w-5 h-5 text-yellow-400" />
                   <span className="text-white font-bold text-sm">Transactions</span>
                 </div>
               </button>
@@ -259,18 +259,18 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                   className="w-full flex items-center gap-3 bg-white/5 rounded-2xl p-4 hover:bg-white/10 transition-all active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3">
-                    <Coins className="w-5 h-5 text-[#20D987]" />
+                    <Coins className="w-5 h-5 text-emerald-400" />
                     <span className="text-white font-bold text-sm">Profit</span>
                   </div>
                 </button>
               )}
 
               <button onClick={() => setView("stats")} className="w-full flex items-center gap-3 bg-white/5 rounded-2xl p-4 hover:bg-white/10 transition-all active:scale-[0.99]">
-                <div className="flex items-center gap-3"><RiBarChartFill className="w-5 h-5 text-[#7565EA]" /><span className="text-white font-bold text-sm">Project Statistics</span></div>
+                <div className="flex items-center gap-3"><RiBarChartFill className="w-5 h-5 text-blue-400" /><span className="text-white font-bold text-sm">Project Statistics</span></div>
               </button>
 
               <button onClick={() => setView("faq")} className="w-full flex items-center gap-3 bg-white/5 rounded-2xl p-4 hover:bg-white/10 transition-all active:scale-[0.99]">
-                <div className="flex items-center gap-3"><BsQuestionCircleFill className="w-5 h-5 text-[#7565EA]" /><span className="text-white font-bold text-sm">FAQs</span></div>
+                <div className="flex items-center gap-3"><BsQuestionCircleFill className="w-5 h-5 text-sky-400" /><span className="text-white font-bold text-sm">FAQs</span></div>
               </button>
 
               <button onClick={() => {
@@ -281,7 +281,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                 const tg = (window as any).Telegram?.WebApp;
                 if (tg?.openTelegramLink) tg.openTelegramLink(supportLink); else window.open(supportLink, "_blank", "noopener,noreferrer");
               }} className="w-full flex items-center gap-3 bg-white/5 rounded-2xl p-4 hover:bg-white/10 transition-all active:scale-[0.99]">
-                <div className="flex items-center gap-3"><MdOutlineSupportAgent className="w-5 h-5 text-[#7565EA]" /><span className="text-white font-bold text-sm">Support</span></div>
+                <div className="flex items-center gap-3"><MdOutlineSupportAgent className="w-5 h-5 text-pink-400" /><span className="text-white font-bold text-sm">Support</span></div>
               </button>
 
               {/* Legal Info */}
@@ -290,7 +290,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                 className="w-full flex items-center gap-3 bg-white/5 rounded-2xl p-4 hover:bg-white/10 transition-all active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3">
-                  <Shield className="w-5 h-5 text-[#7565EA]" />
+                  <Shield className="w-5 h-5 text-purple-400" />
                   <span className="text-white font-bold text-sm">Legal & Info</span>
                 </div>
               </button>
@@ -301,7 +301,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
           {view === "transactions" && (
             <div style={{ padding: 16, overflowY: "auto", height: "100%", boxSizing: "border-box" }}>
               {txLoading ? (
-                <div className="flex items-center justify-center py-10"><Loader2 className="w-5 h-5 text-[#7565EA] animate-spin" /></div>
+                <div className="flex items-center justify-center py-10"><Loader2 className="w-5 h-5 text-blue-400 animate-spin" /></div>
               ) : (
                 <>
                   <div style={{ background: "rgba(255,255,255,.07)", borderRadius: 14, overflow: "hidden" }}>
@@ -449,7 +449,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                 <div className="space-y-4">
                   <p>{t("legal_acceptable_intro")}</p>
                   <div><h4 className="text-rose-400 font-bold mb-1 italic uppercase tracking-tighter">{t("legal_acceptable_rules_title")}</h4><p>{t("legal_acceptable_prohibited")}</p></div>
-                  <div><h4 className="text-white font-bold mb-1 flex items-center gap-2 italic uppercase tracking-tighter"><ShieldCheck className="w-4 h-4 text-[#FFD84D]" />{t("legal_acceptable_enforcement_title")}</h4><p>{t("legal_acceptable_enforcement")}</p></div>
+                  <div><h4 className="text-white font-bold mb-1 flex items-center gap-2 italic uppercase tracking-tighter"><ShieldCheck className="w-4 h-4 text-[#B9FF66]" />{t("legal_acceptable_enforcement_title")}</h4><p>{t("legal_acceptable_enforcement")}</p></div>
                 </div>
               )}
             </div>

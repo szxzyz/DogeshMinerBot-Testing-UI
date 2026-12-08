@@ -213,7 +213,7 @@ export default function TurnstileActionModal({
               ? <Loader2 size={22} style={{ color: "#4936D5", animation: "spin 1s linear infinite" }} />
               : isErr
                 ? <AlertTriangle size={22} style={{ color: "#ffa000" }} />
-                : <ShieldCheck size={22} style={{ color: "#4936D5" }} />
+                : <ShieldCheck size={22} style={{ color: "#6b21a8" }} />
             }
           </div>
 

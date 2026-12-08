@@ -369,7 +369,7 @@ export default function AdvertiserTaskSheet({
       <StepRow num={1} Icon={ExternalLink} accent={BLUE_ACCENT}
         title="Open the profile and follow it"
         body="The link opens after you start." />
-      <StepRow num={2} Icon={Check} accent="#20D987"
+      <StepRow num={2} Icon={Check} accent="#22c55e"
         title="Confirm your follow"
         body="We check it by ourselves. No screenshot is needed." />
       {opened && verifyError && (
