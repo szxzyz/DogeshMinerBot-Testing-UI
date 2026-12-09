@@ -22,7 +22,7 @@ export default function MenuPopup({ onClose }: MenuPopupProps) {
           position: "absolute",
           top: 12,
           right: 12,
-          background: "#202020",
+          background: "#1a1d27",
           borderRadius: 12,
           padding: 10,
           boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
@@ -34,7 +34,7 @@ export default function MenuPopup({ onClose }: MenuPopupProps) {
           style={{
             background: "transparent",
             border: "none",
-            color: "#8A8A8A",
+            color: "#777386",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",

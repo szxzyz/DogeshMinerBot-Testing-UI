@@ -48,7 +48,7 @@ function TaskAvatar({ link, isBot, lightMode = false }: { link: string | null; i
   return (
     <div className="angular-cut-control" style={{
       width: 42, height: 42, borderRadius: 15, flexShrink: 0,
-      overflow: "hidden", background: lightMode ? "#1E2633" : "rgba(54, 112, 255,0.12)",
+      overflow: "hidden", background: lightMode ? "#eef2ff" : "rgba(73,54,213,0.12)",
       display: "flex", alignItems: "center", justifyContent: "center",
     }}>
       {imageOk && src ? (
@@ -59,9 +59,9 @@ function TaskAvatar({ link, isBot, lightMode = false }: { link: string | null; i
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : isBot ? (
-        <Bot style={{ width: 20, height: 20, color: "#3670FF" }} />
+        <Bot style={{ width: 20, height: 20, color: "#3b82f6" }} />
       ) : (
-        <Send style={{ width: 20, height: 20, color: "#3670FF" }} />
+        <Send style={{ width: 20, height: 20, color: "#3b82f6" }} />
       )}
     </div>
   );
@@ -96,17 +96,17 @@ function TaskCard({
       style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: "8px 10px", borderRadius: 18, overflow: "hidden",
-        background: lightMode ? "#EFEFEF" : "#242424", border: lightMode ? "1px solid #2E2E2E" : "none", boxShadow: lightMode ? "0 4px 12px rgba(30, 30, 30, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)",
-        color: lightMode ? "#1E1E1E" : "#EFEFEF", cursor: "pointer",
+        background: lightMode ? "#fff" : "#15131F", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)",
+        color: lightMode ? "#17203d" : "#fff", cursor: "pointer",
       }}
       className={`angular-page-card active:scale-[0.99] transition-transform ${featuredCarousel ? "featured-task-slide-in" : ""}`}
     >
       <TaskAvatar link={task.link} isBot={isBot} lightMode={lightMode} />
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-        <p className="font-bold" style={{ fontSize: 14, lineHeight: 1.1, fontWeight: 950, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: lightMode ? "#1E1E1E" : "#EFEFEF" }}>
+        <p className="font-bold" style={{ fontSize: 14, lineHeight: 1.1, fontWeight: 950, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: lightMode ? "#17203d" : "#fff" }}>
           {task.title}
         </p>
-        <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#F9D601" }}>
+        <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#20D987" }}>
           ${formatUserReward(reward)}
         </span>
       </div>
@@ -122,9 +122,9 @@ function TaskCard({
           height: 34, boxSizing: "border-box", padding: "0 10px", borderRadius: 10, minWidth: 82,
           fontSize: 12, fontWeight: 950, border: "none", cursor: disabled || directCooling ? "not-allowed" : "pointer",
           letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-          background: disabled ? (lightMode ? "#2A2A2A" : "rgba(255,255,255,0.08)") : "linear-gradient(90deg, #3670FF, #4A82FF)",
-          color: disabled ? (lightMode ? "#A3A3A3" : "rgba(255,255,255,0.55)") : "#EFEFEF",
-          boxShadow: disabled ? "none" : "0 5px 15px rgba(54, 112, 255,0.16)",
+          background: disabled ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.08)") : "linear-gradient(90deg, #4168e8, #5277ee)",
+          color: disabled ? (lightMode ? "#7b86a1" : "rgba(255,255,255,0.55)") : "#fff",
+          boxShadow: disabled ? "none" : "0 5px 15px rgba(73,54,213,0.16)",
         }}
       >
         {limitReached ? "Done" : directCooling ? <Loader2 size={17} className="animate-spin" aria-label="Task cooldown" /> : directReady ? "Claim" : featuredCarousel ? "Open" : "Start"}
@@ -282,29 +282,29 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   return (
     <section style={{ marginBottom: 10 }}>
       {!hideTitle && <div style={{ marginBottom: 8, paddingLeft: 4 }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: "#EFEFEF", letterSpacing: "0.02em" }}>{title}</div>
+        <div style={{ fontSize: 15, fontWeight: 800, color: "#fff", letterSpacing: "0.02em" }}>{title}</div>
         {subtitle && <div style={{ fontSize: 12, color: "rgba(255,255,255,0.35)", marginTop: 0 }}>{subtitle}</div>}
       </div>}
 
       {allowCreate && (
         <button
           onClick={() => setLocation("/tasks/create")}
-          style={{ width: "100%", padding: "12px", borderRadius: 16, background: "linear-gradient(145deg, #1B1B1B 0%, #1A1A1A 100%)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#EFEFEF", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 14, fontWeight: 800, marginBottom: 10 }}
+          style={{ width: "100%", padding: "12px", borderRadius: 16, background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 14, fontWeight: 800, marginBottom: 10 }}
           className="active:scale-[0.98] transition-transform"
         >
-          <Plus size={18} color="#3670FF" strokeWidth={3} />
+          <Plus size={18} color="#4936D5" strokeWidth={3} />
           Add Your Task
         </button>
       )}
 
       {isLoading ? (
-        <div style={{ display: "flex", justifyContent: "center", padding: "20px 0", color: lightMode ? "#A3A3A3" : undefined }}><Loader2 className={lightMode ? "animate-spin" : "animate-spin text-white/20"} /></div>
+        <div style={{ display: "flex", justifyContent: "center", padding: "20px 0", color: lightMode ? "#8892ac" : undefined }}><Loader2 className={lightMode ? "animate-spin" : "animate-spin text-white/20"} /></div>
       ) : tasks.length === 0 ? hideEmptyState ? null : (
         <div
           role="status"
           aria-live="polite"
           className="angular-page-card"
-          style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: lightMode ? "#EFEFEF" : "#242424", border: lightMode ? "1px solid #2E2E2E" : "none", boxShadow: lightMode ? "0 4px 12px rgba(30, 30, 30, 0.10)" : "0 5px 14px rgba(0,0,0,0.16)", color: lightMode ? "#A3A3A3" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
+          style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: lightMode ? "#fff" : "#15131F", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 5px 14px rgba(0,0,0,0.16)", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
         >
           {kind === "all" ? "No game or social tasks are available right now." : kind === "social" || kind === "game" ? "No task available" : "No partner tasks are available right now."}
         </div>

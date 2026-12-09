@@ -85,7 +85,7 @@ export default function MiningAXNGameHeader() {
           style={{
             display: "flex", alignItems: "center", gap: 9, flex: "1 1 auto", minWidth: 0,
             maxWidth: "calc(100% - 126px)", height: 44, boxSizing: "border-box", padding: "2px 13px 2px 2px",
-            background: "rgba(20, 20, 20,0.94)", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 999,
+            background: "rgba(15,18,11,0.94)", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 999,
             boxShadow: "0 9px 24px rgba(0,0,0,0.22)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
           }}
         >
@@ -103,11 +103,11 @@ export default function MiningAXNGameHeader() {
             {profileImageUrl && !avatarFailed ? (
               <img src={profileImageUrl} alt="Profile" onError={() => setAvatarFailed(true)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : (
-              <span style={{ color: "#EFEFEF", fontSize: 13, fontWeight: 900 }}>{initials}</span>
+              <span style={{ color: "#fff", fontSize: 13, fontWeight: 900 }}>{initials}</span>
             )}
           </button>
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", minWidth: 0 }}>
-            <span style={{ color: "#EFEFEF", fontSize: 15, fontWeight: 700, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <span style={{ color: "#fff", fontSize: 15, fontWeight: 700, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {firstName}
             </span>
             {telegramId && (
@@ -123,11 +123,11 @@ export default function MiningAXNGameHeader() {
             title="TON balance"
             style={{
               minWidth: 132, height: 44, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center",
-              gap: 7, padding: "7px 8px 7px 12px", background: "rgba(20, 20, 20,0.94)", border: "1px solid rgba(255,255,255,0.16)",
+              gap: 7, padding: "7px 8px 7px 12px", background: "rgba(15,18,11,0.94)", border: "1px solid rgba(255,255,255,0.16)",
               borderRadius: 999, boxShadow: "0 9px 24px rgba(0,0,0,0.22)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
             }}
           >
-            <span style={{ color: "#EFEFEF", fontSize: 14, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>
+            <span style={{ color: "#f2f2f4", fontSize: 14, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>
               {Number.isFinite(tonBalance) ? tonBalance.toFixed(4) : "0.0000"}
             </span>
             <TonIcon size={25} />
@@ -136,7 +136,7 @@ export default function MiningAXNGameHeader() {
               title="Deposit TON"
               aria-label="Deposit TON"
               onClick={() => setDepositOpen(true)}
-              style={{ width: 26, height: 26, display: "grid", placeItems: "center", flexShrink: 0, border: "1px solid rgba(255, 92, 92,0.6)", borderRadius: "50%", background: "#2A1C1C", color: "#EFEFEF", cursor: "pointer", padding: 0 }}
+              style={{ width: 26, height: 26, display: "grid", placeItems: "center", flexShrink: 0, border: "1px solid rgba(255,79,93,0.6)", borderRadius: "50%", background: "#4b0d12", color: "#fff", cursor: "pointer", padding: 0 }}
               className="active:scale-90 transition-transform"
             >
               <Plus size={17} strokeWidth={3} />

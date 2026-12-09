@@ -44,7 +44,7 @@ const getBotName = (appConfigBotName?: string) => {
 // native iOS-style sheet easing (matches vaul's drawer feel used elsewhere in the app)
 const SHEET_TRANSITION = { type: "tween" as const, duration: 0.28, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
 
-const BLUE = "#B7CCFF";
+const BLUE = "#c4b5fd";
 
 export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
   const queryClient = useQueryClient();
@@ -297,8 +297,8 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                 maxHeight: "88dvh",
                 boxSizing: "border-box",
                 overflow: "hidden",
-                background: "#242424",
-                border: "1px solid rgba(107, 148, 255,0.18)",
+                background: "#15131F",
+                border: "1px solid rgba(192,132,252,0.18)",
                 borderBottom: 0,
                 borderRadius: "26px 26px 0 0",
                 display: "flex",
@@ -315,32 +315,32 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               {flow === "advertise" ? (
                 <div style={{
                   flexShrink: 0,
-                  background: "#242424",
+                  background: "#15131F",
                   paddingTop: "env(safe-area-inset-top, 6px)",
                 }}>
                   <div style={{ padding: "10px 16px 12px" }}>
-                    <div className="angular-cut-control w-full h-12 flex items-center p-1" style={{ background: "#202020", border: "1px solid rgba(107, 148, 255,0.18)" }}>
+                    <div className="angular-cut-control w-full h-12 flex items-center p-1" style={{ background: "#1b1722", border: "1px solid rgba(192,132,252,0.18)" }}>
                       <button
                         onClick={() => setAdvTab("add")}
                         className="angular-cut-control flex-1 h-full flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         style={{
-                          background: advTab === "add" ? "linear-gradient(90deg, #3670FF, #4A82FF)" : "transparent",
+                          background: advTab === "add" ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "transparent",
                           border: "none", cursor: "pointer",
                         }}
                       >
-                        <Plus className="w-4 h-4" style={{ color: advTab === "add" ? "#EFEFEF" : "rgba(255,255,255,0.5)" }} />
-                        <span className="font-semibold text-sm" style={{ color: advTab === "add" ? "#EFEFEF" : "rgba(255,255,255,0.5)" }}>{t("add_missions")}</span>
+                        <Plus className="w-4 h-4" style={{ color: advTab === "add" ? "#fff" : "rgba(255,255,255,0.5)" }} />
+                        <span className="font-semibold text-sm" style={{ color: advTab === "add" ? "#fff" : "rgba(255,255,255,0.5)" }}>{t("add_missions")}</span>
                       </button>
                       <button
                         onClick={() => setAdvTab("mine")}
                         className="angular-cut-control flex-1 h-full flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         style={{
-                          background: advTab === "mine" ? "linear-gradient(90deg, #3670FF, #4A82FF)" : "transparent",
+                          background: advTab === "mine" ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "transparent",
                           border: "none", cursor: "pointer",
                         }}
                       >
-                        <ClipboardList className="w-4 h-4" style={{ color: advTab === "mine" ? "#EFEFEF" : "rgba(255,255,255,0.5)" }} />
-                        <span className="font-semibold text-sm" style={{ color: advTab === "mine" ? "#EFEFEF" : "rgba(255,255,255,0.5)" }}>{t("my_missions_label")}</span>
+                        <ClipboardList className="w-4 h-4" style={{ color: advTab === "mine" ? "#fff" : "rgba(255,255,255,0.5)" }} />
+                        <span className="font-semibold text-sm" style={{ color: advTab === "mine" ? "#fff" : "rgba(255,255,255,0.5)" }}>{t("my_missions_label")}</span>
                       </button>
                     </div>
                   </div>
@@ -348,7 +348,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               ) : (
                 <div style={{
                   flexShrink: 0,
-                  background: "#242424",
+                  background: "#15131F",
                   borderBottom: "1px solid rgba(255,255,255,0.06)",
                   paddingTop: 6,
                 }}>
@@ -359,7 +359,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
 
                   {/* title row */}
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, padding: "6px 16px 12px" }}>
-                    <p style={{ color: "#EFEFEF", fontSize: 17, fontWeight: 700 }}>{t("giveaway_label")}</p>
+                    <p style={{ color: "#fff", fontSize: 17, fontWeight: 700 }}>{t("giveaway_label")}</p>
                     <button onClick={handleClose} style={closeBtnStyle}>
                       <X style={{ width: 15, height: 15, color: "rgba(255,255,255,0.55)" }} />
                     </button>
@@ -378,7 +378,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                 {flow === "giveaway" && (
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, paddingTop: 80 }}>
                     <span style={{ fontSize: 48 }}>🎁</span>
-                    <p style={{ color: "#EFEFEF", fontWeight: 700, fontSize: 18 }}>{t("coming_soon_label")}</p>
+                    <p style={{ color: "#fff", fontWeight: 700, fontSize: 18 }}>{t("coming_soon_label")}</p>
                     <p style={{ color: "rgba(255,255,255,0.35)", fontSize: 14, textAlign: "center" }}>
                       {t("giveaway_coming_soon_text")}
                     </p>
@@ -477,11 +477,11 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                               style={{ overflow: "hidden" }}
                             >
                               <div style={warningBox}>
-                                <AlertTriangle size={13} style={{ color: "#F9D601", flexShrink: 0, marginTop: 1 }} />
-                                <p style={{ color: "rgba(255, 228, 92,0.8)", fontSize: 12, lineHeight: 1.6 }}>
+                                <AlertTriangle size={13} style={{ color: "#eab308", flexShrink: 0, marginTop: 1 }} />
+                                <p style={{ color: "rgba(253,230,138,0.8)", fontSize: 12, lineHeight: 1.6 }}>
                                   {chState === "err" && chError
                                     ? chError
-                                    : <>Add <strong style={{ color: "#F9D601" }}>{getBotName(botInfo?.username)}</strong> as <strong>Admin</strong> in your channel, then tap <strong>Verify</strong>.</>
+                                    : <>Add <strong style={{ color: "#FFC928" }}>{getBotName(botInfo?.username)}</strong> as <strong>Admin</strong> in your channel, then tap <strong>Verify</strong>.</>
                                   }
                                 </p>
                               </div>
@@ -521,16 +521,16 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
                               onClick={() => setSelectedPkg(pkg.clicks)}
                               style={{
                                 padding: "12px 4px", borderRadius: 12, border: "none",
-                                background: sel ? "linear-gradient(90deg, rgba(30, 40, 90,0.75), rgba(30, 62, 140,0.75))" : "#202020",
-                                outline: `1px solid ${sel ? "rgba(107, 148, 255,0.7)" : "rgba(107, 148, 255,0.14)"}`,
+                                background: sel ? "linear-gradient(90deg, rgba(61,21,128,0.75), rgba(107,33,168,0.75))" : "#1b1722",
+                                outline: `1px solid ${sel ? "rgba(192,132,252,0.7)" : "rgba(192,132,252,0.14)"}`,
                                 cursor: "pointer", textAlign: "center",
                                 transition: "background 120ms, outline-color 120ms",
                               }}
                             >
-                              <p style={{ color: sel ? BLUE : "#EFEFEF", fontWeight: 700, fontSize: 15, lineHeight: 1 }}>
+                              <p style={{ color: sel ? BLUE : "#fff", fontWeight: 700, fontSize: 15, lineHeight: 1 }}>
                                 {pkg.clicks >= 1000 ? `${pkg.clicks / 1000}K` : pkg.clicks}
                               </p>
-                              <p style={{ color: sel ? "#C9D8FF" : "rgba(255,255,255,0.52)", fontSize: 10.5, marginTop: 4, fontWeight: 500 }}>
+                              <p style={{ color: sel ? "#d8b4fe" : "rgba(255,255,255,0.52)", fontSize: 10.5, marginTop: 4, fontWeight: 500 }}>
                                 {price.toFixed(4).replace(/\.?0+$/, "")} TON
                               </p>
                             </button>
@@ -545,18 +545,18 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
 
               {/* ════ COMPACT STICKY ACTION BAR ════ */}
               {flow === "advertise" && (
-                <footer style={{ flexShrink: 0, padding: "10px 14px calc(env(safe-area-inset-bottom, 0px) + 8px)", display: "flex", alignItems: "center", gap: 8, background: "#242424", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
-                  <button type="button" aria-label="Deposit TON" onClick={() => setDepositOpen(true)} style={{ height: 46, display: "flex", alignItems: "center", gap: 7, padding: "0 11px", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, background: "rgba(255,255,255,0.045)", color: "#EFEFEF", cursor: "pointer", flexShrink: 0 }}>
+                <footer style={{ flexShrink: 0, padding: "10px 14px calc(env(safe-area-inset-bottom, 0px) + 8px)", display: "flex", alignItems: "center", gap: 8, background: "#15131F", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                  <button type="button" aria-label="Deposit TON" onClick={() => setDepositOpen(true)} style={{ height: 46, display: "flex", alignItems: "center", gap: 7, padding: "0 11px", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, background: "rgba(255,255,255,0.045)", color: "#fff", cursor: "pointer", flexShrink: 0 }}>
                       <img src="/images/ton.png" alt="TON" style={{ width: 19, height: 19, objectFit: "cover", borderRadius: "50%" }} />
                       <span style={{ fontSize: 12, fontWeight: 850, fontVariantNumeric: "tabular-nums" }}>{tonFormatted}</span>
-                      <Plus size={14} color="#B7CCFF" strokeWidth={2.8} />
+                      <Plus size={14} color="#c4b5fd" strokeWidth={2.8} />
                     </button>
                   {advTab === "add" && <motion.button
                     type="button"
                     onClick={() => canSubmit && createMutation.mutate()}
                     disabled={!canSubmit}
                     whileTap={{ scale: canSubmit ? 0.98 : 1 }}
-                    style={{ minWidth: 0, flex: 1, height: 46, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 14px", border: 0, borderRadius: 16, background: canSubmit ? "linear-gradient(100deg, #3670FF, #4A82FF)" : "rgba(255,255,255,0.08)", color: canSubmit ? "#EFEFEF" : "rgba(255,255,255,0.42)", fontSize: 13, fontWeight: 900, cursor: canSubmit ? "pointer" : "not-allowed", boxShadow: canSubmit ? "0 5px 16px rgba(30, 62, 140,0.24)" : "none" }}
+                    style={{ minWidth: 0, flex: 1, height: 46, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 14px", border: 0, borderRadius: 16, background: canSubmit ? "linear-gradient(100deg, #4936D5, #5B48E8)" : "rgba(255,255,255,0.08)", color: canSubmit ? "#fff" : "rgba(255,255,255,0.42)", fontSize: 13, fontWeight: 900, cursor: canSubmit ? "pointer" : "not-allowed", boxShadow: canSubmit ? "0 5px 16px rgba(107,33,168,0.24)" : "none" }}
                   >
                     {createMutation.isPending
                       ? <><Loader2 size={15} style={{ animation: "spin 0.8s linear infinite" }} /> {t("creating_ellipsis")}</>
@@ -585,11 +585,11 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
 function MissionStatusBadge({ status }: { status: string }) {
   const { t } = useLanguage();
   const map: Record<string, { label: string; color: string; bg: string }> = {
-    running:      { label: t("status_running"),       color: "#F9D601", bg: "rgba(249, 214, 1,0.14)" },
-    under_review: { label: t("status_under_review"),  color: "#F9D601", bg: "rgba(249, 214, 1,0.14)" },
-    paused:       { label: t("status_paused"),        color: "#FFE45C", bg: "rgba(249, 214, 1,0.14)" },
-    completed:    { label: t("status_completed"),     color: "#F9D601", bg: "rgba(249, 214, 1,0.14)" },
-    rejected:     { label: t("status_rejected"),      color: "#FF6B6B", bg: "rgba(255, 107, 107,0.14)" },
+    running:      { label: t("status_running"),       color: "#20D987", bg: "rgba(34,197,94,0.14)" },
+    under_review: { label: t("status_under_review"),  color: "#FFC928", bg: "rgba(234,179,8,0.14)" },
+    paused:       { label: t("status_paused"),        color: "#fb923c", bg: "rgba(251,146,60,0.14)" },
+    completed:    { label: t("status_completed"),     color: "#20D987", bg: "rgba(34,197,94,0.14)" },
+    rejected:     { label: t("status_rejected"),      color: "#f87171", bg: "rgba(248,113,113,0.14)" },
   };
   const s = map[status] || { label: status, color: "rgba(255,255,255,0.5)", bg: "rgba(255,255,255,0.08)" };
   return (
@@ -613,7 +613,7 @@ function Field({ label, icon, children }: { label: string; icon?: React.ReactNod
             {icon}
           </div>
         )}
-        <p style={{ fontSize: 15, fontWeight: 800, color: "#EFEFEF", letterSpacing: "0.02em" }}>
+        <p style={{ fontSize: 15, fontWeight: 800, color: "#fff", letterSpacing: "0.02em" }}>
           {label}
         </p>
       </div>
@@ -667,16 +667,16 @@ function MyMissionsList({
         const addingHere = addClicksTaskId === task.id;
 
         return (
-          <div key={task.id} style={{ background: "#1A1A1A", borderRadius: 14, padding: 12 }}>
+          <div key={task.id} style={{ background: "#111", borderRadius: 14, padding: 12 }}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
-              <p style={{ color: "#EFEFEF", fontSize: 14, fontWeight: 700, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <p style={{ color: "#fff", fontSize: 14, fontWeight: 700, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {task.title}
               </p>
               <MissionStatusBadge status={task.status} />
             </div>
 
             <a href={task.link} target="_blank" rel="noopener noreferrer"
-              style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 4, color: "rgba(107, 148, 255,0.7)", fontSize: 11.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textDecoration: "none" }}>
+              style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 4, color: "rgba(76,211,255,0.7)", fontSize: 11.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textDecoration: "none" }}>
               <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{task.link}</span>
               <ArrowUpRight size={12} style={{ flexShrink: 0 }} />
             </a>
@@ -713,7 +713,7 @@ function MyMissionsList({
               <button
                 onClick={() => onDelete(task.id)}
                 className="active:scale-95 transition-transform"
-                style={{ ...miniActionBtnStyle, background: "rgba(255, 107, 107,0.12)", color: "#FF6B6B", marginLeft: "auto" }}
+                style={{ ...miniActionBtnStyle, background: "rgba(248,113,113,0.12)", color: "#f87171", marginLeft: "auto" }}
               >
                 <Trash2 size={12} />
               </button>
@@ -743,7 +743,7 @@ function MyMissionsList({
                       disabled={isAddingClicks}
                       style={{
                         flexShrink: 0, height: 40, padding: "0 16px", borderRadius: 10, border: "none",
-                        background: BLUE, color: "#171717", fontSize: 12.5, fontWeight: 700,
+                        background: BLUE, color: "#000", fontSize: 12.5, fontWeight: 700,
                         cursor: isAddingClicks ? "default" : "pointer",
                         display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                       }}
@@ -767,15 +767,15 @@ function PillToggle({ options, value, onChange }: {
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="angular-cut-control" style={{ display: "flex", background: "#202020", border: "1px solid rgba(107, 148, 255,0.18)", padding: 3, gap: 3 }}>
+    <div className="angular-cut-control" style={{ display: "flex", background: "#1b1722", border: "1px solid rgba(192,132,252,0.18)", padding: 3, gap: 3 }}>
       {options.map(opt => {
         const sel = value === opt.id;
         return (
           <button key={opt.id} onClick={() => onChange(opt.id)}
             style={{
               flex: 1, padding: "9px 6px", borderRadius: 0, border: "none",
-              background: sel ? "linear-gradient(90deg, #3670FF, #4A82FF)" : "transparent",
-              color: sel ? "#EFEFEF" : "rgba(255,255,255,0.52)",
+              background: sel ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "transparent",
+              color: sel ? "#fff" : "rgba(255,255,255,0.52)",
               fontSize: 12.5, fontWeight: sel ? 600 : 400,
               cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
               transition: "background 100ms, color 100ms",
@@ -792,9 +792,9 @@ function PillToggle({ options, value, onChange }: {
 
 const INPUT: React.CSSProperties = {
   width: "100%", boxSizing: "border-box",
-  background: "#2B2B2B", border: "1px solid rgba(107, 148, 255,0.16)",
+  background: "#2B2B2B", border: "1px solid rgba(192,132,252,0.16)",
   borderRadius: 0, padding: "13px 14px",
-  color: "#EFEFEF", fontSize: 14, outline: "none", fontFamily: "Roboto Mono", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
+  color: "#fff", fontSize: 14, outline: "none", fontFamily: "Roboto Mono", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
 };
 
 const closeBtnStyle: React.CSSProperties = {
@@ -818,8 +818,8 @@ const miniActionBtnStyle: React.CSSProperties = {
 };
 
 const warningBox: React.CSSProperties = {
-  marginTop: 8, background: "rgba(30, 62, 140,0.16)",
-  border: "1px solid rgba(107, 148, 255,0.28)", borderRadius: 0,
+  marginTop: 8, background: "rgba(107,33,168,0.16)",
+  border: "1px solid rgba(192,132,252,0.28)", borderRadius: 0,
   clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
   padding: "9px 11px", display: "flex", gap: 8, alignItems: "flex-start",
 };
@@ -827,9 +827,9 @@ const warningBox: React.CSSProperties = {
 function verifyBtnStyle(state: "idle" | "checking" | "ok" | "err", hasLink: boolean): React.CSSProperties {
   const ok = state === "ok";
   return {
-    flexShrink: 0, height: 46, padding: "0 14px", borderRadius: 0, border: "1px solid rgba(107, 148, 255,0.24)",
-    background: ok || hasLink ? "linear-gradient(90deg, #3670FF, #4A82FF)" : "rgba(30, 62, 140,0.2)",
-    color: ok || hasLink ? "#EFEFEF" : "#6B94FF", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
+    flexShrink: 0, height: 46, padding: "0 14px", borderRadius: 0, border: "1px solid rgba(192,132,252,0.24)",
+    background: ok || hasLink ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "rgba(107,33,168,0.2)",
+    color: ok || hasLink ? "#fff" : "#7565EA", clipPath: "polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)",
     fontSize: 12, fontWeight: 700, whiteSpace: "nowrap",
     display: "flex", alignItems: "center", gap: 5,
     cursor: state === "checking" || ok ? "default" : "pointer",

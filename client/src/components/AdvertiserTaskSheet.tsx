@@ -6,8 +6,8 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 
-const BLUE_ACCENT = "#3670FF";
-const APP_BLUE = "#4A82FF";
+const BLUE_ACCENT = "#4936D5";
+const APP_BLUE = "#5B48E8";
 
 /** Returns true only for public t.me/username links the avatar proxy can resolve. */
 function hasTelegramAvatar(link: string | null | undefined): boolean {
@@ -45,7 +45,7 @@ function TaskAvatar({ task, isBot }: { task: Task; isBot: boolean }) {
     <div style={{
       width: 52, height: 52, borderRadius: 16, flexShrink: 0,
       overflow: "hidden",
-      background: "rgba(107, 148, 255,0.10)",
+      background: "rgba(76,211,255,0.10)",
       display: "flex", alignItems: "center", justifyContent: "center",
     }}>
       {imgOk && src && (
@@ -89,10 +89,10 @@ interface AdvertiserTaskSheetProps {
   claiming?: boolean;
 }
 
-const BG       = "rgba(20, 20, 20,0.99)";
+const BG       = "rgba(13,13,16,0.99)";
 const CARD_BG  = "rgba(255,255,255,0.055)";
 const CARD_BDR = "rgba(255,255,255,0.08)";
-const TEXT     = "#EFEFEF";
+const TEXT     = "#ffffff";
 const TEXT_DIM = "rgba(255,255,255,0.45)";
 const TEXT_FAINT = "rgba(255,255,255,0.25)";
 
@@ -157,11 +157,11 @@ function ChannelPenaltyWarning() {
   return (
     <div style={{
       padding: "12px 14px", borderRadius: "14px",
-      background: "rgba(249, 214, 1,0.06)",
+      background: "rgba(251,191,36,0.06)",
       display: "flex", alignItems: "flex-start", gap: "10px",
     }}>
       <span style={{ fontSize: "15px", flexShrink: 0, lineHeight: 1.4 }}>⚠️</span>
-      <p style={{ color: "rgba(249, 214, 1,0.8)", fontSize: "12.5px", lineHeight: 1.55, margin: 0 }}>
+      <p style={{ color: "rgba(251,191,36,0.8)", fontSize: "12.5px", lineHeight: 1.55, margin: 0 }}>
         {t("channel_penalty_text")}
       </p>
     </div>
@@ -175,9 +175,9 @@ function ActionBtn({
 }) {
   const colors: Record<string, { bg: string; border: string; text: string }> = {
     // primary CTA — matches the Withdraw page's action button
-    indigo: { bg: APP_BLUE, border: "transparent", text: "#EFEFEF" },
-    green:  { bg: "#F9D601", border: "transparent", text: "#EFEFEF" },
-    blue:   { bg: APP_BLUE, border: "transparent", text: "#EFEFEF" },
+    indigo: { bg: APP_BLUE, border: "transparent", text: "#fff" },
+    green:  { bg: "#20D987", border: "transparent", text: "#fff" },
+    blue:   { bg: APP_BLUE, border: "transparent", text: "#fff" },
     ghost:  { bg: "rgba(255,255,255,0.05)", border: "rgba(255,255,255,0.09)", text: TEXT_DIM },
   };
   const c = colors[color] ?? colors.blue;
@@ -330,8 +330,8 @@ export default function AdvertiserTaskSheet({
       />
       {verifyError && (
         <div className="flex items-center gap-2">
-          <AlertCircle style={{ width: "13px", height: "13px", color: "#FF6B6B", flexShrink: 0 }} />
-          <p style={{ color: "#FF6B6B", fontSize: "12px" }}>{verifyError}</p>
+          <AlertCircle style={{ width: "13px", height: "13px", color: "#f87171", flexShrink: 0 }} />
+          <p style={{ color: "#f87171", fontSize: "12px" }}>{verifyError}</p>
         </div>
       )}
     </div>
@@ -369,13 +369,13 @@ export default function AdvertiserTaskSheet({
       <StepRow num={1} Icon={ExternalLink} accent={BLUE_ACCENT}
         title="Open the profile and follow it"
         body="The link opens after you start." />
-      <StepRow num={2} Icon={Check} accent="#F9D601"
+      <StepRow num={2} Icon={Check} accent="#22c55e"
         title="Confirm your follow"
         body="We check it by ourselves. No screenshot is needed." />
       {opened && verifyError && (
         <div className="flex items-center gap-2">
-          <AlertCircle style={{ width: "13px", height: "13px", color: "#FF6B6B", flexShrink: 0 }} />
-          <p style={{ color: "#FF6B6B", fontSize: "12px" }}>{verifyError}</p>
+          <AlertCircle style={{ width: "13px", height: "13px", color: "#f87171", flexShrink: 0 }} />
+          <p style={{ color: "#f87171", fontSize: "12px" }}>{verifyError}</p>
         </div>
       )}
     </div>
@@ -452,7 +452,7 @@ export default function AdvertiserTaskSheet({
                       {isChannel ? "Follow on Telegram" : task.title}
                     </h2>
                     {startedAt && (
-                      <p style={{ color: "#6B94FF", fontSize: "12px", fontWeight: 700, marginTop: "4px" }}>
+                      <p style={{ color: "#7565EA", fontSize: "12px", fontWeight: 700, marginTop: "4px" }}>
                         In progress
                       </p>
                     )}

@@ -27,10 +27,10 @@ const AD_CARDS = [
 
 function AdWatchIcon({ size = 34 }: { size?: number }) {
   return <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" style={{ width: size, height: size, flexShrink: 0 }}>
-    <path d="M7 15h26v20H7z" fill="#6E5C00" stroke="#F9D601" strokeWidth="1.8" strokeLinejoin="round" />
-    <path d="m5 12 25-7 4 8-25 7z" fill="#3670FF" stroke="#9DB8FF" strokeWidth="1.7" strokeLinejoin="round" />
-    <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#FFF3A3" strokeWidth="1.8" strokeLinecap="round" />
-    <path d="m17 21 8 4.5-8 4.5z" fill="#FFF3A3" />
+    <path d="M7 15h26v20H7z" fill="#92400e" stroke="#fbbf24" strokeWidth="1.8" strokeLinejoin="round" />
+    <path d="m5 12 25-7 4 8-25 7z" fill="#b91c1c" stroke="#fb7185" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#ffedd5" strokeWidth="1.8" strokeLinecap="round" />
+    <path d="m17 21 8 4.5-8 4.5z" fill="#fef3c7" />
   </svg>;
 }
 
@@ -293,7 +293,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
       <div data-ad-watching-section className={`ad-watch-section ${hideTitle ? "" : "mb-4"}`}>
         {!hideTitle && (
           <div className="mb-2 text-left">
-            <h2 style={{ margin: 0, color: "#EFEFEF", fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em", textTransform: "uppercase" }}>
+            <h2 style={{ margin: 0, color: "#fff", fontSize: 22, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-0.025em", textTransform: "uppercase" }}>
               {sectionTitle}
             </h2>
             {subtitle && <p className="m-0 mt-1 text-xs text-white/40">{subtitle}</p>}
@@ -311,7 +311,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             return (
               <div key={card.id}
                 className={`angular-page-card home-card-surface ad-watch-card ad-watch-card--${card.adType}`}
-                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", cursor: "pointer", background: lightMode ? "#EFEFEF" : undefined, border: lightMode ? "1px solid #2E2E2E" : undefined, boxShadow: lightMode ? "0 4px 12px rgba(30, 30, 30, 0.10)" : undefined, borderRadius: lightMode ? 14 : undefined }}
+                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", cursor: "pointer", background: lightMode ? "#fff" : undefined, border: lightMode ? "1px solid #e1e6f0" : undefined, boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : undefined, borderRadius: lightMode ? 14 : undefined }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -323,27 +323,27 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   <AdWatchIcon />
 
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p className="font-bold" style={{ fontSize: 13, lineHeight: 1.2, color: lightMode ? "#1E1E1E" : "#EFEFEF" }}>
+                    <p className="font-bold" style={{ fontSize: 13, lineHeight: 1.2, color: lightMode ? "#17203d" : "#fff" }}>
                       Watch {limit} ads
                     </p>
                   </div>
 
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <p style={{ fontSize: 9, color: lightMode ? "#A3A3A3" : "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 2 }}>
+                    <p style={{ fontSize: 9, color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 2 }}>
                       Ad Limit
                     </p>
-                    <span style={{ fontSize: 13, fontWeight: 800, color: limitReached ? "#FF5C5C" : lightMode ? "#2A3550" : "rgba(255,255,255,0.75)" }}>
-                      {watched}<span style={{ fontSize: 10, color: lightMode ? "#A3A3A3" : "rgba(255,255,255,0.38)", fontWeight: 500 }}>/{limit}</span>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: limitReached ? "#d14d57" : lightMode ? "#3d4c72" : "rgba(255,255,255,0.75)" }}>
+                      {watched}<span style={{ fontSize: 10, color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.38)", fontWeight: 500 }}>/{limit}</span>
                     </span>
                   </div>
                 </div>
 
                 <div style={{ padding: lightMode ? "0 10px 9px" : "0 12px 12px", display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ flex: 1 }}>
-                    <p style={{ fontSize: 9, color: lightMode ? "#A3A3A3" : "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>
+                    <p style={{ fontSize: 9, color: lightMode ? "#8b93aa" : "rgba(255,255,255,0.38)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>
                       Reward
                     </p>
-                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#F9D601" }}>
+                    <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#20D987" }}>
                       ${reward.toFixed(4)}
                     </span>
                   </div>
@@ -362,13 +362,13 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       height: 34, boxSizing: "border-box", padding: "0 14px", borderRadius: 10, minWidth: 84,
                       fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
                       letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      background: limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#2A2A2A" : "rgba(255,255,255,0.12)") : "linear-gradient(90deg, #3670FF, #4A82FF)",
-                      color:      limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#A3A3A3" : "rgba(255,255,255,0.48)") : "#EFEFEF",
+                      background: limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.12)") : "linear-gradient(90deg, #4168e8, #5277ee)",
+                      color:      limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#7b86a1" : "rgba(255,255,255,0.48)") : "#fff",
                       transition: "opacity 0.2s",
                     }}
                   >
                     {isLoading ? (
-                      <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.35)", borderTopColor: "#EFEFEF", animation: "spin 0.8s linear infinite" }} aria-label="Loading" />
+                      <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.35)", borderTopColor: "#fff", animation: "spin 0.8s linear infinite" }} aria-label="Loading" />
                     ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "Watch"}
                   </button>
                 </div>
@@ -376,7 +376,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             );
           })}
           {visibleCards.length === 0 && (
-            <div className="angular-page-card home-card-surface" style={{ boxSizing: "border-box", padding: "16px 14px", textAlign: "center", color: lightMode ? "#A3A3A3" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600, background: lightMode ? "#EFEFEF" : undefined, border: lightMode ? "1px solid #2E2E2E" : undefined, borderRadius: lightMode ? 14 : undefined }}>
+            <div className="angular-page-card home-card-surface" style={{ boxSizing: "border-box", padding: "16px 14px", textAlign: "center", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600, background: lightMode ? "#fff" : undefined, border: lightMode ? "1px solid #e1e6f0" : undefined, borderRadius: lightMode ? 14 : undefined }}>
               Ads are temporarily unavailable. Please try again shortly.
             </div>
           )}

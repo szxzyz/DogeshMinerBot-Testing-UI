@@ -155,9 +155,9 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
 
   const getStatusColor = (status: string) => {
     const s = status?.toLowerCase();
-    if (s?.includes("approved") || s?.includes("success") || s?.includes("paid")) return "text-[#F9D601]";
+    if (s?.includes("approved") || s?.includes("success") || s?.includes("paid")) return "text-[#20D987]";
     if (s?.includes("reject") || s?.includes("failed")) return "text-red-400";
-    return "text-[#F9D601]";
+    return "text-[#FFC928]";
   };
 
   const viewTitle: Record<View, string> = {
@@ -191,7 +191,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
         {!documentScreen && <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />}
 
         <motion.div
-          className={`relative w-full ${documentScreen ? "max-w-none h-full max-h-none rounded-none flex flex-col" : "max-w-md rounded-t-2xl"} ${documentScreen ? "bg-[#1E1E1E]" : "bg-[#1E1E1E]"} border border-white/10 overflow-hidden`}
+          className={`relative w-full ${documentScreen ? "max-w-none h-full max-h-none rounded-none flex flex-col" : "max-w-md rounded-t-2xl"} ${documentScreen ? "bg-[#101015]" : "bg-[#101015]"} border border-white/10 overflow-hidden`}
           initial={documentScreen ? { x: "100%" } : { y: "100%" }}
           animate={documentScreen ? { x: 0 } : { y: 0 }}
           exit={documentScreen ? { x: "100%" } : { y: "100%" }}
@@ -225,7 +225,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                       setLocation("/admin");
                     }}
                     aria-label={isAdmin ? "Open admin panel" : "Profile"}
-                    className={`w-14 h-14 rounded-full overflow-hidden border border-white/10 bg-[#1B1B1B] flex items-center justify-center flex-shrink-0 ${isAdmin ? "cursor-pointer active:scale-95 transition-transform" : "cursor-default"}`}
+                    className={`w-14 h-14 rounded-full overflow-hidden border border-white/10 bg-[#1b1b1b] flex items-center justify-center flex-shrink-0 ${isAdmin ? "cursor-pointer active:scale-95 transition-transform" : "cursor-default"}`}
                   >
                     {photoUrl ? (
                       <img src={photoUrl} alt="Profile" className="w-full h-full object-cover" />
@@ -307,7 +307,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                   <div style={{ background: "rgba(255,255,255,.07)", borderRadius: 14, overflow: "hidden" }}>
                     {withdrawals.length === 0 ? <div style={{ padding: 26, textAlign: "center", color: "rgba(255,255,255,.3)", fontSize: 12 }}>No transactions yet</div> : visibleWithdrawals.map((w: any) => {
                       const status = String(w.status || "pending").toLowerCase();
-                      const color = status === "approved" || status === "completed" || status === "paid" ? "#F9D601" : status === "rejected" ? "#FF6B6B" : "#F9D601";
+                      const color = status === "approved" || status === "completed" || status === "paid" ? "#20D987" : status === "rejected" ? "#f87171" : "#FFC928";
                       const details = w.details || {};
                       const grm = Number(w.grmAmount ?? w.goldAmount ?? details.grmAmount ?? details.goldAmount ?? w.amount ?? 0);
                       const ton = Number(details.tonAmount ?? w.cryptoAmount ?? details.cryptoAmount ?? (tonPrice ? Number(w.usdValue ?? details.usdValue ?? 0) / tonPrice : NaN));
@@ -315,17 +315,17 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                       const transactionUrl = getTransactionUrl(w.transactionHash);
                       return <div key={w.id} style={{ padding: "13px 16px", borderBottom: "1px solid rgba(255,255,255,.05)" }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 7, minWidth: 0 }}><img src="/assets/gold.svg" alt="Gold" style={{ width: 22, height: 22, objectFit: "contain" }} /><span style={{ color: "#EFEFEF", fontSize: 13, fontWeight: 800 }}>{grm.toLocaleString()} Gold</span></div>
-                          <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}><TonIcon size={20} /><span style={{ color: "#EFEFEF", fontSize: 13, fontWeight: 800 }}>{Number.isFinite(ton) && ton > 0 ? ton.toFixed(6) : "—"} TON</span></div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 7, minWidth: 0 }}><img src="/assets/gold.svg" alt="Gold" style={{ width: 22, height: 22, objectFit: "contain" }} /><span style={{ color: "#fff", fontSize: 13, fontWeight: 800 }}>{grm.toLocaleString()} Gold</span></div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}><TonIcon size={20} /><span style={{ color: "#fff", fontSize: 13, fontWeight: 800 }}>{Number.isFinite(ton) && ton > 0 ? ton.toFixed(6) : "—"} TON</span></div>
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 7, color: "rgba(255,255,255,.35)", fontSize: 10 }}><span>{date}</span><span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><span style={{ fontSize: 9, fontWeight: 800, padding: "3px 9px", borderRadius: 50, background: `${color}18`, border: `1px solid ${color}40`, color, textTransform: "uppercase", letterSpacing: ".04em" }}>{w.status || "pending"}</span>{transactionUrl && <a href={transactionUrl} target="_blank" rel="noreferrer" style={{ color: "#B7CCFF", fontSize: 10, fontWeight: 800, textDecoration: "none" }}>View</a>}</span></div>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 7, color: "rgba(255,255,255,.35)", fontSize: 10 }}><span>{date}</span><span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><span style={{ fontSize: 9, fontWeight: 800, padding: "3px 9px", borderRadius: 50, background: `${color}18`, border: `1px solid ${color}40`, color, textTransform: "uppercase", letterSpacing: ".04em" }}>{w.status || "pending"}</span>{transactionUrl && <a href={transactionUrl} target="_blank" rel="noreferrer" style={{ color: "#c4b5fd", fontSize: 10, fontWeight: 800, textDecoration: "none" }}>View</a>}</span></div>
                       </div>;
                     })}
                   </div>
                   {transactionPageCount > 1 && <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 14 }}>
-                    <button type="button" onClick={() => setTransactionPage(page => Math.max(0, page - 1))} disabled={transactionPage === 0} style={{ flex: 1, border: "none", borderRadius: 12, padding: "11px 12px", background: transactionPage === 0 ? "rgba(255,255,255,.05)" : "rgba(54, 112, 255,.18)", color: transactionPage === 0 ? "rgba(255,255,255,.25)" : "#6B94FF", fontSize: 12, fontWeight: 800 }}>Previous</button>
+                    <button type="button" onClick={() => setTransactionPage(page => Math.max(0, page - 1))} disabled={transactionPage === 0} style={{ flex: 1, border: "none", borderRadius: 12, padding: "11px 12px", background: transactionPage === 0 ? "rgba(255,255,255,.05)" : "rgba(37,99,235,.18)", color: transactionPage === 0 ? "rgba(255,255,255,.25)" : "#7565EA", fontSize: 12, fontWeight: 800 }}>Previous</button>
                     <span style={{ color: "rgba(255,255,255,.4)", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>{transactionPage + 1} / {transactionPageCount}</span>
-                    <button type="button" onClick={() => setTransactionPage(page => Math.min(transactionPageCount - 1, page + 1))} disabled={transactionPage >= transactionPageCount - 1} style={{ flex: 1, border: "none", borderRadius: 12, padding: "11px 12px", background: transactionPage >= transactionPageCount - 1 ? "rgba(255,255,255,.05)" : "rgba(54, 112, 255,.18)", color: transactionPage >= transactionPageCount - 1 ? "rgba(255,255,255,.25)" : "#6B94FF", fontSize: 12, fontWeight: 800 }}>Next</button>
+                    <button type="button" onClick={() => setTransactionPage(page => Math.min(transactionPageCount - 1, page + 1))} disabled={transactionPage >= transactionPageCount - 1} style={{ flex: 1, border: "none", borderRadius: 12, padding: "11px 12px", background: transactionPage >= transactionPageCount - 1 ? "rgba(255,255,255,.05)" : "rgba(37,99,235,.18)", color: transactionPage >= transactionPageCount - 1 ? "rgba(255,255,255,.25)" : "#7565EA", fontSize: 12, fontWeight: 800 }}>Next</button>
                   </div>}
                 </>
               )}
@@ -401,8 +401,8 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
           {view === "legal" && !selectedLegal && (
             <div className="px-5 py-4 space-y-3">
               {([
-                { id: "terms" as LegalDocument, label: t("terms_conditions"), icon: Shield, color: "text-[#F9D601]" },
-                { id: "privacy" as LegalDocument, label: t("privacy_policy"), icon: ScrollText, color: "text-[#F9D601]" },
+                { id: "terms" as LegalDocument, label: t("terms_conditions"), icon: Shield, color: "text-[#20D987]" },
+                { id: "privacy" as LegalDocument, label: t("privacy_policy"), icon: ScrollText, color: "text-[#FFC928]" },
                 { id: "acceptable" as LegalDocument, label: t("acceptable_use"), icon: ShieldCheck, color: "text-rose-400" },
               ]).map((item) => {
                 const Icon = item.icon;
@@ -423,10 +423,10 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
           )}
 
           {view === "legal" && selectedLegal && (
-            <div className="flex-1 overflow-y-auto p-6 text-[#A3A3A3] text-sm leading-relaxed">
+            <div className="flex-1 overflow-y-auto p-6 text-[#A9A5B8] text-sm leading-relaxed">
               {selectedLegal === "terms" && (
                 <div className="space-y-4">
-                  <p className="text-[#FFE45C] font-bold">{t("legal_last_updated")}</p>
+                  <p className="text-[#FFD84D] font-bold">{t("legal_last_updated")}</p>
                   <p>{t("legal_terms_intro")}</p>
                   <div><h4 className="text-white font-bold mb-1 italic uppercase tracking-tighter">{t("legal_terms_eligibility_title")}</h4><p>{t("legal_terms_eligibility")}</p></div>
                   <div><h4 className="text-white font-bold mb-1 italic uppercase tracking-tighter">{t("legal_terms_rewards_title")}</h4><p>{t("legal_terms_gem")}</p><p className="mt-2">{t("legal_terms_referrals")}</p></div>
@@ -449,7 +449,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                 <div className="space-y-4">
                   <p>{t("legal_acceptable_intro")}</p>
                   <div><h4 className="text-rose-400 font-bold mb-1 italic uppercase tracking-tighter">{t("legal_acceptable_rules_title")}</h4><p>{t("legal_acceptable_prohibited")}</p></div>
-                  <div><h4 className="text-white font-bold mb-1 flex items-center gap-2 italic uppercase tracking-tighter"><ShieldCheck className="w-4 h-4 text-[#FFE45C]" />{t("legal_acceptable_enforcement_title")}</h4><p>{t("legal_acceptable_enforcement")}</p></div>
+                  <div><h4 className="text-white font-bold mb-1 flex items-center gap-2 italic uppercase tracking-tighter"><ShieldCheck className="w-4 h-4 text-[#B9FF66]" />{t("legal_acceptable_enforcement_title")}</h4><p>{t("legal_acceptable_enforcement")}</p></div>
                 </div>
               )}
             </div>
@@ -459,15 +459,15 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
           {view === "contest" && !showSubmitForm && (
             <div className={(fullScreen || contestFullScreen) ? "flex-1 overflow-y-auto p-6 space-y-4" : "px-5 py-4 space-y-4"}>
               {/* Hero */}
-              <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#F9D601]/20 via-[#F9D601]/5 to-transparent border border-[#F9D601]/20 p-4">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-[#F9D601]/10 rounded-full blur-2xl" />
+              <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#FFC928]/20 via-[#FFC928]/5 to-transparent border border-[#FFC928]/20 p-4">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-[#FFC928]/10 rounded-full blur-2xl" />
                 <div className="relative z-10">
-                  <div className="w-10 h-10 rounded-xl bg-[#F9D601]/20 border border-[#F9D601]/30 flex items-center justify-center mb-3">
-                    <Trophy className="w-5 h-5 text-[#F9D601]" />
+                  <div className="w-10 h-10 rounded-xl bg-[#FFC928]/20 border border-[#FFC928]/30 flex items-center justify-center mb-3">
+                    <Trophy className="w-5 h-5 text-[#FFC928]" />
                   </div>
                   <p className="text-white font-black text-sm leading-snug">
                     Tell others about Lightning Gold, and get up to{" "}
-                    <span className="text-[#F9D601]">10,000,000 Gold</span> for each video.
+                    <span className="text-[#FFC928]">10,000,000 Gold</span> for each video.
                   </p>
                 </div>
               </div>
@@ -478,7 +478,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
 
                 <div className="bg-white/5 rounded-2xl p-3.5 space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#F9D601]/20 flex items-center justify-center text-[#F9D601] font-black text-[10px] flex-shrink-0">1</span>
+                    <span className="w-5 h-5 rounded-full bg-[#FFC928]/20 flex items-center justify-center text-[#FFC928] font-black text-[10px] flex-shrink-0">1</span>
                     <p className="text-white font-bold text-xs">Create Content</p>
                   </div>
                   <p className="text-white/50 text-[11px] leading-relaxed pl-7">Make a fun video about Lightning Gold and post it on:</p>
@@ -487,24 +487,24 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                       <Youtube className="w-3 h-3 text-red-400" />
                       <span className="text-red-400 text-[10px] font-bold">YouTube Shorts</span>
                     </div>
-                    <div className="flex items-center gap-1 bg-[#3670FF]/10 border border-[#6B94FF]/20 rounded-lg px-2 py-1">
-                      <Instagram className="w-3 h-3 text-[#6B94FF]" />
-                      <span className="text-[#6B94FF] text-[10px] font-bold">Instagram Reels</span>
+                    <div className="flex items-center gap-1 bg-[#4936D5]/10 border border-[#7565EA]/20 rounded-lg px-2 py-1">
+                      <Instagram className="w-3 h-3 text-[#7565EA]" />
+                      <span className="text-[#7565EA] text-[10px] font-bold">Instagram Reels</span>
                     </div>
-                    <div className="flex items-center gap-1 bg-[#3670FF]/10 border border-[#6B94FF]/20 rounded-lg px-2 py-1">
-                      <Video className="w-3 h-3 text-[#6B94FF]" />
-                      <span className="text-[#6B94FF] text-[10px] font-bold">TikTok</span>
+                    <div className="flex items-center gap-1 bg-[#4936D5]/10 border border-[#7565EA]/20 rounded-lg px-2 py-1">
+                      <Video className="w-3 h-3 text-[#7565EA]" />
+                      <span className="text-[#7565EA] text-[10px] font-bold">TikTok</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="bg-white/5 rounded-2xl p-3.5">
                   <div className="flex items-start gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#F9D601]/20 flex items-center justify-center text-[#F9D601] font-black text-[10px] flex-shrink-0 mt-0.5">2</span>
+                    <span className="w-5 h-5 rounded-full bg-[#FFC928]/20 flex items-center justify-center text-[#FFC928] font-black text-[10px] flex-shrink-0 mt-0.5">2</span>
                     <div>
                       <p className="text-white font-bold text-xs">Include Your ID or Invite Link</p>
                       <p className="text-white/50 text-[11px] leading-relaxed mt-1">Attach your ID or Invite Link in the video description.</p>
-                      <p className="text-[#F9D601]/70 text-[10px] mt-1 flex items-center gap-1">
+                      <p className="text-[#FFC928]/70 text-[10px] mt-1 flex items-center gap-1">
                         <Link2 className="w-2.5 h-2.5" />
                         Get Your Invite Link in the Friends Section
                       </p>
@@ -514,7 +514,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
 
                 <div className="bg-white/5 rounded-2xl p-3.5">
                   <div className="flex items-start gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#F9D601]/20 flex items-center justify-center text-[#F9D601] font-black text-[10px] flex-shrink-0 mt-0.5">3</span>
+                    <span className="w-5 h-5 rounded-full bg-[#FFC928]/20 flex items-center justify-center text-[#FFC928] font-black text-[10px] flex-shrink-0 mt-0.5">3</span>
                     <div>
                       <p className="text-white font-bold text-xs">Send the Link</p>
                       <p className="text-white/50 text-[11px] leading-relaxed mt-1">Once your video reaches 100+ views, send us the link.</p>
@@ -524,7 +524,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
 
                 <div className="bg-white/5 rounded-2xl p-3.5">
                   <div className="flex items-start gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#F9D601]/20 flex items-center justify-center text-[#F9D601] font-black text-[10px] flex-shrink-0 mt-0.5">4</span>
+                    <span className="w-5 h-5 rounded-full bg-[#FFC928]/20 flex items-center justify-center text-[#FFC928] font-black text-[10px] flex-shrink-0 mt-0.5">4</span>
                     <div>
                       <p className="text-white font-bold text-xs">Earn Rewards</p>
                       <p className="text-white/50 text-[11px] leading-relaxed mt-1">
@@ -556,7 +556,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
               {/* Submit Button */}
               <button
                 onClick={() => setShowSubmitForm(true)}
-                className="w-full flex items-center justify-center gap-2 bg-[#F9D601] hover:bg-[#F9D601]/90 text-black font-black text-sm rounded-2xl py-3.5 transition-all active:scale-[0.98]"
+                className="w-full flex items-center justify-center gap-2 bg-[#FFC928] hover:bg-[#FFC928]/90 text-black font-black text-sm rounded-2xl py-3.5 transition-all active:scale-[0.98]"
               >
                 <Plus className="w-4 h-4" />
                 Add Content and Earn
@@ -571,8 +571,8 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
             <div className={(fullScreen || contestFullScreen) ? "flex-1 overflow-y-auto p-6 space-y-4" : "px-5 py-4 space-y-4"}>
               {submitted ? (
                 <div className="flex flex-col items-center gap-4 text-center py-8">
-                  <div className="w-16 h-16 rounded-full bg-[#3670FF]/20 border border-[#3670FF]/30 flex items-center justify-center">
-                    <Trophy className="w-8 h-8 text-[#F9D601]" />
+                  <div className="w-16 h-16 rounded-full bg-[#4936D5]/20 border border-[#4936D5]/30 flex items-center justify-center">
+                    <Trophy className="w-8 h-8 text-[#20D987]" />
                   </div>
                   <div>
                     <p className="text-white font-black text-base">Submitted!</p>
@@ -582,7 +582,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                   </div>
                   <button
                     onClick={() => { resetContestForm(); setView("main"); }}
-                    className="bg-[#F9D601] text-black font-black text-sm rounded-2xl px-8 py-3"
+                    className="bg-[#FFC928] text-black font-black text-sm rounded-2xl px-8 py-3"
                   >
                     Done
                   </button>
@@ -605,7 +605,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                       value={link}
                       onChange={(e) => setLink(e.target.value)}
                       placeholder="Paste your video link here"
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm placeholder-white/20 focus:outline-none focus:border-[#F9D601]/40 transition-colors"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm placeholder-white/20 focus:outline-none focus:border-[#FFC928]/40 transition-colors"
                     />
                   </div>
 
@@ -621,14 +621,14 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                           onClick={() => setSelectedRange(r.value)}
                           className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 border transition-all ${
                             selectedRange === r.value
-                              ? "bg-[#F9D601]/10 border-[#F9D601]/40"
+                              ? "bg-[#FFC928]/10 border-[#FFC928]/40"
                               : "bg-white/5 border-white/5 hover:bg-white/8"
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
                             <div
                               className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                                selectedRange === r.value ? "border-[#F9D601] bg-[#F9D601]" : "border-white/30"
+                                selectedRange === r.value ? "border-[#FFC928] bg-[#FFC928]" : "border-white/30"
                               }`}
                             >
                               {selectedRange === r.value && (
@@ -660,7 +660,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                       >
                         <div className="flex-shrink-0 mt-0.5">
                           {item.state ? (
-                            <CheckSquare className="w-4.5 h-4.5 text-[#F9D601]" style={{ width: 18, height: 18 }} />
+                            <CheckSquare className="w-4.5 h-4.5 text-[#FFC928]" style={{ width: 18, height: 18 }} />
                           ) : (
                             <Square className="w-4.5 h-4.5 text-white/30" style={{ width: 18, height: 18 }} />
                           )}
@@ -682,7 +682,7 @@ export default function MenuPopup({ onClose, initialView = "main", fullScreen = 
                     disabled={!canSubmit || contestMutation.isPending}
                     className={`w-full py-3.5 rounded-2xl font-black text-sm transition-all ${
                       canSubmit && !contestMutation.isPending
-                        ? "bg-[#F9D601] text-black hover:bg-[#F9D601]/90 active:scale-[0.98]"
+                        ? "bg-[#FFC928] text-black hover:bg-[#FFC928]/90 active:scale-[0.98]"
                         : "bg-white/10 text-white/30 cursor-not-allowed"
                     }`}
                   >

@@ -35,12 +35,12 @@ export default function FarmingMatrixCounter({ amount, decimals = 4 }: Props) {
     const draw = (time: number) => {
       if (time - lastMatrixFrame >= 45) {
         lastMatrixFrame = time;
-        ctx.fillStyle = "rgba(8, 8, 8, 0.18)";
+        ctx.fillStyle = "rgba(5, 5, 5, 0.18)";
         ctx.fillRect(0, 0, width, height);
         for (let i = 0; i < drops.length; i += 1) {
           const y = drops[i] * fontSize;
           const random = Math.random();
-          ctx.fillStyle = random > 0.92 ? "#EFEFEF" : random > 0.6 ? "#FFE45C" : "#F9D601";
+          ctx.fillStyle = random > 0.92 ? "#ffffff" : random > 0.6 ? "#39ff14" : "#00b309";
           ctx.font = `${fontSize}px monospace`;
           ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fontSize, y);
           if (y > height && Math.random() > 0.975) drops[i] = 0;
@@ -58,10 +58,10 @@ export default function FarmingMatrixCounter({ amount, decimals = 4 }: Props) {
 
   const safeAmount = Number.isFinite(amount) ? Math.max(0, amount) : 0;
   return (
-    <div style={{ position: "relative", width: "100%", height: 100, borderRadius: 12, overflow: "hidden", background: "#171717" }}>
+    <div style={{ position: "relative", width: "100%", height: 100, borderRadius: 12, overflow: "hidden", background: "#050505" }}>
       <canvas ref={canvasRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }} />
       <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.42)" }}>
-        <span aria-live="off" className="font-black tabular-nums tracking-tight select-none" style={{ color: "#FFE45C", fontSize: "clamp(22px, 7vw, 27px)", textShadow: "0 0 10px #F9D601CC, 0 0 24px #F9D60166, 0 0 40px #F9D60122", lineHeight: 1, letterSpacing: "-0.02em" }}>
+        <span aria-live="off" className="font-black tabular-nums tracking-tight select-none" style={{ color: "#39ff14", fontSize: "clamp(22px, 7vw, 27px)", textShadow: "0 0 10px #39ff14cc, 0 0 24px #39ff1466, 0 0 40px #39ff1422", lineHeight: 1, letterSpacing: "-0.02em" }}>
           {safeAmount.toFixed(Math.max(0, Math.min(8, decimals)))}
         </span>
       </div>

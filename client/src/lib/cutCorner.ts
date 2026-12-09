@@ -35,7 +35,7 @@ export const CORNER_ACCENTS_SM: CSSProperties[] = [
 export const cornerAccentStyle: CSSProperties = {
   position: "absolute",
   pointerEvents: "none",
-  background: "rgba(54, 112, 255,0.75)",
+  background: "rgba(0,200,255,0.75)",
   zIndex: 10,
 };
 

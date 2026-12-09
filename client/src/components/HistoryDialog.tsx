@@ -43,7 +43,7 @@ export default function HistoryDialog({ open, onOpenChange }: HistoryDialogProps
         hideCloseButton
       >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[#3670FF] text-lg">
+          <DialogTitle className="flex items-center gap-2 text-[#4936D5] text-lg">
             <HistoryIcon className="w-5 h-5" />
             Withdrawal History
           </DialogTitle>
@@ -61,24 +61,24 @@ export default function HistoryDialog({ open, onOpenChange }: HistoryDialogProps
           ) : (
             <div className="space-y-3">
               {withdrawals.map((withdrawal) => (
-                <div key={withdrawal.id} className="border border-white/10 rounded-lg p-3 space-y-2 bg-[#1E1E1E]">
+                <div key={withdrawal.id} className="border border-white/10 rounded-lg p-3 space-y-2 bg-[#101015]">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-white">
                       ${Number(withdrawal.usdValue ?? withdrawal.amount ?? 0).toFixed(4)} USD
                     </span>
                     {getStatusBadge(withdrawal.status)}
                   </div>
-                  <div className="text-sm text-[#A3A3A3]">
+                  <div className="text-sm text-[#A9A5B8]">
                     <div>{withdrawal.method}</div>
                     <div>{new Date(withdrawal.createdAt).toLocaleDateString()}</div>
                   </div>
                   {withdrawal.adminNotes && (
-                    <div className="text-xs text-[#A3A3A3] bg-[#242424] p-2 rounded">
+                    <div className="text-xs text-[#A9A5B8] bg-[#15131F] p-2 rounded">
                       Note: {withdrawal.adminNotes}
                     </div>
                   )}
                   {getTransactionUrl(withdrawal.transactionHash) && (
-                    <a href={getTransactionUrl(withdrawal.transactionHash)} target="_blank" rel="noreferrer" className="inline-block text-xs font-bold text-[#B7CCFF] no-underline">
+                    <a href={getTransactionUrl(withdrawal.transactionHash)} target="_blank" rel="noreferrer" className="inline-block text-xs font-bold text-[#c4b5fd] no-underline">
                       View
                     </a>
                   )}

@@ -87,7 +87,7 @@ export default function FloatingTaskButton() {
   return (
     <div
       ref={buttonRef}
-      className="fixed z-[100] flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#F9D601] shadow-lg border border-[#FFE45C]/40 transition-transform active:scale-95 touch-none select-none cursor-grab active:cursor-grabbing"
+      className="fixed z-[100] flex items-center gap-2 px-4 py-2.5 rounded-full bg-white shadow-lg border border-[#302A42] transition-transform active:scale-95 touch-none select-none cursor-grab active:cursor-grabbing"
       style={{
         left: position.x,
         top: position.y,
@@ -100,12 +100,12 @@ export default function FloatingTaskButton() {
       }}
       onClick={handleClick}
     >
-      <div className="w-6 h-6 rounded-full bg-[#171717] flex items-center justify-center">
-        <svg className="w-3.5 h-3.5 text-[#F9D601]" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+      <div className="w-6 h-6 rounded-full bg-black flex items-center justify-center">
+        <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
         </svg>
       </div>
-      <span className="text-[#171717] font-semibold text-sm whitespace-nowrap">Create Task</span>
+      <span className="text-black font-semibold text-sm whitespace-nowrap">Create Task</span>
     </div>
   );
 }

@@ -52,14 +52,14 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     return (
       <div
         style={{
-          background: "#1E1E1E",
+          background: "#101015",
           border: "1px solid rgba(255,255,255,0.1)",
           borderRadius: 8,
           padding: "6px 10px",
         }}
       >
         <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 10, marginBottom: 2 }}>{label}</p>
-        <p style={{ color: "#EFEFEF", fontSize: 13, fontWeight: 700 }}>
+        <p style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>
           {formatUSD(usdVal)} USD
         </p>
         <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 10 }}>
@@ -109,7 +109,7 @@ export default function IncomeChart({ title, subtitle, apiEndpoint }: IncomeChar
       <div
         style={{
           display: "flex",
-          background: "#1E1E1E",
+          background: "#101015",
           borderRadius: 999,
           padding: "3px",
           marginBottom: 20,
@@ -125,8 +125,8 @@ export default function IncomeChart({ title, subtitle, apiEndpoint }: IncomeChar
               borderRadius: 999,
               fontSize: 13,
               fontWeight: period === p.key ? 700 : 500,
-              color: period === p.key ? "#171717" : "rgba(255,255,255,0.4)",
-              background: period === p.key ? "#EFEFEF" : "transparent",
+              color: period === p.key ? "#000" : "rgba(255,255,255,0.4)",
+              background: period === p.key ? "#fff" : "transparent",
               border: "none",
               cursor: "pointer",
               transition: "all 0.15s",
@@ -161,7 +161,7 @@ export default function IncomeChart({ title, subtitle, apiEndpoint }: IncomeChar
             stroke="rgba(255,255,255,0.85)"
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 4, fill: "#EFEFEF", strokeWidth: 0 }}
+            activeDot={{ r: 4, fill: "#fff", strokeWidth: 0 }}
           />
         </LineChart>
       </ResponsiveContainer>

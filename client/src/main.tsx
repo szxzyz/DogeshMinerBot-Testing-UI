@@ -15,7 +15,7 @@ const isTelegram = typeof tg?.initData === "string" && tg.initData.trim().length
 
 if (!isTelegram && process.env.NODE_ENV === "production") {
   document.body.innerHTML = `
-    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; box-sizing: border-box; background: #171717; color: #EFEFEF; font-family: 'Roboto Mono', monospace; text-align: center; padding: 24px;">
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; box-sizing: border-box; background: #000; color: #fff; font-family: 'Roboto Mono', monospace; text-align: center; padding: 24px;">
       <h1 style="font-size: 24px; margin-bottom: 10px;">Ad2Cash is available in Telegram</h1>
       <p style="font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.72);">Open the Ad2Cash Mini App from Telegram to continue.</p>
     </div>

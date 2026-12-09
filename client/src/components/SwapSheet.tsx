@@ -48,7 +48,7 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 320 }}
             className="angular-page-card"
-            style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 1401, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1C1C1C', color: '#EFEFEF', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }}
+            style={{ position: 'fixed', left: 0, right: 0, bottom: 0, margin: '0 auto', zIndex: 1401, width: 'min(100%, 430px)', maxHeight: '86dvh', overflowY: 'auto', boxSizing: 'border-box', padding: '0 16px max(16px, env(safe-area-inset-bottom, 0px))', border: border, borderBottom: 0, borderRadius: '26px 26px 0 0', background: '#1b1e27', color: '#fff', boxShadow: '0 -18px 55px rgba(0,0,0,0.45)' }}
           >
             <div style={{ width: 42, height: 4, borderRadius: 8, background: 'rgba(255,255,255,0.22)', margin: '10px auto 14px' }} />
             <h2 id="exchange-heading" style={{ margin: '0 0 5px', fontSize: 25, lineHeight: 1.08, letterSpacing: '-0.04em', fontWeight: 950 }}>Exchange coins</h2>
@@ -56,26 +56,26 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
               Exchange Gold at 1,000,000 = 1 TON. Exchanged TON is for creating tasks in the app.
             </p>
 
-            <section style={{ padding: '12px 13px', marginBottom: 10, borderRadius: 21, background: 'linear-gradient(145deg, rgba(249, 214, 1,0.12), rgba(255,255,255,0.045) 72%)', border }}>
+            <section style={{ padding: '12px 13px', marginBottom: 10, borderRadius: 21, background: 'linear-gradient(145deg, rgba(255,197,83,0.12), rgba(255,255,255,0.045) 72%)', border }}>
               <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.54)', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>YOU GIVE, COINS</div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, margin: '7px 0 10px' }}>
                 <img src="/assets/gold.svg" alt="Gold" style={{ width: 27, height: 27, objectFit: 'contain', flexShrink: 0 }} />
-                <input className="exchange-amount-input" aria-label="Gold amount to exchange" inputMode="numeric" type="number" min={0} max={balanceGold} step={1} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Enter coin amount" style={{ width: 'min(70%, 300px)', minWidth: 0, padding: 0, border: 0, outline: 0, background: 'transparent', color: '#EFEFEF', fontSize: 'clamp(27px, 8vw, 38px)', fontWeight: 950, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }} />
+                <input className="exchange-amount-input" aria-label="Gold amount to exchange" inputMode="numeric" type="number" min={0} max={balanceGold} step={1} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Enter coin amount" style={{ width: 'min(70%, 300px)', minWidth: 0, padding: 0, border: 0, outline: 0, background: 'transparent', color: '#fff', fontSize: 'clamp(27px, 8vw, 38px)', fontWeight: 950, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
                 {[...goldAmountPresets, Math.floor(balanceGold)].map((preset, index) => {
                   const label = index === 3 ? 'All' : `${preset / 1000}K`.replace('1000K', '1M');
                   const selected = preset > 0 && amount === preset;
-                  return <button className="angular-cut-control" key={`${index}-${preset}`} type="button" onClick={() => setInput(String(preset))} style={{ height: 40, padding: '0 4px', borderRadius: 12, border: selected ? '1px solid #FFE45C' : border, background: selected ? 'rgba(255, 228, 92,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#F9D601' : '#EFEFEF', fontSize: 12, fontWeight: 850 }}>{label}</button>;
+                  return <button className="angular-cut-control" key={`${index}-${preset}`} type="button" onClick={() => setInput(String(preset))} style={{ height: 40, padding: '0 4px', borderRadius: 12, border: selected ? '1px solid #f0bf4c' : border, background: selected ? 'rgba(240,191,76,0.13)' : 'rgba(255,255,255,0.05)', color: selected ? '#FFC928' : '#fff', fontSize: 12, fontWeight: 850 }}>{label}</button>;
                 })}
               </div>
               <div style={{ height: 1, margin: '12px 0 9px', borderTop: '1px dashed rgba(255,255,255,0.15)' }} />
               <div style={{ color: 'rgba(255,255,255,0.5)', textAlign: 'center', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>YOU GET</div>
-              <div aria-live="polite" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 7, marginTop: 5, color: '#F9D601', fontSize: 'clamp(20px, 6vw, 29px)', fontWeight: 950, letterSpacing: '-0.035em', fontVariantNumeric: 'tabular-nums' }}>
+              <div aria-live="polite" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 7, marginTop: 5, color: '#FFC928', fontSize: 'clamp(20px, 6vw, 29px)', fontWeight: 950, letterSpacing: '-0.035em', fontVariantNumeric: 'tabular-nums' }}>
                 <TonIcon size={24} />
                 <span>{received}</span>
               </div>
-              {parsed > balanceGold && <p style={{ margin: '8px 0 0', color: '#6B94FF', textAlign: 'center', fontSize: 12 }}>Amount is greater than your Gold balance.</p>}
+              {parsed > balanceGold && <p style={{ margin: '8px 0 0', color: '#7565EA', textAlign: 'center', fontSize: 12 }}>Amount is greater than your Gold balance.</p>}
             </section>
 
             <section aria-label="Exchange rate and limit" style={{ display: 'grid', gap: 7, padding: '11px 13px', marginBottom: 11, borderRadius: 17, background: 'rgba(0,0,0,0.2)' }}>
@@ -84,12 +84,12 @@ export default function SwapSheet({ open, onClose, balanceGold, tonPriceUsd, exc
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}><span style={{ color: 'rgba(255,255,255,0.58)' }}>Daily limit</span><b>{exchangesRemaining} of 10 left</b></div>
             </section>
 
-            <button className="angular-cut-control" type="button" disabled={!canExchange} onClick={() => onSwap('TON', amount)} style={{ width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canExchange ? '#EFEFEF' : 'rgba(255,255,255,0.18)', color: canExchange ? '#1B1B1B' : 'rgba(255,255,255,0.4)', fontSize: 16, fontWeight: 950, cursor: canExchange ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <button className="angular-cut-control" type="button" disabled={!canExchange} onClick={() => onSwap('TON', amount)} style={{ width: '100%', height: 50, marginBottom: 8, border: 0, borderRadius: 999, background: canExchange ? '#fff' : 'rgba(255,255,255,0.18)', color: canExchange ? '#15161b' : 'rgba(255,255,255,0.4)', fontSize: 16, fontWeight: 950, cursor: canExchange ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               {isPending && <Loader2 size={19} style={{ animation: 'spin 1s linear infinite' }} />}
               {exchangesRemaining <= 0 ? 'Daily limit reached' : 'Exchange'}
             </button>
-            <button className="angular-cut-control" type="button" onClick={onClose} style={{ width: '100%', height: 50, border: border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#EFEFEF', fontSize: 16, fontWeight: 850 }}>Close</button>
-            <style>{`@keyframes spin { to { transform: rotate(360deg) } } .exchange-amount-input::placeholder{color:#F9D601 !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
+            <button className="angular-cut-control" type="button" onClick={onClose} style={{ width: '100%', height: 50, border: border, borderRadius: 999, background: 'rgba(255,255,255,0.04)', color: '#FFFFFF', fontSize: 16, fontWeight: 850 }}>Close</button>
+            <style>{`@keyframes spin { to { transform: rotate(360deg) } } .exchange-amount-input::placeholder{color:#20D987 !important;font-size:14px;opacity:1} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`}</style>
           </motion.div>
         </>
       )}

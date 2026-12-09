@@ -153,7 +153,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
         aria-modal="true"
         aria-labelledby="ton-deposit-title"
         style={{
-          background: "#242424",
+          background: "#15131F",
           border: "1px solid rgba(255,255,255,0.10)",
           boxShadow: "0 18px 55px rgba(0,0,0,0.5)",
         }}
@@ -198,9 +198,9 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                       onClick={() => setAmount(v.toString())}
                       className="flex-1 py-2 rounded-xl text-xs font-bold transition-all active:scale-95"
                       style={{
-                        background: amount === v.toString() ? "rgba(30, 62, 140,0.28)" : "rgba(255,255,255,0.06)",
-                        color: amount === v.toString() ? "#C9D8FF" : "rgba(255,255,255,0.5)",
-                        border: amount === v.toString() ? "1px solid rgba(107, 148, 255,0.38)" : "1px solid transparent",
+                        background: amount === v.toString() ? "rgba(107,33,168,0.28)" : "rgba(255,255,255,0.06)",
+                        color: amount === v.toString() ? "#d8b4fe" : "rgba(255,255,255,0.5)",
+                        border: amount === v.toString() ? "1px solid rgba(192,132,252,0.38)" : "1px solid transparent",
                       }}
                     >
                       {v}
@@ -215,8 +215,8 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                 disabled={!amount || !connectedAddress}
                 className="w-full py-3.5 rounded-2xl text-white font-bold text-sm tracking-wide transition-all active:scale-[0.98]"
                 style={{
-                  background: connectedAddress && amount ? "linear-gradient(135deg, #3670FF, #4A82FF)" : "rgba(255,255,255,0.07)",
-                  boxShadow: "0 4px 16px rgba(30, 40, 90,0.35)",
+                  background: connectedAddress && amount ? "linear-gradient(135deg, #4936D5, #5B48E8)" : "rgba(255,255,255,0.07)",
+                  boxShadow: "0 4px 16px rgba(61,21,128,0.35)",
                 }}
               >
                 Deposit
@@ -241,9 +241,9 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
             <div className="flex flex-col items-center gap-4 py-6">
               <div
                 className="w-16 h-16 rounded-full flex items-center justify-center"
-                style={{ background: "rgba(107, 148, 255,0.1)", border: "1px solid rgba(107, 148, 255,0.2)" }}
+                style={{ background: "rgba(76,211,255,0.1)", border: "1px solid rgba(76,211,255,0.2)" }}
               >
-                <Loader2 className="w-8 h-8 text-[#3670FF] animate-spin" />
+                <Loader2 className="w-8 h-8 text-[#4936D5] animate-spin" />
               </div>
               <div className="text-center">
                 <p className="text-white font-bold text-base">Processing Deposit</p>
@@ -257,7 +257,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
             <div className="flex flex-col items-center gap-4 py-6">
               <div
                 className="w-16 h-16 rounded-full flex items-center justify-center"
-                style={{ background: "rgba(249, 214, 1,0.12)", border: "1px solid rgba(249, 214, 1,0.25)" }}
+                style={{ background: "rgba(34,197,94,0.12)", border: "1px solid rgba(34,197,94,0.25)" }}
               >
                 <CheckCircle2 className="w-8 h-8 text-green-400" />
               </div>
@@ -270,7 +270,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
               <button
                 onClick={handleClose}
                 className="w-full py-3 rounded-2xl text-white font-bold text-sm mt-2 transition-all active:scale-[0.98]"
-                style={{ background: "rgba(249, 214, 1,0.2)", border: "1px solid rgba(249, 214, 1,0.3)" }}
+                style={{ background: "rgba(34,197,94,0.2)", border: "1px solid rgba(34,197,94,0.3)" }}
               >
                 Done
               </button>
@@ -282,9 +282,9 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
             <div className="flex flex-col items-center gap-4 py-6">
               <div
                 className="w-16 h-16 rounded-full flex items-center justify-center"
-                style={{ background: "rgba(249, 214, 1,0.1)", border: "1px solid rgba(249, 214, 1,0.25)" }}
+                style={{ background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.25)" }}
               >
-                <Clock className="w-8 h-8 text-[#F9D601]" />
+                <Clock className="w-8 h-8 text-[#FFC928]" />
               </div>
               <div className="text-center">
                 <p className="text-white font-bold text-base">Transaction Sent ✓</p>
@@ -295,7 +295,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
               <button
                 onClick={handleClose}
                 className="w-full py-3 rounded-2xl text-white font-bold text-sm transition-all active:scale-[0.98]"
-                style={{ background: "rgba(249, 214, 1,0.15)", border: "1px solid rgba(249, 214, 1,0.3)" }}
+                style={{ background: "rgba(251,191,36,0.15)", border: "1px solid rgba(251,191,36,0.3)" }}
               >
                 OK, Got it
               </button>
@@ -307,7 +307,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
             <div className="flex flex-col items-center gap-4 py-4">
               <div
                 className="w-16 h-16 rounded-full flex items-center justify-center"
-                style={{ background: "rgba(255, 92, 92,0.1)", border: "1px solid rgba(255, 92, 92,0.2)" }}
+                style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.2)" }}
               >
                 <AlertCircle className="w-8 h-8 text-red-400" />
               </div>
@@ -326,7 +326,7 @@ export default function TopUpPopup({ open, onOpenChange }: TopUpPopupProps) {
                 <button
                   onClick={handleClose}
                   className="flex-1 py-3 rounded-2xl text-white font-bold text-sm transition-all active:scale-[0.98]"
-                  style={{ background: "rgba(107, 148, 255,0.15)", border: "1px solid rgba(107, 148, 255,0.25)" }}
+                  style={{ background: "rgba(76,211,255,0.15)", border: "1px solid rgba(76,211,255,0.25)" }}
                 >
                   Close
                 </button>

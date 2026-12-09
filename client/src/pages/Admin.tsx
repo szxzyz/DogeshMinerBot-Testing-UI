@@ -96,25 +96,25 @@ function AdminResetSchedule() {
   }, []);
 
   return (
-    <div className="bg-[#1E1E1E] border border-white/10 rounded-xl p-4">
+    <div className="bg-[#101015] border border-white/10 rounded-xl p-4">
       <p className="text-sm font-medium text-white mb-3">Reset Schedule</p>
       <div className="grid grid-cols-2 gap-3 mb-3">
-        <div className="bg-[#242424] rounded-lg p-3 text-center">
-          <p className="text-base font-bold text-[#3670FF]">06:30 UTC</p>
-          <p className="text-xs text-[#A3A3A3] mt-1">12:00 PM IST</p>
-          <p className="text-xs text-[#A3A3A3] mt-0.5">User reset only</p>
+        <div className="bg-[#15131F] rounded-lg p-3 text-center">
+          <p className="text-base font-bold text-[#4936D5]">06:30 UTC</p>
+          <p className="text-xs text-[#A9A5B8] mt-1">12:00 PM IST</p>
+          <p className="text-xs text-[#A9A5B8] mt-0.5">User reset only</p>
         </div>
-        <div className="bg-[#242424] rounded-lg p-3 text-center border border-[#6B94FF]/30">
-          <p className="text-base font-bold text-[#6B94FF]">18:30 UTC</p>
-          <p className="text-xs text-[#A3A3A3] mt-1">12:00 AM IST</p>
-          <p className="text-xs text-[#6B94FF]/60 mt-0.5">User + Admin reset</p>
+        <div className="bg-[#15131F] rounded-lg p-3 text-center border border-[#7565EA]/30">
+          <p className="text-base font-bold text-[#7565EA]">18:30 UTC</p>
+          <p className="text-xs text-[#A9A5B8] mt-1">12:00 AM IST</p>
+          <p className="text-xs text-[#7565EA]/60 mt-0.5">User + Admin reset</p>
         </div>
       </div>
-      <div className="flex items-center justify-between bg-[#242424] rounded-lg px-4 py-2.5">
-        <span className="text-xs text-[#A3A3A3] uppercase tracking-wide">Next reset</span>
+      <div className="flex items-center justify-between bg-[#15131F] rounded-lg px-4 py-2.5">
+        <span className="text-xs text-[#A9A5B8] uppercase tracking-wide">Next reset</span>
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-[#A3A3A3]">{nextLabel || '––:–– UTC'}</span>
-          <span className="text-xs text-[#A3A3A3]">|</span>
+          <span className="text-xs font-semibold text-[#A9A5B8]">{nextLabel || '––:–– UTC'}</span>
+          <span className="text-xs text-[#A9A5B8]">|</span>
           <span className="text-sm font-bold text-white tabular-nums">{countdown || '––h ––m ––s'}</span>
         </div>
       </div>
@@ -130,11 +130,11 @@ function StatCard({ icon, label, value, iconColor }: {
   iconColor: string;
 }) {
   return (
-    <div className="bg-[#1E1E1E] border border-white/10 rounded-xl p-4 hover:border-[#3670FF]/40 transition-all">
-      <div className={`w-9 h-9 rounded-lg bg-[#242424] flex items-center justify-center mb-3`}>
+    <div className="bg-[#101015] border border-white/10 rounded-xl p-4 hover:border-[#4936D5]/40 transition-all">
+      <div className={`w-9 h-9 rounded-lg bg-[#15131F] flex items-center justify-center mb-3`}>
         {icon === 'gold' ? <img src="/assets/gold.svg" alt="" aria-hidden="true" className="w-6 h-6 object-contain" /> : <i className={`fas fa-${icon} ${iconColor}`}></i>}
       </div>
-      <p className="text-xs uppercase text-[#A3A3A3] tracking-wide mb-1">{label}</p>
+      <p className="text-xs uppercase text-[#A9A5B8] tracking-wide mb-1">{label}</p>
       <p className="text-xl font-semibold text-white">{value}</p>
     </div>
   );
@@ -153,45 +153,45 @@ function SecondaryAccountsSection() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white">Secondary Accounts</h2>
-          <p className="text-xs text-[#A3A3A3] mt-1">Accounts linked to the same device, with their original primary account.</p>
+          <p className="text-xs text-[#A9A5B8] mt-1">Accounts linked to the same device, with their original primary account.</p>
         </div>
         <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching} className="h-8 px-3 text-xs">
           <RefreshCw size={13} className={isFetching ? 'animate-spin mr-1' : 'mr-1'} /> Refresh
         </Button>
       </div>
 
-      {isLoading && <div className="bg-[#1E1E1E] border border-white/10 rounded-xl p-6 text-sm text-[#A3A3A3]">Loading linked accounts…</div>}
+      {isLoading && <div className="bg-[#101015] border border-white/10 rounded-xl p-6 text-sm text-[#A9A5B8]">Loading linked accounts…</div>}
       {isError && <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-sm text-red-300">Could not load secondary accounts.</div>}
       {!isLoading && !isError && accounts.length === 0 && (
-        <div className="bg-[#1E1E1E] border border-white/10 rounded-xl p-6 text-center text-sm text-[#A3A3A3]">No linked secondary accounts found.</div>
+        <div className="bg-[#101015] border border-white/10 rounded-xl p-6 text-center text-sm text-[#A9A5B8]">No linked secondary accounts found.</div>
       )}
       <div className="grid gap-3">
         {accounts.map((account: any) => {
           const secondaryName = [account.secondary_first_name, account.secondary_last_name].filter(Boolean).join(' ') || account.secondary_username || 'Unknown';
           const primaryName = [account.primary_first_name, account.primary_last_name].filter(Boolean).join(' ') || account.primary_username || 'Unknown';
           return (
-            <Card key={`${account.secondary_id}-${account.primary_id}`} className="bg-[#1E1E1E] border-white/10">
+            <Card key={`${account.secondary_id}-${account.primary_id}`} className="bg-[#101015] border-white/10">
               <CardContent className="p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0">
                     <Badge variant="destructive" className="text-[10px] shrink-0">SECONDARY</Badge>
                     <span className="font-semibold text-white truncate">{secondaryName}</span>
                   </div>
-                  <span className="text-[10px] text-[#A3A3A3] shrink-0">{account.secondary_banned ? 'Banned' : 'Withdrawal blocked'}</span>
+                  <span className="text-[10px] text-[#A9A5B8] shrink-0">{account.secondary_banned ? 'Banned' : 'Withdrawal blocked'}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div className="rounded-lg bg-[#242424] p-3">
-                    <p className="text-[10px] uppercase tracking-wide text-[#A3A3A3] mb-1">Secondary account</p>
-                    <p className="text-[#A3A3A3]">@{account.secondary_username || 'N/A'}</p>
-                    <p className="text-[#A3A3A3] mt-1">Telegram: {account.secondary_telegram_id || 'N/A'}</p>
+                  <div className="rounded-lg bg-[#15131F] p-3">
+                    <p className="text-[10px] uppercase tracking-wide text-[#A9A5B8] mb-1">Secondary account</p>
+                    <p className="text-[#A9A5B8]">@{account.secondary_username || 'N/A'}</p>
+                    <p className="text-[#A9A5B8] mt-1">Telegram: {account.secondary_telegram_id || 'N/A'}</p>
                   </div>
-                  <div className="rounded-lg bg-[#3670FF]/10 border border-[#3670FF]/20 p-3">
-                    <p className="text-[10px] uppercase tracking-wide text-[#F9D601] mb-1">Primary account</p>
-                    <p className="text-[#F9D601] font-semibold">{primaryName}</p>
-                    <p className="text-[#F9D601]/60 mt-1">@{account.primary_username || 'N/A'} · Telegram: {account.primary_telegram_id || 'N/A'}</p>
+                  <div className="rounded-lg bg-[#4936D5]/10 border border-[#4936D5]/20 p-3">
+                    <p className="text-[10px] uppercase tracking-wide text-[#20D987] mb-1">Primary account</p>
+                    <p className="text-[#20D987] font-semibold">{primaryName}</p>
+                    <p className="text-[#20D987]/60 mt-1">@{account.primary_username || 'N/A'} · Telegram: {account.primary_telegram_id || 'N/A'}</p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-[#A3A3A3]">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-[#A9A5B8]">
                   <span>Device: {account.device_id || 'N/A'}</span>
                   <span>IP: {account.secondary_last_login_ip || 'N/A'}</span>
                 </div>
@@ -328,7 +328,7 @@ export default function AdminPage() {
             {statsLoading ? (
               <div className="grid grid-cols-2 gap-3">
                 {[...Array(6)].map((_, i) => (
-                  <div key={i} className="bg-[#1E1E1E] h-28 rounded-xl animate-pulse border border-white/5" />
+                  <div key={i} className="bg-[#101015] h-28 rounded-xl animate-pulse border border-white/5" />
                 ))}
               </div>
             ) : (
@@ -339,55 +339,55 @@ export default function AdminPage() {
                     icon="users"
                     label="Total Users"
                     value={stats?.totalUsers?.toLocaleString() || '0'}
-                    iconColor="text-[#3670FF]"
+                    iconColor="text-[#4936D5]"
                   />
                   <StatCard
                     icon="user-check"
                     label="Active Today"
                     value={stats?.dailyActiveUsers?.toLocaleString() || '0'}
-                    iconColor="text-[#F9D601]"
+                    iconColor="text-[#20D987]"
                   />
                   <StatCard
                     icon="play-circle"
                     label="Total Ads"
                     value={stats?.totalAdsWatched?.toLocaleString() || '0'}
-                    iconColor="text-[#6B94FF]"
+                    iconColor="text-[#7565EA]"
                   />
                   <StatCard
                     icon="bolt"
                     label="Ads Today"
                     value={stats?.todayAdsWatched?.toLocaleString() || '0'}
-                    iconColor="text-[#F9D601]"
+                    iconColor="text-[#FFC928]"
                   />
                   <StatCard
                     icon="dollar-sign"
                     label="USD Earned"
                     value={'$' + parseFloat(stats?.totalEarnings || '0').toFixed(2)}
-                    iconColor="text-[#3670FF]"
+                    iconColor="text-[#4936D5]"
                   />
                   <StatCard
                     icon="dollar-sign"
                     label="USD Withdrawn"
                     value={'$' + parseFloat(stats?.totalWithdrawals || '0').toFixed(2)}
-                    iconColor="text-[#F9D601]"
+                    iconColor="text-[#20D987]"
                   />
                 </div>
 
                 {/* Withdrawal Status - Clean Card */}
-                <div className="bg-[#1E1E1E] border border-white/10 rounded-xl p-4">
+                <div className="bg-[#101015] border border-white/10 rounded-xl p-4">
                   <p className="text-sm font-medium text-white mb-4">Withdrawal Requests</p>
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="text-center p-3 rounded-lg bg-[#242424]">
-                      <p className="text-2xl font-bold text-[#F9D601]">{stats?.pendingWithdrawals || 0}</p>
-                      <p className="text-xs text-[#A3A3A3] mt-1">Pending</p>
+                    <div className="text-center p-3 rounded-lg bg-[#15131F]">
+                      <p className="text-2xl font-bold text-[#FFC928]">{stats?.pendingWithdrawals || 0}</p>
+                      <p className="text-xs text-[#A9A5B8] mt-1">Pending</p>
                     </div>
-                    <div className="text-center p-3 rounded-lg bg-[#242424]">
-                      <p className="text-2xl font-bold text-[#F9D601]">{stats?.successfulWithdrawals || 0}</p>
-                      <p className="text-xs text-[#A3A3A3] mt-1">Approved</p>
+                    <div className="text-center p-3 rounded-lg bg-[#15131F]">
+                      <p className="text-2xl font-bold text-[#20D987]">{stats?.successfulWithdrawals || 0}</p>
+                      <p className="text-xs text-[#A9A5B8] mt-1">Approved</p>
                     </div>
-                    <div className="text-center p-3 rounded-lg bg-[#242424]">
+                    <div className="text-center p-3 rounded-lg bg-[#15131F]">
                       <p className="text-2xl font-bold text-rose-400">{stats?.rejectedWithdrawals || 0}</p>
-                      <p className="text-xs text-[#A3A3A3] mt-1">Rejected</p>
+                      <p className="text-xs text-[#A9A5B8] mt-1">Rejected</p>
                     </div>
                   </div>
                 </div>
@@ -494,7 +494,7 @@ function AnalyticsSection({ stats }: { stats: AdminStats | undefined }) {
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center">
-            <i className="fas fa-chart-area mr-2 text-[#6B94FF]"></i>
+            <i className="fas fa-chart-area mr-2 text-[#7565EA]"></i>
             Platform Trends
           </CardTitle>
           <div className="flex gap-2">
@@ -525,21 +525,21 @@ function AnalyticsSection({ stats }: { stats: AdminStats | undefined }) {
           ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#2E2E2E" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
               <XAxis
                 dataKey="label"
                 tick={{ fontSize: 11 }}
-                stroke="#8A8A8A"
+                stroke="#777386"
               />
               <YAxis
                 tick={{ fontSize: 11 }}
-                stroke="#8A8A8A"
+                stroke="#777386"
                 tickFormatter={(value) => formatCurrency(value, false)}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#EFEFEF',
-                  border: '1px solid #2E2E2E',
+                  backgroundColor: '#fff',
+                  border: '1px solid #e5e7eb',
                   borderRadius: '8px',
                   fontSize: '12px'
                 }}
@@ -549,19 +549,19 @@ function AnalyticsSection({ stats }: { stats: AdminStats | undefined }) {
               <Line
                 type="monotone"
                 dataKey="earnings"
-                stroke="#F9D601"
+                stroke="#20D987"
                 strokeWidth={2}
                 name="USD Earned"
-                dot={{ fill: '#F9D601', r: 3 }}
+                dot={{ fill: '#20D987', r: 3 }}
                 activeDot={{ r: 5 }}
               />
               <Line
                 type="monotone"
                 dataKey="withdrawals"
-                stroke="#FF5C5C"
+                stroke="#ef4444"
                 strokeWidth={2}
                 name="USD Withdrawn"
-                dot={{ fill: '#FF5C5C', r: 3 }}
+                dot={{ fill: '#ef4444', r: 3 }}
                 activeDot={{ r: 5 }}
               />
             </LineChart>
@@ -614,7 +614,7 @@ function BanUserButton({ user, onSuccess }: { user: any; onSuccess: () => void }
         variant={user.banned ? "outline" : "destructive"}
         onClick={() => setShowConfirmDialog(true)}
         disabled={isLoading}
-        className={user.banned ? "border-[#3670FF] text-[#F9D601] hover:bg-[#3670FF]" : ""}
+        className={user.banned ? "border-[#4936D5] text-[#20D987] hover:bg-[#4936D5]" : ""}
       >
         {isLoading ? (
           <i className="fas fa-spinner fa-spin"></i>
@@ -630,7 +630,7 @@ function BanUserButton({ user, onSuccess }: { user: any; onSuccess: () => void }
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               {user.banned ? (
-                <><i className="fas fa-unlock text-[#F9D601]"></i> Unban User</>
+                <><i className="fas fa-unlock text-[#20D987]"></i> Unban User</>
               ) : (
                 <><i className="fas fa-ban text-red-600"></i> Ban User</>
               )}
@@ -798,7 +798,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             size="sm"
             variant="ghost"
             onClick={() => setActiveTab(tab.id)}
-            className={`text-xs h-7 ${activeTab === tab.id ? 'bg-[#3670FF]/20 text-[#3670FF]' : 'text-muted-foreground'}`}
+            className={`text-xs h-7 ${activeTab === tab.id ? 'bg-[#4936D5]/20 text-[#4936D5]' : 'text-muted-foreground'}`}
           >
             {tab.label}
           </Button>
@@ -810,7 +810,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-white/5 p-2 rounded">
               <p className="text-xs text-muted-foreground">UID</p>
-              <p className="font-mono font-bold text-[#3670FF]">{user.referralCode || user.personalCode || 'N/A'}</p>
+              <p className="font-mono font-bold text-[#4936D5]">{user.referralCode || user.personalCode || 'N/A'}</p>
             </div>
             <div className="bg-white/5 p-2 rounded">
               <p className="text-xs text-muted-foreground">Join Date</p>
@@ -829,15 +829,15 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2">Balances</p>
             <div className="grid grid-cols-1 gap-2 text-center">
-              <div><p className="text-xs text-muted-foreground">USD Balance</p><p className="font-bold text-[#F9D601]">${parseFloat(user.usdBalance || '0').toFixed(4)}</p></div>
+              <div><p className="text-xs text-muted-foreground">USD Balance</p><p className="font-bold text-[#20D987]">${parseFloat(user.usdBalance || '0').toFixed(4)}</p></div>
             </div>
           </div>
 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2">Earnings</p>
             <div className="grid grid-cols-2 gap-2">
-              <div><p className="text-xs text-muted-foreground">Total Earned</p><p className="font-bold text-[#F9D601]">${parseFloat(analyticsData?.analytics?.totalEarned || '0').toFixed(4)} USD</p></div>
-              <div><p className="text-xs text-muted-foreground">Total Withdrawn</p><p className="font-bold text-[#F9D601]">${parseFloat(analyticsData?.analytics?.totalWithdrawn || '0').toFixed(2)}</p></div>
+              <div><p className="text-xs text-muted-foreground">Total Earned</p><p className="font-bold text-[#20D987]">${parseFloat(analyticsData?.analytics?.totalEarned || '0').toFixed(4)} USD</p></div>
+              <div><p className="text-xs text-muted-foreground">Total Withdrawn</p><p className="font-bold text-[#FFC928]">${parseFloat(analyticsData?.analytics?.totalWithdrawn || '0').toFixed(2)}</p></div>
             </div>
           </div>
 
@@ -858,19 +858,19 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             <div className="grid grid-cols-2 gap-2 text-center">
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Ads Completed Today</p>
-                <p className="font-bold text-xl text-[#3670FF]">{analyticsData?.analytics?.adsWatchedToday ?? user.adsWatchedToday ?? 0}</p>
+                <p className="font-bold text-xl text-[#4936D5]">{analyticsData?.analytics?.adsWatchedToday ?? user.adsWatchedToday ?? 0}</p>
               </div>
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Total Ads Completed</p>
-                <p className="font-bold text-xl text-[#3670FF]">{analyticsData?.analytics?.adsWatched ?? user.adsWatched ?? 0}</p>
+                <p className="font-bold text-xl text-[#4936D5]">{analyticsData?.analytics?.adsWatched ?? user.adsWatched ?? 0}</p>
               </div>
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Referral Income</p>
-                <p className="font-bold text-xl text-[#F9D601]">${parseFloat(analyticsData?.analytics?.referralIncome || '0').toFixed(4)} USD</p>
+                <p className="font-bold text-xl text-[#20D987]">${parseFloat(analyticsData?.analytics?.referralIncome || '0').toFixed(4)} USD</p>
               </div>
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Referral Count</p>
-                <p className="font-bold text-xl text-[#F9D601]">{analyticsData?.analytics?.referralCount ?? user.friendsInvited ?? 0}</p>
+                <p className="font-bold text-xl text-[#FFC928]">{analyticsData?.analytics?.referralCount ?? user.friendsInvited ?? 0}</p>
               </div>
             </div>
           </div>
@@ -878,8 +878,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2">USD Earned By Source</p>
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div><p className="text-xs text-muted-foreground">From Tasks</p><p className="font-bold text-[#6B94FF]">${parseFloat(analyticsData?.analytics?.powFromTasks || '0').toFixed(4)} USD</p></div>
-              <div><p className="text-xs text-muted-foreground">From Ads</p><p className="font-bold text-[#F9D601]">${parseFloat(analyticsData?.analytics?.powFromAds || '0').toFixed(4)} USD</p></div>
+              <div><p className="text-xs text-muted-foreground">From Tasks</p><p className="font-bold text-[#7565EA]">${parseFloat(analyticsData?.analytics?.powFromTasks || '0').toFixed(4)} USD</p></div>
+              <div><p className="text-xs text-muted-foreground">From Ads</p><p className="font-bold text-[#20D987]">${parseFloat(analyticsData?.analytics?.powFromAds || '0').toFixed(4)} USD</p></div>
             </div>
           </div>
 
@@ -887,28 +887,28 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             <p className="text-xs text-muted-foreground mb-2">Promo Codes</p>
             <div className="grid grid-cols-2 gap-2 text-center">
               <div><p className="text-xs text-muted-foreground">Claimed</p><p className="font-bold">{analyticsData?.analytics?.promoCodesClaimed ?? 0}</p></div>
-              <div><p className="text-xs text-muted-foreground">USD From Promo Codes</p><p className="font-bold text-[#6B94FF]">${parseFloat(analyticsData?.analytics?.powFromPromoCodes || '0').toFixed(4)} USD</p></div>
+              <div><p className="text-xs text-muted-foreground">USD From Promo Codes</p><p className="font-bold text-[#7565EA]">${parseFloat(analyticsData?.analytics?.powFromPromoCodes || '0').toFixed(4)} USD</p></div>
             </div>
           </div>
 
           {user.referrerUid && (
             <div className="bg-white/5 border border-white/10 p-2 rounded">
               <p className="text-xs text-muted-foreground mb-1">Referred By</p>
-              <p className="font-mono text-xs text-[#F9D601]">{user.referrerUid}</p>
+              <p className="font-mono text-xs text-[#FFC928]">{user.referrerUid}</p>
             </div>
           )}
 
           {userAmbassador?.ambassador && (
-            <div className="bg-[#3670FF]/20 border border-[#6B94FF]/20 p-3 rounded">
-              <p className="text-xs text-[#6B94FF] font-semibold mb-2">👑 Ambassador</p>
+            <div className="bg-[#4936D5]/20 border border-[#7565EA]/20 p-3 rounded">
+              <p className="text-xs text-[#7565EA] font-semibold mb-2">👑 Ambassador</p>
               <div className="grid grid-cols-2 gap-2 text-center mb-2">
-                <div><p className="text-xs text-muted-foreground">Promo Code</p><p className="font-bold text-[#6B94FF] font-mono">{userAmbassador.ambassador.promoCodeName}</p></div>
-                <div><p className="text-xs text-muted-foreground">Status</p><p className={`font-bold text-xs ${userAmbassador.ambassador.status === 'active' ? 'text-[#F9D601]' : 'text-[#F9D601]'}`}>{userAmbassador.ambassador.status}</p></div>
+                <div><p className="text-xs text-muted-foreground">Promo Code</p><p className="font-bold text-[#7565EA] font-mono">{userAmbassador.ambassador.promoCodeName}</p></div>
+                <div><p className="text-xs text-muted-foreground">Status</p><p className={`font-bold text-xs ${userAmbassador.ambassador.status === 'active' ? 'text-[#20D987]' : 'text-[#FFC928]'}`}>{userAmbassador.ambassador.status}</p></div>
                 <div><p className="text-xs text-muted-foreground">Total Claims</p><p className="font-bold">{userAmbassador.ambassador.totalClaims || 0}</p></div>
-                <div><p className="text-xs text-muted-foreground">Total Earnings</p><p className="font-bold text-[#F9D601]">${parseFloat(userAmbassador.ambassador.totalEarningsUsd || '0').toFixed(4)}</p></div>
+                <div><p className="text-xs text-muted-foreground">Total Earnings</p><p className="font-bold text-[#20D987]">${parseFloat(userAmbassador.ambassador.totalEarningsUsd || '0').toFixed(4)}</p></div>
               </div>
               {userAmbassador.ambassador.channelTitle && (
-                <p className="text-xs text-muted-foreground">Channel: <span className="text-white">{userAmbassador.ambassador.channelTitle}</span>{userAmbassador.ambassador.channelUsername && <span className="text-[#3670FF]"> @{userAmbassador.ambassador.channelUsername}</span>}</p>
+                <p className="text-xs text-muted-foreground">Channel: <span className="text-white">{userAmbassador.ambassador.channelTitle}</span>{userAmbassador.ambassador.channelUsername && <span className="text-[#4936D5]"> @{userAmbassador.ambassador.channelUsername}</span>}</p>
               )}
               {userAmbassador.ambassador.subscriberCount != null && (
                 <p className="text-xs text-muted-foreground">Subscribers: <span className="text-white font-semibold">{userAmbassador.ambassador.subscriberCount.toLocaleString()}</span></p>
@@ -919,8 +919,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           {(user.cwalletId || user.usdtWalletAddress) && (
             <div className="bg-white/5 border border-white/10 p-2 rounded">
               <p className="text-xs text-muted-foreground mb-1">Wallet Addresses</p>
-              {user.cwalletId && <p className="font-mono text-xs text-[#3670FF] break-all">Legacy payout destination: {user.cwalletId}</p>}
-              {user.usdtWalletAddress && <p className="font-mono text-xs text-[#F9D601] break-all">Legacy payout destination: {user.usdtWalletAddress}</p>}
+              {user.cwalletId && <p className="font-mono text-xs text-[#4936D5] break-all">Legacy payout destination: {user.cwalletId}</p>}
+              {user.usdtWalletAddress && <p className="font-mono text-xs text-[#20D987] break-all">Legacy payout destination: {user.usdtWalletAddress}</p>}
             </div>
           )}
 
@@ -928,7 +928,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             {user.banned ? (
               <Badge className="bg-red-600 text-xs">Banned</Badge>
             ) : (
-              <Badge className="bg-[#3670FF] text-xs">Active</Badge>
+              <Badge className="bg-[#4936D5] text-xs">Active</Badge>
             )}
             {user.bannedReason && (
               <span className="text-xs text-muted-foreground">({user.bannedReason})</span>
@@ -951,7 +951,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                 <div key={task.id} className="bg-white/5 p-2 rounded border border-white/10">
                   <p className="text-sm font-medium">{task.title || 'Task'}</p>
                   <p className="text-xs text-muted-foreground">Completed: {task.completedAt ? new Date(task.completedAt).toLocaleDateString() : 'N/A'}</p>
-                  <p className="text-xs text-[#F9D601]">Reward: USD reward details are available in Earnings</p>
+                  <p className="text-xs text-[#20D987]">Reward: USD reward details are available in Earnings</p>
                 </div>
               ))}
             </div>
@@ -993,18 +993,18 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
       {activeTab === 'referrals' && (
         <div className="space-y-2">
           {/* Income summary */}
-          <div className="bg-[#3670FF]/10 border border-[#3670FF]/20 p-3 rounded-lg">
-            <p className="text-xs text-[#F9D601] font-semibold mb-2">💰 Referral Income</p>
+          <div className="bg-[#4936D5]/10 border border-[#4936D5]/20 p-3 rounded-lg">
+            <p className="text-xs text-[#20D987] font-semibold mb-2">💰 Referral Income</p>
             <div className="grid grid-cols-2 gap-2 text-center">
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Total Earned</p>
-                <p className="font-bold text-lg text-[#F9D601]">
+                <p className="font-bold text-lg text-[#20D987]">
                   ${parseFloat(userReferrals?.summary?.totalIncome || '0').toFixed(4)} USD
                 </p>
               </div>
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Commission Txns</p>
-                <p className="font-bold text-lg text-[#3670FF]">{userReferrals?.summary?.totalTransactions ?? 0}</p>
+                <p className="font-bold text-lg text-[#4936D5]">{userReferrals?.summary?.totalTransactions ?? 0}</p>
               </div>
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Total Referrals</p>
@@ -1012,7 +1012,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               </div>
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Active</p>
-                <p className="font-bold text-lg text-[#F9D601]">{userReferrals?.summary?.activeReferrals ?? 0}</p>
+                <p className="font-bold text-lg text-[#20D987]">{userReferrals?.summary?.activeReferrals ?? 0}</p>
               </div>
             </div>
           </div>
@@ -1026,13 +1026,13 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                   type="button"
                   disabled={!ref.refereeId || openUserMutation.isPending}
                   onClick={() => ref.refereeId && openUserMutation.mutate(ref.refereeId)}
-                  className="w-full text-left bg-white/5 p-2 rounded border border-white/10 hover:bg-white/10 hover:border-[#3670FF]/30 transition-colors disabled:cursor-default disabled:hover:bg-white/5"
+                  className="w-full text-left bg-white/5 p-2 rounded border border-white/10 hover:bg-white/10 hover:border-[#4936D5]/30 transition-colors disabled:cursor-default disabled:hover:bg-white/5"
                 >
                   <div className="flex justify-between items-start">
-                    <p className="text-sm font-mono text-[#3670FF]">{ref.refereeName || ref.refereeCode || ref.refereeId?.slice(0, 8) || 'N/A'}</p>
+                    <p className="text-sm font-mono text-[#4936D5]">{ref.refereeName || ref.refereeCode || ref.refereeId?.slice(0, 8) || 'N/A'}</p>
                   </div>
                   <p className="text-xs text-muted-foreground font-mono">{ref.refereeCode || 'N/A'}</p>
-                  <p className="text-xs text-muted-foreground">Status: <span className={ref.status === 'active' ? 'text-[#F9D601]' : 'text-[#F9D601]'}>{ref.status}</span></p>
+                  <p className="text-xs text-muted-foreground">Status: <span className={ref.status === 'active' ? 'text-[#20D987]' : 'text-[#FFC928]'}>{ref.status}</span></p>
                   <p className="text-xs text-muted-foreground">Joined: {ref.createdAt ? new Date(ref.createdAt).toLocaleDateString() : 'N/A'}</p>
                 </button>
               ))}
@@ -1046,10 +1046,10 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
       {activeTab === 'withdrawals' && (() => {
         const completedStatuses = ['completed', 'success', 'paid', 'Approved', 'Successfull'];
         const getStatusColor = (status: string) => {
-          if (completedStatuses.includes(status)) return 'bg-[#3670FF]';
+          if (completedStatuses.includes(status)) return 'bg-[#4936D5]';
           if (status?.toLowerCase() === 'rejected') return 'bg-red-600';
-          if (status?.toLowerCase() === 'pending') return 'bg-[#F9D601]';
-          return 'bg-[#242424]';
+          if (status?.toLowerCase() === 'pending') return 'bg-[#FFC928]';
+          return 'bg-[#15131F]';
         };
         const getWallet = (w: any) => {
           const d: any = w.details || {};
@@ -1062,8 +1062,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               <div className="grid grid-cols-4 gap-1.5 mb-1">
                 {[
                   { label: 'Total', value: userWithdrawals.summary.total, color: 'text-white' },
-                  { label: 'Completed', value: userWithdrawals.summary.completed, color: 'text-[#F9D601]' },
-                  { label: 'Pending', value: userWithdrawals.summary.pending, color: 'text-[#F9D601]' },
+                  { label: 'Completed', value: userWithdrawals.summary.completed, color: 'text-[#20D987]' },
+                  { label: 'Pending', value: userWithdrawals.summary.pending, color: 'text-[#FFC928]' },
                   { label: 'Rejected', value: userWithdrawals.summary.rejected, color: 'text-red-400' },
                 ].map(s => (
                   <div key={s.label} className="bg-white/5 p-2 rounded text-center">
@@ -1082,11 +1082,11 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                   const wallet = getWallet(w);
                   const isCompleted = completedStatuses.includes(w.status);
                   return (
-                    <div key={w.id} className={`p-2.5 rounded border ${isCompleted ? 'bg-[#3670FF]/5 border-[#3670FF]/20' : 'bg-white/5 border-white/10'}`}>
+                    <div key={w.id} className={`p-2.5 rounded border ${isCompleted ? 'bg-[#4936D5]/5 border-[#4936D5]/20' : 'bg-white/5 border-white/10'}`}>
                       {/* Row 1: amount + currency + status */}
                       <div className="flex justify-between items-center mb-1.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[#F9D601]">{rawUsdAmount == null ? 'USD unavailable' : `$${Number(rawUsdAmount).toFixed(4)} USD`}</span>
+                          <span className="font-bold text-[#20D987]">{rawUsdAmount == null ? 'USD unavailable' : `$${Number(rawUsdAmount).toFixed(4)} USD`}</span>
                         </div>
                         <Badge className={`${getStatusColor(w.status)} text-[10px] px-1.5 py-0`}>{w.status}</Badge>
                       </div>
@@ -1100,7 +1100,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
 
                       {/* Row 3: tx hash */}
                       {w.transactionHash && (
-                        <p className="text-[10px] font-mono text-[#3670FF]/70 break-all mb-1">
+                        <p className="text-[10px] font-mono text-[#4936D5]/70 break-all mb-1">
                           <span className="text-muted-foreground/60">Tx: </span>{w.transactionHash}
                         </p>
                       )}
@@ -1116,7 +1116,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                           {w.createdAt ? new Date(w.createdAt).toLocaleString() : 'N/A'}
                         </p>
                         {w.updatedAt && w.updatedAt !== w.createdAt && isCompleted && (
-                          <p className="text-[10px] text-[#F9D601]/60">
+                          <p className="text-[10px] text-[#20D987]/60">
                             Paid: {new Date(w.updatedAt).toLocaleString()}
                           </p>
                         )}
@@ -1164,8 +1164,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               {userDeposits.deposits.map((d: any) => (
                 <div key={d.id} className="bg-white/5 p-2 rounded border border-white/10">
                   <div className="flex justify-between items-center">
-                    <p className="font-bold text-[#6B94FF]">Deposit record</p>
-                    <Badge className={d.status === 'confirmed' ? 'bg-[#3670FF]' : d.status === 'failed' ? 'bg-red-600' : 'bg-[#F9D601]'}>
+                    <p className="font-bold text-[#7565EA]">Deposit record</p>
+                    <Badge className={d.status === 'confirmed' ? 'bg-[#4936D5]' : d.status === 'failed' ? 'bg-red-600' : 'bg-[#FFC928]'}>
                       {d.status}
                     </Badge>
                   </div>
@@ -1188,7 +1188,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                 <div key={t.id} className="bg-white/5 p-2 rounded border border-white/10">
                   <div className="flex justify-between items-center">
                     <p className="text-sm font-medium">{t.title || 'Task'}</p>
-                    <Badge className={t.status === 'completed' ? 'bg-[#3670FF]' : t.status === 'rejected' ? 'bg-red-600' : t.status === 'running' ? 'bg-[#3670FF]' : 'bg-[#F9D601]'}>
+                    <Badge className={t.status === 'completed' ? 'bg-[#4936D5]' : t.status === 'rejected' ? 'bg-red-600' : t.status === 'running' ? 'bg-[#4936D5]' : 'bg-[#FFC928]'}>
                       {t.status}
                     </Badge>
                   </div>
@@ -1206,14 +1206,14 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
       {activeTab === 'bans' && (
         <div className="space-y-2">
           <div className="text-xs text-muted-foreground mb-2">
-            Current Status: {user.banned ? <span className="text-red-400">Banned</span> : <span className="text-[#F9D601]">Active</span>}
+            Current Status: {user.banned ? <span className="text-red-400">Banned</span> : <span className="text-[#20D987]">Active</span>}
           </div>
           {userBanHistory?.banLogs?.length > 0 ? (
             <div className="space-y-2 max-h-[300px] overflow-y-auto">
               {userBanHistory.banLogs.map((log: any) => (
                 <div key={log.id} className="bg-white/5 p-2 rounded border border-white/10">
                   <div className="flex justify-between items-center">
-                    <Badge className={log.banType === 'auto' ? 'bg-[#F9D601]' : 'bg-[#3670FF]'}>
+                    <Badge className={log.banType === 'auto' ? 'bg-[#FFC928]' : 'bg-[#4936D5]'}>
                       {log.banType === 'auto' ? 'Auto' : 'Manual'}
                     </Badge>
                     <p className="text-xs text-muted-foreground">{log.createdAt ? new Date(log.createdAt).toLocaleDateString() : 'N/A'}</p>
@@ -1234,8 +1234,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2 font-semibold">Current Balances</p>
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div><p className="text-xs text-muted-foreground">USD</p><p className="font-bold text-[#F9D601]">${parseFloat(user.usdBalance || '0').toFixed(4)}</p></div>
-              <div><p className="text-xs text-muted-foreground">TON</p><p className="font-bold text-[#6B94FF]">{parseFloat(user.tonBalance || '0').toFixed(4)} TON</p></div>
+              <div><p className="text-xs text-muted-foreground">USD</p><p className="font-bold text-[#20D987]">${parseFloat(user.usdBalance || '0').toFixed(4)}</p></div>
+              <div><p className="text-xs text-muted-foreground">TON</p><p className="font-bold text-[#7565EA]">{parseFloat(user.tonBalance || '0').toFixed(4)} TON</p></div>
             </div>
           </div>
 
@@ -1245,7 +1245,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               {(['add', 'deduct', 'set'] as const).map(a => (
                 <Button key={a} size="sm" variant={balanceForm.action === a ? 'default' : 'outline'}
                   onClick={() => setBalanceForm(f => ({ ...f, action: a }))}
-                  className={`h-7 text-xs ${balanceForm.action === a && a === 'add' ? 'bg-[#3670FF]' : balanceForm.action === a && a === 'deduct' ? 'bg-red-600' : balanceForm.action === a ? 'bg-[#3670FF]' : ''}`}>
+                  className={`h-7 text-xs ${balanceForm.action === a && a === 'add' ? 'bg-[#4936D5]' : balanceForm.action === a && a === 'deduct' ? 'bg-red-600' : balanceForm.action === a ? 'bg-[#4936D5]' : ''}`}>
                   {a === 'add' ? <><Plus size={11}/>Add</> : a === 'deduct' ? <><Minus size={11}/>Deduct</> : <><Wrench size={11}/>Set</>}
                 </Button>
               ))}
@@ -1278,7 +1278,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                 {balanceLog.logs.map((log: any) => (
                   <div key={log.id} className="bg-white/5 p-2 rounded border border-white/10 text-xs">
                     <div className="flex justify-between items-center">
-                      <span className={log.type === 'addition' ? 'text-[#F9D601] font-bold' : 'text-red-400 font-bold'}>
+                      <span className={log.type === 'addition' ? 'text-[#20D987] font-bold' : 'text-red-400 font-bold'}>
                         {log.type === 'addition' ? '+' : '-'}{parseFloat(log.amount).toLocaleString()}
                       </span>
                       <span className="text-muted-foreground">{log.source?.replace('admin_', '')}</span>
@@ -1340,13 +1340,13 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
     <>
       <div className="space-y-3">
         <div className="flex gap-2 flex-wrap items-center">
-          <Button size="sm" variant="outline" onClick={() => setActiveView('list')} className={`text-xs h-7 ${activeView === 'list' ? 'bg-gradient-to-r from-[#3670FF]/20 to-[#4A82FF]/10 border-[#3670FF] text-[#3670FF]' : 'border-white/20 text-muted-foreground hover:border-[#3670FF]/50'}`}>
+          <Button size="sm" variant="outline" onClick={() => setActiveView('list')} className={`text-xs h-7 ${activeView === 'list' ? 'bg-gradient-to-r from-[#4936D5]/20 to-[#5B48E8]/10 border-[#4936D5] text-[#4936D5]' : 'border-white/20 text-muted-foreground hover:border-[#4936D5]/50'}`}>
             <i className="fas fa-list mr-1"></i>List ({total.toLocaleString()})
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setActiveView('stats')} className={`text-xs h-7 ${activeView === 'stats' ? 'bg-gradient-to-r from-[#3670FF]/20 to-[#4A82FF]/10 border-[#3670FF] text-[#3670FF]' : 'border-white/20 text-muted-foreground hover:border-[#3670FF]/50'}`}>
+          <Button size="sm" variant="outline" onClick={() => setActiveView('stats')} className={`text-xs h-7 ${activeView === 'stats' ? 'bg-gradient-to-r from-[#4936D5]/20 to-[#5B48E8]/10 border-[#4936D5] text-[#4936D5]' : 'border-white/20 text-muted-foreground hover:border-[#4936D5]/50'}`}>
             <i className="fas fa-chart-pie mr-1"></i>Stats
           </Button>
-          {isFetching && <i className="fas fa-circle-notch fa-spin text-[#3670FF] text-xs" />}
+          {isFetching && <i className="fas fa-circle-notch fa-spin text-[#4936D5] text-xs" />}
         </div>
 
         {activeView === 'list' && (
@@ -1360,7 +1360,7 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="h-8 text-xs rounded-md border border-white/20 bg-background text-foreground px-2 focus:outline-none focus:border-[#3670FF]/50"
+              className="h-8 text-xs rounded-md border border-white/20 bg-background text-foreground px-2 focus:outline-none focus:border-[#4936D5]/50"
             >
               <option value="all">All Users</option>
               <option value="active">Active Only</option>
@@ -1371,20 +1371,20 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
 
         {activeView === 'stats' ? (
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-gradient-to-br from-[#3670FF]/20 to-[#3670FF]/5 p-3 rounded text-center border border-[#3670FF]/30">
-              <p className="text-2xl font-bold text-[#3670FF]">{total.toLocaleString()}</p>
+            <div className="bg-gradient-to-br from-[#4936D5]/20 to-[#4936D5]/5 p-3 rounded text-center border border-[#4936D5]/30">
+              <p className="text-2xl font-bold text-[#4936D5]">{total.toLocaleString()}</p>
               <p className="text-xs text-muted-foreground">Total</p>
             </div>
-            <div className="bg-gradient-to-br from-[#3670FF]/20 to-[#3670FF]/5 p-3 rounded text-center border border-[#3670FF]/30">
-              <p className="text-2xl font-bold text-[#F9D601]">{users.filter((u: any) => !u.banned).length}</p>
+            <div className="bg-gradient-to-br from-[#4936D5]/20 to-[#4936D5]/5 p-3 rounded text-center border border-[#4936D5]/30">
+              <p className="text-2xl font-bold text-[#20D987]">{users.filter((u: any) => !u.banned).length}</p>
               <p className="text-xs text-muted-foreground">Active (this page)</p>
             </div>
             <div className="bg-gradient-to-br from-red-500/20 to-red-500/5 p-3 rounded text-center border border-red-500/30">
               <p className="text-2xl font-bold text-red-400">{users.filter((u: any) => u.banned).length}</p>
               <p className="text-xs text-muted-foreground">Banned (this page)</p>
             </div>
-            <div className="bg-gradient-to-br from-[#3670FF]/20 to-[#3670FF]/5 p-3 rounded text-center border border-[#6B94FF]/30">
-              <p className="text-2xl font-bold text-[#6B94FF]">{users.filter((u: any) => u.cwalletId).length}</p>
+            <div className="bg-gradient-to-br from-[#4936D5]/20 to-[#4936D5]/5 p-3 rounded text-center border border-[#7565EA]/30">
+              <p className="text-2xl font-bold text-[#7565EA]">{users.filter((u: any) => u.cwalletId).length}</p>
               <p className="text-xs text-muted-foreground">Wallet (this page)</p>
             </div>
           </div>
@@ -1399,7 +1399,7 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
           </div>
         ) : isLoading ? (
           <div className="flex items-center justify-center py-8 text-muted-foreground text-sm gap-2">
-            <i className="fas fa-circle-notch fa-spin text-[#3670FF]" />
+            <i className="fas fa-circle-notch fa-spin text-[#4936D5]" />
             Loading users…
           </div>
         ) : (
@@ -1436,12 +1436,12 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
                   users.map((user: any) => (
                     <TableRow key={user.id} className="hover:bg-muted/50">
                       <TableCell className="py-2">
-                        <Badge className={`text-[9px] px-1.5 py-0 ${user.banned ? 'bg-red-600' : 'bg-[#3670FF]'}`}>
+                        <Badge className={`text-[9px] px-1.5 py-0 ${user.banned ? 'bg-red-600' : 'bg-[#4936D5]'}`}>
                           {user.banned ? 'Banned' : 'Active'}
                         </Badge>
                       </TableCell>
                       <TableCell className="py-2">
-                        <div className="font-mono text-[10px] text-[#3670FF]">{user.referralCode || user.personalCode || user.id?.slice(0,8) || 'N/A'}</div>
+                        <div className="font-mono text-[10px] text-[#4936D5]">{user.referralCode || user.personalCode || user.id?.slice(0,8) || 'N/A'}</div>
                       </TableCell>
                       <TableCell className="py-2">
                         <div className="font-mono text-[10px] text-muted-foreground">{user.telegramId || '—'}</div>
@@ -1457,7 +1457,7 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
                         <div className="text-xs font-medium">{[user.firstName, user.lastName].filter(Boolean).join(' ') || 'User'}</div>
                       </TableCell>
                       <TableCell className="text-right py-2">
-                        <div className="text-xs font-semibold text-[#F9D601]">${parseFloat(user.usdBalance || '0').toFixed(4)} USD</div>
+                        <div className="text-xs font-semibold text-[#20D987]">${parseFloat(user.usdBalance || '0').toFixed(4)} USD</div>
                       </TableCell>
                       <TableCell className="py-2 text-center">{user.friendsInvited || 0}</TableCell>
                       <TableCell className="py-2 text-center">{user.adsWatched || 0}</TableCell>
@@ -1499,7 +1499,7 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <i className="fas fa-user-circle text-[#3670FF]"></i>
+              <i className="fas fa-user-circle text-[#4936D5]"></i>
               UID: {selectedUser?.referralCode || selectedUser?.personalCode || 'N/A'}
             </DialogTitle>
           </DialogHeader>
@@ -1673,10 +1673,10 @@ function PromoCreatorSection() {
   const getPromoStatus = (promo: any) => {
     const now = new Date();
     const expiresAt = promo.expiresAt ? new Date(promo.expiresAt) : null;
-    if (promo.usageLimit && promo.usageCount >= promo.usageLimit) return { label: 'Full', color: 'bg-[#F9D601]' };
-    if (expiresAt && now > expiresAt) return { label: 'Expired', color: 'bg-[#242424]' };
-    if (promo.isActive) return { label: 'Active', color: 'bg-[#3670FF]' };
-    return { label: 'Disabled', color: 'bg-[#242424]' };
+    if (promo.usageLimit && promo.usageCount >= promo.usageLimit) return { label: 'Full', color: 'bg-[#FFC928]' };
+    if (expiresAt && now > expiresAt) return { label: 'Expired', color: 'bg-[#15131F]' };
+    if (promo.isActive) return { label: 'Active', color: 'bg-[#4936D5]' };
+    return { label: 'Disabled', color: 'bg-[#15131F]' };
   };
 
   const copyToClipboard = (code: string) => {
@@ -1687,10 +1687,10 @@ function PromoCreatorSection() {
   return (
     <div className="space-y-3">
       <div className="flex gap-1 flex-wrap">
-        <Button size="sm" variant="outline" onClick={() => setActiveTab('create')} className={`text-xs h-7 ${activeTab === 'create' ? 'bg-gradient-to-r from-[#3670FF]/20 to-[#3670FF]/10 border-[#3670FF] text-[#F9D601]' : 'border-white/20 text-muted-foreground hover:border-[#3670FF]/50'}`}>
+        <Button size="sm" variant="outline" onClick={() => setActiveTab('create')} className={`text-xs h-7 ${activeTab === 'create' ? 'bg-gradient-to-r from-[#4936D5]/20 to-[#4936D5]/10 border-[#4936D5] text-[#20D987]' : 'border-white/20 text-muted-foreground hover:border-[#4936D5]/50'}`}>
           <i className="fas fa-plus mr-1"></i>Create
         </Button>
-        <Button size="sm" variant="outline" onClick={() => setActiveTab('manage')} className={`text-xs h-7 ${activeTab === 'manage' ? 'bg-gradient-to-r from-[#3670FF]/20 to-[#4A82FF]/10 border-[#3670FF] text-[#3670FF]' : 'border-white/20 text-muted-foreground hover:border-[#3670FF]/50'}`}>
+        <Button size="sm" variant="outline" onClick={() => setActiveTab('manage')} className={`text-xs h-7 ${activeTab === 'manage' ? 'bg-gradient-to-r from-[#4936D5]/20 to-[#5B48E8]/10 border-[#4936D5] text-[#4936D5]' : 'border-white/20 text-muted-foreground hover:border-[#4936D5]/50'}`}>
           <i className="fas fa-list mr-1"></i>Manage ({promoCodes.length})
         </Button>
       </div>
@@ -1720,8 +1720,8 @@ function PromoCreatorSection() {
           <DialogContent className="max-w-sm">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-sm">
-                <i className="fas fa-edit text-[#3670FF]"></i>
-                Edit: <code className="text-[#3670FF]">{editingPromo?.code}</code>
+                <i className="fas fa-edit text-[#4936D5]"></i>
+                Edit: <code className="text-[#4936D5]">{editingPromo?.code}</code>
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-3 pt-1">
@@ -1802,7 +1802,7 @@ function PromoCreatorSection() {
                 <div key={promo.id} className="border border-white/10 rounded p-2 hover:bg-white/5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1 min-w-0">
-                      <code className="font-bold text-sm bg-white/10 px-1.5 py-0.5 rounded text-[#3670FF] truncate">{promo.code}</code>
+                      <code className="font-bold text-sm bg-white/10 px-1.5 py-0.5 rounded text-[#4936D5] truncate">{promo.code}</code>
                       <Button size="sm" variant="ghost" onClick={() => copyToClipboard(promo.code)} className="h-5 w-5 p-0 flex-shrink-0"><i className="fas fa-copy text-[10px]"></i></Button>
                     </div>
                     <div className="flex items-center gap-1 flex-shrink-0">
@@ -1810,7 +1810,7 @@ function PromoCreatorSection() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-6 w-6 p-0 text-[#6B94FF]/60 hover:text-[#6B94FF] hover:bg-[#3670FF]/10"
+                        className="h-6 w-6 p-0 text-[#7565EA]/60 hover:text-[#7565EA] hover:bg-[#4936D5]/10"
                         onClick={() => openEdit(promo)}
                         title="Edit promo code"
                       >
@@ -1949,15 +1949,15 @@ function PayoutLogsSection({ data }: { data: any }) {
   useEffect(() => { setCurrentPage(1); }, [statusFilter, searchQuery]);
 
   const getStatusBadge = (status: string) => {
-    if (['success', 'paid', 'Approved'].includes(status)) return <Badge className="bg-[#3670FF] text-[10px] h-4">Done</Badge>;
+    if (['success', 'paid', 'Approved'].includes(status)) return <Badge className="bg-[#4936D5] text-[10px] h-4">Done</Badge>;
     if (status === 'rejected') return <Badge className="bg-red-600 text-[10px] h-4">Fail</Badge>;
-    return <Badge className="bg-[#F9D601] text-[10px] h-4">Wait</Badge>;
+    return <Badge className="bg-[#FFC928] text-[10px] h-4">Wait</Badge>;
   };
 
   const tabButtons: { key: PayoutTab; label: string; count: number; color: string }[] = [
     { key: 'all', label: 'All', count: payouts.length, color: '' },
-    { key: 'pending', label: 'Pending', count: pendingCount, color: 'text-[#F9D601]' },
-    { key: 'approved', label: 'Done', count: approvedCount, color: 'text-[#F9D601]' },
+    { key: 'pending', label: 'Pending', count: pendingCount, color: 'text-[#FFC928]' },
+    { key: 'approved', label: 'Done', count: approvedCount, color: 'text-[#20D987]' },
     { key: 'rejected', label: 'Reject', count: rejectedCount, color: 'text-red-600' },
   ];
 
@@ -1966,10 +1966,10 @@ function PayoutLogsSection({ data }: { data: any }) {
       <div className="flex gap-1 flex-wrap">
         {tabButtons.map((tab) => {
           const isActive = statusFilter === tab.key;
-          const activeColors = tab.key === 'pending' ? 'from-[#F9D601]/20 to-[#F9D601]/10 border-[#F9D601] text-[#F9D601]' :
-            tab.key === 'approved' ? 'from-[#3670FF]/20 to-[#3670FF]/10 border-[#3670FF] text-[#F9D601]' :
+          const activeColors = tab.key === 'pending' ? 'from-[#FFC928]/20 to-[#FFC928]/10 border-[#FFC928] text-[#FFC928]' :
+            tab.key === 'approved' ? 'from-[#4936D5]/20 to-[#4936D5]/10 border-[#4936D5] text-[#20D987]' :
             tab.key === 'rejected' ? 'from-red-500/20 to-red-500/10 border-red-500 text-red-400' :
-            'from-[#3670FF]/20 to-[#3670FF]/10 border-[#3670FF] text-[#3670FF]';
+            'from-[#4936D5]/20 to-[#4936D5]/10 border-[#4936D5] text-[#4936D5]';
           return (
             <Button key={tab.key} size="sm" variant="outline" onClick={() => setStatusFilter(tab.key)} className={`text-xs h-7 ${isActive ? `bg-gradient-to-r ${activeColors}` : 'border-white/20 text-muted-foreground hover:border-white/40'}`}>
               {tab.label} ({tab.count})
@@ -2004,12 +2004,12 @@ function PayoutLogsSection({ data }: { data: any }) {
                 const isRejectingThis = actionLoading === payout.id + '_reject';
                 const wallet = payout.details?.walletAddress || payout.details?.paymentDetails || payout.details?.address || '—';
                 return (
-                  <TableRow key={payout.id} className={`hover:bg-white/5 ${isPending ? 'bg-[#F9D601]/5' : ''}`}>
+                  <TableRow key={payout.id} className={`hover:bg-white/5 ${isPending ? 'bg-[#FFC928]/5' : ''}`}>
                     <TableCell className="text-xs py-2">
-                      <div className="font-medium text-[#3670FF]">{displayUsername}</div>
+                      <div className="font-medium text-[#4936D5]">{displayUsername}</div>
                       <div className="text-[10px] text-muted-foreground">{usdAmount == null ? 'USD unavailable for legacy request' : `$${usdAmount.toFixed(4)} USD`}</div>
                     </TableCell>
-                    <TableCell className="text-xs py-2 font-semibold text-[#F9D601]">{usdAmount == null ? 'USD —' : `$${usdAmount.toFixed(4)}`}</TableCell>
+                    <TableCell className="text-xs py-2 font-semibold text-[#20D987]">{usdAmount == null ? 'USD —' : `$${usdAmount.toFixed(4)}`}</TableCell>
                     <TableCell className="text-[10px] py-2 text-muted-foreground max-w-[80px]">
                       <span className="truncate block font-mono" title={wallet}>{wallet.length > 12 ? wallet.slice(0, 10) + '…' : wallet}</span>
                     </TableCell>
@@ -2018,7 +2018,7 @@ function PayoutLogsSection({ data }: { data: any }) {
                       <div className="flex items-center gap-1">
                         {isPending && (
                           <>
-                            <Button size="sm" variant="ghost" onClick={() => openApproveDialog(payout.id)} disabled={!!actionLoading} className="h-6 px-2 text-[10px] text-[#F9D601] hover:bg-[#3670FF]/10 border border-[#3670FF]/30">
+                            <Button size="sm" variant="ghost" onClick={() => openApproveDialog(payout.id)} disabled={!!actionLoading} className="h-6 px-2 text-[10px] text-[#20D987] hover:bg-[#4936D5]/10 border border-[#4936D5]/30">
                               {isApprovingThis ? <i className="fas fa-spinner fa-spin"></i> : '✓'}
                             </Button>
                             <Button size="sm" variant="ghost" onClick={() => openRejectDialog(payout.id)} disabled={!!actionLoading} className="h-6 px-2 text-[10px] text-red-400 hover:bg-red-500/10 border border-red-500/30">
@@ -2027,7 +2027,7 @@ function PayoutLogsSection({ data }: { data: any }) {
                           </>
                         )}
                         {payout.userId && (
-                          <Button size="sm" variant="ghost" onClick={() => openAnalytics(payout.userId)} className="h-6 px-2 text-[10px] text-[#3670FF] hover:bg-[#3670FF]/10">
+                          <Button size="sm" variant="ghost" onClick={() => openAnalytics(payout.userId)} className="h-6 px-2 text-[10px] text-[#4936D5] hover:bg-[#4936D5]/10">
                             <i className="fas fa-chart-bar"></i>
                           </Button>
                         )}
@@ -2057,7 +2057,7 @@ function PayoutLogsSection({ data }: { data: any }) {
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle className="text-sm flex items-center gap-2">
-              <i className="fas fa-chart-bar text-[#3670FF]"></i>
+              <i className="fas fa-chart-bar text-[#4936D5]"></i>
               User Analytics
             </DialogTitle>
           </DialogHeader>
@@ -2070,7 +2070,7 @@ function PayoutLogsSection({ data }: { data: any }) {
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
                   <div className="text-muted-foreground">UID</div>
-                  <div className="font-mono font-bold text-[#3670FF]">{analyticsData.uid || 'N/A'}</div>
+                  <div className="font-mono font-bold text-[#4936D5]">{analyticsData.uid || 'N/A'}</div>
                 </div>
                 <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
                   <div className="text-muted-foreground">Account Age</div>
@@ -2078,11 +2078,11 @@ function PayoutLogsSection({ data }: { data: any }) {
                 </div>
                 <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
                   <div className="text-muted-foreground">Ads Watched</div>
-                  <div className="font-bold text-[#F9D601]">{analyticsData.adsWatched}</div>
+                  <div className="font-bold text-[#20D987]">{analyticsData.adsWatched}</div>
                 </div>
                 <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
                   <div className="text-muted-foreground">Tasks Done</div>
-                  <div className="font-bold text-[#6B94FF]">{analyticsData.tasksCompleted}</div>
+                  <div className="font-bold text-[#7565EA]">{analyticsData.tasksCompleted}</div>
                 </div>
                 <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
                   <div className="text-muted-foreground">Total Friends</div>
@@ -2090,11 +2090,11 @@ function PayoutLogsSection({ data }: { data: any }) {
                 </div>
                 <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
                   <div className="text-muted-foreground">Active Friends</div>
-                  <div className="font-bold text-[#F9D601]">{analyticsData.activeFriends}</div>
+                  <div className="font-bold text-[#20D987]">{analyticsData.activeFriends}</div>
                 </div>
                 <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
                   <div className="text-muted-foreground">USD Balance</div>
-                  <div className="font-bold text-[#F9D601]">${parseFloat(analyticsData.usdBalance || '0').toFixed(4)}</div>
+                  <div className="font-bold text-[#20D987]">${parseFloat(analyticsData.usdBalance || '0').toFixed(4)}</div>
                 </div>
               </div>
               {analyticsData.banned && (
@@ -2109,7 +2109,7 @@ function PayoutLogsSection({ data }: { data: any }) {
                     {analyticsData.recentTransactions.map((tx: any) => (
                       <div key={tx.id} className="flex items-center justify-between text-[10px] bg-white/5 rounded px-2 py-1">
                         <span className="text-muted-foreground truncate max-w-[120px]">{tx.type || tx.transactionType}</span>
-                        <span className={tx.direction === 'credit' || tx.amount > 0 ? 'text-[#F9D601] font-bold' : 'text-red-400 font-bold'}>
+                        <span className={tx.direction === 'credit' || tx.amount > 0 ? 'text-[#20D987] font-bold' : 'text-red-400 font-bold'}>
                           {tx.amountUsd ? `$${parseFloat(tx.amountUsd).toFixed(4)} USD` : 'USD unavailable'}
                         </span>
                       </div>
@@ -2129,7 +2129,7 @@ function PayoutLogsSection({ data }: { data: any }) {
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle className="text-sm flex items-center gap-2">
-              <i className="fas fa-check-circle text-[#F9D601]"></i>
+              <i className="fas fa-check-circle text-[#20D987]"></i>
               Approve Withdrawal
             </DialogTitle>
           </DialogHeader>
@@ -2143,7 +2143,7 @@ function PayoutLogsSection({ data }: { data: any }) {
             />
             <div className="flex gap-2 justify-end">
               <Button size="sm" variant="outline" onClick={() => setApproveDialogOpen(false)} className="text-xs h-8">Cancel</Button>
-              <Button size="sm" onClick={() => void handleApprove()} disabled={!approvalReference.trim() || !!actionLoading} className="text-xs h-8 bg-[#3670FF] hover:bg-[#3670FF] text-white">
+              <Button size="sm" onClick={() => void handleApprove()} disabled={!approvalReference.trim() || !!actionLoading} className="text-xs h-8 bg-[#4936D5] hover:bg-[#4936D5] text-white">
                 {actionLoading === approveTarget + '_approve' ? 'Approving…' : 'Confirm Approval'}
               </Button>
             </div>
@@ -2295,12 +2295,12 @@ function BanLogsSection() {
           <p className="text-2xl font-bold text-red-400">{bannedUsers.length}</p>
           <p className="text-xs text-muted-foreground">Banned Users</p>
         </div>
-        <div className="bg-gradient-to-br from-[#F9D601]/20 to-[#F9D601]/5 p-3 rounded text-center border border-[#F9D601]/30">
-          <p className="text-2xl font-bold text-[#F9D601]">{autoBanCount}</p>
+        <div className="bg-gradient-to-br from-[#FFC928]/20 to-[#FFC928]/5 p-3 rounded text-center border border-[#FFC928]/30">
+          <p className="text-2xl font-bold text-[#FFC928]">{autoBanCount}</p>
           <p className="text-xs text-muted-foreground">Auto Bans</p>
         </div>
-        <div className="bg-gradient-to-br from-[#3670FF]/20 to-[#3670FF]/5 p-3 rounded text-center border border-[#6B94FF]/30">
-          <p className="text-2xl font-bold text-[#6B94FF]">{manualBanCount}</p>
+        <div className="bg-gradient-to-br from-[#4936D5]/20 to-[#4936D5]/5 p-3 rounded text-center border border-[#7565EA]/30">
+          <p className="text-2xl font-bold text-[#7565EA]">{manualBanCount}</p>
           <p className="text-xs text-muted-foreground">Manual Bans</p>
         </div>
       </div>
@@ -2318,7 +2318,7 @@ function BanLogsSection() {
           size="sm"
           variant="outline"
           onClick={() => setActiveView('logs')}
-          className={`text-xs h-7 ${activeView === 'logs' ? 'bg-gradient-to-r from-[#F9D601]/20 to-[#F9D601]/10 border-[#F9D601] text-[#F9D601]' : 'border-white/20 text-muted-foreground hover:border-[#F9D601]/50'}`}
+          className={`text-xs h-7 ${activeView === 'logs' ? 'bg-gradient-to-r from-[#FFC928]/20 to-[#FFC928]/10 border-[#FFC928] text-[#FFC928]' : 'border-white/20 text-muted-foreground hover:border-[#FFC928]/50'}`}
         >
           <i className="fas fa-history mr-1"></i>Ban History ({logs.length})
         </Button>
@@ -2345,7 +2345,7 @@ function BanLogsSection() {
               size="sm"
               variant="outline"
               onClick={() => setFilterType('auto')}
-              className={`text-xs h-8 px-2 ${filterType === 'auto' ? 'bg-[#F9D601]/20 border-[#F9D601]' : 'border-white/10'}`}
+              className={`text-xs h-8 px-2 ${filterType === 'auto' ? 'bg-[#FFC928]/20 border-[#FFC928]' : 'border-white/10'}`}
             >
               Auto
             </Button>
@@ -2353,7 +2353,7 @@ function BanLogsSection() {
               size="sm"
               variant="outline"
               onClick={() => setFilterType('manual')}
-              className={`text-xs h-8 px-2 ${filterType === 'manual' ? 'bg-[#3670FF]/20 border-[#6B94FF]' : 'border-white/10'}`}
+              className={`text-xs h-8 px-2 ${filterType === 'manual' ? 'bg-[#4936D5]/20 border-[#7565EA]' : 'border-white/10'}`}
             >
               Manual
             </Button>
@@ -2364,7 +2364,7 @@ function BanLogsSection() {
       {activeView === 'users' ? (
         filteredUsers.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground text-sm">
-            <i className="fas fa-check-circle text-2xl mb-2 text-[#F9D601]"></i>
+            <i className="fas fa-check-circle text-2xl mb-2 text-[#20D987]"></i>
             <p>No banned users</p>
           </div>
         ) : (
@@ -2382,13 +2382,13 @@ function BanLogsSection() {
               <TableBody>
                 {paginatedUsers.map((user: any) => (
                   <TableRow key={user.id} className="hover:bg-muted/50">
-                    <TableCell className="font-mono text-xs text-[#3670FF] py-2">
+                    <TableCell className="font-mono text-xs text-[#4936D5] py-2">
                       {user.referralCode || user.personalCode || user.id?.slice(0, 8) || 'N/A'}
                     </TableCell>
                     <TableCell className="text-xs py-2 max-w-[150px] truncate" title={user.bannedReason}>
                       {user.bannedReason || 'No reason provided'}
                     </TableCell>
-                    <TableCell className="font-mono text-xs py-2 text-[#F9D601]" title={user.referrerUid}>
+                    <TableCell className="font-mono text-xs py-2 text-[#FFC928]" title={user.referrerUid}>
                       {user.referrerUid || 'Direct'}
                     </TableCell>
                     <TableCell className="text-[10px] text-muted-foreground py-2">
@@ -2400,7 +2400,7 @@ function BanLogsSection() {
                         variant="outline"
                         onClick={() => handleUnban(user.id)}
                         disabled={unbanningId === user.id}
-                        className="h-6 text-xs px-2 border-[#3670FF] text-[#F9D601] hover:bg-[#3670FF]/20"
+                        className="h-6 text-xs px-2 border-[#4936D5] text-[#20D987] hover:bg-[#4936D5]/20"
                       >
                         {unbanningId === user.id ? (
                           <i className="fas fa-spinner fa-spin"></i>
@@ -2436,18 +2436,18 @@ function BanLogsSection() {
               <TableBody>
                 {paginatedLogs.map((log: any) => (
                   <TableRow key={log.id} className="hover:bg-muted/50">
-                    <TableCell className="font-mono text-xs text-[#3670FF] py-2">
+                    <TableCell className="font-mono text-xs text-[#4936D5] py-2">
                       {log.bannedUserUid || log.bannedUserId?.slice(0, 8) || 'N/A'}
                     </TableCell>
                     <TableCell className="py-2">
-                      <Badge className={`text-[10px] ${log.banType === 'auto' ? 'bg-[#F9D601]' : 'bg-[#3670FF]'}`}>
+                      <Badge className={`text-[10px] ${log.banType === 'auto' ? 'bg-[#FFC928]' : 'bg-[#4936D5]'}`}>
                         {log.banType === 'auto' ? 'Auto' : 'Manual'}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-xs py-2 max-w-[120px] truncate" title={log.reason}>
                       {log.reason}
                     </TableCell>
-                    <TableCell className="font-mono text-xs py-2 text-[#F9D601]" title={log.referrerUid}>
+                    <TableCell className="font-mono text-xs py-2 text-[#FFC928]" title={log.referrerUid}>
                       {log.referrerUid || 'Direct'}
                     </TableCell>
                     <TableCell className="text-[10px] text-muted-foreground py-2">
@@ -2807,12 +2807,12 @@ function SettingsSection() {
       <div className="flex gap-1 flex-wrap">
         {categories.map((cat) => {
           const isActive = activeCategory === cat.id;
-          const catColors = cat.id === 'ads' ? 'from-[#F9D601]/20 to-[#F9D601]/10 border-[#F9D601] text-[#F9D601]' :
-            cat.id === 'affiliates' ? 'from-[#3670FF]/20 to-[#3670FF]/10 border-[#3670FF] text-[#F9D601]' :
-            cat.id === 'withdrawals' ? 'from-[#3670FF]/20 to-[#3670FF]/10 border-[#3670FF] text-[#F9D601]' :
-            cat.id === 'tasks' ? 'from-[#3670FF]/20 to-[#3670FF]/10 border-[#3670FF] text-[#3670FF]' :
-            cat.id === 'bug' ? 'from-[#F9D601]/20 to-[#F9D601]/10 border-[#F9D601] text-[#F9D601]' :
-            'from-[#3670FF]/20 to-[#3670FF]/10 border-[#6B94FF] text-[#6B94FF]';
+          const catColors = cat.id === 'ads' ? 'from-[#FFC928]/20 to-[#FFC928]/10 border-[#FFC928] text-[#FFC928]' :
+            cat.id === 'affiliates' ? 'from-[#4936D5]/20 to-[#4936D5]/10 border-[#4936D5] text-[#20D987]' :
+            cat.id === 'withdrawals' ? 'from-[#4936D5]/20 to-[#4936D5]/10 border-[#4936D5] text-[#20D987]' :
+            cat.id === 'tasks' ? 'from-[#4936D5]/20 to-[#4936D5]/10 border-[#4936D5] text-[#4936D5]' :
+            cat.id === 'bug' ? 'from-[#FFC928]/20 to-[#FFC928]/10 border-[#FFC928] text-[#FFC928]' :
+            'from-[#4936D5]/20 to-[#4936D5]/10 border-[#7565EA] text-[#7565EA]';
           return (
             <Button key={cat.id} size="sm" variant="outline" onClick={() => setActiveCategory(cat.id)} className={`text-xs h-7 ${isActive ? `bg-gradient-to-r ${catColors}` : 'border-white/20 text-muted-foreground hover:border-white/40'}`}>
               <i className={`fas fa-${cat.icon} mr-1`}></i>{cat.label}
@@ -2826,13 +2826,13 @@ function SettingsSection() {
           <div className="space-y-4">
             {/* ── AdsGram ── */}
             <div className="rounded-xl border border-white/10 p-3 space-y-3">
-              <p className="text-sm font-bold text-[#6B94FF] flex items-center gap-2">
+              <p className="text-sm font-bold text-[#7565EA] flex items-center gap-2">
                 <i className="fas fa-bullhorn"></i> AdsGram (Card 1)
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-calendar-day mr-1 text-[#F9D601]"></i> Daily Ad Limit
+                    <i className="fas fa-calendar-day mr-1 text-[#FFC928]"></i> Daily Ad Limit
                   </Label>
                   <Input type="number" min="1" placeholder="510"
                     value={(settings as any).adsgramAdLimit}
@@ -2850,12 +2850,12 @@ function SettingsSection() {
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-power-off mr-1 text-[#F9D601]"></i> Status
+                    <i className="fas fa-power-off mr-1 text-[#20D987]"></i> Status
                   </Label>
                   <div className="flex items-center gap-2 h-9">
                     <button type="button"
                       onClick={() => setSettings({ ...settings, adsgramEnabled: !(settings as any).adsgramEnabled } as any)}
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${(settings as any).adsgramEnabled !== false ? 'bg-[#3670FF]' : 'bg-[#242424]'}`}>
+                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${(settings as any).adsgramEnabled !== false ? 'bg-[#4936D5]' : 'bg-[#15131F]'}`}>
                       <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${(settings as any).adsgramEnabled !== false ? 'translate-x-5' : 'translate-x-1'}`} />
                     </button>
                     <span className="text-xs text-muted-foreground">{(settings as any).adsgramEnabled !== false ? 'Enabled' : 'Disabled'}</span>
@@ -2867,13 +2867,13 @@ function SettingsSection() {
 
             {/* ── MonetaG ── */}
             <div className="rounded-xl border border-white/10 p-3 space-y-3">
-              <p className="text-sm font-bold text-[#F9D601] flex items-center gap-2">
+              <p className="text-sm font-bold text-[#20D987] flex items-center gap-2">
                 <i className="fas fa-tv"></i> Monetag (Card 2)
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-calendar-day mr-1 text-[#F9D601]"></i> Daily Ad Limit
+                    <i className="fas fa-calendar-day mr-1 text-[#FFC928]"></i> Daily Ad Limit
                   </Label>
                   <Input type="number" min="1" placeholder="50"
                     value={(settings as any).monetagAdLimit}
@@ -2891,12 +2891,12 @@ function SettingsSection() {
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-power-off mr-1 text-[#F9D601]"></i> Status
+                    <i className="fas fa-power-off mr-1 text-[#20D987]"></i> Status
                   </Label>
                   <div className="flex items-center gap-2 h-9">
                     <button type="button"
                       onClick={() => setSettings({ ...settings, monetagEnabled: !(settings as any).monetagEnabled } as any)}
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${(settings as any).monetagEnabled !== false ? 'bg-[#3670FF]' : 'bg-[#242424]'}`}>
+                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${(settings as any).monetagEnabled !== false ? 'bg-[#4936D5]' : 'bg-[#15131F]'}`}>
                       <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${(settings as any).monetagEnabled !== false ? 'translate-x-5' : 'translate-x-1'}`} />
                     </button>
                     <span className="text-xs text-muted-foreground">{(settings as any).monetagEnabled !== false ? 'Enabled' : 'Disabled'}</span>
@@ -2908,13 +2908,13 @@ function SettingsSection() {
 
             {/* ── Gigapub ── */}
             <div className="rounded-xl border border-white/10 p-3 space-y-3">
-              <p className="text-sm font-bold text-[#6B94FF] flex items-center gap-2">
+              <p className="text-sm font-bold text-[#7565EA] flex items-center gap-2">
                 <i className="fas fa-ad"></i> Gigapub (Card 3)
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-calendar-day mr-1 text-[#F9D601]"></i> Daily Ad Limit
+                    <i className="fas fa-calendar-day mr-1 text-[#FFC928]"></i> Daily Ad Limit
                   </Label>
                   <Input type="number" min="1" placeholder="50"
                     value={(settings as any).gigapubAdLimit}
@@ -2932,12 +2932,12 @@ function SettingsSection() {
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-power-off mr-1 text-[#F9D601]"></i> Status
+                    <i className="fas fa-power-off mr-1 text-[#20D987]"></i> Status
                   </Label>
                   <div className="flex items-center gap-2 h-9">
                     <button type="button"
                       onClick={() => setSettings({ ...settings, gigapubEnabled: !(settings as any).gigapubEnabled } as any)}
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${(settings as any).gigapubEnabled !== false ? 'bg-[#3670FF]' : 'bg-[#242424]'}`}>
+                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${(settings as any).gigapubEnabled !== false ? 'bg-[#4936D5]' : 'bg-[#15131F]'}`}>
                       <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${(settings as any).gigapubEnabled !== false ? 'translate-x-5' : 'translate-x-1'}`} />
                     </button>
                     <span className="text-xs text-muted-foreground">{(settings as any).gigapubEnabled !== false ? 'Enabled' : 'Disabled'}</span>
@@ -2949,13 +2949,13 @@ function SettingsSection() {
 
             {/* ── USL Ads (TowerAds) ── */}
             <div className="rounded-xl border border-white/10 p-3 space-y-3">
-              <p className="text-sm font-bold text-[#6B94FF] flex items-center gap-2">
+              <p className="text-sm font-bold text-[#7565EA] flex items-center gap-2">
                 <i className="fas fa-tower-broadcast"></i> USL Ads (Card 4)
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-calendar-day mr-1 text-[#F9D601]"></i> Daily Ad Limit
+                    <i className="fas fa-calendar-day mr-1 text-[#FFC928]"></i> Daily Ad Limit
                   </Label>
                   <Input type="number" min="1" placeholder="50"
                     value={(settings as any).usladsAdLimit}
@@ -2973,12 +2973,12 @@ function SettingsSection() {
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    <i className="fas fa-power-off mr-1 text-[#F9D601]"></i> Status
+                    <i className="fas fa-power-off mr-1 text-[#20D987]"></i> Status
                   </Label>
                   <div className="flex items-center gap-2 h-9">
                     <button type="button"
                       onClick={() => setSettings({ ...settings, usladsEnabled: !(settings as any).usladsEnabled } as any)}
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${(settings as any).usladsEnabled !== false ? 'bg-[#3670FF]' : 'bg-[#242424]'}`}>
+                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${(settings as any).usladsEnabled !== false ? 'bg-[#4936D5]' : 'bg-[#15131F]'}`}>
                       <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${(settings as any).usladsEnabled !== false ? 'translate-x-5' : 'translate-x-1'}`} />
                     </button>
                     <span className="text-xs text-muted-foreground">{(settings as any).usladsEnabled !== false ? 'Enabled' : 'Disabled'}</span>
@@ -2993,7 +2993,7 @@ function SettingsSection() {
                 size="sm"
                 onClick={handleSaveAdSettings}
                 disabled={isSaving}
-                className="bg-[#F9D601] hover:bg-[#F9D601] text-white text-xs font-bold px-5 py-2 rounded-lg"
+                className="bg-[#FFC928] hover:bg-[#FFC928] text-white text-xs font-bold px-5 py-2 rounded-lg"
               >
                 {isSaving ? (
                   <><i className="fas fa-spinner fa-spin mr-1"></i> Saving...</>
@@ -3009,7 +3009,7 @@ function SettingsSection() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="l1-commission" className="text-sm font-semibold">
-                <i className="fas fa-percent mr-2 text-[#F9D601]"></i>
+                <i className="fas fa-percent mr-2 text-[#20D987]"></i>
                 Level 1 Commission (%)
               </Label>
               <Input
@@ -3055,7 +3055,7 @@ function SettingsSection() {
 
             <div className="space-y-2">
               <Label htmlFor="referral-ads-required" className="text-sm font-semibold">
-                <i className="fas fa-play-circle mr-2 text-[#F9D601]"></i>
+                <i className="fas fa-play-circle mr-2 text-[#FFC928]"></i>
                 AdsGram ads required to become active
               </Label>
               <Input
@@ -3076,9 +3076,9 @@ function SettingsSection() {
         {activeCategory === 'withdrawals' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 
-            <div className="space-y-2 md:col-span-2 p-3 border rounded-lg bg-[#3670FF]/5 border-[#3670FF]/20">
+            <div className="space-y-2 md:col-span-2 p-3 border rounded-lg bg-[#4936D5]/5 border-[#4936D5]/20">
               <Label htmlFor="withdrawal-group-chat-id" className="text-sm font-semibold">
-                <i className="fab fa-telegram mr-2 text-[#6B94FF]"></i>
+                <i className="fab fa-telegram mr-2 text-[#7565EA]"></i>
                 Withdrawal Group Chat ID
               </Label>
               <Input
@@ -3103,7 +3103,7 @@ function SettingsSection() {
                       alert('Error: ' + String(e));
                     }
                   }}
-                  className="text-xs px-2 py-1 rounded bg-[#3670FF] hover:bg-[#3670FF] text-white whitespace-nowrap"
+                  className="text-xs px-2 py-1 rounded bg-[#4936D5] hover:bg-[#4936D5] text-white whitespace-nowrap"
                 >
                   Test Post
                 </button>
@@ -3112,7 +3112,7 @@ function SettingsSection() {
 
             <div className="space-y-2 md:col-span-2">
               <Label htmlFor="minimum-withdrawal-usd" className="text-sm font-semibold">
-                <i className="fas fa-coins mr-2 text-[#F9D601]"></i>
+                <i className="fas fa-coins mr-2 text-[#FFC928]"></i>
                 Minimum Withdrawal (USD)
               </Label>
               <Input
@@ -3131,7 +3131,7 @@ function SettingsSection() {
 
             <div className="space-y-2">
               <Label htmlFor="max-withdrawals-per-day" className="text-sm font-semibold">
-                <i className="fas fa-calendar-day mr-2 text-[#6B94FF]"></i>
+                <i className="fas fa-calendar-day mr-2 text-[#7565EA]"></i>
                 Max Withdrawals Per Day
               </Label>
               <Input
@@ -3150,7 +3150,7 @@ function SettingsSection() {
 
             <div className="space-y-2">
               <Label htmlFor="withdrawal-fee-usd" className="text-sm font-semibold">
-                <i className="fas fa-percent mr-2 text-[#6B94FF]"></i>
+                <i className="fas fa-percent mr-2 text-[#7565EA]"></i>
                 Withdrawal Fee (USD, %)
               </Label>
               <Input
@@ -3170,17 +3170,17 @@ function SettingsSection() {
 
 
 
-            <div className="space-y-2 p-3 border rounded-lg bg-[#3670FF]/5 border-[#3670FF]/20 md:col-span-2">
+            <div className="space-y-2 p-3 border rounded-lg bg-[#4936D5]/5 border-[#4936D5]/20 md:col-span-2">
               <div className="flex items-center justify-between">
                 <Label className="text-sm font-semibold">
-                  <i className="fas fa-play-circle mr-2 text-[#F9D601]"></i>
+                  <i className="fas fa-play-circle mr-2 text-[#20D987]"></i>
                   Withdrawal Ad Requirement
                 </Label>
                 <button
                   type="button"
                   onClick={() => setSettings({ ...settings, withdrawalAdRequirementEnabled: !settings.withdrawalAdRequirementEnabled })}
                   className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                    settings.withdrawalAdRequirementEnabled ? 'bg-[#3670FF]' : 'bg-[#242424]'
+                    settings.withdrawalAdRequirementEnabled ? 'bg-[#4936D5]' : 'bg-[#15131F]'
                   }`}
                 >
                   <span
@@ -3212,17 +3212,17 @@ function SettingsSection() {
               </div>
             </div>
 
-            <div className="space-y-2 p-3 border rounded-lg bg-[#3670FF]/5 border-[#3670FF]/20 md:col-span-2">
+            <div className="space-y-2 p-3 border rounded-lg bg-[#4936D5]/5 border-[#4936D5]/20 md:col-span-2">
               <div className="flex items-center justify-between">
                 <Label className="text-sm font-semibold">
-                  <i className="fas fa-user-plus mr-2 text-[#6B94FF]"></i>
+                  <i className="fas fa-user-plus mr-2 text-[#7565EA]"></i>
                   Withdrawal Invite Requirement
                 </Label>
                 <button
                   type="button"
                   onClick={() => setSettings({ ...settings, withdrawalInviteRequirementEnabled: !settings.withdrawalInviteRequirementEnabled })}
                   className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                    settings.withdrawalInviteRequirementEnabled ? 'bg-[#3670FF]' : 'bg-[#242424]'
+                    settings.withdrawalInviteRequirementEnabled ? 'bg-[#4936D5]' : 'bg-[#15131F]'
                   }`}
                 >
                   <span
@@ -3254,17 +3254,17 @@ function SettingsSection() {
               </div>
             </div>
 
-            <div className="space-y-2 p-3 border rounded-lg bg-[#3670FF]/5 border-[#6B94FF]/20 md:col-span-2">
+            <div className="space-y-2 p-3 border rounded-lg bg-[#4936D5]/5 border-[#7565EA]/20 md:col-span-2">
               <div className="flex items-center justify-between">
                 <Label className="text-sm font-semibold">
-                  <i className="fas fa-clipboard-check mr-2 text-[#6B94FF]"></i>
+                  <i className="fas fa-clipboard-check mr-2 text-[#7565EA]"></i>
                   Withdrawal Task Requirement
                 </Label>
                 <button
                   type="button"
                   onClick={() => setSettings({ ...settings, withdrawalTaskRequirementEnabled: !settings.withdrawalTaskRequirementEnabled })}
                   className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                    settings.withdrawalTaskRequirementEnabled ? 'bg-[#3670FF]' : 'bg-[#242424]'
+                    settings.withdrawalTaskRequirementEnabled ? 'bg-[#4936D5]' : 'bg-[#15131F]'
                   }`}
                 >
                   <span
@@ -3306,14 +3306,14 @@ function SettingsSection() {
               </Button>
             </div>
             {/* Reward tiers info */}
-            <div className="md:col-span-2 p-3 border rounded-lg bg-[#3670FF]/5 border-[#3670FF]/20">
-              <p className="text-xs text-[#6B94FF] font-semibold mb-1">🎯 Task Reward Tiers</p>
+            <div className="md:col-span-2 p-3 border rounded-lg bg-[#4936D5]/5 border-[#4936D5]/20">
+              <p className="text-xs text-[#7565EA] font-semibold mb-1">🎯 Task Reward Tiers</p>
               <p className="text-xs text-muted-foreground">Configure independent USD rewards for each task type. Partner tasks can have a different USD reward.</p>
             </div>
 
-            <div className="space-y-2 p-3 border rounded-lg border-[#2E2E2E]/20">
-              <Label className="text-xs font-semibold text-[#A3A3A3]">
-                <i className="fas fa-bullhorn mr-2 text-[#6B94FF]"></i>
+            <div className="space-y-2 p-3 border rounded-lg border-[#302A42]/20">
+              <Label className="text-xs font-semibold text-[#A9A5B8]">
+                <i className="fas fa-bullhorn mr-2 text-[#7565EA]"></i>
                 Without Verification Reward (USD)
               </Label>
               <Input
@@ -3328,8 +3328,8 @@ function SettingsSection() {
               <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.taskRewardNoVerify ?? 0.001).toFixed(5)} USD</p>
             </div>
 
-            <div className="space-y-2 p-3 border rounded-lg border-[#F9D601]/20 bg-[#F9D601]/5">
-              <Label className="text-xs font-semibold text-[#F9D601]">
+            <div className="space-y-2 p-3 border rounded-lg border-[#FFC928]/20 bg-[#FFC928]/5">
+              <Label className="text-xs font-semibold text-[#FFC928]">
                 <i className="fas fa-shield-alt mr-2"></i>
                 With Verification Reward (USD)
               </Label>
@@ -3345,8 +3345,8 @@ function SettingsSection() {
               <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.taskRewardWithVerify ?? 0.005).toFixed(5)} USD · Requires channel join verification</p>
             </div>
 
-            <div className="space-y-2 p-3 border rounded-lg border-[#3670FF]/20 bg-[#3670FF]/5">
-              <Label className="text-xs font-semibold text-[#6B94FF]">Mystery Box Reward Range (USD)</Label>
+            <div className="space-y-2 p-3 border rounded-lg border-[#4936D5]/20 bg-[#4936D5]/5">
+              <Label className="text-xs font-semibold text-[#7565EA]">Mystery Box Reward Range (USD)</Label>
               <div className="grid grid-cols-2 gap-2">
                 <Input type="number" min="0" step="0.00001" value={(settings as any).mysteryBoxMinReward ?? '0.0001'} onChange={(e) => setSettings({ ...settings, mysteryBoxMinReward: e.target.value } as any)} placeholder="0.00010" className="h-8" />
                 <Input type="number" min="0" step="0.00001" value={(settings as any).mysteryBoxMaxReward ?? '0.001'} onChange={(e) => setSettings({ ...settings, mysteryBoxMaxReward: e.target.value } as any)} placeholder="0.00100" className="h-8" />
@@ -3354,8 +3354,8 @@ function SettingsSection() {
               <p className="text-xs text-muted-foreground">A random USD reward within this range is selected for each Mystery Box.</p>
             </div>
 
-            <div className="space-y-2 p-3 border rounded-lg border-[#6B94FF]/20 bg-[#3670FF]/5">
-              <Label htmlFor="partner-task-reward" className="text-xs font-semibold text-[#6B94FF]">
+            <div className="space-y-2 p-3 border rounded-lg border-[#7565EA]/20 bg-[#4936D5]/5">
+              <Label htmlFor="partner-task-reward" className="text-xs font-semibold text-[#7565EA]">
                 <i className="fas fa-handshake mr-2"></i>
                 Partner Task Reward (USD)
               </Label>
@@ -3376,7 +3376,7 @@ function SettingsSection() {
 
             <div className="space-y-2">
               <Label className="text-sm font-semibold">
-                <i className="fas fa-bullhorn mr-2 text-[#6B94FF]"></i>
+                <i className="fas fa-bullhorn mr-2 text-[#7565EA]"></i>
                 Channel Task Pricing
               </Label>
               <div>
@@ -3395,7 +3395,7 @@ function SettingsSection() {
 
             <div className="space-y-2">
               <Label className="text-sm font-semibold">
-                <i className="fas fa-robot mr-2 text-[#6B94FF]"></i>
+                <i className="fas fa-robot mr-2 text-[#7565EA]"></i>
                 Bot Task Pricing
               </Label>
               <div>
@@ -3414,7 +3414,7 @@ function SettingsSection() {
 
             <div className="space-y-2">
               <Label htmlFor="minimum-clicks" className="text-sm font-semibold">
-                <i className="fas fa-mouse-pointer mr-2 text-[#6B94FF]"></i>
+                <i className="fas fa-mouse-pointer mr-2 text-[#7565EA]"></i>
                 Minimum Clicks
               </Label>
               <Input
@@ -3434,9 +3434,9 @@ function SettingsSection() {
 
         {activeCategory === 'missions' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="md:col-span-2 p-3 border rounded-lg bg-[#3670FF]/5 border-[#3670FF]/20 flex items-center justify-between gap-3">
+            <div className="md:col-span-2 p-3 border rounded-lg bg-[#4936D5]/5 border-[#4936D5]/20 flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs text-[#3670FF] font-semibold mb-1">📺 Mission Page — Ad Platforms</p>
+                <p className="text-xs text-[#4936D5] font-semibold mb-1">📺 Mission Page — Ad Platforms</p>
                 <p className="text-xs text-muted-foreground">Set decimal USD reward and daily ad limit for each platform shown on the Missions page.</p>
               </div>
               <Button
@@ -3450,54 +3450,54 @@ function SettingsSection() {
             </div>
 
             {/* Daily Missions Divider */}
-            <div className="md:col-span-2 p-3 border rounded-lg bg-[#3670FF]/5 border-[#6B94FF]/20">
-              <p className="text-xs text-[#6B94FF] font-semibold mb-1 flex items-center gap-1"><CheckCircle2 size={12} className="text-purple-400" />Daily Mission Rewards (USD)</p>
+            <div className="md:col-span-2 p-3 border rounded-lg bg-[#4936D5]/5 border-[#7565EA]/20">
+              <p className="text-xs text-[#7565EA] font-semibold mb-1 flex items-center gap-1"><CheckCircle2 size={12} className="text-purple-400" />Daily Mission Rewards (USD)</p>
               <p className="text-xs text-muted-foreground">Rewards given when users complete daily missions (once per day).</p>
             </div>
 
             {/* Share Referral Mission */}
-            <div className="p-3 border rounded-lg border-[#3670FF]/20 bg-[#3670FF]/5">
-              <Label className="text-xs font-semibold text-[#6B94FF] block mb-2">🔗 Share Referral (daily)</Label>
+            <div className="p-3 border rounded-lg border-[#4936D5]/20 bg-[#4936D5]/5">
+              <Label className="text-xs font-semibold text-[#7565EA] block mb-2">🔗 Share Referral (daily)</Label>
               <Input type="number" value={(settings as any).shareReferralReward || '0.01'}
                 onChange={(e) => setSettings({ ...settings, shareReferralReward: e.target.value } as any)}
                 placeholder="0.01000" min="0" step="0.00001" className="h-8" />
             </div>
 
             {/* Check Announcement Mission */}
-            <div className="p-3 border rounded-lg border-[#6B94FF]/20 bg-[#3670FF]/5">
-              <Label className="text-xs font-semibold text-[#6B94FF] block mb-2">📢 Check Announcement (daily)</Label>
+            <div className="p-3 border rounded-lg border-[#7565EA]/20 bg-[#4936D5]/5">
+              <Label className="text-xs font-semibold text-[#7565EA] block mb-2">📢 Check Announcement (daily)</Label>
               <Input type="number" value={(settings as any).checkAnnouncementReward || '0.01'}
                 onChange={(e) => setSettings({ ...settings, checkAnnouncementReward: e.target.value } as any)}
                 placeholder="0.01000" min="0" step="0.00001" className="h-8" />
             </div>
 
             {/* Adsgram Checkin Mission */}
-            <div className="p-3 border rounded-lg border-[#F9D601]/20 bg-[#F9D601]/5">
-              <Label className="text-xs font-semibold text-[#F9D601] flex items-center gap-1 mb-2"><Target size={12}/>Adsgram Check-in (daily)</Label>
+            <div className="p-3 border rounded-lg border-[#FFC928]/20 bg-[#FFC928]/5">
+              <Label className="text-xs font-semibold text-[#FFC928] flex items-center gap-1 mb-2"><Target size={12}/>Adsgram Check-in (daily)</Label>
               <Input type="number" value={(settings as any).adsgramCheckinReward || '0.01'}
                 onChange={(e) => setSettings({ ...settings, adsgramCheckinReward: e.target.value } as any)}
                 placeholder="0.01000" min="0" step="0.00001" className="h-8" />
             </div>
 
-            <div className="p-3 border rounded-lg border-[#3670FF]/20 bg-[#3670FF]/5">
-              <Label className="text-xs font-semibold text-[#F9D601] block mb-2">🔗 Telegram Bio Referral (daily)</Label>
+            <div className="p-3 border rounded-lg border-[#4936D5]/20 bg-[#4936D5]/5">
+              <Label className="text-xs font-semibold text-[#20D987] block mb-2">🔗 Telegram Bio Referral (daily)</Label>
               <Input type="number" value={(settings as any).referralBioReward || '0.005'} onChange={(e) => setSettings({ ...settings, referralBioReward: e.target.value } as any)} placeholder="0.00500" min="0" step="0.00001" className="h-8" />
               <p className="text-xs text-muted-foreground mt-1">Reward for copying the referral link into Telegram bio.</p>
             </div>
-            <div className="p-3 border rounded-lg border-[#6B94FF]/20 bg-[#3670FF]/5">
-              <Label className="text-xs font-semibold text-[#6B94FF] block mb-2">📺 Watch 10 Video Ads (daily)</Label>
+            <div className="p-3 border rounded-lg border-[#7565EA]/20 bg-[#4936D5]/5">
+              <Label className="text-xs font-semibold text-[#7565EA] block mb-2">📺 Watch 10 Video Ads (daily)</Label>
               <Input type="number" value={(settings as any).ads10Reward || '0.001'} onChange={(e) => setSettings({ ...settings, ads10Reward: e.target.value } as any)} placeholder="0.00100" min="0" step="0.00001" className="h-8" />
               <p className="text-xs text-muted-foreground mt-1">Reward after the user watches 10 verified ads.</p>
             </div>
-            <div className="p-3 border rounded-lg border-[#F9D601]/20 bg-[#F9D601]/5">
-              <Label className="text-xs font-semibold text-[#F9D601] block mb-2">📺 Watch 30 Video Ads (daily)</Label>
+            <div className="p-3 border rounded-lg border-[#FFC928]/20 bg-[#FFC928]/5">
+              <Label className="text-xs font-semibold text-[#FFC928] block mb-2">📺 Watch 30 Video Ads (daily)</Label>
               <Input type="number" value={(settings as any).ads30Reward ?? '0'} onChange={(e) => setSettings({ ...settings, ads30Reward: e.target.value } as any)} placeholder="0.00000" min="0" step="0.00001" className="h-8" />
               <p className="text-xs text-muted-foreground mt-1">Admin-configured USD reward after 30 verified ad watches.</p>
             </div>
 
             {/* First Active Referral Mission */}
-            <div className="p-3 border rounded-lg border-[#F9D601]/20 bg-[#F9D601]/5">
-              <Label className="text-xs font-semibold text-[#F9D601] flex items-center gap-1 mb-2"><Star size={12}/>First Active Referral (one-time)</Label>
+            <div className="p-3 border rounded-lg border-[#FFC928]/20 bg-[#FFC928]/5">
+              <Label className="text-xs font-semibold text-[#FFC928] flex items-center gap-1 mb-2"><Star size={12}/>First Active Referral (one-time)</Label>
               <Input type="number" value={(settings as any).firstActiveReferralReward || '0.025'}
                 onChange={(e) => setSettings({ ...settings, firstActiveReferralReward: e.target.value } as any)}
                 placeholder="0.02500" min="0" step="0.00001" className="h-8" />
@@ -3507,10 +3507,10 @@ function SettingsSection() {
 
         {activeCategory === 'other' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="space-y-2 p-3 border border-[#F9D601]/20 rounded-lg bg-[#F9D601]/5">
+            <div className="space-y-2 p-3 border border-[#FFC928]/20 rounded-lg bg-[#FFC928]/5">
               <div className="flex items-center justify-between gap-3">
                 <Label className="text-sm font-semibold">
-                  <i className="fas fa-leaf mr-2 text-[#F9D601]"></i>
+                  <i className="fas fa-leaf mr-2 text-[#FFC928]"></i>
                   Autumn Event
                 </Label>
                 <button
@@ -3519,7 +3519,7 @@ function SettingsSection() {
                   aria-checked={settings.autumnEventEnabled}
                   aria-label="Enable Autumn Event"
                   onClick={() => setSettings({ ...settings, autumnEventEnabled: !settings.autumnEventEnabled })}
-                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.autumnEventEnabled ? 'bg-[#3670FF]' : 'bg-[#242424]'}`}
+                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.autumnEventEnabled ? 'bg-[#4936D5]' : 'bg-[#15131F]'}`}
                 >
                   <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${settings.autumnEventEnabled ? 'translate-x-5' : 'translate-x-1'}`} />
                 </button>
@@ -3531,14 +3531,14 @@ function SettingsSection() {
             <div className="space-y-2 p-3 border rounded-lg">
               <div className="flex items-center justify-between">
                 <Label className="text-sm font-semibold">
-                  <i className="fas fa-broadcast-tower mr-2 text-[#6B94FF]"></i>
+                  <i className="fas fa-broadcast-tower mr-2 text-[#7565EA]"></i>
                   Season Broadcast
                 </Label>
                 <button
                   type="button"
                   onClick={() => setSettings({ ...settings, seasonBroadcastActive: !settings.seasonBroadcastActive })}
                   className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                    settings.seasonBroadcastActive ? 'bg-[#3670FF]' : 'bg-[#242424]'
+                    settings.seasonBroadcastActive ? 'bg-[#4936D5]' : 'bg-[#15131F]'
                   }`}
                 >
                   <span
@@ -3554,13 +3554,13 @@ function SettingsSection() {
             </div>
 
             <Link href="/admin/country-controls">
-              <div className="space-y-2 p-3 border border-[#3670FF]/30 rounded-lg bg-gradient-to-r from-[#3670FF]/10 to-[#3670FF]/5 hover:border-[#3670FF]/50 cursor-pointer transition-all">
+              <div className="space-y-2 p-3 border border-[#4936D5]/30 rounded-lg bg-gradient-to-r from-[#4936D5]/10 to-[#4936D5]/5 hover:border-[#4936D5]/50 cursor-pointer transition-all">
                 <div className="flex items-center justify-between">
                   <Label className="text-sm font-semibold cursor-pointer">
-                    <i className="fas fa-globe mr-2 text-[#6B94FF]"></i>
+                    <i className="fas fa-globe mr-2 text-[#7565EA]"></i>
                     Country Controls
                   </Label>
-                  <i className="fas fa-chevron-right text-[#6B94FF] text-xs"></i>
+                  <i className="fas fa-chevron-right text-[#7565EA] text-xs"></i>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Block or allow access from specific countries
@@ -3573,16 +3573,16 @@ function SettingsSection() {
         {/* Maintenance Tools */}
         <div className="pt-3 border-t border-white/10">
           <p className="text-xs font-semibold text-white/70 uppercase tracking-wider mb-3">
-            <i className="fas fa-wrench mr-2 text-[#F9D601]"></i>
+            <i className="fas fa-wrench mr-2 text-[#FFC928]"></i>
             Maintenance Tools
           </p>
 
-          <div className="bg-[#242424] border border-white/10 rounded-xl p-4 space-y-3">
+          <div className="bg-[#15131F] border border-white/10 rounded-xl p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-white">Referral Repair</p>
-                <p className="text-xs text-[#A3A3A3] mt-0.5 leading-relaxed">
-                  Syncs friend counts for all users whose <code className="text-[#F9D601]">referrals</code> rows are missing or mismatched. Also activates pending referral bonuses for users who already qualify.
+                <p className="text-xs text-[#A9A5B8] mt-0.5 leading-relaxed">
+                  Syncs friend counts for all users whose <code className="text-[#FFC928]">referrals</code> rows are missing or mismatched. Also activates pending referral bonuses for users who already qualify.
                 </p>
               </div>
               <Button
@@ -3590,7 +3590,7 @@ function SettingsSection() {
                 variant="outline"
                 onClick={handleReferralRepair}
                 disabled={isRepairingReferrals}
-                className="flex-shrink-0 border-[#F9D601]/40 text-[#F9D601] hover:bg-[#F9D601]/10 hover:border-[#F9D601] h-8 text-xs px-3"
+                className="flex-shrink-0 border-[#FFC928]/40 text-[#FFC928] hover:bg-[#FFC928]/10 hover:border-[#FFC928] h-8 text-xs px-3"
               >
                 {isRepairingReferrals ? (
                   <>
@@ -3607,24 +3607,24 @@ function SettingsSection() {
             </div>
 
             {referralRepairResult && (
-              <div className="bg-[#1E1E1E] border border-white/5 rounded-lg p-3 grid grid-cols-4 gap-2">
+              <div className="bg-[#101015] border border-white/5 rounded-lg p-3 grid grid-cols-4 gap-2">
                 <div className="text-center">
-                  <p className="text-lg font-bold text-[#3670FF]">{referralRepairResult.usersLinked}</p>
-                  <p className="text-[10px] text-[#A3A3A3] mt-0.5">Linked</p>
+                  <p className="text-lg font-bold text-[#4936D5]">{referralRepairResult.usersLinked}</p>
+                  <p className="text-[10px] text-[#A9A5B8] mt-0.5">Linked</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-lg font-bold text-[#F9D601]">{referralRepairResult.referralsCreated}</p>
-                  <p className="text-[10px] text-[#A3A3A3] mt-0.5">Created</p>
+                  <p className="text-lg font-bold text-[#20D987]">{referralRepairResult.referralsCreated}</p>
+                  <p className="text-[10px] text-[#A9A5B8] mt-0.5">Created</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-lg font-bold text-[#6B94FF]">{referralRepairResult.referralsActivated}</p>
-                  <p className="text-[10px] text-[#A3A3A3] mt-0.5">Activated</p>
+                  <p className="text-lg font-bold text-[#7565EA]">{referralRepairResult.referralsActivated}</p>
+                  <p className="text-[10px] text-[#A9A5B8] mt-0.5">Activated</p>
                 </div>
                 <div className="text-center">
-                  <p className={`text-lg font-bold ${referralRepairResult.errors > 0 ? 'text-rose-400' : 'text-[#A3A3A3]'}`}>
+                  <p className={`text-lg font-bold ${referralRepairResult.errors > 0 ? 'text-rose-400' : 'text-[#A9A5B8]'}`}>
                     {referralRepairResult.errors}
                   </p>
-                  <p className="text-[10px] text-[#A3A3A3] mt-0.5">Errors</p>
+                  <p className="text-[10px] text-[#A9A5B8] mt-0.5">Errors</p>
                 </div>
               </div>
             )}
@@ -3829,10 +3829,10 @@ function TaskManagementSection() {
 
   const getStatusBadge = (status: string) => {
     const styles: Record<string, string> = {
-      under_review: "bg-[#F9D601]/20 text-[#F9D601] border-[#F9D601]/30",
-      running: "bg-[#3670FF]/20 text-[#F9D601] border-[#3670FF]/30",
-      paused: "bg-[#F9D601]/20 text-[#F9D601] border-[#F9D601]/30",
-      completed: "bg-[#3670FF]/20 text-[#6B94FF] border-[#3670FF]/30",
+      under_review: "bg-[#FFC928]/20 text-[#FFC928] border-[#FFC928]/30",
+      running: "bg-[#4936D5]/20 text-[#20D987] border-[#4936D5]/30",
+      paused: "bg-[#FFC928]/20 text-[#FFC928] border-[#FFC928]/30",
+      completed: "bg-[#4936D5]/20 text-[#7565EA] border-[#4936D5]/30",
       rejected: "bg-red-500/20 text-red-400 border-red-500/30",
     };
     const labels: Record<string, string> = {
@@ -3843,7 +3843,7 @@ function TaskManagementSection() {
       rejected: "Rejected",
     };
     return (
-      <Badge className={`text-xs ${styles[status] || 'bg-[#242424]/20 text-[#A3A3A3]'}`}>
+      <Badge className={`text-xs ${styles[status] || 'bg-[#15131F]/20 text-[#A9A5B8]'}`}>
         {labels[status] || status}
       </Badge>
     );
@@ -3856,7 +3856,7 @@ function TaskManagementSection() {
   return (
     <div className="space-y-4">
       {notifyResult && (
-        <div className="text-xs p-2 rounded-md bg-[#3670FF]/10 border border-[#3670FF]/20 text-[#6B94FF]">
+        <div className="text-xs p-2 rounded-md bg-[#4936D5]/10 border border-[#4936D5]/20 text-[#7565EA]">
           {notifyResult}
         </div>
       )}
@@ -3866,7 +3866,7 @@ function TaskManagementSection() {
             size="sm"
             onClick={handleNotifyIncompleteTasks}
             disabled={notifySending}
-            className="text-xs bg-[#3670FF] hover:bg-[#3670FF] text-white border-none"
+            className="text-xs bg-[#4936D5] hover:bg-[#4936D5] text-white border-none"
           >
             {notifySending ? '⏳ Sending…' : '📣 Task Notification'}
           </Button>
@@ -3900,7 +3900,7 @@ function TaskManagementSection() {
       ) : (
         <div className="space-y-3">
           {displayTasks.map((task) => (
-            <div key={task.id} className="bg-[#1E1E1E] border border-white/10 rounded-xl p-4">
+            <div key={task.id} className="bg-[#101015] border border-white/10 rounded-xl p-4">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
@@ -3912,7 +3912,7 @@ function TaskManagementSection() {
                     href={task.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-[#6B94FF] hover:underline break-all"
+                    className="text-xs text-[#7565EA] hover:underline break-all"
                   >
                     {task.link}
                   </a>
@@ -3920,28 +3920,28 @@ function TaskManagementSection() {
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3 text-xs">
-                <div className="bg-[#242424] rounded-lg p-2">
-                  <p className="text-[#A3A3A3] mb-0.5">UID</p>
+                <div className="bg-[#15131F] rounded-lg p-2">
+                  <p className="text-[#A9A5B8] mb-0.5">UID</p>
                   <p className="text-white font-mono">{task.advertiserUid}</p>
                 </div>
-                <div className="bg-[#242424] rounded-lg p-2">
-                  <p className="text-[#A3A3A3] mb-0.5">User</p>
+                <div className="bg-[#15131F] rounded-lg p-2">
+                  <p className="text-[#A9A5B8] mb-0.5">User</p>
                   <p className="text-white">{task.advertiserName}</p>
                 </div>
-                <div className="bg-[#242424] rounded-lg p-2">
-                  <p className="text-[#A3A3A3] mb-0.5">Telegram</p>
+                <div className="bg-[#15131F] rounded-lg p-2">
+                  <p className="text-[#A9A5B8] mb-0.5">Telegram</p>
                   <p className="text-white">@{task.advertiserTelegramUsername || 'N/A'}</p>
                 </div>
-                <div className="bg-[#242424] rounded-lg p-2">
-                  <p className="text-[#A3A3A3] mb-0.5">Clicks</p>
+                <div className="bg-[#15131F] rounded-lg p-2">
+                  <p className="text-[#A9A5B8] mb-0.5">Clicks</p>
                   <p className="text-white">{task.currentClicks}/{task.totalClicksRequired}</p>
                 </div>
-                <div className="bg-[#242424] rounded-lg p-2">
-                  <p className="text-[#A3A3A3] mb-0.5">Amount</p>
+                <div className="bg-[#15131F] rounded-lg p-2">
+                  <p className="text-[#A9A5B8] mb-0.5">Amount</p>
                   <p className="text-white">${parseFloat(task.totalCost).toFixed(2)}</p>
                 </div>
-                <div className="bg-[#242424] rounded-lg p-2">
-                  <p className="text-[#A3A3A3] mb-0.5">Created</p>
+                <div className="bg-[#15131F] rounded-lg p-2">
+                  <p className="text-[#A9A5B8] mb-0.5">Created</p>
                   <p className="text-white">{new Date(task.createdAt).toLocaleDateString()}</p>
                 </div>
               </div>
@@ -3952,7 +3952,7 @@ function TaskManagementSection() {
                     <Button
                       size="sm"
                       onClick={() => approveTask(task.id)}
-                      className="bg-[#3670FF] hover:bg-[#3670FF] text-white text-xs"
+                      className="bg-[#4936D5] hover:bg-[#4936D5] text-white text-xs"
                     >
                       <i className="fas fa-check mr-1"></i>
                       Approve
@@ -3993,7 +3993,7 @@ function TaskManagementSection() {
                   size="sm"
                   variant="outline"
                   onClick={() => openEdit(task)}
-                  className="text-xs text-[#3670FF] hover:text-[#6B94FF] hover:bg-[#3670FF]/10"
+                  className="text-xs text-[#4936D5] hover:text-[#7565EA] hover:bg-[#4936D5]/10"
                 >
                   <i className="fas fa-pencil-alt mr-1"></i>
                   Edit
@@ -4018,7 +4018,7 @@ function TaskManagementSection() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="text-sm flex items-center gap-2">
-              <i className="fas fa-pencil-alt text-[#3670FF]"></i>
+              <i className="fas fa-pencil-alt text-[#4936D5]"></i>
               Edit Task
             </DialogTitle>
           </DialogHeader>
@@ -4076,10 +4076,10 @@ const ROLE_LABELS: Record<AdminRoleType, string> = {
 };
 
 const ROLE_COLORS: Record<AdminRoleType, string> = {
-  super_admin: 'text-[#F9D601] bg-[#F9D601]/10 border-[#F9D601]/30',
-  finance: 'text-[#F9D601] bg-[#3670FF]/10 border-[#3670FF]/30',
-  moderator: 'text-[#6B94FF] bg-[#3670FF]/10 border-[#3670FF]/30',
-  content: 'text-[#6B94FF] bg-[#3670FF]/10 border-[#6B94FF]/30',
+  super_admin: 'text-[#FFC928] bg-[#FFC928]/10 border-[#FFC928]/30',
+  finance: 'text-[#20D987] bg-[#4936D5]/10 border-[#4936D5]/30',
+  moderator: 'text-[#7565EA] bg-[#4936D5]/10 border-[#4936D5]/30',
+  content: 'text-[#7565EA] bg-[#4936D5]/10 border-[#7565EA]/30',
 };
 
 const ROLE_DEFAULT_PERMS: Record<AdminRoleType, string[]> = {
@@ -4206,9 +4206,9 @@ function AdminManagementSection() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-semibold text-white">Admin Management</h2>
-          <p className="text-xs text-[#A3A3A3] mt-0.5">Control who has admin access and what they can do</p>
+          <p className="text-xs text-[#A9A5B8] mt-0.5">Control who has admin access and what they can do</p>
         </div>
-        <Button size="sm" onClick={openAdd} className="bg-gradient-to-r from-[#3670FF] to-[#4A82FF] hover:from-[#2F65D8] hover:to-[#2F65D8] text-[#EFEFEF] text-xs h-8 px-3">
+        <Button size="sm" onClick={openAdd} className="bg-gradient-to-r from-[#4936D5] to-[#5B48E8] hover:from-[#1268c7] hover:to-[#1f5fae] text-black text-xs h-8 px-3">
           <i className="fas fa-plus mr-1.5"></i>
           Add Admin
         </Button>
@@ -4217,9 +4217,9 @@ function AdminManagementSection() {
       {/* Role reference cards */}
       <div className="grid grid-cols-2 gap-2">
         {(Object.entries(ROLE_LABELS) as [AdminRoleType, string][]).map(([r, label]) => (
-          <div key={r} className="bg-[#1E1E1E] border border-white/10 rounded-lg p-3">
+          <div key={r} className="bg-[#101015] border border-white/10 rounded-lg p-3">
             <span className={`text-xs px-1.5 py-0.5 rounded border font-medium ${ROLE_COLORS[r]}`}>{label}</span>
-            <p className="text-[10px] text-[#A3A3A3] mt-1.5 leading-relaxed">
+            <p className="text-[10px] text-[#A9A5B8] mt-1.5 leading-relaxed">
               {ROLE_DEFAULT_PERMS[r].map(p => p.replace('manage_', '').replace(/_/g, ' ')).join(', ')}
             </p>
           </div>
@@ -4228,35 +4228,35 @@ function AdminManagementSection() {
 
       {/* Admin list */}
       {isLoading ? (
-        <div className="text-center py-8 text-[#A3A3A3] text-sm">Loading admins...</div>
+        <div className="text-center py-8 text-[#A9A5B8] text-sm">Loading admins...</div>
       ) : admins.length === 0 ? (
-        <div className="text-center py-8 text-[#A3A3A3] text-sm">No admins configured</div>
+        <div className="text-center py-8 text-[#A9A5B8] text-sm">No admins configured</div>
       ) : (
         <div className="space-y-2">
           {admins.map(admin => (
-            <div key={admin.telegramId} className="bg-[#1E1E1E] border border-white/10 rounded-xl p-3">
+            <div key={admin.telegramId} className="bg-[#101015] border border-white/10 rounded-xl p-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <span className="text-sm font-medium text-white truncate">{admin.name}</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${ROLE_COLORS[admin.role as AdminRoleType] || 'text-[#A3A3A3] bg-[#242424]/10 border-[#2E2E2E]/30'}`}>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${ROLE_COLORS[admin.role as AdminRoleType] || 'text-[#A9A5B8] bg-[#15131F]/10 border-[#302A42]/30'}`}>
                       {ROLE_LABELS[admin.role as AdminRoleType] || admin.role}
                     </span>
                     {admin.isPrimary && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded border text-[#F9D601] bg-[#F9D601]/10 border-[#F9D601]/30 font-medium">ENV</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded border text-[#FFC928] bg-[#FFC928]/10 border-[#FFC928]/30 font-medium">ENV</span>
                     )}
                   </div>
-                  <p className="text-xs text-[#A3A3A3]">ID: {admin.telegramId}</p>
+                  <p className="text-xs text-[#A9A5B8]">ID: {admin.telegramId}</p>
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {admin.permissions.map(p => (
-                      <span key={p} className="text-[9px] px-1 py-0.5 rounded bg-white/5 text-[#A3A3A3] border border-white/10">
+                      <span key={p} className="text-[9px] px-1 py-0.5 rounded bg-white/5 text-[#A9A5B8] border border-white/10">
                         {p.replace('manage_', '').replace(/_/g, ' ')}
                       </span>
                     ))}
                   </div>
                 </div>
                 <div className="flex gap-1.5 shrink-0">
-                  <Button size="sm" variant="outline" onClick={() => openEdit(admin)} className="h-7 px-2 text-[10px] border-white/20 text-[#A3A3A3]">
+                  <Button size="sm" variant="outline" onClick={() => openEdit(admin)} className="h-7 px-2 text-[10px] border-white/20 text-[#A9A5B8]">
                     <i className="fas fa-edit"></i>
                   </Button>
                   {!admin.isPrimary && (
@@ -4279,35 +4279,35 @@ function AdminManagementSection() {
 
       {/* Add/Edit Dialog */}
       <Dialog open={showAddForm} onOpenChange={setShowAddForm}>
-        <DialogContent className="bg-[#1E1E1E] border border-white/10 text-white max-w-md">
+        <DialogContent className="bg-[#101015] border border-white/10 text-white max-w-md">
           <DialogHeader>
             <DialogTitle className="text-white">{editingAdmin ? 'Edit Admin' : 'Add New Admin'}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-2">
             <div>
-              <Label className="text-xs text-[#A3A3A3] mb-1.5 block">Telegram User ID</Label>
+              <Label className="text-xs text-[#A9A5B8] mb-1.5 block">Telegram User ID</Label>
               <Input
                 value={form.telegramId}
                 onChange={e => setForm(f => ({ ...f, telegramId: e.target.value }))}
                 disabled={!!editingAdmin}
                 placeholder="e.g. 123456789"
-                className="bg-[#242424] border-white/10 text-white text-sm h-9"
+                className="bg-[#15131F] border-white/10 text-white text-sm h-9"
               />
-              {!editingAdmin && <p className="text-[10px] text-[#A3A3A3] mt-1">Find by forwarding a message to @userinfobot</p>}
+              {!editingAdmin && <p className="text-[10px] text-[#A9A5B8] mt-1">Find by forwarding a message to @userinfobot</p>}
             </div>
 
             <div>
-              <Label className="text-xs text-[#A3A3A3] mb-1.5 block">Display Name</Label>
+              <Label className="text-xs text-[#A9A5B8] mb-1.5 block">Display Name</Label>
               <Input
                 value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                 placeholder="Admin name"
-                className="bg-[#242424] border-white/10 text-white text-sm h-9"
+                className="bg-[#15131F] border-white/10 text-white text-sm h-9"
               />
             </div>
 
             <div>
-              <Label className="text-xs text-[#A3A3A3] mb-1.5 block">Role</Label>
+              <Label className="text-xs text-[#A9A5B8] mb-1.5 block">Role</Label>
               <div className="grid grid-cols-2 gap-2">
                 {(Object.entries(ROLE_LABELS) as [AdminRoleType, string][]).map(([r, label]) => (
                   <button
@@ -4316,7 +4316,7 @@ function AdminManagementSection() {
                     className={`rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
                       form.role === r
                         ? `${ROLE_COLORS[r]} border-current`
-                        : 'bg-[#242424] border-white/10 text-[#A3A3A3] hover:border-white/20'
+                        : 'bg-[#15131F] border-white/10 text-[#A9A5B8] hover:border-white/20'
                     }`}
                   >
                     {label}
@@ -4326,7 +4326,7 @@ function AdminManagementSection() {
             </div>
 
             <div>
-              <Label className="text-xs text-[#A3A3A3] mb-1.5 block">Permissions (fine-tune)</Label>
+              <Label className="text-xs text-[#A9A5B8] mb-1.5 block">Permissions (fine-tune)</Label>
               <div className="grid grid-cols-2 gap-1.5">
                 {ALL_ADMIN_PERMISSIONS.map(perm => (
                   <button
@@ -4334,8 +4334,8 @@ function AdminManagementSection() {
                     onClick={() => togglePermission(perm)}
                     className={`text-[10px] px-2 py-1.5 rounded border text-left transition-all ${
                       form.permissions.includes(perm)
-                        ? 'bg-[#3670FF]/10 border-[#3670FF]/40 text-[#3670FF]'
-                        : 'bg-[#242424] border-white/10 text-[#A3A3A3] hover:border-white/20'
+                        ? 'bg-[#4936D5]/10 border-[#4936D5]/40 text-[#4936D5]'
+                        : 'bg-[#15131F] border-white/10 text-[#A9A5B8] hover:border-white/20'
                     }`}
                   >
                     <i className={`fas fa-check mr-1.5 ${form.permissions.includes(perm) ? 'opacity-100' : 'opacity-0'}`}></i>
@@ -4346,10 +4346,10 @@ function AdminManagementSection() {
             </div>
 
             <div className="flex gap-2 pt-2">
-              <Button variant="outline" className="flex-1 border-white/10 text-[#A3A3A3] text-xs" onClick={() => setShowAddForm(false)}>
+              <Button variant="outline" className="flex-1 border-white/10 text-[#A9A5B8] text-xs" onClick={() => setShowAddForm(false)}>
                 Cancel
               </Button>
-              <Button className="flex-1 bg-gradient-to-r from-[#3670FF] to-[#4A82FF] hover:from-[#2F65D8] hover:to-[#2F65D8] text-[#EFEFEF] text-xs" onClick={handleSave} disabled={saving}>
+              <Button className="flex-1 bg-gradient-to-r from-[#4936D5] to-[#5B48E8] hover:from-[#1268c7] hover:to-[#1f5fae] text-black text-xs" onClick={handleSave} disabled={saving}>
                 {saving ? <i className="fas fa-spinner fa-spin mr-1.5"></i> : null}
                 {editingAdmin ? 'Save Changes' : 'Add Admin'}
               </Button>
@@ -4424,9 +4424,9 @@ function SecuritySection() {
 
   const riskColor = (level: string) => {
     if (level === 'CRITICAL') return 'text-red-400 border-red-500/40 bg-red-500/10';
-    if (level === 'HIGH')     return 'text-[#F9D601] border-[#F9D601]/40 bg-[#F9D601]/10';
-    if (level === 'MEDIUM')   return 'text-[#F9D601] border-[#F9D601]/40 bg-[#F9D601]/10';
-    return 'text-[#A3A3A3] border-white/10 bg-white/5';
+    if (level === 'HIGH')     return 'text-[#FFC928] border-[#FFC928]/40 bg-[#FFC928]/10';
+    if (level === 'MEDIUM')   return 'text-[#FFC928] border-[#FFC928]/40 bg-[#FFC928]/10';
+    return 'text-[#A9A5B8] border-white/10 bg-white/5';
   };
 
   const platformIcon = (p: string) => {
@@ -4440,7 +4440,7 @@ function SecuritySection() {
 
   const scoreBar = (score: number) => {
     const pct = Math.min(100, score);
-    const color = score >= 76 ? 'bg-red-500' : score >= 56 ? 'bg-[#F9D601]' : score >= 31 ? 'bg-[#F9D601]' : 'bg-[#3670FF]';
+    const color = score >= 76 ? 'bg-red-500' : score >= 56 ? 'bg-[#FFC928]' : score >= 31 ? 'bg-[#FFC928]' : 'bg-[#4936D5]';
     return (
       <div className="w-full bg-white/10 rounded-full h-1.5 mt-1">
         <div className={`${color} h-1.5 rounded-full transition-all`} style={{ width: `${pct}%` }} />
@@ -4456,16 +4456,16 @@ function SecuritySection() {
           <p className="text-2xl font-bold text-red-400">{summary.critical}</p>
           <p className="text-xs text-muted-foreground">Critical</p>
         </div>
-        <div className="bg-gradient-to-br from-[#F9D601]/20 to-[#F9D601]/5 p-3 rounded text-center border border-[#F9D601]/30 cursor-pointer" onClick={() => { setFilterLevel('HIGH'); setCurrentPage(1); }}>
-          <p className="text-2xl font-bold text-[#F9D601]">{summary.high}</p>
+        <div className="bg-gradient-to-br from-[#FFC928]/20 to-[#FFC928]/5 p-3 rounded text-center border border-[#FFC928]/30 cursor-pointer" onClick={() => { setFilterLevel('HIGH'); setCurrentPage(1); }}>
+          <p className="text-2xl font-bold text-[#FFC928]">{summary.high}</p>
           <p className="text-xs text-muted-foreground">High</p>
         </div>
-        <div className="bg-gradient-to-br from-[#F9D601]/20 to-[#F9D601]/5 p-3 rounded text-center border border-[#F9D601]/30 cursor-pointer" onClick={() => { setFilterLevel('MEDIUM'); setCurrentPage(1); }}>
-          <p className="text-2xl font-bold text-[#F9D601]">{summary.medium}</p>
+        <div className="bg-gradient-to-br from-[#FFC928]/20 to-[#FFC928]/5 p-3 rounded text-center border border-[#FFC928]/30 cursor-pointer" onClick={() => { setFilterLevel('MEDIUM'); setCurrentPage(1); }}>
+          <p className="text-2xl font-bold text-[#FFC928]">{summary.medium}</p>
           <p className="text-xs text-muted-foreground">Medium</p>
         </div>
-        <div className="bg-gradient-to-br from-[#3670FF]/20 to-[#3670FF]/5 p-3 rounded text-center border border-[#3670FF]/30 cursor-pointer" onClick={() => { setFilterLevel('ALL'); setCurrentPage(1); }}>
-          <p className="text-2xl font-bold text-[#3670FF]">{summary.total}</p>
+        <div className="bg-gradient-to-br from-[#4936D5]/20 to-[#4936D5]/5 p-3 rounded text-center border border-[#4936D5]/30 cursor-pointer" onClick={() => { setFilterLevel('ALL'); setCurrentPage(1); }}>
+          <p className="text-2xl font-bold text-[#4936D5]">{summary.total}</p>
           <p className="text-xs text-muted-foreground">Total</p>
         </div>
       </div>
@@ -4476,7 +4476,7 @@ function SecuritySection() {
           placeholder="Search user, IP, platform…"
           value={searchTerm}
           onChange={e => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-          className="h-7 text-xs flex-1 min-w-[160px] bg-[#1E1E1E] border-white/10"
+          className="h-7 text-xs flex-1 min-w-[160px] bg-[#101015] border-white/10"
         />
         {(['ALL', 'MEDIUM', 'HIGH', 'CRITICAL'] as const).map(level => (
           <Button
@@ -4486,9 +4486,9 @@ function SecuritySection() {
             onClick={() => { setFilterLevel(level); setCurrentPage(1); }}
             className={`text-xs h-7 ${filterLevel === level
               ? level === 'CRITICAL' ? 'bg-red-500/20 border-red-500 text-red-400'
-              : level === 'HIGH'     ? 'bg-[#F9D601]/20 border-[#F9D601] text-[#F9D601]'
-              : level === 'MEDIUM'   ? 'bg-[#F9D601]/20 border-[#F9D601] text-[#F9D601]'
-              : 'bg-[#3670FF]/20 border-[#3670FF] text-[#3670FF]'
+              : level === 'HIGH'     ? 'bg-[#FFC928]/20 border-[#FFC928] text-[#FFC928]'
+              : level === 'MEDIUM'   ? 'bg-[#FFC928]/20 border-[#FFC928] text-[#FFC928]'
+              : 'bg-[#4936D5]/20 border-[#4936D5] text-[#4936D5]'
               : 'border-white/20 text-muted-foreground'}`}
           >
             {level}
@@ -4505,7 +4505,7 @@ function SecuritySection() {
         <input
           type="range" min={1} max={76} value={minScore}
           onChange={e => { setMinScore(+e.target.value); setCurrentPage(1); }}
-          className="flex-1 accent-[#3670FF]"
+          className="flex-1 accent-[#4936D5]"
         />
       </div>
 
@@ -4525,7 +4525,7 @@ function SecuritySection() {
       ) : (
         <div className="space-y-2">
           {paginated.map((user: any) => (
-            <div key={user.id} className="bg-[#1E1E1E] border border-white/10 rounded-xl overflow-hidden">
+            <div key={user.id} className="bg-[#101015] border border-white/10 rounded-xl overflow-hidden">
               {/* Row */}
               <div className="flex items-center gap-3 p-3">
                 {/* Score badge */}
@@ -4543,7 +4543,7 @@ function SecuritySection() {
                     {user.username && <span className="text-xs text-muted-foreground">@{user.username}</span>}
                     <span className="text-xs" title={user.platform}>{platformIcon(user.platform)} {user.platform}</span>
                     {user.flagged && (
-                      <Badge variant="outline" className="text-[9px] h-4 px-1 border-[#F9D601]/50 text-[#F9D601]">Flagged</Badge>
+                      <Badge variant="outline" className="text-[9px] h-4 px-1 border-[#FFC928]/50 text-[#FFC928]">Flagged</Badge>
                     )}
                     {user.banned && (
                       <Badge variant="outline" className="text-[9px] h-4 px-1 border-red-500/50 text-red-400">Banned</Badge>
@@ -4563,7 +4563,7 @@ function SecuritySection() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-7 w-7 p-0 text-muted-foreground hover:text-[#3670FF]"
+                    className="h-7 w-7 p-0 text-muted-foreground hover:text-[#4936D5]"
                     onClick={() => setExpandedId(expandedId === user.id ? null : user.id)}
                     title="View details"
                   >
@@ -4572,7 +4572,7 @@ function SecuritySection() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-7 w-7 p-0 text-muted-foreground hover:text-[#F9D601]"
+                    className="h-7 w-7 p-0 text-muted-foreground hover:text-[#20D987]"
                     onClick={() => handleClear(user.id)}
                     disabled={clearingId === user.id}
                     title="Clear suspicion score"
@@ -4586,24 +4586,24 @@ function SecuritySection() {
 
               {/* Expanded details */}
               {expandedId === user.id && (
-                <div className="border-t border-white/10 px-3 py-2 bg-[#1E1E1E] space-y-1.5">
+                <div className="border-t border-white/10 px-3 py-2 bg-[#101015] space-y-1.5">
                   {user.flagReason && (
                     <div className="text-xs">
                       <span className="text-muted-foreground">Flag reason: </span>
-                      <span className="text-[#F9D601]">{user.flagReason}</span>
+                      <span className="text-[#FFC928]">{user.flagReason}</span>
                     </div>
                   )}
                   {user.lastLoginUserAgent && (
                     <div className="text-xs">
                       <span className="text-muted-foreground">User-Agent: </span>
-                      <span className="text-[#A3A3A3] break-all">{user.lastLoginUserAgent.slice(0, 200)}</span>
+                      <span className="text-[#A9A5B8] break-all">{user.lastLoginUserAgent.slice(0, 200)}</span>
                     </div>
                   )}
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                    <div><span className="text-muted-foreground">Telegram ID: </span><span className="text-[#A3A3A3]">{user.telegramId || '—'}</span></div>
-                    <div><span className="text-muted-foreground">Referral: </span><span className="text-[#A3A3A3]">{user.referralCode || '—'}</span></div>
-                    <div><span className="text-muted-foreground">Balance: </span><span className="text-[#A3A3A3]">{user.balance ?? 0} Gold</span></div>
-                    <div><span className="text-muted-foreground">Joined: </span><span className="text-[#A3A3A3]">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}</span></div>
+                    <div><span className="text-muted-foreground">Telegram ID: </span><span className="text-[#A9A5B8]">{user.telegramId || '—'}</span></div>
+                    <div><span className="text-muted-foreground">Referral: </span><span className="text-[#A9A5B8]">{user.referralCode || '—'}</span></div>
+                    <div><span className="text-muted-foreground">Balance: </span><span className="text-[#A9A5B8]">{user.balance ?? 0} Gold</span></div>
+                    <div><span className="text-muted-foreground">Joined: </span><span className="text-[#A9A5B8]">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}</span></div>
                   </div>
                   <div className="flex gap-2 pt-1">
                     <Button
@@ -4766,10 +4766,10 @@ function ContestSection() {
   return (
     <div className="space-y-4">
       {/* Stars System */}
-      <Card className="bg-[#1E1E1E] border-white/10">
+      <Card className="bg-[#101015] border-white/10">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Star size={14} className="text-[#F9D601]" /> Stars System
+            <Star size={14} className="text-[#FFC928]" /> Stars System
           </CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4 space-y-3">
@@ -4788,10 +4788,10 @@ function ContestSection() {
       </Card>
 
       {/* Monthly Stars Contest */}
-      <Card className="bg-[#1E1E1E] border-white/10">
+      <Card className="bg-[#101015] border-white/10">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Crown size={14} className="text-[#F9D601]" /> Weekly Ad Leaderboard
+            <Crown size={14} className="text-[#FFC928]" /> Weekly Ad Leaderboard
           </CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4 space-y-3">
@@ -4799,7 +4799,7 @@ function ContestSection() {
             <Label className="text-xs">Contest Active</Label>
             <button
               onClick={() => setForm(f => ({ ...f, monthlyContestEnabled: !f.monthlyContestEnabled }))}
-              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.monthlyContestEnabled ? 'bg-[#3670FF]' : 'bg-white/20'}`}
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.monthlyContestEnabled ? 'bg-[#4936D5]' : 'bg-white/20'}`}
             >
               <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${form.monthlyContestEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
             </button>
@@ -4837,10 +4837,10 @@ function ContestSection() {
       </Card>
 
       {/* Weekly Referral Contest */}
-      <Card className="bg-[#1E1E1E] border-white/10">
+      <Card className="bg-[#101015] border-white/10">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Users size={14} className="text-[#6B94FF]" /> Weekly Referral Contest
+            <Users size={14} className="text-[#7565EA]" /> Weekly Referral Contest
           </CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4 space-y-3">
@@ -4848,7 +4848,7 @@ function ContestSection() {
             <Label className="text-xs">Contest Active</Label>
             <button
               onClick={() => setForm(f => ({ ...f, weeklyReferralContestEnabled: !f.weeklyReferralContestEnabled }))}
-              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.weeklyReferralContestEnabled ? 'bg-[#3670FF]' : 'bg-white/20'}`}
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.weeklyReferralContestEnabled ? 'bg-[#4936D5]' : 'bg-white/20'}`}
             >
               <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${form.weeklyReferralContestEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
             </button>
@@ -4883,14 +4883,14 @@ function ContestSection() {
       </Card>
 
       {/* Weekly sponsorship pricing and availability */}
-      <Card className="bg-[#1E1E1E] border-white/10">
+      <Card className="bg-[#101015] border-white/10">
         <CardHeader className="pb-2 pt-3 px-4">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Handshake size={14} className="text-[#F9D601]" /> Weekly Contest Sponsorship</CardTitle>
+          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Handshake size={14} className="text-[#FFC928]" /> Weekly Contest Sponsorship</CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4 space-y-3">
           <div className="flex items-center justify-between">
             <Label className="text-xs">Allow users to sponsor</Label>
-            <button type="button" aria-label="Toggle Weekly sponsorship" onClick={() => setForm(f => ({ ...f, weeklySponsorEnabled: !f.weeklySponsorEnabled }))} className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.weeklySponsorEnabled ? 'bg-[#3670FF]' : 'bg-white/20'}`}>
+            <button type="button" aria-label="Toggle Weekly sponsorship" onClick={() => setForm(f => ({ ...f, weeklySponsorEnabled: !f.weeklySponsorEnabled }))} className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.weeklySponsorEnabled ? 'bg-[#4936D5]' : 'bg-white/20'}`}>
               <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${form.weeklySponsorEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
             </button>
           </div>
@@ -4903,14 +4903,14 @@ function ContestSection() {
       </Card>
 
       {/* Referral sponsorship pricing and availability */}
-      <Card className="bg-[#1E1E1E] border-white/10">
+      <Card className="bg-[#101015] border-white/10">
         <CardHeader className="pb-2 pt-3 px-4">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Handshake size={14} className="text-[#6B94FF]" /> Referral Contest Sponsorship</CardTitle>
+          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Handshake size={14} className="text-[#7565EA]" /> Referral Contest Sponsorship</CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4 space-y-3">
           <div className="flex items-center justify-between">
             <Label className="text-xs">Allow users to sponsor</Label>
-            <button type="button" aria-label="Toggle Referral sponsorship" onClick={() => setForm(f => ({ ...f, referralSponsorEnabled: !f.referralSponsorEnabled }))} className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.referralSponsorEnabled ? 'bg-[#3670FF]' : 'bg-white/20'}`}>
+            <button type="button" aria-label="Toggle Referral sponsorship" onClick={() => setForm(f => ({ ...f, referralSponsorEnabled: !f.referralSponsorEnabled }))} className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.referralSponsorEnabled ? 'bg-[#4936D5]' : 'bg-white/20'}`}>
               <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${form.referralSponsorEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
             </button>
           </div>
@@ -4926,9 +4926,9 @@ function ContestSection() {
         {saving ? 'Saving...' : '💾 Save Contest Settings'}
       </Button>
 
-      <Card className="bg-[#1E1E1E] border-white/10">
+      <Card className="bg-[#101015] border-white/10">
         <CardHeader className="pb-2 pt-3 px-4">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Users size={14} className="text-[#F9D601]" /> Sponsor Management</CardTitle>
+          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Users size={14} className="text-[#FFC928]" /> Sponsor Management</CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4 space-y-2">
           <p className="text-[10px] text-muted-foreground">Review active and pending sponsors, edit sponsor links or end time, and remove a sponsor. Links go live automatically only after chain verification.</p>
@@ -4981,10 +4981,10 @@ function AmbassadorClaimHistory({ ambassadorId, promoCodeName }: { ambassadorId:
       {/* Toggle */}
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between px-4 py-2.5 text-xs text-[#A3A3A3] hover:text-white hover:bg-white/3 transition-colors"
+        className="w-full flex items-center justify-between px-4 py-2.5 text-xs text-[#A9A5B8] hover:text-white hover:bg-white/3 transition-colors"
       >
         <span className="font-semibold">📋 Claim History</span>
-        <span className="text-[#A3A3A3]">{open ? '▲' : '▼'}</span>
+        <span className="text-[#A9A5B8]">{open ? '▲' : '▼'}</span>
       </button>
 
       {open && (
@@ -4993,32 +4993,32 @@ function AmbassadorClaimHistory({ ambassadorId, promoCodeName }: { ambassadorId:
           {totals && (
             <div className="grid grid-cols-3 gap-1.5 mb-2">
               <div className="bg-white/5 rounded-lg p-2 text-center">
-                <p className="text-[10px] text-[#A3A3A3] uppercase tracking-wide">Claims</p>
+                <p className="text-[10px] text-[#A9A5B8] uppercase tracking-wide">Claims</p>
                 <p className="text-sm font-bold text-white mt-0.5">{totals.totalClaims ?? 0}</p>
               </div>
               <div className="bg-white/5 rounded-lg p-2 text-center">
-                <p className="text-[10px] text-[#A3A3A3] uppercase tracking-wide">Commission</p>
-                <p className="text-sm font-bold text-[#F9D601] mt-0.5">{Math.round(parseFloat(totals.totalEarningsUsd || '0') * 100000).toLocaleString()} Gold</p>
+                <p className="text-[10px] text-[#A9A5B8] uppercase tracking-wide">Commission</p>
+                <p className="text-sm font-bold text-[#20D987] mt-0.5">{Math.round(parseFloat(totals.totalEarningsUsd || '0') * 100000).toLocaleString()} Gold</p>
               </div>
               <div className="bg-white/5 rounded-lg p-2 text-center">
-                <p className="text-[10px] text-[#A3A3A3] uppercase tracking-wide">Rewarded</p>
-                <p className="text-sm font-bold text-[#3670FF] mt-0.5">{Math.round(parseFloat(totals.totalRewardGiven || '0')).toLocaleString()} <span className="text-[9px] text-[#A3A3A3]">Gold</span></p>
+                <p className="text-[10px] text-[#A9A5B8] uppercase tracking-wide">Rewarded</p>
+                <p className="text-sm font-bold text-[#4936D5] mt-0.5">{Math.round(parseFloat(totals.totalRewardGiven || '0')).toLocaleString()} <span className="text-[9px] text-[#A9A5B8]">Gold</span></p>
               </div>
             </div>
           )}
 
           {isLoading ? (
             <div className="flex justify-center py-4">
-              <div className="w-4 h-4 border-2 border-[#3670FF]/30 border-t-[#3670FF] rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-[#4936D5]/30 border-t-[#4936D5] rounded-full animate-spin" />
             </div>
           ) : history.length === 0 ? (
-            <p className="text-center text-[#A3A3A3] text-xs py-3">No claims yet</p>
+            <p className="text-center text-[#A9A5B8] text-xs py-3">No claims yet</p>
           ) : (
             <div className="space-y-1.5 max-h-[320px] overflow-y-auto">
               {/* Header row */}
               <div className="grid grid-cols-[1fr_1fr_auto_auto] gap-2 px-2 pb-1 border-b border-white/5">
                 {['Promo Code', 'User', 'Reward', 'Date'].map(h => (
-                  <p key={h} className="text-[10px] text-[#A3A3A3] uppercase tracking-wide font-semibold">{h}</p>
+                  <p key={h} className="text-[10px] text-[#A9A5B8] uppercase tracking-wide font-semibold">{h}</p>
                 ))}
               </div>
               {history.map((entry: any) => {
@@ -5030,10 +5030,10 @@ function AmbassadorClaimHistory({ ambassadorId, promoCodeName }: { ambassadorId:
                   : '—';
                 return (
                   <div key={entry.id} className="grid grid-cols-[1fr_1fr_auto_auto] gap-2 px-2 py-1.5 rounded-lg bg-white/3 hover:bg-white/5 transition-colors items-center">
-                    <p className="text-xs font-mono font-bold text-[#3670FF] truncate">{entry.promoCode}</p>
-                    <p className="text-xs text-[#A3A3A3] truncate">{userName}</p>
-                    <p className="text-xs font-semibold text-[#F9D601] whitespace-nowrap">{reward}</p>
-                    <p className="text-[10px] text-[#A3A3A3] whitespace-nowrap">
+                    <p className="text-xs font-mono font-bold text-[#4936D5] truncate">{entry.promoCode}</p>
+                    <p className="text-xs text-[#A9A5B8] truncate">{userName}</p>
+                    <p className="text-xs font-semibold text-[#20D987] whitespace-nowrap">{reward}</p>
+                    <p className="text-[10px] text-[#A9A5B8] whitespace-nowrap">
                       {entry.claimedAt ? new Date(entry.claimedAt).toLocaleDateString() : '—'}
                     </p>
                   </div>
@@ -5191,7 +5191,7 @@ function AmbassadorAdminSection() {
   return (
     <div className="space-y-3">
       {/* Sub-tabs */}
-      <div className="flex gap-1 bg-[#171717] rounded-xl p-1 border border-white/8">
+      <div className="flex gap-1 bg-[#0a0a0a] rounded-xl p-1 border border-white/8">
         {[
           { key: 'applications', label: 'Applications', badge: pendingApps.length > 0 ? pendingApps.length : null },
           { key: 'ambassadors', label: 'Ambassadors', badge: allAmbassadors.length > 0 ? allAmbassadors.length : null },
@@ -5202,14 +5202,14 @@ function AmbassadorAdminSection() {
             onClick={() => setActiveSubTab(tab.key as any)}
             className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
               activeSubTab === tab.key
-                ? 'bg-[#3670FF]/15 text-[#3670FF] shadow-sm'
-                : 'text-[#A3A3A3] hover:text-[#A3A3A3]'
+                ? 'bg-[#4936D5]/15 text-[#4936D5] shadow-sm'
+                : 'text-[#A9A5B8] hover:text-[#A9A5B8]'
             }`}
           >
             {tab.label}
             {tab.badge != null && (
               <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                activeSubTab === tab.key ? 'bg-[#3670FF]/20 text-[#3670FF]' : 'bg-white/10 text-[#A3A3A3]'
+                activeSubTab === tab.key ? 'bg-[#4936D5]/20 text-[#4936D5]' : 'bg-white/10 text-[#A9A5B8]'
               }`}>{tab.badge}</span>
             )}
           </button>
@@ -5221,22 +5221,22 @@ function AmbassadorAdminSection() {
         <div className="space-y-2">
           {applications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
-              <p className="text-[#A3A3A3] text-sm">No applications yet</p>
-              <p className="text-[#A3A3A3] text-xs mt-1">New applications will appear here</p>
+              <p className="text-[#A9A5B8] text-sm">No applications yet</p>
+              <p className="text-[#A9A5B8] text-xs mt-1">New applications will appear here</p>
             </div>
           ) : applications.map(app => (
-            <div key={app.id} className="bg-[#1E1E1E] border border-white/8 rounded-xl overflow-hidden">
+            <div key={app.id} className="bg-[#101015] border border-white/8 rounded-xl overflow-hidden">
               {/* Card header */}
               <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-white truncate">
                     {app.firstName || ''} {app.lastName || ''}{app.username ? ` (@${app.username})` : ''}
                   </p>
-                  <p className="text-[10px] text-[#A3A3A3] mt-0.5">TG: {app.telegramId} · {new Date(app.createdAt).toLocaleDateString()}</p>
+                  <p className="text-[10px] text-[#A9A5B8] mt-0.5">TG: {app.telegramId} · {new Date(app.createdAt).toLocaleDateString()}</p>
                 </div>
                 <span className={`text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide flex-shrink-0 ml-2 ${
-                  app.status === 'pending' ? 'bg-[#F9D601]/15 text-[#F9D601]' :
-                  app.status === 'approved' ? 'bg-[#3670FF]/15 text-[#F9D601]' :
+                  app.status === 'pending' ? 'bg-[#FFC928]/15 text-[#FFC928]' :
+                  app.status === 'approved' ? 'bg-[#4936D5]/15 text-[#20D987]' :
                   'bg-red-500/15 text-red-400'
                 }`}>{app.status}</span>
               </div>
@@ -5244,27 +5244,27 @@ function AmbassadorAdminSection() {
               {/* Channel info */}
               <div className="px-4 py-2.5 space-y-1.5 text-xs border-b border-white/5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#A3A3A3] flex-shrink-0">Channel</span>
+                  <span className="text-[#A9A5B8] flex-shrink-0">Channel</span>
                   <a href={app.channelLink} target="_blank" rel="noopener noreferrer"
-                    className="text-[#3670FF] hover:underline truncate text-right max-w-[180px]">
+                    className="text-[#4936D5] hover:underline truncate text-right max-w-[180px]">
                     {app.channelLink}
                   </a>
                 </div>
                 {app.channelTitle && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#A3A3A3]">Title</span>
-                    <span className="text-[#A3A3A3] truncate text-right max-w-[180px]">{app.channelTitle}</span>
+                    <span className="text-[#A9A5B8]">Title</span>
+                    <span className="text-[#A9A5B8] truncate text-right max-w-[180px]">{app.channelTitle}</span>
                   </div>
                 )}
                 {app.channelUsername && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#A3A3A3]">Username</span>
-                    <span className="text-[#A3A3A3]">@{app.channelUsername}</span>
+                    <span className="text-[#A9A5B8]">Username</span>
+                    <span className="text-[#A9A5B8]">@{app.channelUsername}</span>
                   </div>
                 )}
                 {app.subscriberCount != null && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#A3A3A3]">Subscribers</span>
+                    <span className="text-[#A9A5B8]">Subscribers</span>
                     <span className="text-white font-medium">{app.subscriberCount.toLocaleString()}</span>
                   </div>
                 )}
@@ -5277,12 +5277,12 @@ function AmbassadorAdminSection() {
                     value={rejectReason[app.id] || ''}
                     onChange={e => setRejectReason(r => ({ ...r, [app.id]: e.target.value }))}
                     placeholder="Rejection reason (optional)"
-                    className="w-full px-3 py-2 text-xs bg-[#242424] border border-white/8 rounded-lg text-white placeholder:text-[#A3A3A3] focus:outline-none focus:border-white/20"
+                    className="w-full px-3 py-2 text-xs bg-[#15131F] border border-white/8 rounded-lg text-white placeholder:text-[#A9A5B8] focus:outline-none focus:border-white/20"
                   />
                   <div className="flex gap-2">
                     <Button
                       size="sm"
-                      className="flex-1 h-8 text-xs bg-[#3670FF]/15 text-[#F9D601] border border-[#3670FF]/25 hover:bg-[#3670FF]/25"
+                      className="flex-1 h-8 text-xs bg-[#4936D5]/15 text-[#20D987] border border-[#4936D5]/25 hover:bg-[#4936D5]/25"
                       onClick={() => approveMutation.mutate(app.id)}
                       disabled={approveMutation.isPending}
                     >
@@ -5309,11 +5309,11 @@ function AmbassadorAdminSection() {
         <div className="space-y-2">
           {allAmbassadors.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
-              <p className="text-[#A3A3A3] text-sm">No active ambassadors</p>
-              <p className="text-[#A3A3A3] text-xs mt-1">Approve applications to add ambassadors</p>
+              <p className="text-[#A9A5B8] text-sm">No active ambassadors</p>
+              <p className="text-[#A9A5B8] text-xs mt-1">Approve applications to add ambassadors</p>
             </div>
           ) : allAmbassadors.map(amb => (
-            <div key={amb.id} className="bg-[#1E1E1E] border border-white/8 rounded-xl overflow-hidden">
+            <div key={amb.id} className="bg-[#101015] border border-white/8 rounded-xl overflow-hidden">
               {/* Card header */}
               <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
                 <div className="min-w-0">
@@ -5321,34 +5321,34 @@ function AmbassadorAdminSection() {
                     {amb.firstName || ''} {amb.lastName || ''}{amb.username ? ` (@${amb.username})` : ''}
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-[10px] text-[#A3A3A3]">TG: {amb.telegramId}</span>
-                    <span className={`text-[10px] font-mono font-bold text-[#3670FF]`}>{amb.promoCodeName}</span>
+                    <span className="text-[10px] text-[#A9A5B8]">TG: {amb.telegramId}</span>
+                    <span className={`text-[10px] font-mono font-bold text-[#4936D5]`}>{amb.promoCodeName}</span>
                   </div>
                 </div>
                 <span className={`text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide flex-shrink-0 ml-2 ${
-                  amb.status === 'active' ? 'bg-[#3670FF]/15 text-[#6B94FF]' : 'bg-[#242424]/15 text-[#A3A3A3]'
+                  amb.status === 'active' ? 'bg-[#4936D5]/15 text-[#7565EA]' : 'bg-[#15131F]/15 text-[#A9A5B8]'
                 }`}>{amb.status}</span>
               </div>
 
               {/* Stats grid */}
               <div className="grid grid-cols-2 gap-px bg-white/5 border-b border-white/5">
-                <div className="bg-[#1E1E1E] px-4 py-2.5">
-                  <p className="text-[10px] text-[#A3A3A3] uppercase tracking-wide">Claims</p>
+                <div className="bg-[#101015] px-4 py-2.5">
+                  <p className="text-[10px] text-[#A9A5B8] uppercase tracking-wide">Claims</p>
                   <p className="text-sm font-bold text-white mt-0.5">{amb.totalClaims || 0}</p>
                 </div>
-                <div className="bg-[#1E1E1E] px-4 py-2.5">
-                  <p className="text-[10px] text-[#A3A3A3] uppercase tracking-wide">Earnings</p>
-                  <p className="text-sm font-bold text-[#F9D601] mt-0.5">${parseFloat(amb.totalEarningsUsd || '0').toFixed(4)}</p>
+                <div className="bg-[#101015] px-4 py-2.5">
+                  <p className="text-[10px] text-[#A9A5B8] uppercase tracking-wide">Earnings</p>
+                  <p className="text-sm font-bold text-[#20D987] mt-0.5">${parseFloat(amb.totalEarningsUsd || '0').toFixed(4)}</p>
                 </div>
-                <div className="bg-[#1E1E1E] px-4 py-2.5">
-                  <p className="text-[10px] text-[#A3A3A3] uppercase tracking-wide">Channel</p>
-                  <p className={`text-xs font-semibold mt-0.5 ${amb.channelVerified ? 'text-[#F9D601]' : 'text-[#F9D601]'}`}>
+                <div className="bg-[#101015] px-4 py-2.5">
+                  <p className="text-[10px] text-[#A9A5B8] uppercase tracking-wide">Channel</p>
+                  <p className={`text-xs font-semibold mt-0.5 ${amb.channelVerified ? 'text-[#20D987]' : 'text-[#FFC928]'}`}>
                     {amb.channelVerified ? '✅ Verified' : '⚠️ Not Verified'}
                   </p>
                 </div>
-                <div className="bg-[#1E1E1E] px-4 py-2.5">
-                  <p className="text-[10px] text-[#A3A3A3] uppercase tracking-wide">Last Promo</p>
-                  <p className="text-xs text-[#A3A3A3] mt-0.5">
+                <div className="bg-[#101015] px-4 py-2.5">
+                  <p className="text-[10px] text-[#A9A5B8] uppercase tracking-wide">Last Promo</p>
+                  <p className="text-xs text-[#A9A5B8] mt-0.5">
                     {amb.lastPromoSentAt ? new Date(amb.lastPromoSentAt).toLocaleDateString() : '—'}
                   </p>
                 </div>
@@ -5356,13 +5356,13 @@ function AmbassadorAdminSection() {
 
               {/* Custom promo name request */}
               {amb.customPromoRequest && amb.customPromoRequestStatus === 'pending' && (
-                <div className="px-4 py-2.5 bg-[#F9D601]/5 border-b border-[#F9D601]/15">
-                  <p className="text-[10px] text-[#F9D601] font-semibold uppercase tracking-wide mb-2">Custom Name Request</p>
+                <div className="px-4 py-2.5 bg-[#FFC928]/5 border-b border-[#FFC928]/15">
+                  <p className="text-[10px] text-[#FFC928] font-semibold uppercase tracking-wide mb-2">Custom Name Request</p>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-mono font-bold text-[#F9D601]">{amb.customPromoRequest}</span>
+                    <span className="text-sm font-mono font-bold text-[#FFC928]">{amb.customPromoRequest}</span>
                     <div className="flex gap-1.5">
                       <button
-                        className="h-7 px-3 text-xs bg-[#3670FF]/15 text-[#F9D601] border border-[#3670FF]/25 rounded-lg hover:bg-[#3670FF]/25 transition-colors"
+                        className="h-7 px-3 text-xs bg-[#4936D5]/15 text-[#20D987] border border-[#4936D5]/25 rounded-lg hover:bg-[#4936D5]/25 transition-colors"
                         onClick={() => approvePromoMutation.mutate(amb.id)}>✓ Approve</button>
                       <button
                         className="h-7 px-3 text-xs bg-red-500/15 text-red-400 border border-red-500/25 rounded-lg hover:bg-red-500/25 transition-colors"
@@ -5376,7 +5376,7 @@ function AmbassadorAdminSection() {
               <div className="px-4 py-3 space-y-1.5">
                 <Button
                   size="sm"
-                  className="w-full h-8 text-xs bg-[#3670FF]/10 text-[#3670FF] border border-[#3670FF]/20 hover:bg-[#3670FF]/20 disabled:opacity-40"
+                  className="w-full h-8 text-xs bg-[#4936D5]/10 text-[#4936D5] border border-[#4936D5]/20 hover:bg-[#4936D5]/20 disabled:opacity-40"
                   onClick={() => { setPostingNow(amb.id); postNowMutation.mutate(amb.id); }}
                   disabled={(postNowMutation.isPending && postingNow === amb.id) || amb.status !== 'active' || !amb.channelVerified}
                 >
@@ -5389,8 +5389,8 @@ function AmbassadorAdminSection() {
                     size="sm"
                     className={`flex-1 h-8 text-xs ${
                       amb.status === 'active'
-                        ? 'bg-[#F9D601]/10 text-[#F9D601] border border-[#F9D601]/20 hover:bg-[#F9D601]/20'
-                        : 'bg-[#3670FF]/10 text-[#F9D601] border border-[#3670FF]/20 hover:bg-[#3670FF]/20'
+                        ? 'bg-[#FFC928]/10 text-[#FFC928] border border-[#FFC928]/20 hover:bg-[#FFC928]/20'
+                        : 'bg-[#4936D5]/10 text-[#20D987] border border-[#4936D5]/20 hover:bg-[#4936D5]/20'
                     }`}
                     onClick={() => suspendMutation.mutate({ id: amb.id, suspend: amb.status === 'active' })}
                     disabled={suspendMutation.isPending}
@@ -5424,21 +5424,21 @@ function AmbassadorAdminSection() {
         <div className="space-y-3">
 
           {/* ── Toggle controls ─────────────────────────────────────── */}
-          <div className="bg-[#1E1E1E] border border-white/8 rounded-xl overflow-hidden">
+          <div className="bg-[#101015] border border-white/8 rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-white/5">
               <h3 className="text-sm font-semibold text-white">Program Controls</h3>
-              <p className="text-[10px] text-[#A3A3A3] mt-0.5">Global on/off switches applied to all ambassadors</p>
+              <p className="text-[10px] text-[#A9A5B8] mt-0.5">Global on/off switches applied to all ambassadors</p>
             </div>
             <div className="divide-y divide-white/5">
               {/* Program enabled */}
               <div className="flex items-center justify-between px-4 py-3">
                 <div>
                   <p className="text-sm text-white font-medium">Ambassador Program</p>
-                  <p className="text-[10px] text-[#A3A3A3] mt-0.5">Allow applications and commission payouts</p>
+                  <p className="text-[10px] text-[#A9A5B8] mt-0.5">Allow applications and commission payouts</p>
                 </div>
                 <button
                   onClick={() => setProgramEnabled(v => !v)}
-                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors flex-shrink-0 ${programEnabled ? 'bg-[#3670FF]' : 'bg-white/15'}`}
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors flex-shrink-0 ${programEnabled ? 'bg-[#4936D5]' : 'bg-white/15'}`}
                 >
                   <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${programEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
                 </button>
@@ -5447,11 +5447,11 @@ function AmbassadorAdminSection() {
               <div className="flex items-center justify-between px-4 py-3">
                 <div>
                   <p className="text-sm text-white font-medium">Auto Posting</p>
-                  <p className="text-[10px] text-[#A3A3A3] mt-0.5">Allow the bot to auto-post promos on ambassadors' schedules</p>
+                  <p className="text-[10px] text-[#A9A5B8] mt-0.5">Allow the bot to auto-post promos on ambassadors' schedules</p>
                 </div>
                 <button
                   onClick={() => setAutoPosting(v => !v)}
-                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors flex-shrink-0 ${autoPosting ? 'bg-[#3670FF]' : 'bg-white/15'}`}
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors flex-shrink-0 ${autoPosting ? 'bg-[#4936D5]' : 'bg-white/15'}`}
                 >
                   <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${autoPosting ? 'translate-x-4' : 'translate-x-0.5'}`} />
                 </button>
@@ -5460,78 +5460,78 @@ function AmbassadorAdminSection() {
           </div>
 
           {/* ── Reward & claim settings ──────────────────────────────── */}
-          <div className="bg-[#1E1E1E] border border-white/8 rounded-xl overflow-hidden">
+          <div className="bg-[#101015] border border-white/8 rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-white/5">
               <h3 className="text-sm font-semibold text-white">Promo Code Settings</h3>
-              <p className="text-[10px] text-[#A3A3A3] mt-0.5">Applied to every code generated by the bot</p>
+              <p className="text-[10px] text-[#A9A5B8] mt-0.5">Applied to every code generated by the bot</p>
             </div>
             <div className="px-4 py-3 space-y-4">
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#A3A3A3] font-medium">Default Gold Reward</label>
+                <label className="text-xs text-[#A9A5B8] font-medium">Default Gold Reward</label>
                 <Input
                   type="number"
                   min="1"
                   value={promoReward}
                   onChange={e => setPromoReward(e.target.value)}
                   placeholder="10000"
-                  className="bg-[#242424] border-white/10 text-white h-9 text-sm focus:border-white/25"
+                  className="bg-[#15131F] border-white/10 text-white h-9 text-sm focus:border-white/25"
                 />
-                <p className="text-[10px] text-[#A3A3A3]">Gold given to each user who claims a promo code</p>
+                <p className="text-[10px] text-[#A9A5B8]">Gold given to each user who claims a promo code</p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#A3A3A3] font-medium">Maximum Claims per Code</label>
+                <label className="text-xs text-[#A9A5B8] font-medium">Maximum Claims per Code</label>
                 <Input
                   type="number"
                   min="1"
                   value={maxClaims}
                   onChange={e => setMaxClaims(e.target.value)}
                   placeholder="100"
-                  className="bg-[#242424] border-white/10 text-white h-9 text-sm focus:border-white/25"
+                  className="bg-[#15131F] border-white/10 text-white h-9 text-sm focus:border-white/25"
                 />
-                <p className="text-[10px] text-[#A3A3A3]">How many users can claim each generated promo code</p>
+                <p className="text-[10px] text-[#A9A5B8]">How many users can claim each generated promo code</p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#A3A3A3] font-medium">Promo Code Expiration (hours)</label>
+                <label className="text-xs text-[#A9A5B8] font-medium">Promo Code Expiration (hours)</label>
                 <Input
                   type="number"
                   min="1"
                   value={promoExpiryHours}
                   onChange={e => setPromoExpiryHours(e.target.value)}
                   placeholder="24"
-                  className="bg-[#242424] border-white/10 text-white h-9 text-sm focus:border-white/25"
+                  className="bg-[#15131F] border-white/10 text-white h-9 text-sm focus:border-white/25"
                 />
-                <p className="text-[10px] text-[#A3A3A3]">Hours until a generated code expires and becomes unclaimed</p>
+                <p className="text-[10px] text-[#A9A5B8]">Hours until a generated code expires and becomes unclaimed</p>
               </div>
 
             </div>
           </div>
 
           {/* ── Posting behaviour ────────────────────────────────────── */}
-          <div className="bg-[#1E1E1E] border border-white/8 rounded-xl overflow-hidden">
+          <div className="bg-[#101015] border border-white/8 rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-white/5">
               <h3 className="text-sm font-semibold text-white">Posting Behaviour</h3>
-              <p className="text-[10px] text-[#A3A3A3] mt-0.5">Controls how often ambassadors can post promos</p>
+              <p className="text-[10px] text-[#A9A5B8] mt-0.5">Controls how often ambassadors can post promos</p>
             </div>
             <div className="px-4 py-3 space-y-4">
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#A3A3A3] font-medium">Posting Cooldown (hours)</label>
+                <label className="text-xs text-[#A9A5B8] font-medium">Posting Cooldown (hours)</label>
                 <Input
                   type="number"
                   min="1"
                   value={postingCooldown}
                   onChange={e => setPostingCooldown(e.target.value)}
                   placeholder="24"
-                  className="bg-[#242424] border-white/10 text-white h-9 text-sm focus:border-white/25"
+                  className="bg-[#15131F] border-white/10 text-white h-9 text-sm focus:border-white/25"
                 />
-                <p className="text-[10px] text-[#A3A3A3]">Minimum hours between manual posts for each ambassador</p>
+                <p className="text-[10px] text-[#A9A5B8]">Minimum hours between manual posts for each ambassador</p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#A3A3A3] font-medium">Daily Posting Limit</label>
+                <label className="text-xs text-[#A9A5B8] font-medium">Daily Posting Limit</label>
                 <Input
                   type="number"
                   min="1"
@@ -5539,23 +5539,23 @@ function AmbassadorAdminSection() {
                   value={dailyLimit}
                   onChange={e => setDailyLimit(e.target.value)}
                   placeholder="2"
-                  className="bg-[#242424] border-white/10 text-white h-9 text-sm focus:border-white/25"
+                  className="bg-[#15131F] border-white/10 text-white h-9 text-sm focus:border-white/25"
                 />
-                <p className="text-[10px] text-[#A3A3A3]">Maximum auto-posts per ambassador per day (automatic mode)</p>
+                <p className="text-[10px] text-[#A9A5B8]">Maximum auto-posts per ambassador per day (automatic mode)</p>
               </div>
 
             </div>
           </div>
 
           {/* ── Commission ───────────────────────────────────────────── */}
-          <div className="bg-[#1E1E1E] border border-white/8 rounded-xl overflow-hidden">
+          <div className="bg-[#101015] border border-white/8 rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-white/5">
               <h3 className="text-sm font-semibold text-white">Commission</h3>
-              <p className="text-[10px] text-[#A3A3A3] mt-0.5">Earnings credited to ambassadors</p>
+              <p className="text-[10px] text-[#A9A5B8] mt-0.5">Earnings credited to ambassadors</p>
             </div>
             <div className="px-4 py-3 space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs text-[#A3A3A3] font-medium">Commission per Claim (Gold)</label>
+                <label className="text-xs text-[#A9A5B8] font-medium">Commission per Claim (Gold)</label>
                 <Input
                   type="number"
                   step="1"
@@ -5563,9 +5563,9 @@ function AmbassadorAdminSection() {
                   value={commission}
                   onChange={e => setCommission(e.target.value)}
                   placeholder="50"
-                  className="bg-[#242424] border-white/10 text-white h-9 text-sm focus:border-white/25"
+                  className="bg-[#15131F] border-white/10 text-white h-9 text-sm focus:border-white/25"
                 />
-                <p className="text-[10px] text-[#A3A3A3]">Gold credited to the ambassador for each successful promo-code claim</p>
+                <p className="text-[10px] text-[#A9A5B8]">Gold credited to the ambassador for each successful promo-code claim</p>
               </div>
             </div>
           </div>
@@ -5594,17 +5594,17 @@ function StarterTasksSection() {
   const remove = async (id: string) => { try { await apiRequest('DELETE', `/api/admin/starter-tasks/${id}`); queryClient.invalidateQueries({ queryKey: ['/api/admin/starter-tasks'] }); showNotification('Starter task deleted', 'success'); } catch (e: any) { showNotification(e.message || 'Failed to delete task', 'error'); } };
   const updateReward = async (id: string) => { const reward = Math.max(0, Number(editingReward)); if (!Number.isFinite(reward)) return showNotification('Enter a valid reward', 'error'); try { await apiRequest('PATCH', `/api/admin/starter-tasks/${id}`, { rewardAmount: reward }); setEditingId(null); queryClient.invalidateQueries({ queryKey: ['/api/admin/starter-tasks'] }); showNotification('Starter task reward updated', 'success'); } catch (e: any) { showNotification(e.message || 'Failed to update reward', 'error'); } };
   return <div className="space-y-4">
-    <div><h2 className="text-lg font-semibold text-white">Starter Tasks</h2><p className="text-xs text-[#A3A3A3] mt-1">Official app tasks shown separately from advertiser and partner tasks. Each task has its own USD reward and can be claimed once per user.</p></div>
-    <div className="bg-[#1E1E1E] border border-white/10 rounded-xl p-4 space-y-3">
+    <div><h2 className="text-lg font-semibold text-white">Starter Tasks</h2><p className="text-xs text-[#A9A5B8] mt-1">Official app tasks shown separately from advertiser and partner tasks. Each task has its own USD reward and can be claimed once per user.</p></div>
+    <div className="bg-[#101015] border border-white/10 rounded-xl p-4 space-y-3">
       <h3 className="text-sm font-semibold text-white">Add official task</h3>
-      <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Task title" className="bg-[#242424] border-white/10 text-white" />
-      <Input value={subtitle} onChange={e => setSubtitle(e.target.value)} placeholder="Subtitle / instructions" className="bg-[#242424] border-white/10 text-white" />
-      <Input value={link} onChange={e => setLink(e.target.value)} placeholder="Optional Telegram or website link" className="bg-[#242424] border-white/10 text-white" />
-      <div className="flex gap-2"><Input type="number" min="0" step="0.00001" value={rewardAmount} onChange={e => setRewardAmount(e.target.value)} placeholder="Reward USD" className="bg-[#242424] border-white/10 text-white" /><Button onClick={save} className="bg-gradient-to-r from-[#3670FF] to-[#4A82FF] text-white"><Plus size={14} className="mr-1"/>Add</Button></div>
+      <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Task title" className="bg-[#15131F] border-white/10 text-white" />
+      <Input value={subtitle} onChange={e => setSubtitle(e.target.value)} placeholder="Subtitle / instructions" className="bg-[#15131F] border-white/10 text-white" />
+      <Input value={link} onChange={e => setLink(e.target.value)} placeholder="Optional Telegram or website link" className="bg-[#15131F] border-white/10 text-white" />
+      <div className="flex gap-2"><Input type="number" min="0" step="0.00001" value={rewardAmount} onChange={e => setRewardAmount(e.target.value)} placeholder="Reward USD" className="bg-[#15131F] border-white/10 text-white" /><Button onClick={save} className="bg-gradient-to-r from-[#4936D5] to-[#5B48E8] text-white"><Plus size={14} className="mr-1"/>Add</Button></div>
     </div>
-    <div className="bg-[#1E1E1E] border border-white/10 rounded-xl divide-y divide-white/5">
+    <div className="bg-[#101015] border border-white/10 rounded-xl divide-y divide-white/5">
       <div className="px-4 py-3 text-sm font-semibold text-white">Published starter tasks</div>
-      {isLoading ? <div className="p-4 text-xs text-[#A3A3A3]">Loading…</div> : (data?.tasks || []).length === 0 ? <div className="p-4 text-xs text-[#A3A3A3]">No starter tasks yet.</div> : (data?.tasks || []).map((task: any) => <div key={task.id} className="p-4 flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-white">{task.title}</p><p className="text-xs text-[#A3A3A3] mt-1">{task.subtitle || 'No subtitle'}</p>{editingId === task.id ? <div className="flex items-center gap-2 mt-2"><Input type="number" min="0" step="0.00001" value={editingReward} onChange={e => setEditingReward(e.target.value)} className="h-7 w-24 bg-[#242424] border-white/10 text-white text-xs" /><Button size="sm" onClick={() => updateReward(task.id)} className="h-7 text-[10px] bg-[#3670FF]">Save</Button><Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-[10px]">Cancel</Button></div> : <p className="text-xs text-[#6B94FF] mt-2">${(Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount)).toFixed(5)} USD · <button type="button" onClick={() => { setEditingId(task.id); const amount = Number(task.rewardAmount); setEditingReward((amount > 1 ? amount / 100000 : amount).toFixed(5)); }} className="underline">Edit reward</button> {task.link ? `· ${task.link}` : ''}</p>}</div><Button size="sm" variant="outline" onClick={() => remove(task.id)} className="h-7 text-[10px] border-red-500/30 text-red-400"><Trash2 size={12}/></Button></div>)}
+      {isLoading ? <div className="p-4 text-xs text-[#A9A5B8]">Loading…</div> : (data?.tasks || []).length === 0 ? <div className="p-4 text-xs text-[#A9A5B8]">No starter tasks yet.</div> : (data?.tasks || []).map((task: any) => <div key={task.id} className="p-4 flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-white">{task.title}</p><p className="text-xs text-[#A9A5B8] mt-1">{task.subtitle || 'No subtitle'}</p>{editingId === task.id ? <div className="flex items-center gap-2 mt-2"><Input type="number" min="0" step="0.00001" value={editingReward} onChange={e => setEditingReward(e.target.value)} className="h-7 w-24 bg-[#15131F] border-white/10 text-white text-xs" /><Button size="sm" onClick={() => updateReward(task.id)} className="h-7 text-[10px] bg-[#4936D5]">Save</Button><Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-[10px]">Cancel</Button></div> : <p className="text-xs text-[#7565EA] mt-2">${(Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount)).toFixed(5)} USD · <button type="button" onClick={() => { setEditingId(task.id); const amount = Number(task.rewardAmount); setEditingReward((amount > 1 ? amount / 100000 : amount).toFixed(5)); }} className="underline">Edit reward</button> {task.link ? `· ${task.link}` : ''}</p>}</div><Button size="sm" variant="outline" onClick={() => remove(task.id)} className="h-7 text-[10px] border-red-500/30 text-red-400"><Trash2 size={12}/></Button></div>)}
     </div>
   </div>;
 }
@@ -5628,12 +5628,12 @@ function PartnerTasksSection() {
     ? (appConfig.botUsername.startsWith('@') ? appConfig.botUsername : `@${appConfig.botUsername}`)
     : '';
 
-  const BLUE = "#3670FF";
+  const BLUE = "#4936D5";
   const INPUT_STYLE: React.CSSProperties = {
     width: "100%", boxSizing: "border-box",
-    background: "#242424", border: "1px solid #2A2A2A",
+    background: "#15131F", border: "1px solid #2a2a2a",
     borderRadius: 12, padding: "13px 14px",
-    color: "#EFEFEF", fontSize: 14, outline: "none", fontFamily: "Roboto Mono",
+    color: "#fff", fontSize: 14, outline: "none", fontFamily: "Roboto Mono",
   };
 
   const { data: allTasksData, isLoading } = useQuery<{ tasks: any[] }>({
@@ -5719,11 +5719,11 @@ function PartnerTasksSection() {
     <div className="space-y-4">
 
       {/* ── Create form ── */}
-      <div className="bg-[#1E1E1E] border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-[#101015] border border-white/10 rounded-xl overflow-hidden">
         <div className="px-4 py-3 border-b border-white/5 flex items-center gap-2">
-          <Handshake size={14} className="text-[#3670FF]" />
+          <Handshake size={14} className="text-[#4936D5]" />
           <p className="text-sm font-semibold text-white">Create Partner Task</p>
-          <span className="ml-auto text-[10px] text-[#F9D601] font-semibold bg-[#3670FF]/10 px-2 py-0.5 rounded-full">
+          <span className="ml-auto text-[10px] text-[#20D987] font-semibold bg-[#4936D5]/10 px-2 py-0.5 rounded-full">
             Free · Always Verified
           </span>
         </div>
@@ -5745,7 +5745,7 @@ function PartnerTasksSection() {
           {/* Category */}
           <div>
             <p className="text-[9px] font-semibold text-white/40 uppercase tracking-[0.06em] mb-2">Category</p>
-            <div style={{ display: "flex", background: "#242424", borderRadius: 12, padding: 3, gap: 3 }}>
+            <div style={{ display: "flex", background: "#15131F", borderRadius: 12, padding: 3, gap: 3 }}>
               {([
                 { id: "channel" as const, label: "Channel / Group" },
                 { id: "bot"     as const, label: "Bot / Website"   },
@@ -5757,7 +5757,7 @@ function PartnerTasksSection() {
                     style={{
                       flex: 1, padding: "9px 6px", borderRadius: 10, border: "none",
                       background: sel ? "rgba(255,255,255,0.11)" : "transparent",
-                      color: sel ? "#EFEFEF" : "rgba(255,255,255,0.32)",
+                      color: sel ? "#fff" : "rgba(255,255,255,0.32)",
                       fontSize: 12.5, fontWeight: sel ? 600 : 400,
                       cursor: "pointer", transition: "background 100ms, color 100ms",
                     }}>
@@ -5787,8 +5787,8 @@ function PartnerTasksSection() {
                   disabled={chState === "checking" || chState === "ok" || !link.trim()}
                   style={{
                     flexShrink: 0, height: 48, padding: "0 16px", borderRadius: 12, border: "none",
-                    background: chState === "ok" ? "rgba(255, 228, 92,0.15)" : "rgba(107, 148, 255,0.12)",
-                    color: chState === "ok" ? "#F9D601" : BLUE,
+                    background: chState === "ok" ? "rgba(74,222,128,0.15)" : "rgba(76,211,255,0.12)",
+                    color: chState === "ok" ? "#20D987" : BLUE,
                     fontSize: 13, fontWeight: 700, cursor: "pointer",
                     display: "flex", alignItems: "center", gap: 6,
                     opacity: !link.trim() ? 0.4 : 1,
@@ -5804,17 +5804,17 @@ function PartnerTasksSection() {
               )}
             </div>
             {category === "channel" && chState !== "ok" && (
-              <div style={{ marginTop: 8, padding: "10px 12px", borderRadius: 10, background: "rgba(249, 214, 1,0.08)", border: "1px solid rgba(249, 214, 1,0.15)", display: "flex", alignItems: "flex-start", gap: 8 }}>
-                <i className="fas fa-triangle-exclamation text-[#F9D601] text-xs mt-0.5 flex-shrink-0" />
-                <p style={{ color: "rgba(255, 228, 92,0.8)", fontSize: 12, lineHeight: 1.6 }}>
+              <div style={{ marginTop: 8, padding: "10px 12px", borderRadius: 10, background: "rgba(234,179,8,0.08)", border: "1px solid rgba(234,179,8,0.15)", display: "flex", alignItems: "flex-start", gap: 8 }}>
+                <i className="fas fa-triangle-exclamation text-[#FFC928] text-xs mt-0.5 flex-shrink-0" />
+                <p style={{ color: "rgba(253,230,138,0.8)", fontSize: 12, lineHeight: 1.6 }}>
                   {chState === "err" && chError
                     ? chError
-                    : <>Add <strong style={{ color: "#F9D601" }}>{botName || '@GoldBuxBot'}</strong> as <strong>Admin</strong> in your channel, then tap <strong>Verify</strong>.</>}
+                    : <>Add <strong style={{ color: "#FFC928" }}>{botName || '@GoldBuxBot'}</strong> as <strong>Admin</strong> in your channel, then tap <strong>Verify</strong>.</>}
                 </p>
               </div>
             )}
             {category === "channel" && chState === "ok" && (
-              <p style={{ color: "#F9D601", fontSize: 11.5, marginTop: 6, fontWeight: 600 }}>✓ Channel verified</p>
+              <p style={{ color: "#20D987", fontSize: 11.5, marginTop: 6, fontWeight: 600 }}>✓ Channel verified</p>
             )}
           </div>
 
@@ -5824,8 +5824,8 @@ function PartnerTasksSection() {
             disabled={!canSubmit}
             style={{
               width: "100%", height: 52, borderRadius: 14, border: "none",
-              background: canSubmit ? BLUE : "rgba(107, 148, 255,0.08)",
-              color: canSubmit ? "#171717" : "rgba(107, 148, 255,0.25)",
+              background: canSubmit ? BLUE : "rgba(76,211,255,0.08)",
+              color: canSubmit ? "#000" : "rgba(76,211,255,0.25)",
               fontSize: 15, fontWeight: 700, cursor: canSubmit ? "pointer" : "not-allowed",
               display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
               transition: "background 150ms, color 150ms",
@@ -5839,10 +5839,10 @@ function PartnerTasksSection() {
       </div>
 
       {/* ── Existing partner tasks ── */}
-      <div className="bg-[#1E1E1E] border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-[#101015] border border-white/10 rounded-xl overflow-hidden">
         <div className="px-4 py-3 border-b border-white/5">
           <p className="text-sm font-semibold text-white">Active Partner Tasks</p>
-          <p className="text-[10px] text-[#A3A3A3] mt-0.5">All partner tasks shown in the app's Partner section</p>
+          <p className="text-[10px] text-[#A9A5B8] mt-0.5">All partner tasks shown in the app's Partner section</p>
         </div>
 
         {isLoading ? (
@@ -5864,7 +5864,7 @@ function PartnerTasksSection() {
                     <p className="text-sm font-semibold text-white truncate">{task.title}</p>
                     <a
                       href={task.link} target="_blank" rel="noopener noreferrer"
-                      className="text-xs text-[#3670FF]/60 hover:text-[#3670FF] truncate block mt-0.5 transition-colors"
+                      className="text-xs text-[#4936D5]/60 hover:text-[#4936D5] truncate block mt-0.5 transition-colors"
                     >
                       {task.link}
                     </a>
@@ -5873,8 +5873,8 @@ function PartnerTasksSection() {
                     </p>
                   </div>
                   <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${
-                    task.status === "running" ? "bg-[#3670FF]/10 text-[#F9D601]" :
-                    task.status === "paused"  ? "bg-[#F9D601]/10  text-[#F9D601]"   :
+                    task.status === "running" ? "bg-[#4936D5]/10 text-[#20D987]" :
+                    task.status === "paused"  ? "bg-[#FFC928]/10  text-[#FFC928]"   :
                     "bg-white/5 text-white/30"
                   }`}>
                     {task.status === "running" ? "Live" : task.status === "paused" ? "Paused" : task.status}
@@ -5972,11 +5972,11 @@ function BackupSection() {
 
   return (
     <div className="space-y-4">
-      <Card className="bg-[#1E1E1E] border-white/10">
+      <Card className="bg-[#101015] border-white/10">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-sm text-white">
-              <Database size={16} className="text-[#6B94FF]" />
+              <Database size={16} className="text-[#7565EA]" />
               Database Backups
             </CardTitle>
             <div className="flex items-center gap-2">
@@ -5990,7 +5990,7 @@ function BackupSection() {
               </Button>
               <Button
                 size="sm"
-                className="h-7 text-xs bg-[#3670FF] hover:bg-[#3670FF]"
+                className="h-7 text-xs bg-[#4936D5] hover:bg-[#4936D5]"
                 onClick={() => createMutation.mutate()}
                 disabled={createMutation.isPending}
               >
@@ -6002,21 +6002,21 @@ function BackupSection() {
         </CardHeader>
         <CardContent className="pt-0">
           <div className="grid grid-cols-3 gap-3 mb-4">
-            <div className="bg-[#1E1E1E] rounded-xl p-3 border border-white/5 text-center">
+            <div className="bg-[#101015] rounded-xl p-3 border border-white/5 text-center">
               <p className="text-2xl font-bold text-white">{backups.length}</p>
               <p className="text-[10px] text-white/50 mt-0.5">Total Backups</p>
             </div>
-            <div className="bg-[#1E1E1E] rounded-xl p-3 border border-white/5 text-center">
-              <p className="text-2xl font-bold text-[#F9D601]">{backups.filter(b => b.type === 'auto').length}</p>
+            <div className="bg-[#101015] rounded-xl p-3 border border-white/5 text-center">
+              <p className="text-2xl font-bold text-[#20D987]">{backups.filter(b => b.type === 'auto').length}</p>
               <p className="text-[10px] text-white/50 mt-0.5">Automatic</p>
             </div>
-            <div className="bg-[#1E1E1E] rounded-xl p-3 border border-white/5 text-center">
-              <p className="text-2xl font-bold text-[#6B94FF]">{backups.filter(b => b.type === 'manual').length}</p>
+            <div className="bg-[#101015] rounded-xl p-3 border border-white/5 text-center">
+              <p className="text-2xl font-bold text-[#7565EA]">{backups.filter(b => b.type === 'manual').length}</p>
               <p className="text-[10px] text-white/50 mt-0.5">Manual</p>
             </div>
           </div>
 
-          <div className="bg-[#F9D601]/10 border border-[#F9D601]/20 rounded-lg p-3 flex gap-2 items-start text-xs text-[#F9D601] mb-4">
+          <div className="bg-[#FFC928]/10 border border-[#FFC928]/20 rounded-lg p-3 flex gap-2 items-start text-xs text-[#FFC928] mb-4">
             <AlertTriangle size={13} className="mt-0.5 flex-shrink-0" />
             <span>
               Backups run automatically every day at <strong>03:00 UTC</strong>. The last 7 backups are kept.
@@ -6027,7 +6027,7 @@ function BackupSection() {
           {isLoading ? (
             <div className="space-y-2">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="h-14 bg-[#1E1E1E] rounded-xl animate-pulse border border-white/5" />
+                <div key={i} className="h-14 bg-[#101015] rounded-xl animate-pulse border border-white/5" />
               ))}
             </div>
           ) : backups.length === 0 ? (
@@ -6040,15 +6040,15 @@ function BackupSection() {
               {backups.map((b) => (
                 <div
                   key={b.filename}
-                  className="bg-[#1E1E1E] border border-white/5 rounded-xl px-4 py-3 flex items-center justify-between gap-3"
+                  className="bg-[#101015] border border-white/5 rounded-xl px-4 py-3 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-0.5">
                       <Badge
                         className={`text-[9px] px-1.5 py-0 h-4 ${
                           b.type === 'auto'
-                            ? 'bg-[#3670FF]/20 text-[#F9D601] border-[#3670FF]/30'
-                            : 'bg-[#3670FF]/20 text-[#6B94FF] border-[#6B94FF]/30'
+                            ? 'bg-[#4936D5]/20 text-[#20D987] border-[#4936D5]/30'
+                            : 'bg-[#4936D5]/20 text-[#7565EA] border-[#7565EA]/30'
                         }`}
                         variant="outline"
                       >
@@ -6073,7 +6073,7 @@ function BackupSection() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-7 text-xs border-[#F9D601]/30 text-[#F9D601] hover:bg-[#F9D601]/10"
+                      className="h-7 text-xs border-[#FFC928]/30 text-[#FFC928] hover:bg-[#FFC928]/10"
                       onClick={() => setRestoreTarget(b.filename)}
                     >
                       <RotateCcw size={11} className="mr-1" /> Restore
@@ -6095,7 +6095,7 @@ function BackupSection() {
       </Card>
 
       <Dialog open={!!restoreTarget} onOpenChange={(o) => { if (!o) setRestoreTarget(null); }}>
-        <DialogContent className="bg-[#1E1E1E] border-white/10 text-white max-w-sm">
+        <DialogContent className="bg-[#101015] border-white/10 text-white max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-rose-400">
               <AlertTriangle size={18} /> Confirm Restore
@@ -6103,7 +6103,7 @@ function BackupSection() {
           </DialogHeader>
           <div className="text-sm text-white/70 space-y-3">
             <p>This will <strong className="text-white">overwrite all current database data</strong> with the contents of:</p>
-            <p className="font-mono text-xs bg-[#1E1E1E] rounded p-2 break-all">{restoreTarget}</p>
+            <p className="font-mono text-xs bg-[#101015] rounded p-2 break-all">{restoreTarget}</p>
             <p className="text-rose-300 text-xs">This action cannot be undone. Create a fresh backup first if needed.</p>
           </div>
           <div className="flex gap-2 mt-2">
@@ -6121,7 +6121,7 @@ function BackupSection() {
       </Dialog>
 
       <Dialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null); }}>
-        <DialogContent className="bg-[#1E1E1E] border-white/10 text-white max-w-sm">
+        <DialogContent className="bg-[#101015] border-white/10 text-white max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-rose-400">
               <Trash2 size={18} /> Delete Backup
