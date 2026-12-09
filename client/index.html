@@ -2,25 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Ad2Cash</title>
+    <title>CloverBounty</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <link rel="preload" href="/fonts/roboto-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
     <style>
       @font-face {
         font-family: "Roboto Mono";
         font-style: normal;
         font-weight: 100 700;
-        font-display: block;
+        font-display: swap;
         src: url("/fonts/roboto-mono-latin.woff2") format("woff2");
       }
-      html, body { font-family: "Roboto Mono", monospace; }
+      html, body { font-family: "Commissioner", system-ui, sans-serif; }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Only the 3 families actually used in the app (was 26 families —
-         everything else was unused template boilerplate that blocked
-         first paint for nothing). -->
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400..700;1,400..700&family=Inter:ital,opsz,wght@0,14..32,400..800;1,14..32,400..800&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=Commissioner:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <!-- Only the solid + brands icon subsets are used in the app (was the
          full all.min.css bundle, which also ships regular/duotone glyphs
          nothing here uses). -->
@@ -42,11 +38,11 @@
   </head>
   <body>
     <div id="root">
-      <div style="display:flex;min-height:100vh;align-items:center;justify-content:center;overflow:hidden;background:#000;color:#fff;text-align:center;font-family:'Roboto Mono',ui-monospace,monospace">
+      <div style="display:flex;min-height:100vh;align-items:center;justify-content:center;overflow:hidden;background:#FBF8FF;color:#1A1B22;text-align:center;font-family:'Commissioner',system-ui,sans-serif">
         <div style="display:flex;flex-direction:column;align-items:center">
           <img src="/ad2cash-loading.png" alt="Ad2Cash logo" style="display:block;width:128px;height:128px;border-radius:50%;object-fit:cover" />
-          <h1 style="margin:24px 0 0;font-size:30px;font-weight:900;letter-spacing:-.03em">Ad2Cash</h1>
-          <p style="margin:8px 0 0;font-size:14px;font-weight:700;color:rgba(255,255,255,.72)">Watch ads &amp; earn USDT</p>
+          <h1 style="margin:24px 0 0;font-size:30px;font-weight:700;letter-spacing:-.03em">CloverBounty</h1>
+          <p style="margin:8px 0 0;font-size:14px;font-weight:500;color:#686773">Earn rewards, grow together</p>
         </div>
       </div>
     </div>

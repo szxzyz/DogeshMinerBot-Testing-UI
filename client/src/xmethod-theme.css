@@ -1,0 +1,195 @@
+/* Xmethod Fintech design system — shared visual layer, no feature or data-flow changes. */
+:root {
+  color-scheme: light;
+  --xm-bg: #FBF8FF;
+  --xm-surface: #FFFFFF;
+  --xm-surface-low: #F4F2FD;
+  --xm-surface-high: #EEEDF7;
+  --xm-foreground: #1A1B22;
+  --xm-muted: #62616B;
+  --xm-outline: #C8C5CB;
+  --xm-violet: #831ADA;
+  --xm-violet-bright: #A144F8;
+  --xm-violet-pale: #FAECFF;
+  --xm-mint: #00885D;
+  --xm-mint-pale: #BEFFDB;
+  --xm-obsidian: #1B1B1E;
+  --xm-on-obsidian: #F7F5FA;
+  --background: var(--xm-bg);
+  --foreground: var(--xm-foreground);
+  --card: var(--xm-surface);
+  --card-foreground: var(--xm-foreground);
+  --popover: var(--xm-surface);
+  --popover-foreground: var(--xm-foreground);
+  --primary: var(--xm-obsidian);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--xm-surface-high);
+  --secondary-foreground: var(--xm-foreground);
+  --muted: var(--xm-surface-low);
+  --muted-foreground: var(--xm-muted);
+  --accent: var(--xm-violet);
+  --accent-foreground: #FFFFFF;
+  --border: var(--xm-outline);
+  --input: var(--xm-surface);
+  --ring: var(--xm-violet);
+  --app-section-surface: var(--xm-surface);
+  --app-inner-surface: var(--xm-surface-low);
+  --giveaway-card-surface: var(--xm-surface);
+  --dashboard-earnings-card-bg: var(--xm-surface);
+  --header-height: 56px;
+  --radius: 20px;
+}
+:root[data-theme="dark"], body[data-theme="dark"] {
+  color-scheme: dark;
+  --xm-bg: #12131A;
+  --xm-surface: #1A1B22;
+  --xm-surface-low: #1E1F26;
+  --xm-surface-high: #292931;
+  --xm-foreground: #E3E1EC;
+  --xm-muted: #B8B6C1;
+  --xm-outline: #47464B;
+  --xm-violet: #DDB8FF;
+  --xm-violet-bright: #C58AFF;
+  --xm-violet-pale: #30223D;
+  --xm-mint: #4EDEA3;
+  --xm-mint-pale: #12382A;
+  --xm-obsidian: #0D0E15;
+  --xm-on-obsidian: #F7F5FA;
+  --background: var(--xm-bg);
+  --foreground: var(--xm-foreground);
+  --card: var(--xm-surface);
+  --card-foreground: var(--xm-foreground);
+  --popover: var(--xm-surface);
+  --popover-foreground: var(--xm-foreground);
+  --primary: #C8C5CA;
+  --primary-foreground: #303033;
+  --secondary: var(--xm-surface-high);
+  --secondary-foreground: var(--xm-foreground);
+  --muted: var(--xm-surface-low);
+  --muted-foreground: var(--xm-muted);
+  --accent: var(--xm-violet);
+  --accent-foreground: #490080;
+  --border: var(--xm-outline);
+  --input: var(--xm-surface-low);
+  --ring: var(--xm-violet);
+  --app-section-surface: var(--xm-surface);
+  --app-inner-surface: var(--xm-surface-low);
+  --giveaway-card-surface: var(--xm-surface);
+  --dashboard-earnings-card-bg: var(--xm-surface);
+}
+html, body, #root { background: var(--xm-bg) !important; color: var(--xm-foreground); }
+body { font-family: "Commissioner", "Albert Sans", system-ui, sans-serif !important; }
+button, input, textarea, select { font-family: "Commissioner", "Albert Sans", system-ui, sans-serif !important; }
+#root h1, #root h2, #root h3, #root h4 { font-family: "Albert Sans", "Commissioner", sans-serif; color: var(--xm-foreground); letter-spacing: -.025em; }
+#root .app-theme-background { background: var(--xm-bg) !important; }
+#root .snowfall-layer { display: none !important; }
+
+/* Shared app bar and theme control. */
+#root .xmethod-appbar { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); background: color-mix(in srgb, var(--xm-bg) 86%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.xmethod-appbar__inner { width: min(100%, 1200px); min-height: 56px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+.xmethod-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--xm-foreground); }
+.xmethod-brand__mark { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 11px; background: var(--xm-violet-pale); color: var(--xm-violet); }
+.xmethod-brand__name { font: 700 16px/1 "Albert Sans", sans-serif; letter-spacing: -.035em; }
+.xmethod-brand__name span { color: var(--xm-violet); }
+.xmethod-theme-toggle { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--xm-outline); border-radius: 50%; background: var(--xm-surface); color: var(--xm-foreground); cursor: pointer; transition: transform 100ms ease, background 100ms ease; }
+.xmethod-theme-toggle:hover { background: var(--xm-surface-high); }
+.xmethod-theme-toggle:active { transform: scale(.96); }
+
+/* Mobile-first pages; preserve individual content widths while allowing desktop expansion. */
+#root .xmethod-page, #root .home-page, #root .friends-page, #root .game-page, #root .xmethod-contest-page { box-sizing: border-box; width: min(100%, 960px); margin-left: auto; margin-right: auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-top: 20px; color: var(--xm-foreground) !important; }
+#root .home-page { width: min(100%, 980px); }
+#root .friends-page { width: min(100%, 820px); }
+#root .xmethod-contest-page { width: min(100%, 960px); }
+#root .game-page { width: min(100%, 900px); }
+#root .xmethod-page :is(h1,h2,h3,h4,p,label), #root .home-page :is(h1,h2,h3,h4,p,label), #root .friends-page :is(h1,h2,h3,h4,p,label), #root .game-page :is(h1,h2,h3,h4,p,label), #root .xmethod-contest-page :is(h1,h2,h3,h4,p,label) { color: var(--xm-foreground); }
+#root :is(.xmethod-page,.home-page,.friends-page,.game-page,.xmethod-contest-page) :is(p,.text-muted-foreground,.text-gray-400,.text-gray-500) { color: var(--xm-muted) !important; }
+#root :is(.xmethod-page,.home-page,.friends-page,.game-page,.xmethod-contest-page) [class*="text-white"] { color: var(--xm-foreground) !important; }
+#root :is(.xmethod-page,.home-page,.friends-page,.game-page,.xmethod-contest-page) [style*="color: #EFEFEF"],
+#root :is(.xmethod-page,.home-page,.friends-page,.game-page,.xmethod-contest-page) [style*="color: rgb(239, 239, 239)"] { color: var(--xm-foreground) !important; }
+
+/* Reusable cards, panels, inputs and actions. */
+#root :is(.angular-page-card,.angular-page-card--compact,.minimal-card,.minimal-card-inner,.task-box,.angular-nested-card,.home-card-surface,.home-shortcut-card,.friends-card,.game-doodle-card,.angular-contest article,.angular-contest-stats,.angular-contest-timer-cell) { border: 1px solid color-mix(in srgb, var(--xm-outline) 40%, transparent) !important; border-radius: 20px !important; background: var(--xm-surface) !important; color: var(--xm-foreground) !important; box-shadow: 0 8px 24px rgba(26,27,34,.06) !important; clip-path: none !important; }
+:root[data-theme="dark"] #root :is(.angular-page-card,.angular-page-card--compact,.minimal-card,.minimal-card-inner,.task-box,.angular-nested-card,.home-card-surface,.home-shortcut-card,.friends-card,.game-doodle-card,.angular-contest article,.angular-contest-stats,.angular-contest-timer-cell) { box-shadow: 0 8px 24px rgba(0,0,0,.18) !important; }
+#root input, #root textarea, #root select { background: var(--xm-surface) !important; border: 1px solid var(--xm-outline) !important; border-radius: 12px !important; color: var(--xm-foreground) !important; }
+#root input::placeholder, #root textarea::placeholder { color: var(--xm-muted) !important; }
+#root input:focus, #root textarea:focus, #root select:focus { border-color: var(--xm-violet) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--xm-violet) 18%, transparent) !important; }
+#root button:focus-visible, #root a:focus-visible { outline: 2px solid var(--xm-violet) !important; outline-offset: 2px; }
+#root .btn-primary, #root .mission-add-task-button, #root .friends-invite-button, #root .game-back-button, #root .ad-watch-action:not(:disabled) { border: 0 !important; border-radius: 999px !important; background: var(--xm-obsidian) !important; color: #fff !important; box-shadow: none !important; }
+#root [class*="filter-button-group"], #root .friends-tablist, #root .angular-contest-tabs, #root .section-group--missions > div[role="tablist"] { border: 1px solid color-mix(in srgb, var(--xm-outline) 55%, transparent) !important; border-radius: 999px !important; background: var(--xm-surface-low) !important; }
+#root [role="tab"][aria-selected="true"], #root [role="tab"][aria-pressed="true"], #root .friends-tablist [aria-selected="true"], #root .angular-contest-tab[aria-selected="true"] { border-radius: 999px !important; background: var(--xm-obsidian) !important; color: #fff !important; box-shadow: none !important; }
+#root [role="tab"][aria-selected="false"], #root [role="tab"][aria-pressed="false"], #root .angular-contest-tab[aria-selected="false"] { border-radius: 999px !important; background: transparent !important; color: var(--xm-foreground) !important; }
+
+/* Signature balance hero; violet and mint carry the useful accents. */
+#root .balance-dashboard-card, #root .balance-dashboard-card.home-card-surface { border: 0 !important; border-radius: 24px !important; background: var(--xm-obsidian) !important; color: var(--xm-on-obsidian) !important; box-shadow: 0 14px 32px rgba(20,18,28,.15) !important; }
+#root .balance-dashboard-card :is(h1,h2,h3,p,span,label) { color: var(--xm-on-obsidian); }
+#root .balance-dashboard-card :is(strong,b) { color: #DDB8FF !important; font-variant-numeric: tabular-nums; }
+#root .balance-dashboard-card button { border-radius: 999px !important; }
+#root .balance-dashboard-card button:last-child { background: var(--xm-violet-bright) !important; color: #fff !important; box-shadow: none !important; }
+#root .balance-dashboard-earnings { background: var(--xm-surface) !important; color: var(--xm-foreground) !important; }
+#root .home-page section[aria-label="Contest and referrals"] > button:first-child { border: 1px solid var(--xm-outline) !important; border-radius: 20px !important; background: var(--xm-surface) !important; color: var(--xm-foreground) !important; box-shadow: 0 8px 24px rgba(26,27,34,.06) !important; }
+#root .home-page section[aria-label="Contest and referrals"] > button:last-child { border: 0 !important; border-radius: 20px !important; background: var(--xm-violet-pale) !important; color: var(--xm-foreground) !important; box-shadow: none !important; }
+#root .home-page section[aria-label="Contest and referrals"] > button:last-child strong { color: var(--xm-violet) !important; font-variant-numeric: tabular-nums; }
+#root .home-page section[aria-label="Contest and referrals"] > button :is(span,strong) { color: inherit; }
+#root .home-page section[aria-label="Contest and referrals"] > button strong { color: var(--xm-mint) !important; }
+#root .home-page section[aria-label="Contest and referrals"] > button:last-child strong { color: var(--xm-violet) !important; }
+#root .home-shortcut-card, #root .home-card-surface:not(.balance-dashboard-card) { background: var(--xm-surface) !important; }
+#root .card-reward-amount, #root .reward-amount-green, #root .ad-watch-card .reward-amount, #root .featured-tasks-section .reward-amount { color: var(--xm-mint) !important; }
+
+/* Referral, game and leaderboard-specific legibility. */
+#root .friends-page .friends-rules-section h2, #root .friends-page .friends-list-section h2 { color: var(--xm-foreground) !important; }
+#root .friends-page h1 span { background: none !important; color: var(--xm-violet) !important; -webkit-text-fill-color: var(--xm-violet) !important; }
+#root .friends-page .friends-rules-section > div:last-child > div { color: var(--xm-foreground) !important; }
+#root .friends-page .friends-rules-section > div:last-child > div > div:last-child { color: var(--xm-muted) !important; }
+#root .friends-page .friends-tablist [role="tab"][aria-selected="false"] { background: transparent !important; color: var(--xm-foreground) !important; }
+#root .friends-page .friends-invite-button { background: var(--xm-obsidian) !important; color: #fff !important; }
+#root .friends-page .friends-copy-button { border: 1px solid var(--xm-outline) !important; background: var(--xm-surface-low) !important; color: var(--xm-foreground) !important; }
+#root .xmethod-contest-page .angular-contest-panel { border: 1px solid rgba(255,255,255,.08) !important; border-radius: 24px !important; background: var(--xm-obsidian) !important; color: var(--xm-on-obsidian) !important; }
+#root .xmethod-contest-page .angular-contest-panel :is(h1,h2,h3,p,span,label) { color: var(--xm-on-obsidian); }
+#root .xmethod-contest-page .angular-contest-panel strong { color: #DDB8FF !important; }
+#root .xmethod-contest-page .angular-contest-panel .angular-contest-timer-cell { border: 1px solid rgba(255,255,255,.12) !important; border-radius: 12px !important; background: rgba(255,255,255,.08) !important; }
+#root .xmethod-contest-page .angular-contest-stats { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.1) !important; }
+#root .xmethod-contest-page .angular-contest .withdraw-history h2,
+#root .xmethod-contest-page .angular-contest .withdraw-history p,
+#root .xmethod-contest-page .angular-contest .withdraw-history article div { color: var(--xm-foreground) !important; }
+#root .xmethod-contest-page .angular-contest .withdraw-history p { opacity: .82; }
+#root .xmethod-contest-page .angular-contest .withdraw-history button { background: var(--xm-obsidian) !important; color: #fff !important; border: 0 !important; }
+#root .filter-button-group button[aria-selected="false"] { color: var(--xm-foreground) !important; }
+#root .game-page .floppy-santa-banner, #root .game-page .game-doodle-card { border-radius: 20px !important; }
+#root .game-page .floppy-santa-banner { border-color: color-mix(in srgb, var(--xm-violet) 40%, transparent) !important; }
+#root .game-page .game-doodle-card { background: var(--xm-surface) !important; }
+#root .game-modal { border-radius: 24px !important; background: var(--xm-surface) !important; }
+#root .mission-create-panel { border-color: var(--xm-outline) !important; border-radius: 24px 24px 0 0 !important; background: var(--xm-surface) !important; }
+
+/* Floating navigation keeps its existing routes and interactions. */
+#root nav[aria-label="Main navigation"] > div { border: 1px solid color-mix(in srgb, var(--xm-outline) 65%, transparent) !important; border-radius: 999px !important; background: color-mix(in srgb, var(--xm-surface) 88%, transparent) !important; box-shadow: 0 8px 28px rgba(26,27,34,.14) !important; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+#root nav[aria-label="Main navigation"] button[aria-current="page"] { border-radius: 999px !important; background: var(--xm-obsidian) !important; box-shadow: none !important; }
+#root nav[aria-label="Main navigation"] button[aria-current="page"] span { color: #fff !important; }
+
+@media (min-width: 768px) {
+  #root .xmethod-page, #root .home-page, #root .friends-page, #root .game-page, #root .xmethod-contest-page { padding-left: 24px; padding-right: 24px; padding-top: 28px; }
+  #root .home-page { width: min(100%, 980px); }
+  .xmethod-appbar__inner { min-height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Translate residual inline legacy blue and yellow styling into the Xmethod accent roles. */
+#root .xmethod-page button[style*="#3670FF"],
+#root .xmethod-page button[style*="rgb(54, 112, 255)"],
+#root .home-page button[style*="linear-gradient(135deg, #3670FF"],
+#root .friends-page button[style*="#3670FF"],
+#root .game-page button[style*="#3670FF"] { background: var(--xm-violet) !important; color: #fff !important; box-shadow: none !important; }
+#root .xmethod-page [style*="background: rgba(54, 112, 255"],
+#root .xmethod-page [style*="background-color: rgba(54, 112, 255"],
+#root .xmethod-page [style*="background: #3670FF"],
+#root .xmethod-page [style*="background-color: #3670FF"] { background: var(--xm-violet-pale) !important; }
+#root .xmethod-page [style*="color: #F9D601"],
+#root .xmethod-page [style*="color: rgb(249, 214, 1)"] { color: var(--xm-violet) !important; }
+#root .balance-dashboard-card [style*="color: #F9D601"] { color: #DDB8FF !important; }
+#root .home-page section[aria-label="Contest and referrals"] > button:first-child [style*="color: #F9D601"] { color: var(--xm-mint) !important; }
+#root .home-page section[aria-label="Contest and referrals"] > button:last-child [style*="color: #F9D601"] { color: var(--xm-violet) !important; }
+
+#root .friends-page .friends-rules-section .angular-page-card > div > div > div:first-child { color: var(--xm-foreground) !important; }
+#root .friends-page .friends-rules-section .angular-page-card > div > div > div:last-child { color: var(--xm-violet) !important; }
+#root .friends-page .friends-rules-section .angular-page-card > div > div > div:last-child span { color: var(--xm-muted) !important; }

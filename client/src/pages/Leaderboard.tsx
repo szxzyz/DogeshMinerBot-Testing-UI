@@ -32,7 +32,7 @@ export default function Leaderboard() {
 
   return (
     <Layout>
-      <main style={{ background: 'transparent', minHeight: '100%', paddingBottom: 'calc(76px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px))' }}>
+      <main className="xmethod-contest-page" style={{ background: 'transparent', minHeight: '100%', paddingBottom: 'calc(76px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px))' }}>
         <header style={{ margin: '16px 16px 12px' }}>
           <h1 style={{ margin: 0, color: '#EFEFEF', fontSize: 24, lineHeight: 1.2, fontWeight: 900, letterSpacing: '-0.03em' }}>Ranks</h1>
           <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,0.62)', fontSize: 13, lineHeight: 1.4, fontWeight: 500 }}>Weekly, monthly and referral contests. Compete, rank up, win.</p>
