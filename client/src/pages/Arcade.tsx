@@ -1,19 +1,45 @@
-import { Gamepad2, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import PromoCodeInput from "@/components/PromoCodeInput";
+
+function getDailyResetCountdown() {
+  const now = new Date();
+  const minuteOfDay = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const nextReset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (minuteOfDay < 6 * 60 + 30) nextReset.setUTCHours(6, 30, 0, 0);
+  else if (minuteOfDay < 18 * 60 + 30) nextReset.setUTCHours(18, 30, 0, 0);
+  else {
+    nextReset.setUTCDate(nextReset.getUTCDate() + 1);
+    nextReset.setUTCHours(6, 30, 0, 0);
+  }
+  const secondsLeft = Math.max(0, Math.ceil((nextReset.getTime() - now.getTime()) / 1000));
+  const hours = Math.floor(secondsLeft / 3600);
+  const minutes = Math.floor((secondsLeft % 3600) / 60);
+  const seconds = secondsLeft % 60;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
 
 export default function Arcade() {
+  const [resetCountdown, setResetCountdown] = useState(getDailyResetCountdown);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setResetCountdown(getDailyResetCountdown()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
-    <main className="mx-auto flex min-h-[55vh] w-full max-w-xl flex-col justify-center px-5 pb-24 pt-8 text-white">
-      <section className="rounded-3xl border border-white/10 bg-[#101015] p-6 text-center shadow-[0_16px_40px_rgba(0,0,0,.28)]">
-        <span className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-[#4936D5]/20 text-[#B8AEFF]">
-          <Gamepad2 size={32} strokeWidth={1.9} aria-hidden="true" />
-        </span>
-        <p className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[.18em] text-[#A89CFF]">
-          <Sparkles size={12} aria-hidden="true" /> Arcade
+    <main className="game-page mx-auto max-w-xl px-3 pb-28 pt-2 text-white">
+      <header style={{ margin: "2px 4px 18px" }}>
+        <h1 style={{ margin: 0, color: "#fff", fontSize: "clamp(27px, 7vw, 34px)", lineHeight: 1.02, fontWeight: 950, letterSpacing: "-0.05em" }}>
+          Arcade rewards<br />
+          <span style={{ background: "linear-gradient(90deg,#9657f5,#e143a7)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>The more you earn</span>
+        </h1>
+        <p style={{ display: "flex", alignItems: "center", gap: 7, margin: "8px 0 0", color: "rgba(235,232,242,0.68)", fontSize: 12, lineHeight: 1.4 }}>
+          <span>Paid runs reset in</span>
+          <time aria-label={`Paid game runs reset in ${resetCountdown} UTC`} style={{ color: "#e9d5ff", fontSize: 12, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{resetCountdown} UTC</time>
         </p>
-        <h1 className="m-0 text-2xl font-black tracking-tight">A fresh arcade is on its way</h1>
-        <p className="mx-auto mb-0 mt-2 max-w-sm text-sm leading-relaxed text-white/55">
-          We’re refreshing this space. Check back soon for new ways to play.
-        </p>
+      </header>
+      <section aria-label="Promo code" style={{ marginBottom: 14 }}>
+        <PromoCodeInput />
       </section>
     </main>
   );
