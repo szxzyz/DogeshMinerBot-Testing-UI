@@ -64,7 +64,7 @@ export default function Home() {
 
   return (
     <Layout>
-      <main className="home-page max-w-md mx-auto px-3 pt-2 pb-28 text-white xmethod-page">
+      <main className="home-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         <div style={{ marginBottom: 10 }}>
           <BalanceDashboard showEarnings={false} />
         </div>

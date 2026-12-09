@@ -2,7 +2,6 @@ import { createRoot } from "react-dom/client";
 import { Buffer } from "buffer";
 import "./index.css";
 import "./ad2cash-ticker.css";
-import "./xmethod-theme.css";
 import TurnstileGate from "./components/TurnstileGate";
 
 const browserGlobal = globalThis as typeof globalThis & { Buffer?: typeof Buffer };

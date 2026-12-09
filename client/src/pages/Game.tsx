@@ -60,7 +60,7 @@ export default function GamePage() {
   const gameSrc = activeGame === "doodle" ? "/games/doodle-jump.html" : "/games/flappy-spaceship.html";
 
   return <>
-    <main className="game-page xmethod-page mx-auto max-w-xl px-3 pb-28 pt-2 text-white">
+    <main className="game-page mx-auto max-w-xl px-3 pb-28 pt-2 text-white">
       <header style={{ margin: "2px 4px 18px" }}>
         <h1 style={{ margin: 0, color: "#EFEFEF", fontSize: "clamp(27px, 7vw, 34px)", lineHeight: 1.02, fontWeight: 950, letterSpacing: "-0.05em" }}>
           The better you play<br />
