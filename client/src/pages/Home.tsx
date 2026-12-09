@@ -5,7 +5,6 @@ import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
-import PromoCodeInput from '@/components/PromoCodeInput';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 
@@ -77,10 +76,6 @@ export default function Home() {
             <span style={{ marginTop: 8, fontSize: 12, fontWeight: 800, lineHeight: 1.25 }}>of everything your friends earn, forever</span>
             <span style={{ marginTop: 'auto', paddingTop: 5, fontSize: 13, fontWeight: 900 }}>Invite friends ›</span>
           </button>
-        </section>
-
-        <section aria-label="Promo code" style={{ marginBottom: 12 }}>
-          <PromoCodeInput />
         </section>
 
         <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
