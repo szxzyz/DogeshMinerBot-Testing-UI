@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useLocation } from "wouter";
-import { BarChart3, CircleDollarSign, ClipboardList, Gamepad2, UsersRound } from "lucide-react";
+import { BarChart3, Gamepad2, House, ListChecks, UserRoundPlus } from "lucide-react";
 
 const DIM = "#777386";
 const ACTIVE = "#FFFFFF";
@@ -10,11 +10,11 @@ type TabKind = "home" | "rank" | "mission" | "game" | "friends";
 function TabIcon({ kind, color }: { kind: TabKind; color: string }) {
   const iconProps = { size: 25, strokeWidth: 2.2, color, "aria-hidden": true as const };
   switch (kind) {
-    case "home": return <CircleDollarSign {...iconProps} />;
+    case "home": return <House {...iconProps} />;
     case "rank": return <BarChart3 {...iconProps} />;
-    case "mission": return <ClipboardList {...iconProps} />;
+    case "mission": return <ListChecks {...iconProps} />;
     case "game": return <Gamepad2 {...iconProps} />;
-    case "friends": return <UsersRound {...iconProps} />;
+    case "friends": return <UserRoundPlus {...iconProps} />;
   }
 }
 
