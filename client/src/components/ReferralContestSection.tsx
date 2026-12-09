@@ -7,12 +7,10 @@ import { useLocation } from 'wouter';
 
 const ContestSponsorshipCard = lazy(() => import('@/components/ContestSponsorshipCard'));
 
-// Referral gets its own emerald/teal accent so it is easy to tell apart from
-// the indigo Weekly/Monthly contests while still matching the gold prize theme.
-const TEAL = '#2DD4BF';
-const TEAL_GRADIENT = 'linear-gradient(135deg, #0b4f4a 0%, #0f766e 100%)';
-const TEAL_BADGE_GRADIENT = 'linear-gradient(145deg, #11443f, #0f6b62)';
-const TEAL_CTA_GRADIENT = 'linear-gradient(90deg, #0f766e, #14b8a6)';
+const CONTEST_ACCENT = '#7565EA';
+const CONTEST_GRADIENT = 'linear-gradient(135deg, #263fd0 0%, #5034dc 100%)';
+const CONTEST_BADGE_GRADIENT = 'linear-gradient(145deg, #253d7a, #3d2f82)';
+const CONTEST_CTA_GRADIENT = 'linear-gradient(90deg, #4936D5, #5B48E8)';
 
 function hasPendingSponsorship(contestType: 'weekly' | 'referral') {
   try {
@@ -79,13 +77,13 @@ function ReferralParticipant({ rank, entry, prize, currentUserId }: {
   const referralCount = entry?.referralCount ?? 0;
 
   return (
-    <article style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: 'var(--giveaway-card-surface)', marginBottom: 0, border: isMe ? '1px solid rgba(45,212,191,0.6)' : 'none' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '8px 10px' }}>
-        <div className="angular-contest-list-avatar" style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, overflow: 'hidden', background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <article style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: 'var(--giveaway-card-surface)', marginBottom: 0, border: isMe ? '1px solid rgba(59,130,246,0.6)' : 'none' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '11px 12px' }}>
+        <div className="angular-contest-list-avatar" style={{ width: 39, height: 39, borderRadius: 11, flexShrink: 0, overflow: 'hidden', background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span style={{ fontSize: 13, fontWeight: 900, color: 'rgba(255,255,255,0.75)' }}>{entry ? name.slice(0, 2).toUpperCase() : '—'}</span>}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.2, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}{isMe && <span style={{ marginLeft: 5, fontSize: 9, color: TEAL }}>You</span>}</p>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.2, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}{isMe && <span style={{ marginLeft: 5, fontSize: 9, color: CONTEST_ACCENT }}>You</span>}</p>
           <p style={{ margin: '3px 0 0', fontSize: 10, lineHeight: 1.2, color: 'rgba(255,255,255,0.4)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? username : '—'}</p>
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
@@ -93,7 +91,7 @@ function ReferralParticipant({ rank, entry, prize, currentUserId }: {
           <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{entry ? referralCount.toLocaleString() : '—'}</p>
         </div>
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 10px 8px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 12px 11px' }}>
         <span style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Rank {rankLabel(rank)}</span>
         <span style={{ fontSize: 13, fontWeight: 900, color: '#fff' }}>{entry ? prize : '—'}</span>
       </div>
@@ -103,12 +101,12 @@ function ReferralParticipant({ rank, entry, prize, currentUserId }: {
 
 function ReferralPodium({ entriesByRank, prizeAt }: { entriesByRank: Map<number, ReferralEntry>; prizeAt: (rank: number) => string }) {
   const podium = [2, 1, 3];
-  return <div className="angular-podium" aria-label="Top 3 referral contest leaders" style={{ display: 'grid', gridTemplateColumns: '1fr 1.12fr 1fr', alignItems: 'end', gap: 6, marginTop: 8 }}>
+  return <div className="angular-podium" aria-label="Top 3 referral contest leaders" style={{ display: 'grid', gridTemplateColumns: '1fr 1.12fr 1fr', alignItems: 'end', gap: 7, marginTop: 10 }}>
     {podium.map((rank) => {
       const entry = entriesByRank.get(rank);
       const name = entry?.firstName || entry?.username || `User ${rank}`;
       const isWinner = rank === 1;
-      return <div key={rank} style={{ minWidth: 0, height: isWinner ? 142 : rank === 2 ? 124 : 118, padding: '8px 5px', borderRadius: 14, background: isWinner ? 'linear-gradient(180deg, rgba(94,72,18,0.75), rgba(48,36,12,0.92))' : 'var(--giveaway-card-surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', boxSizing: 'border-box' }}>
+      return <div key={rank} style={{ minWidth: 0, height: isWinner ? 166 : rank === 2 ? 145 : 138, padding: '12px 6px 10px', borderRadius: 16, background: isWinner ? 'linear-gradient(180deg, rgba(94,72,18,0.75), rgba(48,36,12,0.92))' : 'var(--giveaway-card-surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', boxSizing: 'border-box' }}>
         <span className="angular-contest-icon" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', color: isWinner ? '#f5d77a' : 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.06)' }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</span>
         <div className="angular-contest-avatar" style={{ width: isWinner ? 52 : 44, height: isWinner ? 52 : 44, borderRadius: '50%', overflow: 'hidden', background: 'rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 14, fontWeight: 900 }}>{entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (entry ? name.slice(0, 2).toUpperCase() : '—')}</div>
         <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `${entry.referralCount.toLocaleString()} Referrals` : '—'}</div></div>
@@ -150,8 +148,8 @@ export default function ReferralContestSection({ highlighted = false }: { highli
   const showPlayerList = !isLoading && !isError && !!data?.contestActive;
 
   return (
-    <div id="referral-contest" className="angular-contest" style={{ margin: '12px 16px 0', borderRadius: 20, scrollMarginTop: 'calc(var(--reset-timer-height, 28px) + 16px)', transition: 'box-shadow 250ms ease', boxShadow: highlighted ? '0 0 0 3px rgba(45,212,191,0.95), 0 0 26px rgba(13,148,136,0.55)' : 'none' }}>
-      <section className="angular-contest-panel" aria-label="Referral contest countdown" style={{ padding: 11, borderRadius: 18, background: TEAL_GRADIENT, boxShadow: '0 10px 22px rgba(13,148,136,0.24)' }}>
+    <div id="referral-contest" className="angular-contest" style={{ margin: '12px 16px 0', borderRadius: 20, scrollMarginTop: 'calc(var(--reset-timer-height, 28px) + 16px)', transition: 'box-shadow 250ms ease', boxShadow: highlighted ? '0 0 0 3px rgba(59,130,246,0.95), 0 0 26px rgba(37,99,235,0.55)' : 'none' }}>
+      <section className="angular-contest-panel" aria-label="Referral contest countdown" style={{ padding: 11, borderRadius: 18, background: CONTEST_GRADIENT, boxShadow: '0 10px 22px rgba(61,55,200,0.22)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
           <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
             <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'grid', placeItems: 'center', fontSize: 18 }}>🏆</span>
@@ -197,7 +195,7 @@ export default function ReferralContestSection({ highlighted = false }: { highli
       <section className="angular-page-card withdraw-history" aria-labelledby="referral-how-it-works-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: 'var(--history-surface)', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
         <div style={{ padding: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="angular-cut-control" aria-hidden="true" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: 'linear-gradient(145deg, #0f766e, #14b8a6)', boxShadow: '0 4px 12px rgba(13,148,136,0.28)' }}><FileText size={21} strokeWidth={2.1} /></span>
+            <span className="angular-cut-control" aria-hidden="true" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: 'linear-gradient(145deg, #4936D5, #5B48E8)', boxShadow: '0 4px 12px rgba(73,54,213,0.28)' }}><FileText size={21} strokeWidth={2.1} /></span>
             <div style={{ minWidth: 0 }}>
               <h2 id="referral-how-it-works-title" style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 900 }}>How it works</h2>
               <p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.2 }}>Invite friends and compete for USD rewards</p>
@@ -210,14 +208,14 @@ export default function ReferralContestSection({ highlighted = false }: { highli
             ['02', 'Earn verified referrals', 'Friends count after they complete the required activity.'],
             ['03', 'Win USD rewards', `The top 3 referrers receive ${rewardsSentence}, credited automatically when the contest ends.`],
           ].map(([number, title, description]) => <article key={number} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 11, padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>
-            <span aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 12, color: '#CCFBF1', background: TEAL_BADGE_GRADIENT, fontSize: 12, fontWeight: 900 }}>{number}</span>
+            <span aria-hidden="true" style={{ width: 38, height: 38, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 12, color: '#E9E5FF', background: CONTEST_BADGE_GRADIENT, fontSize: 12, fontWeight: 900 }}>{number}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ color: '#f5f5f7', fontSize: 13, lineHeight: 1.2, fontWeight: 800 }}>{title}</div>
               <div style={{ marginTop: 4, color: 'rgba(203,207,220,0.65)', fontSize: 10, lineHeight: 1.35 }}>{description}</div>
             </div>
           </article>)}
           <div style={{ padding: 12 }}>
-            <button type="button" onClick={() => setLocation('/affiliates')} className="angular-cut-control" style={{ width: '100%', minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(45,212,191,0.4)', color: '#fff', background: TEAL_CTA_GRADIENT, fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
+            <button type="button" onClick={() => setLocation('/affiliates')} className="angular-cut-control" style={{ width: '100%', minHeight: 42, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(216,180,254,0.28)', color: '#fff', background: CONTEST_CTA_GRADIENT, fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
               Invite friends <ArrowRight size={15} strokeWidth={2.5} />
             </button>
           </div>

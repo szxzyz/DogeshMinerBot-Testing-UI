@@ -38,16 +38,6 @@ export function showAdgramAd(blockId: string): Promise<void> {
 }
 
 /**
- * Generic rewarded interstitial alias used by the Games page.
- * Delegates to the same Adsgram rewarded flow as showAdgramAd.
- */
-export function showRewardedInterstitial(blockId?: string): Promise<void> {
-  const id = blockId || import.meta.env.VITE_ADSGRAM_REWARD_BLOCK_ID || import.meta.env.VITE_ADSGRAM_BLOCK_ID || '';
-  if (!id) return Promise.resolve();
-  return showAdgramAd(id);
-}
-
-/**
  * Show the first-open acquisition interstitial (non-rewarded).
  * Always resolves — errors are swallowed silently so they never block app load.
  * The block id is env-based (ADSGRAM_POPUP_BLOCK_ID via /api/config/app) —

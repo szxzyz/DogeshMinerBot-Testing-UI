@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useLocation } from "wouter";
-import { BarChart3, Gamepad2, House, ListChecks, UserRoundPlus } from "lucide-react";
+import { BarChart3, ClipboardCheck, Joystick, PanelsTopLeft, UsersRound } from "lucide-react";
 
 const DIM = "#777386";
 const ACTIVE = "#FFFFFF";
@@ -10,23 +10,23 @@ type TabKind = "home" | "rank" | "mission" | "game" | "friends";
 function TabIcon({ kind, color }: { kind: TabKind; color: string }) {
   const iconProps = { size: 25, strokeWidth: 2.2, color, "aria-hidden": true as const };
   switch (kind) {
-    case "home": return <House {...iconProps} />;
+    case "home": return <PanelsTopLeft {...iconProps} />;
     case "rank": return <BarChart3 {...iconProps} />;
-    case "mission": return <ListChecks {...iconProps} />;
-    case "game": return <Gamepad2 {...iconProps} />;
-    case "friends": return <UserRoundPlus {...iconProps} />;
+    case "mission": return <ClipboardCheck {...iconProps} />;
+    case "game": return <Joystick {...iconProps} />;
+    case "friends": return <UsersRound {...iconProps} />;
   }
 }
 
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
-  { id: "home", label: "Earnings", path: "/", kind: "home" },
-  { id: "rank", label: "Rank", path: "/leaderboard", kind: "rank" },
-  { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
+  { id: "home", label: "Home", path: "/", kind: "home" },
   { id: "game", label: "Arcade", path: "/game", kind: "game" },
-  { id: "mission", label: "Mission", path: "/mission", kind: "mission" },
+  { id: "mission", label: "Task", path: "/mission", kind: "mission" },
+  { id: "friends", label: "Refer", path: "/affiliates", kind: "friends" },
+  { id: "rank", label: "Rank", path: "/leaderboard", kind: "rank" },
 ];
 
-export const TasksIcon = ({ active: _active, c }: { active: boolean; c: string }) => <TabIcon kind="rank" color={c} />;
+export const TasksIcon = ({ active: _active, c }: { active: boolean; c: string }) => <TabIcon kind="mission" color={c} />;
 export const FriendsIcon = ({ active: _active, c }: { active: boolean; c: string }) => <TabIcon kind="friends" color={c} />;
 export const SpinIcon = () => <TabIcon kind="game" color="#fff" />;
 

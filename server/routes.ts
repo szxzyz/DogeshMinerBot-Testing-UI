@@ -43,8 +43,6 @@ import {
   type TaskStatus,
 } from "../shared/schema";
 import { db } from "./db";
-import { registerFlappyGameRoutes } from './flappyGame';
-import { registerDoodleGameRoutes } from './doodleGame';
 import { eq, sql, desc, and, gte, inArray, lt, asc } from "drizzle-orm";
 import crypto from "crypto";
 import { sendTelegramMessage, sendUserTelegramNotification, getWebappUrl, getBotUsername, sendWelcomeMessage, handleTelegramMessage, setupTelegramWebhook, verifyChannelMembership, checkBotCanPostToChannel, sendSharePhotoToChat, withdrawalAdminMessages, sendWithdrawalRequestToAdmins } from "./telegram";
@@ -816,9 +814,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  registerFlappyGameRoutes(app);
-  registerDoodleGameRoutes(app);
-
   // Simple test route to verify routing works
   app.get('/api/test', (req: any, res) => {
     console.log('✅ Test route called!');
@@ -875,16 +870,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // 403/rate-limit loop when Telegram WebViews fail to complete a challenge.
   const turnstileSessionTtlMs = 24 * 60 * 60 * 1000;
   const turnstileIsConfigured = () => Boolean(process.env.TURNSTILE_SECRET_KEY?.trim());
+  const turnstileIsEnabled = async () => {
+    try {
+      const [setting] = await db.select().from(adminSettings)
+        .where(eq(adminSettings.settingKey, 'turnstile_enabled')).limit(1);
+      return setting?.settingValue !== 'false';
+    } catch (error) {
+      console.warn('[Turnstile] Could not read the admin toggle; keeping verification enabled:', error);
+      return true;
+    }
+  };
 
-  app.get('/api/turnstile/status', (req: any, res) => {
+  app.get('/api/turnstile/status', async (req: any, res) => {
+    const enabled = await turnstileIsEnabled();
     const verifiedAt = Number(req.session?.turnstileVerifiedAt ?? 0);
-    const verified = turnstileIsConfigured() && req.session?.turnstileVerified === true &&
-      verifiedAt > 0 && Date.now() - verifiedAt < turnstileSessionTtlMs;
+    const verified = !enabled || (turnstileIsConfigured() && req.session?.turnstileVerified === true &&
+      verifiedAt > 0 && Date.now() - verifiedAt < turnstileSessionTtlMs);
     res.set('Cache-Control', 'no-store');
-    res.json({ verified, configured: turnstileIsConfigured() });
+    res.json({ verified, configured: turnstileIsConfigured(), enabled });
   });
 
-  app.post('/api/turnstile/invalidate', authRateLimit, (req: any, res) => {
+  app.post('/api/turnstile/invalidate', authRateLimit, async (req: any, res) => {
+    if (!await turnstileIsEnabled()) return res.json({ success: true, disabled: true });
     if (!req.session) return res.status(500).json({ success: false });
     delete req.session.turnstileVerified;
     delete req.session.turnstileVerifiedAt;
@@ -895,6 +902,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post('/api/turnstile/verify', authRateLimit, async (req: any, res) => {
+    if (!await turnstileIsEnabled()) return res.json({ success: true, disabled: true });
     const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
     if (!secret) {
       return res.status(503).json({ success: false, retryable: true, message: 'Verification service is not configured.' });
@@ -1792,23 +1800,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid session ID", errorType: 'invalid_session' });
       }
 
-      const allowedContexts = ['ads_watch', 'mission_ad', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_reward_claim', 'doodle_reward_claim'];
+      const allowedContexts = ['ads_watch', 'mission_ad', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad'];
       const normalizedContext = allowedContexts.includes(context ?? '') ? (context as string) : 'ads_watch';
       const allowedAdTypes =
         normalizedContext === 'mission_ad' ? ['monetag', 'gigapub']
         : normalizedContext === 'promo_code' ? ['monetag']
         : normalizedContext === 'daily_checkin' ? ['monetag']
-        : normalizedContext === 'mystery_box' ? ['adsgram']
-        : ['flappy_reward_claim', 'doodle_reward_claim'].includes(normalizedContext) ? ['adsgram'] : ['adsgram', 'monetag', 'gigapub', 'uslads'];
+        : normalizedContext === 'mystery_box' ? ['adsgram'] : ['adsgram', 'monetag', 'gigapub', 'uslads'];
       const normalizedAdType = allowedAdTypes.includes(adType ?? '') ? (adType as string) : null;
       if (!normalizedAdType) {
         return res.status(400).json({ message: "Invalid ad type", errorType: 'invalid_ad_type' });
       }
       const adsgramUsesSdkCompletion = normalizedAdType === 'adsgram'
         && ['ads_watch', 'promo_code', 'daily_checkin', 'mystery_box', 'spin_ad'].includes(normalizedContext);
-      if (['flappy_reward_claim', 'doodle_reward_claim'].includes(normalizedContext) && !process.env.ADSGRAM_REWARD_SECRET?.trim()) {
-        return res.status(503).json({ message: 'Game rewards require AdsGram server-side reward verification to be configured.', errorType: 'provider_verification_unavailable' });
-      }
       if (!hasTrustedRewardCallback(normalizedAdType) && !adsgramUsesSdkCompletion) {
         return res.status(503).json({
           message: `${normalizedAdType} rewards are paused until trusted server-side ad verification is configured.`,
@@ -1831,7 +1835,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // sessions after a short grace period so one failed claim cannot block
         // the user's next ad watch. Keep any session with provider proof intact.
         const abandonedBefore = new Date(Date.now() - 2 * 60_000);
-        const abandonedSessions = await db.select({ id: adSessions.id, context: adSessions.context })
+        const abandonedSessions = await db.select({ id: adSessions.id })
           .from(adSessions)
           .where(and(
             eq(adSessions.userId, userId),
@@ -1841,9 +1845,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
             gte(adSessions.registeredAt, staleBefore),
           ));
         for (const abandoned of abandonedSessions) {
-          // Game reward claims remain pending while AdsGram delivers a delayed
-          // server callback. Do not retire them on the short interstitial grace.
-          if (['flappy_reward_claim', 'doodle_reward_claim'].includes(abandoned.context)) continue;
           const [callback] = await db.select({ id: adRewardCallbacks.id })
             .from(adRewardCallbacks)
             .where(and(
@@ -2042,7 +2043,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const [recentSession] = await db.select().from(adSessions)
         .where(and(
           eq(adSessions.userId, user.id),
-          inArray(adSessions.context, ['ads_watch', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'flappy_reward_claim', 'doodle_reward_claim']),
+          inArray(adSessions.context, ['ads_watch', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad']),
           eq(adSessions.adType, 'adsgram'),
           gte(adSessions.registeredAt, recentCutoff),
         ))
@@ -5571,6 +5572,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Return all settings in format expected by frontend with NEW defaults
       res.json({
+        turnstileEnabled: getSetting('turnstile_enabled', 'true') === 'true',
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
         rewardPerAd: getUsdReward('reward_per_ad_usd', 'reward_per_ad', '0.00002'),
         affiliateCommission: parseFloat(getSetting('affiliate_commission', '10')),

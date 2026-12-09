@@ -7,7 +7,7 @@ type ContestTab = 'weekly' | 'monthly' | 'ref';
 const TAB_ACCENT: Record<ContestTab, string> = {
   weekly: 'linear-gradient(90deg, #4936D5, #5B48E8)',
   monthly: 'linear-gradient(90deg, #4936D5, #5B48E8)',
-  ref: 'linear-gradient(90deg, #0f766e, #14b8a6)',
+  ref: 'linear-gradient(90deg, #4936D5, #5B48E8)',
 };
 function getContestTab(): ContestTab {
   const params = new URLSearchParams(window.location.search);

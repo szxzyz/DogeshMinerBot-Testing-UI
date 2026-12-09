@@ -112,12 +112,9 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
     return () => { alive.current = false; dropWidget(); };
   }, [dropWidget]);
 
-  // ── step 1 — check session ────────────────────────────────────────────────
-  // On a FRESH launch (no sessionStorage flag), we always require a new
-  // Turnstile challenge regardless of the backend session state.  We also
-  // invalidate the backend session so protected routes re-require verification.
-  // On a page REFRESH the flag is still set, so the existing backend session
-  // check runs normally and the user is not interrupted unnecessarily.
+  // ── step 1 — check feature setting and session ─────────────────────────────
+  // The server setting is authoritative; when Turnstile is disabled, do not
+  // load Cloudflare's script or block the app, even on a fresh launch.
   const checkStatus = useCallback(async () => {
     // Local development remains usable without production Cloudflare keys.
     if (!siteKey && isDevelopment) {
@@ -125,35 +122,35 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
       return;
     }
 
-    // Missing site key means misconfiguration — block, never grant access.
-    if (!siteKey) {
-      console.error('[Turnstile] ❌ VITE_TURNSTILE_SITE_KEY is not set — access blocked');
-      setMsg("Security verification is not properly configured. Contact support.");
-      setState("unavailable");
-      return;
-    }
-
-    const launchVerified = sessionStorage.getItem(LAUNCH_VERIFIED_KEY) === "1";
-
-    if (!launchVerified) {
-      // ── Fresh app launch — invalidate any stale backend session and force challenge ──
-      console.log('[Turnstile] 🆕 Fresh launch detected — clearing backend session and requiring challenge');
-      // Fire-and-forget invalidation; we don't block on it
-      fetch("/api/turnstile/invalidate", {
-        method: "POST",
-        credentials: "include",
-      }).catch(() => { /* non-critical */ });
-      setState("widget");
-      return;
-    }
-
-    // ── Subsequent refresh within same launch — trust backend session ──────
     setState("checking");
-    console.log('[Turnstile] 🔄 Checking session status (same launch)...');
     try {
       const r = await fetch("/api/turnstile/status", { credentials: "include", cache: "no-store" });
-      const d = await r.json() as { verified: boolean; configured: boolean };
+      if (!r.ok) throw new Error("Turnstile status request failed");
+      const d = await r.json() as { verified: boolean; configured: boolean; enabled?: boolean };
       if (!alive.current) return;
+
+      if (d.enabled === false) {
+        setState("done");
+        return;
+      }
+
+      // Missing site key means misconfiguration only while the challenge is enabled.
+      if (!siteKey) {
+        console.error('[Turnstile] ❌ VITE_TURNSTILE_SITE_KEY is not set — access blocked');
+        setMsg("Security verification is not properly configured. Contact support.");
+        setState("unavailable");
+        return;
+      }
+
+      const launchVerified = sessionStorage.getItem(LAUNCH_VERIFIED_KEY) === "1";
+      if (!launchVerified) {
+        // Fresh app launch: clear any old server session and require a challenge.
+        fetch("/api/turnstile/invalidate", { method: "POST", credentials: "include" })
+          .catch(() => { /* non-critical */ });
+        setState("widget");
+        return;
+      }
+
       if (d.verified) {
         console.log('[Turnstile] ✅ Session already verified — skipping challenge');
         setState("done");
@@ -168,22 +165,16 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
       }
     } catch {
       if (alive.current) {
-        console.warn('[Turnstile] ⚠️ Status check failed — showing widget as fallback');
-        setState("widget");
+        if (!siteKey) {
+          setMsg("Security verification is not properly configured. Contact support.");
+          setState("unavailable");
+        } else {
+          console.warn('[Turnstile] ⚠️ Status check failed — showing widget as fallback');
+          setState("widget");
+        }
       }
     }
   }, [siteKey, isDevelopment]);
-
-  // ── preload — start fetching the CF script immediately on mount ───────────
-  // This runs in parallel with checkStatus so the script is ready (or nearly
-  // ready) by the time state transitions to "widget", preventing a visible
-  // flash of the loading spinner between the status check and widget render.
-  useEffect(() => {
-    if (!siteKey) return;
-    loadScript().catch(() => {
-      // Ignore errors here — the "widget" effect handles them with retry logic.
-    });
-  }, [siteKey]);
 
   useEffect(() => { checkStatus(); }, [checkStatus]);
 
