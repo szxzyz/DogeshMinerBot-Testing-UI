@@ -394,17 +394,20 @@
 .task-reward-icon--nav-mission { animation: task-icon-bio 3.2s ease-in-out infinite; }
 .task-reward-icon--nav-friends { animation: task-icon-invite 2.8s ease-in-out infinite; }
 .task-reward-icon--nav-game { animation: task-icon-share 2.6s ease-in-out infinite; }
+.task-reward-icon--nav-rank { animation: task-icon-stats 3s ease-in-out infinite; }
 .task-reward-icon--friend-join { animation: task-icon-checkin 2.8s ease-in-out infinite; }
 .task-reward-icon--friend-active { animation: task-icon-invite 2.7s ease-in-out infinite; }
 .task-reward-icon--commission { animation: task-icon-stats 3.2s ease-in-out infinite; }
 .task-reward-icon--nav-home[data-active="false"],
 .task-reward-icon--nav-mission[data-active="false"],
 .task-reward-icon--nav-friends[data-active="false"],
-.task-reward-icon--nav-game[data-active="false"] { opacity: 0.7; filter: saturate(0.82); }
+.task-reward-icon--nav-game[data-active="false"],
+.task-reward-icon--nav-rank[data-active="false"] { opacity: 0.7; filter: saturate(0.82); }
 .task-reward-icon--nav-home[data-active="true"],
 .task-reward-icon--nav-mission[data-active="true"],
 .task-reward-icon--nav-friends[data-active="true"],
-.task-reward-icon--nav-game[data-active="true"] { opacity: 1; filter: drop-shadow(0 1px 3px rgba(125,211,252,0.28)); }
+.task-reward-icon--nav-game[data-active="true"],
+.task-reward-icon--nav-rank[data-active="true"] { opacity: 1; filter: drop-shadow(0 1px 3px rgba(125,211,252,0.28)); }
 
 @keyframes task-icon-checkin {
   0%, 100% { transform: translateY(0); }
