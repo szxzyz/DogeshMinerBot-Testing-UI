@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
 import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
@@ -9,10 +8,6 @@ import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
-import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
-import CreatePanel from '@/components/CreatePanel';
-
-type HomeTaskTab = 'all' | 'game' | 'social';
 
 function ContestLeaderboardIcon({ size = 26 }: { size?: number }) {
   return (
@@ -41,8 +36,6 @@ function FriendsShortcutIcon({ size = 26 }: { size?: number }) {
 
 export default function Home() {
   const [location, setLocation] = useLocation();
-  const [activeTaskTab, setActiveTaskTab] = useState<HomeTaskTab>('all');
-  const [createTaskOpen, setCreateTaskOpen] = useState(false);
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
   const inviteCommissionPercent = appSettings && Number.isFinite(Number(appSettings.l1CommissionPercent))
@@ -51,11 +44,11 @@ export default function Home() {
 
   useEffect(() => {
     const section = new URLSearchParams(window.location.search).get('section');
-    if (section === 'game-tasks') setActiveTaskTab('game');
-    else if (section === 'social-tasks') setActiveTaskTab('social');
-    else if (section === 'all-tasks') setActiveTaskTab('all');
+    if (section === 'game-tasks' || section === 'social-tasks' || section === 'all-tasks') {
+      setLocation(`/mission?section=${section}`);
+      return;
+    }
     const targetId = section === 'ad-watch' ? 'home-ad-watch'
-      : section === 'game-tasks' || section === 'social-tasks' || section === 'all-tasks' ? 'home-advertiser-tasks'
       : null;
     if (targetId) window.requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, [location]);
@@ -104,27 +97,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="home-advertiser-tasks" aria-label="Game and social tasks" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
-          <h2 style={{ margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Game &amp; Social Tasks</h2>
-          <div role="tablist" aria-label="Task category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 10, background: '#101015', borderRadius: 16 }}>
-            {(['all', 'game', 'social'] as const).map((tab) => {
-              const selected = activeTaskTab === tab;
-              const label = tab === 'all' ? 'All' : tab === 'game' ? 'Game' : 'Social';
-              return <button key={tab} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTaskTab(tab)} className="angular-cut-control" style={{ flex: 1, minHeight: 38, padding: '0 8px', border: 0, borderRadius: 12, background: selected ? 'linear-gradient(90deg, #4936D5, #5B48E8)' : '#15131F', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}>{label}</button>;
-            })}
-          </div>
-          <button type="button" aria-label="Add your task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control mission-add-task-button" style={{ width: '100%', minHeight: 42, marginBottom: 10, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', background: 'linear-gradient(90deg, #7565EA, #4936D5)', border: 0, fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', cursor: 'pointer' }}>
-            <Plus size={16} strokeWidth={3} aria-hidden="true" />ADD YOUR TASK
-          </button>
-          {activeTaskTab === 'all' && <AdvertiserTaskFeed kind="all" title="All Tasks" hideTitle />}
-          {activeTaskTab === 'game' && <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />}
-          {activeTaskTab === 'social' && <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />}
-        </section>
-
         <button type="button" onClick={() => setLocation('/leaderboard')} className="angular-page-card home-card-surface" style={{ width: '100%', minHeight: 52, padding: '0 14px', border: 0, color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}>
           View ranks
         </button>
-        <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />
       </main>
     </Layout>
   );
