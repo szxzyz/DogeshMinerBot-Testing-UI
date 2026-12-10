@@ -60,11 +60,11 @@ export default function Mission() {
 
         <section id="mission-tasks" aria-label="Game and social tasks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <h2 style={{ margin: '0 0 9px 4px', color: '#fff', fontSize: 17, fontWeight: 900 }}>Game &amp; social tasks</h2>
-          <div role="tablist" aria-label="Task category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 10, background: '#101015', borderRadius: 16 }}>
+          <div role="tablist" aria-label="Task category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 10, background: '#1F1E23', borderRadius: 16 }}>
             {(['all', 'game', 'social'] as const).map((tab) => {
               const selected = activeTaskTab === tab;
               const label = tab === 'all' ? 'All' : tab === 'game' ? 'Game' : 'Social';
-              return <button key={tab} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTaskTab(tab)} className="angular-cut-control" style={{ flex: 1, minHeight: 38, padding: '0 8px', border: 0, borderRadius: 12, background: selected ? 'linear-gradient(90deg, #4936D5, #5B48E8)' : '#15131F', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}>{label}</button>;
+              return <button key={tab} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTaskTab(tab)} className="angular-cut-control" style={{ flex: 1, minHeight: 38, padding: '0 8px', border: 0, borderRadius: 12, background: '#1F1E23', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}>{label}</button>;
             })}
           </div>
           {isAdmin && (

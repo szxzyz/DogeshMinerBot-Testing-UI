@@ -849,7 +849,7 @@ select {
 
 .section-card--checkin,
 .section-card--promo {
-  background: color-mix(in srgb, var(--section-accent) 8%, #15131F) !important;
+  background: #1F1E23 !important;
 }
 
 .section-group--missions > div[role="tablist"] {
@@ -899,7 +899,7 @@ select {
   --section-glow: rgba(117,101,234,0.15);
   --section-shadow: rgba(117,101,234,0.10);
   --section-border: rgba(117,101,234,0.20);
-  background: #15131F !important;
+  background: #1F1E23 !important;
 }
 
 .featured-tasks-section .angular-page-card:nth-child(even) {
@@ -907,7 +907,7 @@ select {
   --section-glow: rgba(73,54,213,0.10);
   --section-shadow: rgba(73,54,213,0.08);
   --section-border: rgba(117,101,234,0.20);
-  background: #15131F !important;
+  background: #1F1E23 !important;
 }
 
 /* Ad-watch providers share the charcoal surface, restrained purple accents, and primary action color. */
@@ -1009,6 +1009,32 @@ select {
 #root .ad-watch-card .ad-watch-action:not(:disabled) {
   background: #4936D5 !important;
   box-shadow: none !important;
+}
+
+.view-ranks-button {
+  background: #1F1E23 !important;
+}
+
+#root .ad-watch-card {
+  background: #1F1E23 !important;
+}
+
+.friends-page .angular-page-card,
+.friends-page .friends-card,
+.friends-page .friends-tablist,
+.friends-page .friends-tablist [role="tab"] {
+  background: #1F1E23 !important;
+}
+
+.mission-create-panel {
+  background: #1F1E23 !important;
+}
+
+.live-payouts-page .angular-page-card,
+.live-payouts-page .balance-dashboard-earnings,
+.live-payouts-page .withdraw-history,
+.live-payouts-page .withdraw-history [role="tab"] {
+  background: #1F1E23 !important;
 }
 
 /* Keep every app card on the same 18px radius as the ad-watch cards. */

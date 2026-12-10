@@ -92,7 +92,7 @@ export default function Home() {
           </div>
         </section>
 
-        <button type="button" onClick={() => setLocation('/leaderboard')} className="angular-page-card home-card-surface" style={{ width: '100%', minHeight: 52, padding: '0 14px', border: 0, color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}>
+        <button type="button" onClick={() => setLocation('/leaderboard')} className="angular-page-card home-card-surface view-ranks-button" style={{ width: '100%', minHeight: 52, padding: '0 14px', border: 0, color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}>
           View ranks
         </button>
       </main>
