@@ -22,7 +22,7 @@ function readSessionValue(key: string) {
   try { return sessionStorage.getItem(key) || ''; } catch { return ''; }
 }
 
-const cardSurface = '#1F1E23';
+const cardSurface = 'var(--giveaway-card-surface)';
 const border = '1px solid rgba(255,255,255,0.1)';
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 

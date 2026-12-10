@@ -9,7 +9,7 @@ import { BioLinkIcon, InviteFriendsIcon, ShareFriendsIcon, UpdatesIcon } from "@
 function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction }: any) {
   const Icon = type === "updates" ? UpdatesIcon : type === "share" ? ShareFriendsIcon : type === "referral_bio" ? BioLinkIcon : InviteFriendsIcon;
   const label = isClaimed ? "DONE" : isBusy ? "..." : type === "invite" && isCompleted ? "CLAIM" : buttonLabel;
-  return <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1F1E23", border: "none", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
+  return <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#15131F", border: "none", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <div style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
         <Icon size={42} />
@@ -24,7 +24,7 @@ function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isComplete
 }
 
 function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isCompleted, isClaimed, isBusy = false, onAction, onClaim }: any) {
-  return <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#1F1E23", border: "none", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
+  return <article className="angular-page-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#15131F", border: "none", borderRadius: 18, boxShadow: "0 5px 14px rgba(0,0,0,0.16)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <div className="angular-cut-control" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4936D5, #5B48E8)", color: "#fff", boxShadow: "0 5px 12px rgba(37,99,235,0.24)" }}><Gift size={23} aria-hidden="true" /></div>
       <div style={{ flex: 1, minWidth: 0 }}>

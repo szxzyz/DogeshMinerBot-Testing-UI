@@ -96,7 +96,7 @@ function TaskCard({
       style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: "8px 10px", borderRadius: 18, overflow: "hidden",
-        background: lightMode ? "#fff" : "#1F1E23", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)",
+        background: lightMode ? "#fff" : "#15131F", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)",
         color: lightMode ? "#17203d" : "#fff", cursor: "pointer",
       }}
       className={`angular-page-card active:scale-[0.99] transition-transform ${featuredCarousel ? "featured-task-slide-in" : ""}`}
@@ -304,7 +304,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
           role="status"
           aria-live="polite"
           className="angular-page-card"
-          style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: lightMode ? "#fff" : "#1F1E23", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 5px 14px rgba(0,0,0,0.16)", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
+          style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: lightMode ? "#fff" : "#15131F", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 5px 14px rgba(0,0,0,0.16)", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
         >
           {kind === "all" ? "No game or social tasks are available right now." : kind === "social" || kind === "game" ? "No task available" : "No partner tasks are available right now."}
         </div>

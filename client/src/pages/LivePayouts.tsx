@@ -83,15 +83,15 @@ export default function LivePayouts() {
 
   return (
     <Layout>
-      <main className="live-payouts-page max-w-md mx-auto min-h-full px-3 pt-2 pb-28 text-white">
-        <div className="filter-button-group" role="tablist" aria-label="Payout pages" style={{ display: "flex", gap: 6, padding: 4, margin: "0 0 10px", background: "#1F1E23", borderRadius: 16 }}>
+      <main className="max-w-md mx-auto min-h-full px-3 pt-2 pb-28 text-white">
+        <div className="filter-button-group" role="tablist" aria-label="Payout pages" style={{ display: "flex", gap: 6, padding: 4, margin: "0 0 10px", background: "#101015", borderRadius: 16 }}>
           {([['live', 'Live Payout'], ['history', 'My History']] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => selectTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 8px", color: activeTab === id ? "#fff" : "rgba(255,255,255,0.68)", background: "#1F1E23", border: 0, borderRadius: 12, fontSize: 13, fontWeight: 850, whiteSpace: "nowrap", cursor: "pointer" }}>{label}</button>
+            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => selectTab(id)} className="angular-cut-control" style={{ flex: 1, minWidth: 0, minHeight: 38, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 8px", color: activeTab === id ? "#fff" : "rgba(255,255,255,0.68)", background: activeTab === id ? "linear-gradient(90deg, #4936D5, #5B48E8)" : "#15131F", border: 0, borderRadius: 12, fontSize: 13, fontWeight: 850, whiteSpace: "nowrap", cursor: "pointer" }}>{label}</button>
           ))}
         </div>
 
         {activeTab === "live" ? <>
-        <section className="angular-page-card" aria-label="Payout statistics" style={{ overflow: "hidden", marginBottom: 10, padding: "12px 11px 10px", background: "#1F1E23", border: "1px solid rgba(255,255,255,.07)", boxShadow: "0 8px 22px rgba(0,0,0,.25)" }}>
+        <section className="angular-page-card" aria-label="Payout statistics" style={{ overflow: "hidden", marginBottom: 10, padding: "12px 11px 10px", background: "#111216", border: "1px solid rgba(255,255,255,.07)", boxShadow: "0 8px 22px rgba(0,0,0,.25)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <span style={{ color: "rgba(255,255,255,.6)", fontSize: 11, fontWeight: 900, letterSpacing: ".18em" }}>PAYOUTS</span>
             <span style={{ color: "rgba(255,255,255,.55)", fontSize: 11 }}>Updated {lastUpdated}</span>
@@ -120,7 +120,7 @@ export default function LivePayouts() {
           </div>
         </section>
 
-        <section className="angular-page-card" aria-label="Latest payouts" style={{ overflow: "hidden", background: "#1F1E23", border: "1px solid rgba(255,255,255,.07)" }}>
+        <section className="angular-page-card" aria-label="Latest payouts" style={{ overflow: "hidden", background: "#101015", border: "1px solid rgba(255,255,255,.07)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "10px 10px", borderBottom: "1px solid rgba(255,255,255,.08)" }}>
             <div><h2 style={{ margin: 0, fontSize: 16, fontWeight: 950 }}>Latest payouts</h2><p style={{ margin: "3px 0 0", color: "rgba(255,255,255,.48)", fontSize: 11 }}>{periodLabel}</p></div>
             <div className="filter-button-group" style={{ display: "flex", gap: 6 }}>

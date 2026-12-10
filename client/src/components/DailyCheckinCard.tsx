@@ -69,7 +69,7 @@ export default function DailyCheckinCard({ referenceStyle = false }: { reference
       <div className="angular-page-card section-card--checkin" style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,
-        background: referenceStyle ? "#fff" : "#1F1E23", boxShadow: referenceStyle ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)", color: referenceStyle ? "#17203d" : "#fff", textAlign: "left",
+        background: referenceStyle ? "#fff" : "#15131F", boxShadow: referenceStyle ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)", color: referenceStyle ? "#17203d" : "#fff", textAlign: "left",
       }}>
         <span aria-hidden="true" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
           <DailyCheckinIcon size={42} />
