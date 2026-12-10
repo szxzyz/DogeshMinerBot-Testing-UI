@@ -141,29 +141,31 @@ function WeeklyContestGuide() {
   ];
   return (
     <section aria-label="Weekly contest guide" style={{ marginTop: 12, color: '#fff' }}>
-      <button type="button" aria-expanded={open} aria-controls="weekly-contest-how-details" onClick={() => setOpen((value) => !value)} className="angular-page-card" style={{ width: '100%', minHeight: 52, display: 'flex', alignItems: 'center', gap: 10, padding: '9px 13px', border: 0, borderRadius: 16, background: '#15131F', color: '#fff', textAlign: 'left', cursor: 'pointer', boxShadow: 'none' }}>
-        <span aria-hidden="true" style={{ width: 32, height: 32, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 11, color: '#fff', background: 'linear-gradient(135deg, #4936D5, #5B48E8)' }}><FileText size={16} /></span>
-        <span id="weekly-contest-how-title" style={{ flex: 1, fontSize: 14, lineHeight: 1.2, fontWeight: 900 }}>How it works</span>
-        {open ? <ChevronUp size={18} color="rgba(255,255,255,.72)" /> : <ChevronDown size={18} color="rgba(255,255,255,.72)" />}
-      </button>
-      {open && <div id="weekly-contest-how-details" className="angular-page-card" style={{ marginTop: 7, padding: 12, border: 0, borderRadius: 16, background: '#15131F', color: '#fff', boxShadow: 'none' }}>
-        <div style={{ display: 'grid', gap: 10 }}>
-          {steps.map(([title, description], index) => <article key={title} style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
-            <span style={{ width: 27, height: 27, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 9, background: 'rgba(117,101,234,.20)', color: '#C6BCFF', fontSize: 11, fontWeight: 900 }}>{index + 1}</span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ margin: '1px 0 0', color: '#fff', fontSize: 12, lineHeight: 1.25, fontWeight: 900 }}>{title}</h3>
-              <p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 10, lineHeight: 1.4 }}>{description}</p>
-            </div>
-          </article>)}
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginTop: 12 }}>
-          {WEEKLY_PRIZES.map(({ place, amount }) => <div key={place} style={{ minHeight: 34, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 5, padding: '5px 8px', borderRadius: 10, background: '#101015' }}>
-            <span style={{ color: 'rgba(255,255,255,.62)', fontSize: 10, fontWeight: 700 }}>Place {place}</span>
-            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#20D987', fontSize: 11, fontWeight: 900, whiteSpace: 'nowrap' }}><CircleDollarSign size={13} />${amount}</strong>
-          </div>)}
-        </div>
-        <p style={{ margin: '10px 0 0', color: 'rgba(255,255,255,.44)', fontSize: 10, lineHeight: 1.4 }}>Prizes are added automatically. <CheckCircle2 size={12} style={{ display: 'inline', verticalAlign: '-2px', color: '#20D987' }} /> means the player already qualifies.</p>
-      </div>}
+      <div className="weekly-how-card" style={{ padding: '3px 12px', borderRadius: 20, background: '#15131F', color: '#fff' }}>
+        <button type="button" aria-expanded={open} aria-controls="weekly-contest-how-details" onClick={() => setOpen((value) => !value)} style={{ width: '100%', minHeight: 58, display: 'flex', alignItems: 'center', gap: 11, padding: '8px 0', border: 0, background: 'transparent', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
+          <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #4936D5, #5B48E8)' }}><FileText size={19} /></span>
+          <span id="weekly-contest-how-title" style={{ flex: 1, fontSize: 15, lineHeight: 1.2, fontWeight: 950 }}>How it works</span>
+          {open ? <ChevronUp size={19} color="rgba(255,255,255,.72)" /> : <ChevronDown size={19} color="rgba(255,255,255,.72)" />}
+        </button>
+        {open && <div id="weekly-contest-how-details" style={{ paddingBottom: 14, color: '#fff' }}>
+          <div style={{ display: 'grid' }}>
+            {steps.map(([title, description], index) => <article key={title} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 11, padding: '9px 0', borderBottom: index < steps.length - 1 ? '1px solid rgba(255,255,255,.10)' : 'none' }}>
+              <span style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, background: 'rgba(117,101,234,.20)', color: '#C6BCFF', fontSize: 14, fontWeight: 900 }}>{index + 1}</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <h3 style={{ margin: 0, color: 'rgba(255,255,255,.94)', fontSize: 13, lineHeight: 1.2, fontWeight: 850 }}>{title}</h3>
+                <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 11, lineHeight: 1.4 }}>{description}</p>
+              </div>
+            </article>)}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginTop: 14 }}>
+            {WEEKLY_PRIZES.map(({ place, amount }) => <div key={place} style={{ minHeight: 82, boxSizing: 'border-box', padding: '10px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, border: '1px solid #dce2ed', borderRadius: 18, background: '#f5f7ff', textAlign: 'center' }}>
+              <span style={{ color: '#687386', fontSize: 12, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span>
+              <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#151b2c', fontSize: 21, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={21} color="#149b8d" strokeWidth={2.6} />${amount}</strong>
+            </div>)}
+          </div>
+          <p style={{ margin: '14px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 12, lineHeight: 1.4, fontWeight: 500, textAlign: 'center' }}>Prizes by place. They are added to your balance automatically. <CheckCircle2 size={14} style={{ display: 'inline', verticalAlign: '-2px', color: '#20D987' }} /> marks players who already qualify.</p>
+        </div>}
+      </div>
     </section>
   );
 }
