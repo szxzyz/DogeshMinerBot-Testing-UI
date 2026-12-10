@@ -311,7 +311,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             return (
               <div key={card.id}
                 className={`angular-page-card home-card-surface ad-watch-card ad-watch-card--${card.adType}`}
-                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", cursor: "pointer", background: lightMode ? "#fff" : undefined, border: lightMode ? "1px solid #e1e6f0" : undefined, boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : undefined, borderRadius: lightMode ? 14 : undefined }}
+                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", cursor: "pointer", background: lightMode ? "#fff" : undefined, border: 0, boxShadow: "none", borderRadius: lightMode ? 14 : undefined }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -359,9 +359,9 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     disabled={isLoading || limitReached || !isProviderConfigured(card.adType)}
                     className="angular-cut-control ad-watch-action"
                     style={{
-                      height: 34, boxSizing: "border-box", padding: "0 14px", borderRadius: 10, minWidth: 84,
-                      fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
-                      letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
+                      height: 38, boxSizing: "border-box", padding: "0 14px", borderRadius: 999, minWidth: 92,
+                      fontSize: 12, fontWeight: 850, border: "none", cursor: "pointer",
+                      whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
                       background: limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.12)") : "linear-gradient(90deg, #4168e8, #5277ee)",
                       color:      limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#7b86a1" : "rgba(255,255,255,0.48)") : "#fff",
                       transition: "opacity 0.2s",

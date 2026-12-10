@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Award, ArrowRight, FileText, Medal, Trophy } from 'lucide-react';
+import { Award, ArrowRight, CheckCircle2, CircleDollarSign, FileText, LockKeyhole, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import type { ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
 import { useLocation } from 'wouter';
+import { WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD } from '@shared/constants';
 
 const ContestSponsorshipCard = lazy(() => import('@/components/ContestSponsorshipCard'));
 
@@ -21,15 +22,17 @@ interface AdEntry {
   firstName: string | null;
   avatarUrl?: string | null;
   weeklyStars: number;
+  weeklyEarningsUsd?: number | string;
   rank: number;
   eligible?: boolean;
 }
 
 interface AdContestData {
   leaderboard: AdEntry[];
-  userRank: { rank: number; weeklyStars: number; eligible?: boolean } | null;
+  userRank: { rank: number; weeklyStars: number; weeklyEarningsUsd?: number | string; eligible?: boolean } | null;
   userGold: number;
   userStars: number;
+  userEarningsUsd?: number | string;
   contestActive: boolean;
   topN: number;
   prizes: string[];
@@ -65,11 +68,12 @@ function useCountdown(target: Date | null) {
   return time;
 }
 
-function AdParticipant({ rank, entry, prize, currentUserId }: {
+function AdParticipant({ rank, entry, prize, currentUserId, contestPeriod }: {
   rank: number;
   entry: AdEntry | null;
   prize: string;
   currentUserId?: string | number;
+  contestPeriod: 'weekly' | 'monthly';
 }) {
   const name = entry?.firstName || entry?.username || `User ${rank}`;
   const username = entry?.username ? `@${entry.username.replace(/^@/, '')}` : '@username';
@@ -87,8 +91,8 @@ function AdParticipant({ rank, entry, prize, currentUserId }: {
           <p style={{ margin: '3px 0 0', fontSize: 10, lineHeight: 1.2, color: 'rgba(255,255,255,0.4)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? username : '—'}</p>
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-          <p style={{ margin: 0, fontSize: 9, color: 'rgba(255,255,255,0.35)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Ads Watched</p>
-          <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{entry ? adsWatched.toLocaleString() : '—'}</p>
+          <p style={{ margin: 0, fontSize: 9, color: 'rgba(255,255,255,0.35)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{contestPeriod === 'weekly' ? 'Earned' : 'Ads Watched'}</p>
+          <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{entry ? contestPeriod === 'weekly' ? `$${Number(entry.weeklyEarningsUsd || 0).toFixed(4)}` : adsWatched.toLocaleString() : '—'}</p>
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 12px 11px' }}>
@@ -99,7 +103,7 @@ function AdParticipant({ rank, entry, prize, currentUserId }: {
   );
 }
 
-function AdPodium({ entriesByRank, prizeAt }: { entriesByRank: Map<number, AdEntry>; prizeAt: (rank: number) => string }) {
+function AdPodium({ entriesByRank, prizeAt, contestPeriod }: { entriesByRank: Map<number, AdEntry>; prizeAt: (rank: number) => string; contestPeriod: 'weekly' | 'monthly' }) {
   const podium = [2, 1, 3];
   return <div className="angular-podium" aria-label="Top 3 weekly ad watchers" style={{ display: 'grid', gridTemplateColumns: '1fr 1.12fr 1fr', alignItems: 'end', gap: 7, marginTop: 10 }}>
     {podium.map((rank) => {
@@ -111,21 +115,65 @@ function AdPodium({ entriesByRank, prizeAt }: { entriesByRank: Map<number, AdEnt
         <div className="angular-contest-avatar" style={{ width: isWinner ? 52 : 44, height: isWinner ? 52 : 44, borderRadius: '50%', overflow: 'hidden', background: 'rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 14, fontWeight: 900 }}>
           {entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (entry ? name.slice(0, 2).toUpperCase() : '—')}
         </div>
-        <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `${entry.weeklyStars.toLocaleString()} Ads` : '—'}</div></div>
+        <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? contestPeriod === 'weekly' ? `$${Number(entry.weeklyEarningsUsd || 0).toFixed(4)} earned` : `${entry.weeklyStars.toLocaleString()} Ads` : '—'}</div></div>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#f5d77a' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? prizeAt(rank) : '—'}</div>
       </div>;
     })}
   </div>;
 }
 
+const WEEKLY_PRIZES = [
+  { place: '1', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[0] },
+  { place: '2', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[1] },
+  { place: '3', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[2] },
+  { place: '4', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[3] },
+  { place: '5', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[4] },
+  { place: '6–7', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[5] },
+  { place: '8–10', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[7] },
+];
+
+function WeeklyContestGuide() {
+  const steps = [
+    ['Complete your daily quests', 'Every day, claim the daily bonus, watch 3 reward ads and visit all 20 sites. That makes one full day.'],
+    ['Earn and stay eligible', 'Finish 5 full days this week, set a Telegram username and earn at least $0.02. The more you earn, the higher your place.'],
+    ['Top 10 share the pool', 'When the timer ends, $0.50 is split among the top 10 eligible players. 1st place gets $0.20.'],
+  ];
+  return (
+    <section aria-labelledby="weekly-contest-how-title" style={{ marginTop: 12, padding: '20px 18px 18px', border: '1px solid #e0e5ef', borderRadius: 24, background: '#fff', color: '#151b2c', boxShadow: '0 8px 24px rgba(10,25,55,0.08)' }}>
+      <h2 id="weekly-contest-how-title" style={{ margin: '0 0 18px', color: '#151b2c', fontSize: 24, lineHeight: 1.15, fontWeight: 900 }}>How it works</h2>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {steps.map(([title, description], index) => <article key={title} style={{ display: 'flex', alignItems: 'stretch', gap: 10 }}>
+          <div style={{ position: 'relative', width: 50, flexShrink: 0, display: 'flex', justifyContent: 'center' }}>
+            {index < steps.length - 1 && <span aria-hidden="true" style={{ position: 'absolute', top: 42, bottom: -16, left: '50%', borderLeft: '2px dotted #c7d1e0' }} />}
+            <span style={{ position: 'relative', zIndex: 1, width: 42, height: 42, display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#e2eaff', color: '#4267d5', fontSize: 20, fontWeight: 900 }}>{index + 1}</span>
+          </div>
+          <div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}>
+            <h3 style={{ margin: 0, color: '#151b2c', fontSize: 16, lineHeight: 1.25, fontWeight: 900 }}>{title}</h3>
+            <p style={{ margin: '5px 0 0', color: '#697386', fontSize: 14, lineHeight: 1.42, fontWeight: 500 }}>{description}</p>
+          </div>
+        </article>)}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginTop: 20 }}>
+        {WEEKLY_PRIZES.map(({ place, amount }) => <div key={place} style={{ minHeight: 82, boxSizing: 'border-box', padding: '10px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, border: '1px solid #dce2ed', borderRadius: 18, background: '#f5f7ff', textAlign: 'center' }}>
+          <span style={{ color: '#687386', fontSize: 12, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span>
+          <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#151b2c', fontSize: 21, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={21} color="#149b8d" strokeWidth={2.6} />${amount}</strong>
+        </div>)}
+      </div>
+      <p style={{ margin: '16px 0 0', color: '#697386', fontSize: 13, lineHeight: 1.4, fontWeight: 500, textAlign: 'center' }}>Prizes by place. They are added to your balance automatically. <CheckCircle2 size={14} style={{ display: 'inline', verticalAlign: '-2px', color: '#19a77d' }} /> marks players who already qualify.</p>
+    </section>
+  );
+}
+
 export default function AdWatchContestSection({ highlighted = false, contestPeriod = 'weekly' }: { highlighted?: boolean; contestPeriod?: 'weekly' | 'monthly' }) {
   const [, setLocation] = useLocation();
   const { user } = useAuth() as any;
+  const isWeekly = contestPeriod === 'weekly';
+  const contestEndpoint = isWeekly ? '/api/leaderboard/ad-watch-weekly' : '/api/leaderboard/monthly';
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 0, refetchInterval: 15000 });
   const { data, isLoading, isError } = useQuery<AdContestData>({
-    queryKey: ['/api/leaderboard/weekly', 'current'],
+    queryKey: [contestEndpoint, 'current'],
     queryFn: async () => {
-      const response = await fetch('/api/leaderboard/weekly', { credentials: 'include' });
+      const response = await fetch(contestEndpoint, { credentials: 'include' });
       if (!response.ok) throw new Error('Could not load ad watch contest');
       return response.json();
     },
@@ -133,14 +181,14 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
     refetchInterval: 30000,
   });
 
-  const endDateValue = data?.endDate || appSettings?.monthlyContestEndDate || null;
+  const endDateValue = data?.endDate || (isWeekly ? appSettings?.weeklyAdContestEndDate : appSettings?.monthlyContestEndDate) || null;
   const endDate = useMemo(() => {
     if (!endDateValue) return null;
     const date = new Date(endDateValue);
     return Number.isNaN(date.getTime()) ? null : date;
   }, [endDateValue]);
   const countdown = useCountdown(endDate);
-  const topN = Math.max(1, Math.min(1000, Number(data?.topN ?? appSettings?.monthlyContestTopUsers) || 10));
+  const topN = isWeekly ? 10 : Math.max(1, Math.min(1000, Number(data?.topN ?? appSettings?.monthlyContestTopUsers) || 10));
   const entriesByRank = new Map((data?.leaderboard || []).map((entry) => [entry.rank, entry]));
   const userRank = data?.userRank && data.contestActive ? data.userRank : null;
   const prizeAt = (rank: number) => data?.prizes?.[rank - 1] || '—';
@@ -152,48 +200,48 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
       <section className="angular-contest-panel" aria-label="Contest countdown and prize pool" style={{ padding: 11, borderRadius: 18, background: 'linear-gradient(135deg, #263fd0 0%, #5034dc 100%)', boxShadow: '0 10px 22px rgba(61,55,200,0.22)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
           <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'grid', placeItems: 'center', fontSize: 18 }}>🏆</span>
+            <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'grid', placeItems: 'center', color: '#fff' }}><Trophy size={19} strokeWidth={2.2} /></span>
             <div style={{ color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 950 }}>{contestPeriod === 'monthly' ? 'Monthly contest' : 'Weekly contest'}</div>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 9 }}>
-          <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>Season Ends In</div><div style={{ color: 'rgba(255,255,255,0.68)', fontSize: 9, fontWeight: 700, marginTop: 3 }}>Top ad watchers win rewards</div></div>
+          <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>Contest Ends In</div><div style={{ color: 'rgba(255,255,255,0.68)', fontSize: 9, fontWeight: 700, marginTop: 3 }}>{isWeekly ? 'Top 10 eligible players share $0.50' : 'Top ad watchers win rewards'}</div></div>
           <div className="angular-contest-timer" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 3, flex: '0 0 58%' }}>
             {[['DAYS', countdown.d], ['HRS', countdown.h], ['MIN', countdown.m], ['SEC', countdown.s]].map(([label, value]) => <div key={String(label)} className="angular-contest-timer-cell" style={{ minWidth: 0, padding: '5px 2px', borderRadius: 8, background: 'rgba(255,255,255,0.2)', textAlign: 'center' }}><div style={{ color: '#fff', fontSize: 12, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{String(value).padStart(2, '0')}</div><div style={{ color: 'rgba(255,255,255,0.72)', fontSize: 6, fontWeight: 800, marginTop: 3 }}>{label}</div></div>)}
           </div>
         </div>
         <div style={{ color: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: 750, marginBottom: 2 }}>Prize pool</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 9 }}>
-          <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)', fontSize: 16, fontWeight: 900 }}>₮</span>
+          <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)' }}><CircleDollarSign size={18} strokeWidth={2.4} /></span>
           <strong style={{ color: '#FFC928', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `$${prizePool.toFixed(2)}`}</strong>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           {[1, 2, 3].map((rank) => <div key={rank} style={{ minWidth: 0, padding: '6px 3px', borderRadius: 12, border: `1px solid ${rank === 2 ? 'rgba(255,255,255,0.72)' : 'rgba(255,200,40,0.92)'}`, background: 'rgba(255,255,255,0.1)', textAlign: 'center' }}>
             <div style={{ color: '#fff', fontSize: 10, fontWeight: 850 }}>{rank}{rank === 1 ? 'st' : rank === 2 ? 'nd' : 'rd'}</div>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#FFC928', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><span style={{ width: 14, height: 14, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', fontSize: 8 }}>₮</span>{prizeAt(rank)}</div>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#FFC928', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><CircleDollarSign size={14} color="#5eead4" />{prizeAt(rank)}</div>
           </div>)}
         </div>
 
         {isLoading ? <div style={{ padding: '20px 0 8px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Loading ad watch contest…</div>
           : isError ? <div style={{ padding: '20px 6px 8px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Unable to load the ad watch contest. Tap refresh to try again.</div>
-            : !data?.contestActive ? <div style={{ padding: '20px 6px 8px', textAlign: 'center' }}><div style={{ fontSize: 34, marginBottom: 8 }}>🔒</div><p style={{ margin: '0 0 5px', color: 'rgba(255,255,255,0.65)', fontSize: 14, fontWeight: 800 }}>Contest Not Active</p><p style={{ margin: 0, color: 'rgba(255,255,255,0.35)', fontSize: 11 }}>Admin will start the next Ad Watch Contest soon.</p></div>
+            : !data?.contestActive ? <div style={{ padding: '20px 6px 8px', textAlign: 'center' }}><LockKeyhole size={30} style={{ margin: '0 auto 8px', color: 'rgba(255,255,255,0.52)' }} /><p style={{ margin: '0 0 5px', color: 'rgba(255,255,255,0.65)', fontSize: 14, fontWeight: 800 }}>Contest Not Active</p><p style={{ margin: 0, color: 'rgba(255,255,255,0.35)', fontSize: 11 }}>{isWeekly ? 'The next weekly contest starts automatically.' : 'Admin will start the next Ad Watch Contest soon.'}</p></div>
               : <div className="angular-contest-stats" style={{ marginTop: 8, padding: 7, borderRadius: 10, background: 'rgba(255,255,255,0.045)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
-                {[['Your Rank', userRank ? rankLabel(userRank.rank) : '—'], ['Ads Watched', (data?.userStars || userRank?.weeklyStars || 0).toLocaleString()], ['Prize Pool', `$${prizePool.toFixed(2)}`]].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: label === 'Prize Pool' ? '#FFC928' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
+                {[['Your Rank', userRank ? rankLabel(userRank.rank) : '—'], [isWeekly ? 'Earned' : 'Ads Watched', isWeekly ? `$${Number(data?.userEarningsUsd ?? userRank?.weeklyEarningsUsd ?? 0).toFixed(4)}` : (data?.userStars || userRank?.weeklyStars || 0).toLocaleString()], ['Prize Pool', `$${prizePool.toFixed(2)}`]].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: label === 'Prize Pool' ? '#FFC928' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
               </div>}
       </section>
 
-      {(data?.sponsorship?.sponsor || hasPendingSponsorship('weekly')) && <Suspense fallback={null}><ContestSponsorshipCard contestType="weekly" sponsorship={data?.sponsorship} hideNewOffer /></Suspense>}
-      {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
-        {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}
-        {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>Watch ads to earn stars and climb!</p>}
+      {isWeekly && (data?.sponsorship?.sponsor || hasPendingSponsorship('weekly')) && <Suspense fallback={null}><ContestSponsorshipCard contestType="weekly" sponsorship={data?.sponsorship} hideNewOffer /></Suspense>}
+      {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} contestPeriod={contestPeriod} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
+        {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} contestPeriod={contestPeriod} />)}
+        {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>{isWeekly ? 'Complete daily quests to qualify for the weekly contest.' : 'Watch ads to earn stars and climb!'}</p>}
       </div></>}
-      <section className="angular-page-card withdraw-history" aria-labelledby="contest-how-it-works-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: 'var(--history-surface)', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
+      {isWeekly ? <WeeklyContestGuide /> : <section className="angular-page-card withdraw-history" aria-labelledby="contest-how-it-works-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: 'var(--history-surface)', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
         <div style={{ padding: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="angular-cut-control" aria-hidden="true" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', flexShrink: 0, color: '#fff', background: 'linear-gradient(145deg, #4936D5, #4936D5)', boxShadow: '0 4px 12px rgba(66,133,244,0.22)' }}><FileText size={21} strokeWidth={2.1} /></span>
             <div style={{ minWidth: 0 }}>
               <h2 id="contest-how-it-works-title" style={{ margin: 0, color: '#fff', fontSize: 17, lineHeight: 1.1, fontWeight: 900 }}>How it works</h2>
-              <p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.2 }}>Earn points and qualify for weekly rewards</p>
+              <p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,0.48)', fontSize: 11, lineHeight: 1.2 }}>Earn points and qualify for monthly rewards</p>
             </div>
           </div>
         </div>
@@ -215,7 +263,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
             </button>
           </div>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

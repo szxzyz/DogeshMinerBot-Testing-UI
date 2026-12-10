@@ -120,7 +120,7 @@ export default function ContestSponsorshipCard({ contestType, sponsorship, hideN
 
       setMessage('Payment sent. Verifying it securely on-chain…');
       await verifyPayment(reservationId);
-      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/weekly', 'current'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/ad-watch-weekly', 'current'] });
       queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/referral'] });
       setMessage('Payment confirmed. Your sponsor link is now live!');
       try {

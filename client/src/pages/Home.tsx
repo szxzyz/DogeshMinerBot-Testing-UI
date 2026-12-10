@@ -7,6 +7,7 @@ import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
+import DailySiteVisits from '@/components/DailySiteVisits';
 
 function ContestLeaderboardIcon({ size = 26 }: { size?: number }) {
   return (
@@ -91,6 +92,8 @@ export default function Home() {
             <StarterTasksSection hideTitle />
           </div>
         </section>
+
+        <DailySiteVisits />
 
         <button type="button" onClick={() => setLocation('/leaderboard')} className="angular-page-card home-card-surface" style={{ width: '100%', minHeight: 52, padding: '0 14px', border: 0, color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}>
           View ranks

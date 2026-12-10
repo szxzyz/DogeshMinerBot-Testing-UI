@@ -63,7 +63,13 @@ import { computeRiskScore, analyzeAdBehavior, checkRateLimit, checkKnownBotSigna
 import { config, getChannelConfig, getAppConfig } from "./config";
 import { createBackup, listBackups, deleteBackup, restoreBackup, getBackupPath } from "./backup";
 import { getResetPeriodKey, getPeriodStart, getNextResetTime } from "./resetPeriod";
-import { WEEKLY_CONTEST_PRIZE_AMOUNTS_USD } from "../shared/constants";
+import {
+  DAILY_SITE_VISIT_LINKS,
+  DAILY_SITE_VISIT_MIN_SECONDS,
+  DAILY_SITE_VISIT_REWARD_USD,
+  WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD,
+  WEEKLY_CONTEST_PRIZE_AMOUNTS_USD,
+} from "../shared/constants";
 import { registerSpinRoutes } from "./spinRoutes";
 
 // Telegram retries a webhook when the handler takes too long. Database-backed
@@ -74,6 +80,108 @@ const telegramUpdateCache = new Map<number, number>();
 
 function getTodayDate(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+const IST_OFFSET_MS = 330 * 60 * 1000;
+function getIstDayKey(date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function getIstWeekBounds(reference = new Date()) {
+  const local = new Date(reference.getTime() + IST_OFFSET_MS);
+  const dayOfWeek = local.getUTCDay();
+  local.setUTCDate(local.getUTCDate() - ((dayOfWeek + 6) % 7));
+  local.setUTCHours(0, 0, 0, 0);
+  const startAt = new Date(local.getTime() - IST_OFFSET_MS);
+  const endAt = new Date(startAt.getTime() + 7 * 24 * 60 * 60 * 1000);
+  return { startAt, endAt, startDay: getIstDayKey(startAt), endDay: getIstDayKey(endAt) };
+}
+
+async function getWeeklyAdWatchEligibleRows(startDay: string, endDay: string, startAt: Date, endAt: Date, executor: any = db) {
+  const result = await executor.execute(sql`
+    WITH visit_days AS (
+      SELECT user_id, day_key, COUNT(*)::int AS visits
+      FROM daily_site_visits
+      WHERE credited_at IS NOT NULL AND day_key >= ${startDay} AND day_key < ${endDay}
+      GROUP BY user_id, day_key
+    ), ad_days AS (
+      SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS day_key, COUNT(*)::int AS ads
+      FROM earnings
+      WHERE source = 'ad_watch' AND created_at >= ${startAt} AND created_at < ${endAt}
+      GROUP BY user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD')
+    ), checkin_days AS (
+      SELECT DISTINCT user_id, reset_date AS day_key
+      FROM daily_missions
+      WHERE mission_type = 'daily_checkin' AND completed = true AND reset_date >= ${startDay} AND reset_date < ${endDay}
+    ), qualifying_days AS (
+      SELECT v.user_id, v.day_key
+      FROM visit_days v
+      INNER JOIN ad_days a ON a.user_id = v.user_id AND a.day_key = v.day_key
+      INNER JOIN checkin_days c ON c.user_id = v.user_id AND c.day_key = v.day_key
+      WHERE v.visits >= 20 AND a.ads >= 3
+    ), qualifying_users AS (
+      SELECT user_id, COUNT(*)::int AS qualifying_days
+      FROM qualifying_days
+      GROUP BY user_id
+      HAVING COUNT(*) >= 5
+    ), visit_earnings AS (
+      SELECT user_id, SUM(amount)::numeric AS weekly_earnings_usd
+      FROM earnings
+      WHERE source = 'daily_site_visit' AND currency = 'USD' AND created_at >= ${startAt} AND created_at < ${endAt}
+      GROUP BY user_id
+    )
+    SELECT u.id, u.username, u.first_name, u.profile_image_url,
+      q.qualifying_days, ve.weekly_earnings_usd
+    FROM qualifying_users q
+    INNER JOIN users u ON u.id = q.user_id
+    INNER JOIN visit_earnings ve ON ve.user_id = q.user_id
+    WHERE COALESCE(u.banned, false) = false
+      AND NULLIF(BTRIM(u.username), '') IS NOT NULL
+      AND ve.weekly_earnings_usd >= 0.02
+    ORDER BY ve.weekly_earnings_usd DESC, q.qualifying_days DESC, u.id ASC
+  `);
+  return result.rows as any[];
+}
+
+// The weekly Ad Watch contest follows a fixed Monday 00:00–Monday 00:00 IST
+// calendar. A transaction-scoped advisory lock makes scheduled ticks safe on
+// multiple app instances; the settled-period marker and all credits commit atomically.
+export async function settleExpiredWeeklyAdWatchContest(now = new Date()): Promise<void> {
+  const currentWeek = getIstWeekBounds(now);
+  const previousWeek = getIstWeekBounds(new Date(currentWeek.startAt.getTime() - 1));
+  if (now.getTime() < previousWeek.endAt.getTime()) return;
+
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(726435, 1)`);
+    const [settled] = await tx.select({ settingValue: adminSettings.settingValue })
+      .from(adminSettings).where(eq(adminSettings.settingKey, 'weekly_ad_watch_settled_period')).limit(1);
+    if (settled?.settingValue === previousWeek.startDay) return;
+
+    const winners = await getWeeklyAdWatchEligibleRows(previousWeek.startDay, previousWeek.endDay, previousWeek.startAt, previousWeek.endAt, tx);
+    for (const [index, winner] of winners.slice(0, WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD.length).entries()) {
+      const amount = WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[index];
+      const userId = String(winner.id);
+      const description = `Weekly Ad Watch Contest prize — rank ${index + 1}`;
+      const [earning] = await tx.insert(earnings).values({
+        userId, amount, source: 'weekly_ad_watch_contest', description, currency: 'USD',
+      }).returning({ id: earnings.id });
+      await tx.insert(transactions).values({
+        userId, amount, type: 'addition', source: 'weekly_ad_watch_contest', description,
+        metadata: { rank: index + 1, qualifyingDays: Number(winner.qualifying_days), weeklyVisitEarningsUsd: String(winner.weekly_earnings_usd), contestStartDate: previousWeek.startDay, contestEndDate: previousWeek.endDay, autoCredited: true, earningId: earning.id },
+      });
+      await tx.execute(sql`UPDATE users SET usd_balance = COALESCE(usd_balance, 0) + ${amount}::numeric, total_earned = COALESCE(total_earned, 0) + ${amount}::numeric, total_earnings = COALESCE(total_earnings, 0) + ${amount}::numeric, updated_at = NOW() WHERE id = ${userId}`);
+    }
+    await tx.insert(adminSettings).values({
+      settingKey: 'weekly_ad_watch_settled_period', settingValue: previousWeek.startDay,
+      description: 'Last automatically settled Ad Watch weekly contest period', updatedAt: now,
+    }).onConflictDoUpdate({
+      target: adminSettings.settingKey,
+      set: { settingValue: previousWeek.startDay, updatedAt: now },
+    });
+    console.log(`✅ Weekly Ad Watch contest settled for IST week ${previousWeek.startDay}–${previousWeek.endDay}; ${Math.min(winners.length, WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD.length)} prizes credited`);
+  });
 }
 
 // AdsGram interaction is enforced only on the server. The client reports the
@@ -11909,6 +12017,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const getLastCheckinClaim = (user: any): string | null =>
     normalizeCheckinDayKey(user.dailyCheckinLastClaimDate || user.dailyTasksDate);
 
+  app.get('/api/daily-site-visits/status', requireAuth, async (req: any, res) => {
+    try {
+      const userId = String(req.user?.user?.id || '');
+      if (!userId) return res.status(401).json({ error: 'User not authenticated' });
+      const dayKey = getCheckinDayKey();
+      const result = await db.execute(sql`SELECT visit_id, started_at, credited_at FROM daily_site_visits WHERE user_id = ${userId} AND day_key = ${dayKey}`);
+      res.json({ dayKey, completedIds: (result.rows as any[]).filter((row) => row.credited_at).map((row) => String(row.visit_id)), total: DAILY_SITE_VISIT_LINKS.length, rewardPerVisit: DAILY_SITE_VISIT_REWARD_USD });
+    } catch (error) {
+      console.error('Daily site visit status error:', error);
+      res.status(500).json({ error: 'Could not load daily visit progress' });
+    }
+  });
+
+  app.post('/api/daily-site-visits/:visitId/start', requireAuth, async (req: any, res) => {
+    try {
+      const userId = String(req.user?.user?.id || '');
+      const visitId = String(req.params.visitId || '');
+      if (!userId) return res.status(401).json({ error: 'User not authenticated' });
+      if (!DAILY_SITE_VISIT_LINKS.some((link) => link.id === visitId)) return res.status(404).json({ error: 'Unknown daily visit link' });
+      const dayKey = getCheckinDayKey();
+      const result = await db.execute(sql`
+        INSERT INTO daily_site_visits (user_id, visit_id, day_key, started_at, left_app_at, completed_at, credited_at, created_at)
+        VALUES (${userId}, ${visitId}, ${dayKey}, NOW(), NULL, NULL, NULL, NOW())
+        ON CONFLICT (user_id, visit_id, day_key) DO UPDATE
+          SET started_at = NOW(), left_app_at = NULL, completed_at = NULL
+          WHERE daily_site_visits.credited_at IS NULL
+        RETURNING started_at
+      `);
+      if (!(result.rows as any[]).length) return res.status(409).json({ error: 'This link is already completed today', alreadyCompleted: true });
+      res.json({ success: true, startedAt: (result.rows as any[])[0].started_at, minimumSeconds: DAILY_SITE_VISIT_MIN_SECONDS });
+    } catch (error) {
+      console.error('Daily site visit start error:', error);
+      res.status(500).json({ error: 'Could not start this visit' });
+    }
+  });
+
+  app.post('/api/daily-site-visits/:visitId/leave', requireAuth, async (req: any, res) => {
+    try {
+      const userId = String(req.user?.user?.id || '');
+      const visitId = String(req.params.visitId || '');
+      if (!userId) return res.status(401).json({ error: 'User not authenticated' });
+      if (!DAILY_SITE_VISIT_LINKS.some((link) => link.id === visitId)) return res.status(404).json({ error: 'Unknown daily visit link' });
+      const dayKey = getCheckinDayKey();
+      const result = await db.execute(sql`
+        UPDATE daily_site_visits SET left_app_at = COALESCE(left_app_at, NOW())
+        WHERE user_id = ${userId} AND visit_id = ${visitId} AND day_key = ${dayKey} AND credited_at IS NULL
+        RETURNING left_app_at
+      `);
+      if (!(result.rows as any[]).length) return res.status(409).json({ error: 'Start this visit before opening the link' });
+      res.json({ success: true, leftAppAt: (result.rows as any[])[0].left_app_at, minimumSeconds: DAILY_SITE_VISIT_MIN_SECONDS });
+    } catch (error) {
+      console.error('Daily site visit departure error:', error);
+      res.status(500).json({ error: 'Could not verify app departure' });
+    }
+  });
+
+  app.post('/api/daily-site-visits/:visitId/complete', requireAuth, async (req: any, res) => {
+    try {
+      const userId = String(req.user?.user?.id || '');
+      const visitId = String(req.params.visitId || '');
+      if (!userId) return res.status(401).json({ error: 'User not authenticated' });
+      if (!DAILY_SITE_VISIT_LINKS.some((link) => link.id === visitId)) return res.status(404).json({ error: 'Unknown daily visit link' });
+      const dayKey = getCheckinDayKey();
+      const result = await db.transaction(async (tx) => {
+        const updated = await tx.execute(sql`
+          UPDATE daily_site_visits SET completed_at = NOW(), credited_at = NOW()
+          WHERE user_id = ${userId} AND visit_id = ${visitId} AND day_key = ${dayKey}
+            AND credited_at IS NULL
+            AND left_app_at IS NOT NULL
+            AND left_app_at <= NOW() - (${DAILY_SITE_VISIT_MIN_SECONDS} * INTERVAL '1 second')
+          RETURNING id
+        `);
+        if (!(updated.rows as any[]).length) {
+          const existingResult = await tx.execute(sql`SELECT started_at, left_app_at, credited_at FROM daily_site_visits WHERE user_id = ${userId} AND visit_id = ${visitId} AND day_key = ${dayKey}`);
+          const existing = (existingResult.rows as any[])[0];
+          if (!existing) return { kind: 'not_started' as const };
+          if (existing.credited_at) return { kind: 'already_completed' as const };
+          if (!existing.left_app_at) return { kind: 'not_left' as const };
+          const leftAt = new Date(existing.left_app_at).getTime();
+          const secondsRemaining = Math.max(1, Math.ceil((leftAt + DAILY_SITE_VISIT_MIN_SECONDS * 1000 - Date.now()) / 1000));
+          return { kind: 'too_early' as const, secondsRemaining };
+        }
+
+        const description = `Daily site visit reward (${visitId})`;
+        const [earning] = await tx.insert(earnings).values({
+          userId, amount: DAILY_SITE_VISIT_REWARD_USD, source: 'daily_site_visit', description, currency: 'USD',
+        }).returning({ id: earnings.id });
+        await tx.insert(transactions).values({
+          userId, amount: DAILY_SITE_VISIT_REWARD_USD, type: 'addition', source: 'daily_site_visit', description,
+          metadata: { visitId, dayKey, minimumSeconds: DAILY_SITE_VISIT_MIN_SECONDS, earningId: earning.id },
+        });
+        await tx.execute(sql`UPDATE users SET usd_balance = COALESCE(usd_balance, 0) + ${DAILY_SITE_VISIT_REWARD_USD}::numeric, total_earned = COALESCE(total_earned, 0) + ${DAILY_SITE_VISIT_REWARD_USD}::numeric, total_earnings = COALESCE(total_earnings, 0) + ${DAILY_SITE_VISIT_REWARD_USD}::numeric, updated_at = NOW() WHERE id = ${userId}`);
+        const count = await tx.execute(sql`SELECT COUNT(*)::int AS completed_count FROM daily_site_visits WHERE user_id = ${userId} AND day_key = ${dayKey} AND credited_at IS NOT NULL`);
+        return { kind: 'credited' as const, completedCount: Number((count.rows as any[])[0]?.completed_count || 0) };
+      });
+
+      if (result.kind === 'not_started') return res.status(400).json({ error: 'Start this visit from the app first' });
+      if (result.kind === 'not_left') return res.status(409).json({ error: 'Leave the app and open the link before completing this visit' });
+      if (result.kind === 'too_early') return res.status(425).json({ error: `Stay on the linked page for ${result.secondsRemaining} more seconds before returning`, secondsRemaining: result.secondsRemaining });
+      if (result.kind === 'already_completed') return res.status(409).json({ error: 'This link is already completed today', alreadyCompleted: true });
+      res.json({ success: true, reward: DAILY_SITE_VISIT_REWARD_USD, completedCount: result.completedCount, total: DAILY_SITE_VISIT_LINKS.length });
+    } catch (error) {
+      console.error('Daily site visit completion error:', error);
+      res.status(500).json({ error: 'Could not credit this visit' });
+    }
+  });
+
   // GET /api/daily-checkin/status — streak state for the 7-day carousel
   app.get('/api/daily-checkin/status', requireAuth, async (req: any, res) => {
     try {
@@ -13688,8 +13903,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ── Leaderboard: Monthly Stars Contest ───────────────────────────────────────
-  app.get('/api/leaderboard/weekly', async (req: any, res) => {
+  // ── Leaderboard: Monthly Stars Contest (legacy weekly URL remains an alias) ──
+  app.get(['/api/leaderboard/monthly', '/api/leaderboard/weekly'], async (req: any, res) => {
     try {
       await settleExpiredAdContest();
       const userId = req.session?.user?.user?.id || req.user?.user?.id || null;
@@ -13703,10 +13918,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const endDate = getSetting('monthly_contest_end_date', '');
       const startDate = getSetting('monthly_contest_start_date', '');
       const prizes = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
-      const sponsorship = await getPublicSponsorInfo('weekly');
+      const legacyWeeklyUrl = req.path === '/api/leaderboard/weekly';
+      const legacySponsorship = legacyWeeklyUrl ? await getPublicSponsorInfo('weekly') : undefined;
 
       if (!contestEnabled) {
-        return res.json({ leaderboard: [], userRank: null, userStars: 0, contestActive: false, topN, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
+        return res.json({ leaderboard: [], userRank: null, userStars: 0, contestActive: false, topN, endDate: endDate || null, startDate: startDate || null, prizes, ...(legacySponsorship ? { sponsorship: legacySponsorship } : {}) });
       }
 
       // Get top N users by weeklyStars
@@ -13757,10 +13973,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (userStars > 0) userRank = { rank, weeklyStars: userStars, avatarUrl: (user as any).profileImageUrl || null, eligible: Boolean((eligibleResult.rows[0] as any)?.eligible) };
       }
 
-      res.json({ leaderboard, userRank, userStars, contestActive: true, topN, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship, requirements: { telegramUsername: true, activeFriendInvited: true } });
+      res.json({ leaderboard, userRank, userStars, contestActive: true, topN, endDate: endDate || null, startDate: startDate || null, prizes, ...(legacySponsorship ? { sponsorship: legacySponsorship } : {}), requirements: { telegramUsername: true, activeFriendInvited: true } });
     } catch (error) {
       console.error('Error fetching monthly leaderboard:', error);
       res.status(500).json({ error: 'Failed to fetch leaderboard' });
+    }
+  });
+
+  // ── Leaderboard: independent automatic Weekly Ad Watch Contest ──────────────
+  app.get('/api/leaderboard/ad-watch-weekly', async (req: any, res) => {
+    try {
+      await settleExpiredWeeklyAdWatchContest();
+      const userId = req.session?.user?.user?.id || req.user?.user?.id || null;
+      const week = getIstWeekBounds();
+      const eligibleRows = await getWeeklyAdWatchEligibleRows(week.startDay, week.endDay, week.startAt, week.endAt);
+      const leaderboard = eligibleRows.slice(0, 10).map((row, index) => ({
+        userId: row.id,
+        username: row.username,
+        firstName: row.first_name,
+        avatarUrl: row.profile_image_url || null,
+        weeklyStars: 0,
+        weeklyEarningsUsd: String(row.weekly_earnings_usd),
+        qualifyingDays: Number(row.qualifying_days),
+        eligible: true,
+        rank: index + 1,
+      }));
+
+      let userRank: any = null;
+      let userEarningsUsd = '0';
+      let userProgress: any = null;
+      if (userId) {
+        const eligibleIndex = eligibleRows.findIndex((row) => String(row.id) === String(userId));
+        if (eligibleIndex >= 0) {
+          const row = eligibleRows[eligibleIndex];
+          userRank = { rank: eligibleIndex + 1, weeklyStars: 0, weeklyEarningsUsd: String(row.weekly_earnings_usd), eligible: true };
+          userEarningsUsd = String(row.weekly_earnings_usd);
+        }
+        const today = getCheckinDayKey();
+        const progressResult = await db.execute(sql`
+          WITH visit_days AS (
+            SELECT user_id, day_key, COUNT(*)::int AS visits FROM daily_site_visits
+            WHERE credited_at IS NOT NULL AND day_key >= ${week.startDay} AND day_key < ${week.endDay}
+            GROUP BY user_id, day_key
+          ), ad_days AS (
+            SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS day_key, COUNT(*)::int AS ads
+            FROM earnings WHERE source = 'ad_watch' AND created_at >= ${week.startAt} AND created_at < ${week.endAt}
+            GROUP BY user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD')
+          ), checkin_days AS (
+            SELECT DISTINCT user_id, reset_date AS day_key FROM daily_missions
+            WHERE mission_type = 'daily_checkin' AND completed = true AND reset_date >= ${week.startDay} AND reset_date < ${week.endDay}
+          ), qualifying_days AS (
+            SELECT v.user_id, v.day_key FROM visit_days v
+            INNER JOIN ad_days a ON a.user_id = v.user_id AND a.day_key = v.day_key
+            INNER JOIN checkin_days c ON c.user_id = v.user_id AND c.day_key = v.day_key
+            WHERE v.visits >= 20 AND a.ads >= 3
+          )
+          SELECT
+            (SELECT COUNT(*)::int FROM qualifying_days WHERE user_id = ${String(userId)}) AS qualifying_days,
+            (SELECT COUNT(*)::int FROM daily_site_visits WHERE user_id = ${String(userId)} AND day_key = ${today} AND credited_at IS NOT NULL) AS visits_today,
+            (SELECT COUNT(*)::int FROM earnings WHERE user_id = ${String(userId)} AND source = 'ad_watch' AND TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') = ${today}) AS ads_today,
+            EXISTS (SELECT 1 FROM daily_missions WHERE user_id = ${String(userId)} AND mission_type = 'daily_checkin' AND completed = true AND reset_date = ${today}) AS daily_bonus_claimed_today,
+            COALESCE((SELECT SUM(amount) FROM earnings WHERE user_id = ${String(userId)} AND source = 'daily_site_visit' AND currency = 'USD' AND created_at >= ${week.startAt} AND created_at < ${week.endAt}), 0)::text AS weekly_earnings_usd
+        `);
+        const progress = (progressResult.rows as any[])[0] || {};
+        userEarningsUsd = String(progress.weekly_earnings_usd || '0');
+        userProgress = {
+          qualifyingDays: Number(progress.qualifying_days || 0),
+          daysRequired: 5,
+          visitsToday: Number(progress.visits_today || 0),
+          visitsRequired: DAILY_SITE_VISIT_LINKS.length,
+          adsToday: Number(progress.ads_today || 0),
+          adsRequired: 3,
+          dailyBonusClaimedToday: Boolean(progress.daily_bonus_claimed_today),
+          weeklyEarningsUsd: userEarningsUsd,
+          earningsRequiredUsd: '0.0200',
+          eligible: eligibleIndex >= 0,
+        };
+      }
+
+      const sponsorship = await getPublicSponsorInfo('weekly');
+      res.json({
+        leaderboard, userRank, userStars: 0, userEarningsUsd, userProgress,
+        contestActive: true, topN: 10,
+        startDate: week.startAt.toISOString(), endDate: week.endAt.toISOString(),
+        startDay: week.startDay, endDay: week.endDay,
+        prizes: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`),
+        sponsorship,
+        requirements: { dailyBonus: true, adsPerDay: 3, siteVisitsPerDay: 20, qualifyingDays: 5, telegramUsername: true, weeklyEarningsUsd: '0.0200' },
+      });
+    } catch (error) {
+      console.error('Error fetching weekly Ad Watch leaderboard:', error);
+      res.status(500).json({ error: 'Failed to fetch weekly Ad Watch contest' });
     }
   });
 

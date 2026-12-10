@@ -91,7 +91,7 @@ export default function DailyActivityBonus({ user }: { user: any }) {
     },
     onSuccess: (data) => {
       refreshBonusData();
-      queryClient.invalidateQueries({ queryKey: ["/api/leaderboard/weekly"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/leaderboard/ad-watch-weekly"] });
       const milestone = data?.milestone as BonusMilestone | undefined;
       const rewardLabel = milestone ? formatBonusReward(milestone) : "Daily bonus";
       showNotification(`${rewardLabel} added to your balance!`, "success");

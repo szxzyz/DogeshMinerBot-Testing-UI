@@ -3,7 +3,7 @@ import './env';
 
 import express, { type Request, Response, NextFunction } from "express";
 import compression from "compression";
-import { registerRoutes, settleExpiredAdContest } from "./routes";
+import { registerRoutes, settleExpiredAdContest, settleExpiredWeeklyAdWatchContest } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
 import { ensureDatabaseSchema } from "./migrate";
@@ -273,6 +273,14 @@ app.use((req, res, next) => {
     };
     void settleContest();
     setInterval(settleContest, 5 * 60 * 1000);
+    // Independent Monday-00:00 IST Ad Watch contest rollover and payout.
+    // The DB transaction/advisory lock makes this safe across app instances.
+    const settleWeeklyAdWatchContest = async () => {
+      try { await settleExpiredWeeklyAdWatchContest(); }
+      catch (error) { console.error('❌ Error settling weekly Ad Watch contest:', error); }
+    };
+    void settleWeeklyAdWatchContest();
+    setInterval(settleWeeklyAdWatchContest, 5 * 60 * 1000);
     // Contest snapshot check — runs every 5 minutes, auto-sends results when period ends
     setInterval(async () => {
       try {

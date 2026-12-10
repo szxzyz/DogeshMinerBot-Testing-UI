@@ -456,6 +456,22 @@ export const dailyMissions = pgTable("daily_missions", {
   unique("daily_missions_user_type_date_unique").on(table.userId, table.missionType, table.resetDate),
 ]);
 
+// Server-timed daily visits. A unique row per user/link/IST day prevents duplicate rewards.
+export const dailySiteVisits = pgTable("daily_site_visits", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  visitId: varchar("visit_id").notNull(),
+  dayKey: varchar("day_key", { length: 10 }).notNull(),
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  leftAppAt: timestamp("left_app_at"),
+  completedAt: timestamp("completed_at"),
+  creditedAt: timestamp("credited_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  unique("daily_site_visits_user_link_day_unique").on(table.userId, table.visitId, table.dayKey),
+  index("daily_site_visits_user_day_idx").on(table.userId, table.dayKey),
+]);
+
 // Per-user/platform/day counters for mission ad rewards (prevents unlimited-claim exploits)
 export const starterTasks = pgTable("starter_tasks", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

@@ -4753,7 +4753,7 @@ function ContestSection() {
       await apiRequest('PATCH', `/api/admin/contest-sponsorships/${encodeURIComponent(id)}`, payload);
       showNotification('Sponsor updated');
       queryClient.invalidateQueries({ queryKey: ['/api/admin/contest-sponsorships'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/weekly', 'current'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/ad-watch-weekly', 'current'] });
       queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/referral'] });
     } catch (error: any) {
       showNotification(error?.error || 'Failed to update sponsor');
