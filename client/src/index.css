@@ -849,7 +849,21 @@ select {
 
 .section-card--checkin,
 .section-card--promo {
-  background: color-mix(in srgb, var(--section-accent) 8%, #15131F) !important;
+  background: #15131F !important;
+  box-shadow: none !important;
+}
+
+.section-card--checkin::before,
+.section-card--promo::before,
+.daily-quest-card::before,
+.ad-watch-empty-state::before {
+  background: none !important;
+}
+
+.daily-quest-card,
+.ad-watch-empty-state {
+  background: #15131F !important;
+  box-shadow: none !important;
 }
 
 .section-group--missions > div[role="tablist"] {

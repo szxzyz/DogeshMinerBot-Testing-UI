@@ -135,7 +135,7 @@ export default function PromoCodeInput() {
   const isLoading  = busy || redeemPromoMutation.isPending;
 
   return (
-    <div className="angular-page-card section-card--promo" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 18, background: "#4936D5", boxShadow: "0 6px 16px rgba(0,0,0,0.2)" }}>
+    <div className="angular-page-card section-card--promo" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 18, background: "#15131F", boxShadow: "none" }}>
       {inlineError && <p role="alert" style={{ margin: "0 0 2px", fontSize: 11, fontWeight: 700, color: "#f87171" }}>{inlineError}</p>}
 
       <form onSubmit={(event) => { event.preventDefault(); if (!isDisabled) handleSubmit(); }} style={{ display: "flex", alignItems: "center", gap: 8 }}>

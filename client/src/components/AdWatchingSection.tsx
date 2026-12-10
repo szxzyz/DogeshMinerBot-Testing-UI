@@ -376,7 +376,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             );
           })}
           {visibleCards.length === 0 && (
-            <div className="angular-page-card home-card-surface" style={{ boxSizing: "border-box", padding: "16px 14px", textAlign: "center", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600, background: lightMode ? "#fff" : undefined, border: lightMode ? "1px solid #e1e6f0" : undefined, borderRadius: lightMode ? 14 : undefined }}>
+            <div className="angular-page-card home-card-surface ad-watch-empty-state" style={{ boxSizing: "border-box", padding: "16px 14px", textAlign: "center", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600, background: lightMode ? "#fff" : undefined, border: lightMode ? "1px solid #e1e6f0" : undefined, borderRadius: lightMode ? 14 : undefined }}>
               Ads are temporarily unavailable. Please try again shortly.
             </div>
           )}
