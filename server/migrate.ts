@@ -417,6 +417,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
         day_key VARCHAR(10) NOT NULL,
         started_at TIMESTAMP NOT NULL DEFAULT NOW(),
         left_app_at TIMESTAMP,
+        returned_at TIMESTAMP,
         completed_at TIMESTAMP,
         credited_at TIMESTAMP,
         created_at TIMESTAMP DEFAULT NOW(),
@@ -424,6 +425,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       )
     `);
     await db.execute(sql`ALTER TABLE daily_site_visits ADD COLUMN IF NOT EXISTS left_app_at TIMESTAMP`);
+    await db.execute(sql`ALTER TABLE daily_site_visits ADD COLUMN IF NOT EXISTS returned_at TIMESTAMP`);
     await db.execute(sql`CREATE INDEX IF NOT EXISTS daily_site_visits_user_day_idx ON daily_site_visits (user_id, day_key)`);
 
     await db.execute(sql`

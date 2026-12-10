@@ -464,6 +464,7 @@ export const dailySiteVisits = pgTable("daily_site_visits", {
   dayKey: varchar("day_key", { length: 10 }).notNull(),
   startedAt: timestamp("started_at").notNull().defaultNow(),
   leftAppAt: timestamp("left_app_at"),
+  returnedAt: timestamp("returned_at"),
   completedAt: timestamp("completed_at"),
   creditedAt: timestamp("credited_at"),
   createdAt: timestamp("created_at").defaultNow(),

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Award, ArrowRight, CheckCircle2, CircleDollarSign, FileText, LockKeyhole, Medal, Trophy } from 'lucide-react';
+import { Award, ArrowRight, CheckCircle2, ChevronDown, ChevronUp, CircleDollarSign, FileText, LockKeyhole, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import type { ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
 import { useLocation } from 'wouter';
@@ -133,33 +133,37 @@ const WEEKLY_PRIZES = [
 ];
 
 function WeeklyContestGuide() {
+  const [open, setOpen] = useState(false);
   const steps = [
     ['Complete your daily quests', 'Every day, claim the daily bonus, watch 3 reward ads and visit all 20 sites. That makes one full day.'],
     ['Earn and stay eligible', 'Finish 5 full days this week, set a Telegram username and earn at least $0.02. The more you earn, the higher your place.'],
     ['Top 10 share the pool', 'When the timer ends, $0.50 is split among the top 10 eligible players. 1st place gets $0.20.'],
   ];
   return (
-    <section aria-labelledby="weekly-contest-how-title" style={{ marginTop: 12, padding: '20px 18px 18px', border: '1px solid #e0e5ef', borderRadius: 24, background: '#fff', color: '#151b2c', boxShadow: '0 8px 24px rgba(10,25,55,0.08)' }}>
-      <h2 id="weekly-contest-how-title" style={{ margin: '0 0 18px', color: '#151b2c', fontSize: 24, lineHeight: 1.15, fontWeight: 900 }}>How it works</h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {steps.map(([title, description], index) => <article key={title} style={{ display: 'flex', alignItems: 'stretch', gap: 10 }}>
-          <div style={{ position: 'relative', width: 50, flexShrink: 0, display: 'flex', justifyContent: 'center' }}>
-            {index < steps.length - 1 && <span aria-hidden="true" style={{ position: 'absolute', top: 42, bottom: -16, left: '50%', borderLeft: '2px dotted #c7d1e0' }} />}
-            <span style={{ position: 'relative', zIndex: 1, width: 42, height: 42, display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#e2eaff', color: '#4267d5', fontSize: 20, fontWeight: 900 }}>{index + 1}</span>
-          </div>
-          <div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}>
-            <h3 style={{ margin: 0, color: '#151b2c', fontSize: 16, lineHeight: 1.25, fontWeight: 900 }}>{title}</h3>
-            <p style={{ margin: '5px 0 0', color: '#697386', fontSize: 14, lineHeight: 1.42, fontWeight: 500 }}>{description}</p>
-          </div>
-        </article>)}
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginTop: 20 }}>
-        {WEEKLY_PRIZES.map(({ place, amount }) => <div key={place} style={{ minHeight: 82, boxSizing: 'border-box', padding: '10px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, border: '1px solid #dce2ed', borderRadius: 18, background: '#f5f7ff', textAlign: 'center' }}>
-          <span style={{ color: '#687386', fontSize: 12, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span>
-          <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#151b2c', fontSize: 21, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={21} color="#149b8d" strokeWidth={2.6} />${amount}</strong>
-        </div>)}
-      </div>
-      <p style={{ margin: '16px 0 0', color: '#697386', fontSize: 13, lineHeight: 1.4, fontWeight: 500, textAlign: 'center' }}>Prizes by place. They are added to your balance automatically. <CheckCircle2 size={14} style={{ display: 'inline', verticalAlign: '-2px', color: '#19a77d' }} /> marks players who already qualify.</p>
+    <section aria-label="Weekly contest guide" style={{ marginTop: 12, color: '#fff' }}>
+      <button type="button" aria-expanded={open} aria-controls="weekly-contest-how-details" onClick={() => setOpen((value) => !value)} className="angular-page-card" style={{ width: '100%', minHeight: 52, display: 'flex', alignItems: 'center', gap: 10, padding: '9px 13px', border: 0, borderRadius: 16, background: '#15131F', color: '#fff', textAlign: 'left', cursor: 'pointer', boxShadow: 'none' }}>
+        <span aria-hidden="true" style={{ width: 32, height: 32, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 11, color: '#fff', background: 'linear-gradient(135deg, #4936D5, #5B48E8)' }}><FileText size={16} /></span>
+        <span id="weekly-contest-how-title" style={{ flex: 1, fontSize: 14, lineHeight: 1.2, fontWeight: 900 }}>How it works</span>
+        {open ? <ChevronUp size={18} color="rgba(255,255,255,.72)" /> : <ChevronDown size={18} color="rgba(255,255,255,.72)" />}
+      </button>
+      {open && <div id="weekly-contest-how-details" className="angular-page-card" style={{ marginTop: 7, padding: 12, border: 0, borderRadius: 16, background: '#15131F', color: '#fff', boxShadow: 'none' }}>
+        <div style={{ display: 'grid', gap: 10 }}>
+          {steps.map(([title, description], index) => <article key={title} style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
+            <span style={{ width: 27, height: 27, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 9, background: 'rgba(117,101,234,.20)', color: '#C6BCFF', fontSize: 11, fontWeight: 900 }}>{index + 1}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h3 style={{ margin: '1px 0 0', color: '#fff', fontSize: 12, lineHeight: 1.25, fontWeight: 900 }}>{title}</h3>
+              <p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 10, lineHeight: 1.4 }}>{description}</p>
+            </div>
+          </article>)}
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginTop: 12 }}>
+          {WEEKLY_PRIZES.map(({ place, amount }) => <div key={place} style={{ minHeight: 34, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 5, padding: '5px 8px', borderRadius: 10, background: '#101015' }}>
+            <span style={{ color: 'rgba(255,255,255,.62)', fontSize: 10, fontWeight: 700 }}>Place {place}</span>
+            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#20D987', fontSize: 11, fontWeight: 900, whiteSpace: 'nowrap' }}><CircleDollarSign size={13} />${amount}</strong>
+          </div>)}
+        </div>
+        <p style={{ margin: '10px 0 0', color: 'rgba(255,255,255,.44)', fontSize: 10, lineHeight: 1.4 }}>Prizes are added automatically. <CheckCircle2 size={12} style={{ display: 'inline', verticalAlign: '-2px', color: '#20D987' }} /> means the player already qualifies.</p>
+      </div>}
     </section>
   );
 }

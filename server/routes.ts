@@ -12022,8 +12022,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = String(req.user?.user?.id || '');
       if (!userId) return res.status(401).json({ error: 'User not authenticated' });
       const dayKey = getCheckinDayKey();
-      const result = await db.execute(sql`SELECT visit_id, started_at, credited_at FROM daily_site_visits WHERE user_id = ${userId} AND day_key = ${dayKey}`);
-      res.json({ dayKey, completedIds: (result.rows as any[]).filter((row) => row.credited_at).map((row) => String(row.visit_id)), total: DAILY_SITE_VISIT_LINKS.length, rewardPerVisit: DAILY_SITE_VISIT_REWARD_USD });
+      const result = await db.execute(sql`
+        SELECT visit_id, started_at, left_app_at, returned_at, credited_at,
+          (left_app_at IS NOT NULL AND returned_at IS NOT NULL
+            AND left_app_at <= NOW() - (${DAILY_SITE_VISIT_MIN_SECONDS} * INTERVAL '1 second')
+            AND returned_at >= left_app_at + (${DAILY_SITE_VISIT_MIN_SECONDS} * INTERVAL '1 second')) AS ready
+        FROM daily_site_visits WHERE user_id = ${userId} AND day_key = ${dayKey}
+      `);
+      const rows = result.rows as any[];
+      res.json({
+        dayKey,
+        completedIds: rows.filter((row) => row.credited_at).map((row) => String(row.visit_id)),
+        readyIds: rows.filter((row) => row.ready && !row.credited_at).map((row) => String(row.visit_id)),
+        total: DAILY_SITE_VISIT_LINKS.length,
+        rewardPerVisit: DAILY_SITE_VISIT_REWARD_USD,
+      });
     } catch (error) {
       console.error('Daily site visit status error:', error);
       res.status(500).json({ error: 'Could not load daily visit progress' });
@@ -12038,10 +12051,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!DAILY_SITE_VISIT_LINKS.some((link) => link.id === visitId)) return res.status(404).json({ error: 'Unknown daily visit link' });
       const dayKey = getCheckinDayKey();
       const result = await db.execute(sql`
-        INSERT INTO daily_site_visits (user_id, visit_id, day_key, started_at, left_app_at, completed_at, credited_at, created_at)
-        VALUES (${userId}, ${visitId}, ${dayKey}, NOW(), NULL, NULL, NULL, NOW())
+        INSERT INTO daily_site_visits (user_id, visit_id, day_key, started_at, left_app_at, returned_at, completed_at, credited_at, created_at)
+        VALUES (${userId}, ${visitId}, ${dayKey}, NOW(), NULL, NULL, NULL, NULL, NOW())
         ON CONFLICT (user_id, visit_id, day_key) DO UPDATE
-          SET started_at = NOW(), left_app_at = NULL, completed_at = NULL
+          SET started_at = NOW(), left_app_at = NULL, returned_at = NULL, completed_at = NULL
           WHERE daily_site_visits.credited_at IS NULL
         RETURNING started_at
       `);
@@ -12073,6 +12086,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/daily-site-visits/return', requireAuth, async (req: any, res) => {
+    try {
+      const userId = String(req.user?.user?.id || '');
+      if (!userId) return res.status(401).json({ error: 'User not authenticated' });
+      const dayKey = getCheckinDayKey();
+      const result = await db.execute(sql`
+        UPDATE daily_site_visits SET returned_at = COALESCE(returned_at, NOW())
+        WHERE user_id = ${userId} AND day_key = ${dayKey}
+          AND left_app_at IS NOT NULL AND returned_at IS NULL AND credited_at IS NULL
+        RETURNING visit_id, returned_at
+      `);
+      res.json({ success: true, returnedIds: (result.rows as any[]).map((row) => String(row.visit_id)) });
+    } catch (error) {
+      console.error('Daily site visit return error:', error);
+      res.status(500).json({ error: 'Could not verify app return' });
+    }
+  });
+
   app.post('/api/daily-site-visits/:visitId/complete', requireAuth, async (req: any, res) => {
     try {
       const userId = String(req.user?.user?.id || '');
@@ -12086,15 +12117,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           WHERE user_id = ${userId} AND visit_id = ${visitId} AND day_key = ${dayKey}
             AND credited_at IS NULL
             AND left_app_at IS NOT NULL
+            AND returned_at IS NOT NULL
+            AND returned_at >= left_app_at + (${DAILY_SITE_VISIT_MIN_SECONDS} * INTERVAL '1 second')
             AND left_app_at <= NOW() - (${DAILY_SITE_VISIT_MIN_SECONDS} * INTERVAL '1 second')
           RETURNING id
         `);
         if (!(updated.rows as any[]).length) {
-          const existingResult = await tx.execute(sql`SELECT started_at, left_app_at, credited_at FROM daily_site_visits WHERE user_id = ${userId} AND visit_id = ${visitId} AND day_key = ${dayKey}`);
+          const existingResult = await tx.execute(sql`SELECT started_at, left_app_at, returned_at, credited_at FROM daily_site_visits WHERE user_id = ${userId} AND visit_id = ${visitId} AND day_key = ${dayKey}`);
           const existing = (existingResult.rows as any[])[0];
           if (!existing) return { kind: 'not_started' as const };
           if (existing.credited_at) return { kind: 'already_completed' as const };
           if (!existing.left_app_at) return { kind: 'not_left' as const };
+          if (!existing.returned_at) return { kind: 'not_returned' as const };
+          const leftAtMs = new Date(existing.left_app_at).getTime();
+          if (new Date(existing.returned_at).getTime() < leftAtMs + DAILY_SITE_VISIT_MIN_SECONDS * 1000) return { kind: 'early_return' as const };
           const leftAt = new Date(existing.left_app_at).getTime();
           const secondsRemaining = Math.max(1, Math.ceil((leftAt + DAILY_SITE_VISIT_MIN_SECONDS * 1000 - Date.now()) / 1000));
           return { kind: 'too_early' as const, secondsRemaining };
@@ -12115,6 +12151,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (result.kind === 'not_started') return res.status(400).json({ error: 'Start this visit from the app first' });
       if (result.kind === 'not_left') return res.status(409).json({ error: 'Leave the app and open the link before completing this visit' });
+      if (result.kind === 'not_returned') return res.status(409).json({ error: 'Return to the app before claiming this visit' });
+      if (result.kind === 'early_return') return res.status(425).json({ error: 'You returned before 10 seconds; please try this visit again.' });
       if (result.kind === 'too_early') return res.status(425).json({ error: `Stay on the linked page for ${result.secondsRemaining} more seconds before returning`, secondsRemaining: result.secondsRemaining });
       if (result.kind === 'already_completed') return res.status(409).json({ error: 'This link is already completed today', alreadyCompleted: true });
       res.json({ success: true, reward: DAILY_SITE_VISIT_REWARD_USD, completedCount: result.completedCount, total: DAILY_SITE_VISIT_LINKS.length });
