@@ -2541,6 +2541,7 @@ function SettingsSection() {
     seasonBroadcastActive: false,
     autumnEventEnabled: false,
     turnstileEnabled: true,
+    gameNavigationEnabled: true,
     referralJoinRewardUSD: '0.005',
     referralActiveRewardUSD: '0.02',
     referralAdsRequired: '15',
@@ -2601,6 +2602,7 @@ function SettingsSection() {
         seasonBroadcastActive: settingsData.seasonBroadcastActive || false,
         autumnEventEnabled: settingsData.autumnEventEnabled === true,
         turnstileEnabled: settingsData.turnstileEnabled !== false,
+        gameNavigationEnabled: settingsData.gameNavigationEnabled !== false,
         referralJoinRewardUSD: settingsData.referralJoinRewardUSD?.toString() ?? '0.005',
         referralActiveRewardUSD: settingsData.referralActiveRewardUSD?.toString() ?? '0.02',
         referralAdsRequired: settingsData.referralAdsRequired?.toString() ?? '15',
@@ -2761,6 +2763,7 @@ function SettingsSection() {
         seasonBroadcastActive: settings.seasonBroadcastActive,
         autumnEventEnabled: settings.autumnEventEnabled,
         turnstileEnabled: settings.turnstileEnabled,
+        gameNavigationEnabled: settings.gameNavigationEnabled,
         referralRewardJoinUsd,
         referralRewardActiveUsd,
         referralAdsRequired,
@@ -3530,6 +3533,15 @@ function SettingsSection() {
               <p className="text-xs text-muted-foreground">
                 {settings.autumnEventEnabled ? 'Enabled — visible to users' : 'Disabled — hidden from users'}; use Save Settings to apply.
               </p>
+            </div>
+            <div className="space-y-2 p-3 border border-[#20D987]/30 rounded-lg bg-[#20D987]/5">
+              <div className="flex items-center justify-between gap-3">
+                <Label className="text-sm font-semibold"><i className="fas fa-gamepad mr-2 text-[#20D987]"></i>Game Navigation</Label>
+                <button type="button" role="switch" aria-checked={settings.gameNavigationEnabled} aria-label="Enable Game navigation" onClick={() => setSettings({ ...settings, gameNavigationEnabled: !settings.gameNavigationEnabled })} className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.gameNavigationEnabled ? 'bg-[#4936D5]' : 'bg-[#15131F]'}`}>
+                  <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${settings.gameNavigationEnabled ? 'translate-x-5' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">{settings.gameNavigationEnabled ? 'Enabled — Game navigation is visible to everyone.' : 'Disabled — the Game tab is removed for everyone.'} Save Settings to apply.</p>
             </div>
             <div className="space-y-2 p-3 border border-[#7565EA]/30 rounded-lg bg-[#4936D5]/5">
               <div className="flex items-center justify-between gap-3">

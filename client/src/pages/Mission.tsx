@@ -9,6 +9,7 @@ import DailyCheckinCard from '@/components/DailyCheckinCard';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import CreatePanel from '@/components/CreatePanel';
+import PromoCodeInput from '@/components/PromoCodeInput';
 import { useAdmin } from '@/hooks/useAdmin';
 
 type TaskTab = 'all' | 'game' | 'social';
@@ -46,6 +47,8 @@ export default function Mission() {
           </h1>
           <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>Complete quests, play games, and explore social tasks.</p>
         </header>
+
+        <PromoCodeInput />
 
         <section id="daily-quests" className="section-group--daily" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <h2 style={{ margin: '0 0 9px 4px', color: '#fff', fontSize: 17, fontWeight: 900 }}>Daily quests</h2>

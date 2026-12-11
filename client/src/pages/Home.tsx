@@ -1,12 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
-import DailyCheckinCard from '@/components/DailyCheckinCard';
-import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import DailySiteVisits from '@/components/DailySiteVisits';
 
 function ContestLeaderboardIcon({ size = 26 }: { size?: number }) {
@@ -38,9 +36,23 @@ export default function Home() {
   const [location, setLocation] = useLocation();
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
+  const { data: weeklyContest } = useQuery<any>({ queryKey: ['/api/leaderboard/ad-watch-weekly'], staleTime: 15_000, refetchInterval: 30_000 });
+  const [contestNow, setContestNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setContestNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const inviteCommissionPercent = appSettings && Number.isFinite(Number(appSettings.l1CommissionPercent))
     ? Number(appSettings.l1CommissionPercent)
     : null;
+  const progress = weeklyContest?.userProgress;
+  const completedSteps = progress ? [progress.dailyBonusClaimedToday, Number(progress.adsToday || 0) >= Number(progress.adsRequired || 3), Number(progress.visitsToday || 0) >= Number(progress.visitsRequired || 2)].filter(Boolean).length : 0;
+  const remainingMs = weeklyContest?.endDate ? Math.max(0, new Date(weeklyContest.endDate).getTime() - contestNow) : 0;
+  const remainingDays = Math.floor(remainingMs / 86400000);
+  const remainingHours = Math.floor((remainingMs % 86400000) / 3600000);
+  const remainingMinutes = Math.floor((remainingMs % 3600000) / 60000);
+  const contestCountdown = weeklyContest?.endDate ? `${remainingDays}d ${remainingHours}h ${remainingMinutes}m` : '—';
 
   useEffect(() => {
     const section = new URLSearchParams(window.location.search).get('section');
@@ -67,8 +79,8 @@ export default function Home() {
           <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open Earning Contest" style={{ boxSizing: 'border-box', width: '100%', height: 'auto', minHeight: 0, minWidth: 0, padding: '10px 10px', border: 0, borderRadius: 24, background: '#4936D5', color: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: 'none', overflow: 'visible' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'clamp(10px, 3.2vw, 14px)', lineHeight: 1.05, fontWeight: 900, whiteSpace: 'normal' }}><ContestLeaderboardIcon size={26} /><span>Earning Contest</span></span>
             <span style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '4px 4px', marginTop: 8, fontSize: 12, lineHeight: 1.2 }}><span>Weekly</span><strong style={{ color: '#FFC928' }}>$0.50</strong><span>Monthly</span><strong style={{ color: '#FFC928' }}>$5.00</strong><span>Referral</span><strong style={{ color: '#FFC928' }}>$10.00</strong></span>
-            <span style={{ marginTop: 7, padding: '6px 7px', borderRadius: 12, background: 'rgba(255,255,255,.16)', fontSize: 11, lineHeight: 1.15, fontWeight: 800 }}>Today: 0/3 steps done</span>
-            <span style={{ marginTop: 5, fontSize: 10, lineHeight: 1.15, fontWeight: 700 }}>Weekly ends in 5d 20h</span>
+            <span style={{ marginTop: 7, padding: '6px 7px', borderRadius: 12, background: 'rgba(255,255,255,.16)', fontSize: 11, lineHeight: 1.15, fontWeight: 800 }}>Today: {completedSteps}/3 steps done</span>
+            <span style={{ marginTop: 5, fontSize: 10, lineHeight: 1.15, fontWeight: 700 }}>Weekly ends in {contestCountdown}</span>
             <span style={{ marginTop: 'auto', paddingTop: 5, color: '#FFC928', fontSize: 13, fontWeight: 900 }}>View contest ›</span>
           </button>
           <button type="button" onClick={() => setLocation('/affiliates')} aria-label="Refer and Earn" style={{ boxSizing: 'border-box', width: '100%', height: 'auto', minHeight: 0, minWidth: 0, padding: '10px 10px', border: 0, borderRadius: 24, background: '#FFC928', color: '#101015', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch', boxShadow: 'none', overflow: 'visible' }}>
@@ -84,14 +96,6 @@ export default function Home() {
           <AdWatchingSection user={user} hideTitle />
         </section>
 
-        <section id="daily-quests" aria-label="Daily quests" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
-          <h2 style={{ margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Daily quests</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <DailyCheckinCard />
-            <DailyMissionTasks />
-            <StarterTasksSection hideTitle />
-          </div>
-        </section>
 
         <DailySiteVisits />
 

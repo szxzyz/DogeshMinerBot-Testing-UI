@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { NavigationFriendsIcon, NavigationGameIcon, NavigationHomeIcon, NavigationMissionIcon, NavigationRankIcon } from "@/components/TaskRewardIcons";
 
@@ -34,6 +35,8 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const [location, setLocation] = useLocation();
   const lastHomeTapAt = useRef(0);
   const currentPath = location.split("?")[0];
+  const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
+  const gameNavigationEnabled = appSettings?.gameNavigationEnabled !== false;
 
   const handleTabClick = (tab: typeof TABS[number]) => {
     if (tab.id === "home") {
@@ -61,7 +64,7 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   };
 
   const home = TABS[0];
-  const groupedTabs = TABS.slice(1);
+  const groupedTabs = TABS.slice(1).filter((tab) => tab.id !== 'game' || gameNavigationEnabled);
   return <nav aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(380px, calc(100% - 16px))", height: 64, boxSizing: "border-box", display: "flex", alignItems: "stretch", gap: 8, zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
     <div style={{ width: 72, flex: "0 0 72px", padding: 5, boxSizing: "border-box", display: "flex", borderRadius: 32, background: "var(--dashboard-earnings-card-bg)", boxShadow: "0 12px 30px rgba(0,0,0,0.52)", backdropFilter: "blur(18px) saturate(150%)", WebkitBackdropFilter: "blur(18px) saturate(150%)" }}>
       {renderTab(home)}

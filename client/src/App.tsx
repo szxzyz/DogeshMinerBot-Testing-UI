@@ -10,7 +10,6 @@ import Layout from "@/components/Layout";
 import BanScreen from "@/components/BanScreen";
 import CountryBlockedScreen from "@/components/CountryBlockedScreen";
 import SeasonEndOverlay from "@/components/SeasonEndOverlay";
-import StartupSplash, { APP_BOOT_STARTED_AT, APP_SPLASH_MIN_DURATION_MS } from "@/components/StartupSplash";
 import { SeasonEndContext } from "@/lib/SeasonEndContext";
 import { useAdmin } from "@/hooks/useAdmin";
 
@@ -162,21 +161,8 @@ function App() {
   const [telegramId, setTelegramId] = useState<string | null>(null);
   const [isCheckingCountry, setIsCheckingCountry] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(true);
-  const [hasSplashElapsed, setHasSplashElapsed] = useState(() =>
-    Date.now() - APP_BOOT_STARTED_AT >= APP_SPLASH_MIN_DURATION_MS,
-  );
-
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
 
-  useEffect(() => {
-    const remaining = Math.max(0, APP_SPLASH_MIN_DURATION_MS - (Date.now() - APP_BOOT_STARTED_AT));
-    if (remaining === 0) {
-      setHasSplashElapsed(true);
-      return;
-    }
-    const splashTimer = window.setTimeout(() => setHasSplashElapsed(true), remaining);
-    return () => window.clearTimeout(splashTimer);
-  }, []);
 
   useEffect(() => {
     const tg = window.Telegram?.WebApp;
@@ -379,8 +365,8 @@ function App() {
     return <BanScreen reason={banReason} />;
   }
 
-  if (isAuthenticating || !hasSplashElapsed) {
-    return <StartupSplash />;
+  if (isAuthenticating) {
+    return null;
   }
 
   if (isCountryBlocked) {

@@ -128,7 +128,7 @@ async function getWeeklyAdWatchEligibleRows(startDay: string, endDay: string, st
       FROM visit_days v
       INNER JOIN ad_days a ON a.user_id = v.user_id AND a.day_key = v.day_key
       INNER JOIN checkin_days c ON c.user_id = v.user_id AND c.day_key = v.day_key
-      WHERE v.visits >= 10 AND a.ads >= 3
+      WHERE v.visits >= ${DAILY_SITE_VISIT_LINKS.length} AND a.ads >= 3
     ), qualifying_users AS (
       SELECT user_id, COUNT(*)::int AS qualifying_days
       FROM qualifying_days
@@ -1810,6 +1810,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         rewardPerAdGems: rewardPerAd,
         seasonBroadcastActive,
         autumnEventEnabled: getSetting('autumn_event_enabled', 'false') === 'true',
+        gameNavigationEnabled: getSetting('game_navigation_enabled', 'true') === 'true',
         affiliateCommission,
         affiliateCommissionPercent: affiliateCommission,
         walletChangeFee: walletChangeFeeGems,
@@ -5703,6 +5704,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Return all settings in format expected by frontend with NEW defaults
       res.json({
         turnstileEnabled: getSetting('turnstile_enabled', 'true') === 'true',
+        gameNavigationEnabled: getSetting('game_navigation_enabled', 'true') === 'true',
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
         rewardPerAd: getUsdReward('reward_per_ad_usd', 'reward_per_ad', '0.00002'),
         affiliateCommission: parseFloat(getSetting('affiliate_commission', '10')),
@@ -14168,7 +14170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             SELECT v.user_id, v.day_key FROM visit_days v
             INNER JOIN ad_days a ON a.user_id = v.user_id AND a.day_key = v.day_key
             INNER JOIN checkin_days c ON c.user_id = v.user_id AND c.day_key = v.day_key
-            WHERE v.visits >= 10 AND a.ads >= 3
+            WHERE v.visits >= ${DAILY_SITE_VISIT_LINKS.length} AND a.ads >= 3
           )
           SELECT
             (SELECT COUNT(*)::int FROM qualifying_days WHERE user_id = ${String(userId)}) AS qualifying_days,
@@ -14203,7 +14205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         startDay: week.startDay, endDay: week.endDay,
         prizes: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`),
         sponsorship,
-        requirements: { dailyBonus: true, adsPerDay: 3, siteVisitsPerDay: 10, qualifyingDays: 5, telegramUsername: true, weeklyEarningsUsd: WEEKLY_AD_WATCH_MIN_EARNINGS_USD },
+        requirements: { dailyBonus: true, adsPerDay: 3, siteVisitsPerDay: DAILY_SITE_VISIT_LINKS.length, qualifyingDays: 5, telegramUsername: true, weeklyEarningsUsd: WEEKLY_AD_WATCH_MIN_EARNINGS_USD },
       });
     } catch (error) {
       console.error('Error fetching weekly Ad Watch leaderboard:', error);

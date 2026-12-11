@@ -146,7 +146,7 @@ const WEEKLY_PRIZES = [
 function WeeklyContestGuide() {
   const [open, setOpen] = useState(false);
   const steps = [
-    ['Complete your daily quests', 'Every day, claim the daily bonus, watch 3 reward ads and visit all 10 sites. That makes one full day.'],
+    ['Complete your daily quests', 'Every day, claim the daily bonus, watch 3 reward ads and visit all 2 sites. That makes one full day.'],
     ['Earn and stay eligible', 'Finish 5 full days this week, set a Telegram username and earn at least $0.0100. The more you earn, the higher your place.'],
     ['Top 10 share the pool', 'When the timer ends, $0.50 is split among the top 10 eligible players. 1st place gets $0.20.'],
   ];
@@ -266,7 +266,7 @@ function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestDa
     {
       label: 'Full days (all daily tasks)',
       value: `${Math.min(qualifyingDays, daysRequired)} / ${daysRequired} days`,
-      detail: 'Each full day needs the daily bonus, 3 reward ads and all 10 site visits',
+      detail: `Each full day needs the daily bonus, 3 reward ads and all ${Number(progress.visitsRequired || 2)} site visits`,
       complete: qualifyingDays >= daysRequired,
       Icon: CalendarCheck2,
       color: '#FFC928',

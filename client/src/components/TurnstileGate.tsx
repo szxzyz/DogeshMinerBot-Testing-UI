@@ -15,7 +15,6 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import StartupSplash from "@/components/StartupSplash";
 
 // ── Turnstile loader ─────────────────────────────────────────────────────────
 
@@ -314,11 +313,11 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
   const screenReaderMessage = state === "error" || state === "unavailable" ? msg : "";
 
   return (
-    <StartupSplash>
+    <>
       {widgetIsVisible && siteKey && (
         <div ref={containerRef} style={{ marginTop: 16, lineHeight: 0 }} />
       )}
       <span className="sr-only" role="status" aria-live="polite">{screenReaderMessage}</span>
-    </StartupSplash>
+    </>
   );
 }

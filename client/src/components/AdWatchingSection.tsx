@@ -19,20 +19,11 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 0, adType: "adsgram" },
-  { id: 1, adType: "monetag" },
-  { id: 2, adType: "gigapub" },
-  { id: 3, adType: "uslads" },
+  { id: 0, adType: "adsgram", title: "AdsGram", accentColor: "#4936D5", logo: "/adsgram-logo.jpg" },
+  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#7565EA", logo: "/monetag-logo.jpg" },
+  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#4936D5", logo: "/gigapub-logo.jpg" },
+  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#4936D5", logo: "/usl-logo.jpg" },
 ];
-
-function AdWatchIcon({ size = 34 }: { size?: number }) {
-  return <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" style={{ width: size, height: size, flexShrink: 0 }}>
-    <path d="M7 15h26v20H7z" fill="#92400e" stroke="#fbbf24" strokeWidth="1.8" strokeLinejoin="round" />
-    <path d="m5 12 25-7 4 8-25 7z" fill="#b91c1c" stroke="#fb7185" strokeWidth="1.7" strokeLinejoin="round" />
-    <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#ffedd5" strokeWidth="1.8" strokeLinecap="round" />
-    <path d="m17 21 8 4.5-8 4.5z" fill="#fef3c7" />
-  </svg>;
-}
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle, lightMode = false }: AdWatchingSectionProps) {
   const queryClient = useQueryClient();
@@ -311,7 +302,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             return (
               <div key={card.id}
                 className={`angular-page-card home-card-surface ad-watch-card ad-watch-card--${card.adType}`}
-                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", cursor: "pointer", background: lightMode ? "#fff" : undefined, border: 0, boxShadow: "none", borderRadius: lightMode ? 14 : undefined }}
+                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", cursor: "pointer", background: lightMode ? "#fff" : undefined, border: lightMode ? "1px solid #e1e6f0" : undefined, boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : undefined, borderRadius: lightMode ? 14 : undefined }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -320,11 +311,20 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 10, padding: lightMode ? "9px 10px" : "10px 12px" }}>
-                  <AdWatchIcon />
+                  <div className="angular-cut-control" style={{
+                    width: 40, height: 40, borderRadius: 10, flexShrink: 0,
+                    overflow: "hidden", background: `${card.accentColor}18`,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                  }}>
+                    <img src={card.logo} alt="" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  </div>
 
                   <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ fontSize: 10, color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.42)", lineHeight: 1.3, marginBottom: 2 }}>
+                      Sponsored by
+                    </p>
                     <p className="font-bold" style={{ fontSize: 13, lineHeight: 1.2, color: lightMode ? "#17203d" : "#fff" }}>
-                      Watch {limit} ads
+                      {card.title}
                     </p>
                   </div>
 
@@ -359,9 +359,9 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                     disabled={isLoading || limitReached || !isProviderConfigured(card.adType)}
                     className="angular-cut-control ad-watch-action"
                     style={{
-                      height: 38, boxSizing: "border-box", padding: "0 14px", borderRadius: 999, minWidth: 92,
-                      fontSize: 12, fontWeight: 850, border: "none", cursor: "pointer",
-                      whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
+                      height: 34, boxSizing: "border-box", padding: "0 14px", borderRadius: 10, minWidth: 84,
+                      fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
+                      letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
                       background: limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.12)") : "linear-gradient(90deg, #4168e8, #5277ee)",
                       color:      limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#7b86a1" : "rgba(255,255,255,0.48)") : "#fff",
                       transition: "opacity 0.2s",
@@ -376,7 +376,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             );
           })}
           {visibleCards.length === 0 && (
-            <div className="angular-page-card home-card-surface ad-watch-empty-state" style={{ boxSizing: "border-box", padding: "16px 14px", textAlign: "center", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600, background: lightMode ? "#fff" : undefined, border: lightMode ? "1px solid #e1e6f0" : undefined, borderRadius: lightMode ? 14 : undefined }}>
+            <div className="angular-page-card home-card-surface" style={{ boxSizing: "border-box", padding: "16px 14px", textAlign: "center", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600, background: lightMode ? "#fff" : undefined, border: lightMode ? "1px solid #e1e6f0" : undefined, borderRadius: lightMode ? 14 : undefined }}>
               Ads are temporarily unavailable. Please try again shortly.
             </div>
           )}
