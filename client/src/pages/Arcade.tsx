@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import PromoCodeInput from "@/components/PromoCodeInput";
+import MiniGamesSection from "@/components/MiniGamesSection";
 
 function getDailyResetCountdown() {
   const now = new Date();
@@ -41,6 +42,7 @@ export default function Arcade() {
       <section aria-label="Promo code" style={{ marginBottom: 14 }}>
         <PromoCodeInput />
       </section>
+      <MiniGamesSection />
     </main>
   );
 }
