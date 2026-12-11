@@ -1,4 +1,5 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -91,25 +92,12 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
     onFlowChange?.(f);
   }, [onFlowChange]);
 
-  // The + button now opens the Create panel directly on the Advertise form —
-  // no more Advertise/Ambassador pill-menu step (Ambassador already lives in the bottom nav).
-  // Synced during render (not an effect) so there's no menu flash before the form appears.
-  const prevOpenRef = useRef(open);
-  if (open !== prevOpenRef.current) {
-    prevOpenRef.current = open;
-    if (open && flow === null) {
-      setFlow("advertise");
-      onFlowChange?.("advertise");
-    }
-  }
-
-  // Effect to ensure flow is always "advertise" when component is used in a page context
+  // Open directly on the Advertise form when this panel is presented from a page.
   useEffect(() => {
     if (open && flow === null) {
-      setFlow("advertise");
-      onFlowChange?.("advertise");
+      setFlowWithNotify("advertise");
     }
-  }, [open, flow, onFlowChange]);
+  }, [open, flow, setFlowWithNotify]);
 
   useEffect(() => {
     if (!open) setDepositOpen(false);
@@ -253,7 +241,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
     { id: null        as Flow, label: t("ambassador_label"), icon: Rocket, nav: "/affiliates" },
   ];
 
-  return (
+  return createPortal((
     <>
       {/* ── dim backdrop for pill menu ── */}
       <AnimatePresence>
@@ -579,7 +567,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
 
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </>
-  );
+  ), document.body);
 }
 
 function MissionStatusBadge({ status }: { status: string }) {
