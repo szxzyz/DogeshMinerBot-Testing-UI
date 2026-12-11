@@ -62,15 +62,27 @@ export default function ArcadeGame() {
 
   useEffect(() => {
     if (!run || !playing) return;
+    const durationMs = (Number(run.durationSeconds) > 0 ? Number(run.durationSeconds) : 60) * 1000;
+    const startedAtMs = Date.parse(run.startedAt);
+    const deadline = Number.isFinite(startedAtMs) ? startedAtMs + durationMs : Date.now() + durationMs;
     const tick = () => {
-      const remaining = Math.max(0, Math.ceil((Date.parse(run.startedAt) + 60_000 - Date.now()) / 1000));
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       setSecondsLeft(remaining);
-      if (remaining <= 0) { setPlaying(false); finishRef.current(); }
+      if (remaining <= 0) {
+        setPlaying(false);
+        if (gameId === "calculate-fast") finishRef.current();
+        else {
+          // Unsolved puzzle rounds cannot be completed for a reward. Clear the
+          // expired run so the player can immediately start another round.
+          setRun(null);
+          setError("Time ran out. Start another round to try again.");
+        }
+      }
     };
     tick();
     const timer = window.setInterval(tick, 200);
     return () => window.clearInterval(timer);
-  }, [run?.sessionId, playing]);
+  }, [run?.sessionId, run?.startedAt, run?.durationSeconds, playing, gameId]);
 
   const finishRound = async (events: Record<string, number[]>) => {
     if (!run || completionStarted.current) return;
