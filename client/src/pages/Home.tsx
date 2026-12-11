@@ -61,12 +61,13 @@ export default function Home() {
         <LiveWithdrawalsTicker />
 
         <section aria-label="Weekly contest" style={{ margin: '10px 0 16px' }}>
-          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open $0.5 USDT weekly contest" style={{ boxSizing: 'border-box', width: '100%', minHeight: 78, padding: '12px 14px', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 18, background: 'linear-gradient(135deg, #4936D5, #5B48E8)', color: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 11, boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
-            <span style={{ display: 'grid', placeItems: 'center', width: 42, height: 42, flex: '0 0 42px', borderRadius: 14, background: 'rgba(255,255,255,0.14)' }}><ContestLeaderboardIcon size={34} /></span>
-            <span style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 }}>
-              <strong style={{ fontSize: 15, lineHeight: 1.15, fontWeight: 900, letterSpacing: '-0.01em' }}>$0.5 USDT Contest</strong>
-              <span style={{ fontSize: 11, lineHeight: 1.2, fontWeight: 700, color: 'rgba(255,255,255,0.76)', fontVariantNumeric: 'tabular-nums' }}>Ending in {contestCountdown}</span>
+          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open $0.5 USDT weekly contest ranking" style={{ boxSizing: 'border-box', width: '100%', minHeight: 56, padding: '8px 12px', border: 0, borderRadius: 16, background: '#FFC928', color: '#101015', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, boxShadow: '0 5px 14px rgba(0,0,0,0.18)' }}>
+            <ContestLeaderboardIcon size={30} />
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, flex: 1 }}>
+              <strong style={{ fontSize: 14, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.01em' }}>$0.5 USDT Contest</strong>
+              <span style={{ fontSize: 10, lineHeight: 1.15, fontWeight: 750, color: 'rgba(16,16,21,0.68)', fontVariantNumeric: 'tabular-nums' }}>Ending in {contestCountdown}</span>
             </span>
+            <span style={{ flex: '0 0 auto', fontSize: 11, lineHeight: 1, fontWeight: 900, letterSpacing: '0.04em' }}>Rank ›</span>
           </button>
         </section>
 
