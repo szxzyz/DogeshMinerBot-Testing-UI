@@ -2,14 +2,12 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { useLocation } from "wouter";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useQuery } from "@tanstack/react-query";
-import GameHeader from "@/components/GameHeader";
 import { useSeasonEnd } from "@/lib/SeasonEndContext";
 import BanScreen from "@/components/BanScreen";
 import BottomNav from "@/components/BottomNav";
 
 interface LayoutProps {
   children: React.ReactNode;
-  hideWalletSummary?: boolean;
 }
 
 const SharedLayoutContext = createContext(false);
@@ -20,7 +18,7 @@ export default function Layout(props: LayoutProps) {
   return <LayoutShell {...props} />;
 }
 
-function LayoutShell({ children, hideWalletSummary = false }: LayoutProps) {
+function LayoutShell({ children }: LayoutProps) {
   const [location] = useLocation();
   const currentPath = location.split("?")[0];
   const { isConnected } = useWebSocket();
@@ -86,13 +84,12 @@ function LayoutShell({ children, hideWalletSummary = false }: LayoutProps) {
     <SharedLayoutContext.Provider value={true}>
       <div className="app-theme-background relative h-[100dvh] w-full flex flex-col overflow-hidden">
       <div className="relative z-[3] flex h-full min-h-0 w-full flex-col">
-      <GameHeader hideWalletSummary={hideWalletSummary} />
       <div
         ref={scrollContainerRef}
         className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide"
         style={{
           paddingBottom: "env(safe-area-inset-bottom, 0px)", // Keep the shared layout unchanged for all pages
-          paddingTop: "var(--header-height, 56px)",
+          paddingTop: "max(var(--tg-content-safe-area-inset-top, env(safe-area-inset-top, 0px)), 0px)",
           WebkitOverflowScrolling: 'touch',
         }}
       >

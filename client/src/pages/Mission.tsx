@@ -34,6 +34,12 @@ export default function Mission() {
     if (section === 'game-tasks' || section === 'social-tasks' || section === 'all-tasks') {
       setActiveTaskTab(section === 'game-tasks' ? 'game' : section === 'social-tasks' ? 'social' : 'all');
     }
+    if (params.get('create') === '1') {
+      setCreateTaskOpen(true);
+      params.delete('create');
+      const query = params.toString();
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+    }
   }, [location, setLocation]);
 
   return (
