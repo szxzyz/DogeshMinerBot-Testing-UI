@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Award, ArrowRight, CheckCircle2, ChevronDown, ChevronUp, CircleDollarSign, FileText, LockKeyhole, Medal, Trophy } from 'lucide-react';
+import { Award, ArrowRight, AtSign, CalendarCheck2, CheckCircle2, ChevronDown, ChevronUp, Circle, CircleDollarSign, FileText, LockKeyhole, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import type { ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
 import { useLocation } from 'wouter';
@@ -30,6 +30,19 @@ interface AdEntry {
 interface AdContestData {
   leaderboard: AdEntry[];
   userRank: { rank: number; weeklyStars: number; weeklyEarningsUsd?: number | string; eligible?: boolean } | null;
+  userProgress?: {
+    qualifyingDays: number;
+    daysRequired: number;
+    visitsToday: number;
+    visitsRequired: number;
+    adsToday: number;
+    adsRequired: number;
+    dailyBonusClaimedToday: boolean;
+    telegramUsername: string;
+    weeklyEarningsUsd: string;
+    earningsRequiredUsd: string;
+    eligible: boolean;
+  } | null;
   userGold: number;
   userStars: number;
   userEarningsUsd?: number | string;
@@ -170,6 +183,62 @@ function WeeklyContestGuide() {
   );
 }
 
+function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestData['userProgress']> }) {
+  const username = String(progress.telegramUsername || '').trim().replace(/^@/, '');
+  const earned = Number(progress.weeklyEarningsUsd || 0);
+  const earningsRequired = Number(progress.earningsRequiredUsd || 0.02);
+  const qualifyingDays = Number(progress.qualifyingDays || 0);
+  const daysRequired = Number(progress.daysRequired || 5);
+  const eligible = Boolean(progress.eligible);
+  const requirements = [
+    {
+      label: 'Telegram username',
+      value: username ? `@${username}` : 'Not set',
+      detail: 'Required to receive a weekly prize',
+      complete: !!username,
+      Icon: AtSign,
+      color: '#C6BCFF',
+    },
+    {
+      label: 'Earned this week',
+      value: `$${earned.toFixed(4)} / $${earningsRequired.toFixed(4)}`,
+      detail: 'Minimum earned from completed site visits',
+      complete: earned >= earningsRequired,
+      Icon: CircleDollarSign,
+      color: '#20D987',
+    },
+    {
+      label: 'Full days (all daily tasks)',
+      value: `${Math.min(qualifyingDays, daysRequired)} / ${daysRequired} days`,
+      detail: 'Each full day needs the daily bonus, 3 reward ads and all 20 site visits',
+      complete: qualifyingDays >= daysRequired,
+      Icon: CalendarCheck2,
+      color: '#FFC928',
+    },
+  ];
+
+  return (
+    <section aria-label="Weekly prize eligibility" style={{ marginTop: 10, padding: '13px 14px 5px', borderRadius: 20, background: '#15131F', color: '#fff' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}>
+        <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #4936D5, #5B48E8)' }}><Trophy size={19} /></span>
+        <h2 style={{ flex: 1, margin: 0, color: '#fff', fontSize: 14, lineHeight: 1.2, fontWeight: 950 }}>Be eligible for the weekly prize</h2>
+        <span style={{ flexShrink: 0, padding: '5px 8px', borderRadius: 999, color: eligible ? '#20D987' : 'rgba(255,255,255,.58)', background: eligible ? 'rgba(32,217,135,.13)' : 'rgba(255,255,255,.07)', fontSize: 9, lineHeight: 1, fontWeight: 900, letterSpacing: '.04em' }}>{eligible ? 'ELIGIBLE' : 'IN PROGRESS'}</span>
+      </div>
+      <div style={{ display: 'grid' }}>
+        {requirements.map(({ label, value, detail, complete, Icon, color }, index) => <article key={label} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: index < requirements.length - 1 ? '1px solid rgba(255,255,255,.10)' : 'none' }}>
+          <span aria-hidden="true" style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 11, color, background: 'rgba(255,255,255,.06)' }}><Icon size={18} strokeWidth={2.2} /></span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ color: 'rgba(255,255,255,.92)', fontSize: 12, lineHeight: 1.2, fontWeight: 850 }}>{label}</div>
+            <div style={{ marginTop: 3, color: complete ? '#fff' : 'rgba(255,255,255,.62)', fontSize: 11, lineHeight: 1.2, fontWeight: 750 }}>{value}</div>
+            <div style={{ marginTop: 3, color: 'rgba(255,255,255,.42)', fontSize: 9, lineHeight: 1.3 }}>{detail}</div>
+          </div>
+          {complete ? <CheckCircle2 aria-label="Complete" size={19} color="#20D987" /> : <Circle aria-label="Incomplete" size={19} color="rgba(255,255,255,.28)" />}
+        </article>)}
+      </div>
+    </section>
+  );
+}
+
 export default function AdWatchContestSection({ highlighted = false, contestPeriod = 'weekly' }: { highlighted?: boolean; contestPeriod?: 'weekly' | 'monthly' }) {
   const [, setLocation] = useLocation();
   const { user } = useAuth() as any;
@@ -238,6 +307,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
 
       {isWeekly && (data?.sponsorship?.sponsor || hasPendingSponsorship('weekly')) && <Suspense fallback={null}><ContestSponsorshipCard contestType="weekly" sponsorship={data?.sponsorship} hideNewOffer /></Suspense>}
       {isWeekly && <WeeklyContestGuide />}
+      {isWeekly && data?.userProgress && <WeeklyEligibilityCard progress={data.userProgress} />}
       {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} contestPeriod={contestPeriod} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
         {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} contestPeriod={contestPeriod} />)}
         {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>{isWeekly ? 'Complete daily quests to qualify for the weekly contest.' : 'Watch ads to earn stars and climb!'}</p>}

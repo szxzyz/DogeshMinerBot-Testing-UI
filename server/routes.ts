@@ -14071,6 +14071,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             (SELECT COUNT(*)::int FROM daily_site_visits WHERE user_id = ${String(userId)} AND day_key = ${today} AND credited_at IS NOT NULL) AS visits_today,
             (SELECT COUNT(*)::int FROM earnings WHERE user_id = ${String(userId)} AND source = 'ad_watch' AND TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') = ${today}) AS ads_today,
             EXISTS (SELECT 1 FROM daily_missions WHERE user_id = ${String(userId)} AND mission_type = 'daily_checkin' AND completed = true AND reset_date = ${today}) AS daily_bonus_claimed_today,
+            (SELECT NULLIF(BTRIM(username), '') FROM users WHERE id = ${String(userId)}) AS telegram_username,
             COALESCE((SELECT SUM(amount) FROM earnings WHERE user_id = ${String(userId)} AND source = 'daily_site_visit' AND currency = 'USD' AND created_at >= ${week.startAt} AND created_at < ${week.endAt}), 0)::text AS weekly_earnings_usd
         `);
         const progress = (progressResult.rows as any[])[0] || {};
@@ -14083,6 +14084,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           adsToday: Number(progress.ads_today || 0),
           adsRequired: 3,
           dailyBonusClaimedToday: Boolean(progress.daily_bonus_claimed_today),
+          telegramUsername: String(progress.telegram_username || '').trim(),
           weeklyEarningsUsd: userEarningsUsd,
           earningsRequiredUsd: '0.0200',
           eligible: eligibleIndex >= 0,
