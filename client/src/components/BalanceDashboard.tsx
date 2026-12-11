@@ -60,7 +60,7 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <button type="button" onClick={() => setLocation('/statistics')} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#101015', color: '#fff', fontSize: 13, fontWeight: 900, boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}><StatisticsIcon size={24} /> Statistics</button>
-          <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#4936D5', color: '#fff', fontSize: 13, fontWeight: 850, boxShadow: 'none' }}>Withdraw</button>
+          <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ ...noopButtonStyle, minHeight: 42, border: 0, background: '#101015', color: '#fff', fontSize: 13, fontWeight: 900, boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>Withdraw</button>
         </div>
 
       </section>
