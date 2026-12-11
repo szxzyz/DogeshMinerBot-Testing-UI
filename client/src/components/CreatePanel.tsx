@@ -277,6 +277,9 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
               transition={SHEET_TRANSITION}
               className="mission-create-panel fixed bottom-0 z-[2000] angular-page-card"
               style={{
+                position: "fixed",
+                top: "auto",
+                bottom: 0,
                 left: 0,
                 right: 0,
                 margin: "0 auto",

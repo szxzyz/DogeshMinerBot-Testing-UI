@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { showNotification } from "@/components/AppNotification";
 import { CopyActionIcon } from "@/components/TaskRewardIcons";
@@ -34,7 +35,7 @@ export default function ProfileMissionPopup({ mode, open, checking, missing, ref
     ? ["Copy your invite link", "Paste it into your bio: Telegram → Settings → Edit profile → Bio", "Come back and tap Check — your bio must be visible to everyone"]
     : ["Copy the text above", "Add it to your first or last name: Telegram → Settings → Edit name", "Come back to Daily Check-in and tap Check"];
 
-  return <div role="dialog" aria-modal="true" aria-labelledby={`${mode}-title`} className="fixed inset-0 z-[950] flex items-end justify-center">
+  return createPortal(<div role="dialog" aria-modal="true" aria-labelledby={`${mode}-title`} className="fixed inset-0 z-[950] flex items-end justify-center" style={{ position: "fixed", inset: 0, alignItems: "flex-end", justifyContent: "center" }}>
     <button type="button" aria-label={`Close ${isBio ? "bio link" : "name tag"} instructions`} onClick={onClose} className="absolute inset-0 border-0 bg-black/65" />
     <section className="relative max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-[24px] px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 text-white shadow-[0_-12px_40px_rgba(0,0,0,.48)]" style={{ background: "var(--dashboard-earnings-card-bg)" }}>
       <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/20" />
@@ -55,5 +56,5 @@ export default function ProfileMissionPopup({ mode, open, checking, missing, ref
       {isBio && <p className="mb-3 mt-0 px-1 text-[12px] leading-[1.4] text-white/50">The link is checked live when you tap Check. You do not need to reopen the app.</p>}
       <button type="button" onClick={onCheck} disabled={checking} className="flex min-h-[48px] w-full items-center justify-center rounded-full border-0 bg-[#4936D5] text-[15px] font-black text-white disabled:bg-white/15 disabled:text-white/45">{checking ? "Checking…" : "Check"}</button>
     </section>
-  </div>;
+  </div>, document.body);
 }
