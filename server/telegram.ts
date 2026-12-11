@@ -8,7 +8,7 @@ import { earnings, withdrawals } from '../shared/schema';
 import { eq, sql, and } from 'drizzle-orm';
 import { config } from './config';
 import { GEMS_PER_USD } from './tonPriceService';
-import { WEEKLY_CONTEST_PRIZE_AMOUNTS_USD } from '../shared/constants';
+import { MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD, REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS, REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD, REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS } from '../shared/constants';
 // The centralized env config (server/config.ts) is also used at line ~665
 // for the withdrawal group chat id fallback.
 
@@ -1714,111 +1714,83 @@ export async function sendWeeklyReferralContest(chatId: string, messageId?: numb
     const { db: dbConn } = await import('./db');
     const { adminSettings: adminSettingsTable } = await import('../shared/schema');
     const { sql: sqlFn } = await import('drizzle-orm');
-
     const allSettings = await dbConn.select().from(adminSettingsTable);
-    const getSetting = (key: string, def: string) =>
-      allSettings.find((s: any) => s.settingKey === key)?.settingValue || def;
-
-    const contestEnabled = getSetting('weekly_referral_contest_enabled', 'false') === 'true';
-    const topN = 10;
+    const getSetting = (key: string, def: string) => allSettings.find((row: any) => row.settingKey === key)?.settingValue || def;
+    const enabled = getSetting('weekly_referral_contest_enabled', 'false') === 'true';
     const startDate = getSetting('weekly_referral_start_date', '');
-    const endDate = getSetting('weekly_referral_end_date', '');
-
-    const weekLabel = getCurrentISOWeekLabel();
+    const endValue = getSetting('weekly_referral_end_date', '');
+    const parsedEnd = endValue ? new Date(endValue) : null;
+    const endExclusive = parsedEnd && Number.isFinite(parsedEnd.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(endValue)
+      ? new Date(parsedEnd.getTime() + 24 * 60 * 60 * 1000) : parsedEnd;
+    const monthLabel = getMonthLabel();
     const nowStr = new Date().toLocaleString('en-US', { timeZone: 'UTC', dateStyle: 'short', timeStyle: 'short' }) + ' UTC';
-
-    if (!contestEnabled) {
-      const msg = `🏆 <b>Referral Contest (Weekly)</b>\n\n⛔ Contest is not active at this time.`;
-      await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text: msg, parse_mode: 'HTML' }),
-      });
-      return;
-    }
-
-    // Debug: log contest parameters before querying
-    console.log(`\n🔍 [Contest Debug] sendWeeklyReferralContest called`);
-    console.log(`   Contest Enabled : ${contestEnabled}`);
-    console.log(`   Start Date      : ${startDate || '(none — no start filter)'}`);
-    console.log(`   End Date        : ${endDate || '(none — no end filter)'}`);
-    console.log(`   Top N           : ${topN}`);
-    console.log(`   Week Label      : ${weekLabel}`);
-
-    // Get top referrers within contest period.
-    // Only count VERIFIED (completed) referrals — a referral is verified when the
-    // referee watches the required number of ads and the status becomes 'completed'.
-    const topQuery = await dbConn.execute(sqlFn`
-      SELECT u.id, u.username, u.first_name, COUNT(r.id) AS referral_count
-      FROM users u
-      INNER JOIN referrals r ON r.referrer_id = u.id
-      WHERE r.status = 'completed'
-        AND u.banned = false
-        ${startDate ? sqlFn`AND r.created_at >= ${new Date(startDate)}` : sqlFn``}
-        ${endDate ? sqlFn`AND r.created_at <= ${new Date(endDate)}` : sqlFn``}
-      GROUP BY u.id, u.username, u.first_name
-      HAVING COUNT(r.id) > 0
-      ORDER BY referral_count DESC, u.id ASC
-      LIMIT ${topN}
-    `);
-
-    console.log(`   Query returned  : ${(topQuery.rows as any[]).length} participant(s)`);
-
-    const rows = (topQuery.rows as any[]);
-
-    // Get calling user's rank (chatId is telegram_id)
-    const callingUser = await storage.getUserByTelegramId(chatId);
-    let callerRank: number | null = null;
-    if (callingUser) {
-      const callerIdx = rows.findIndex((r: any) => r.id === callingUser.id);
-      if (callerIdx !== -1) callerRank = callerIdx + 1;
-    }
-
-    // Build message
-    let lines = [`🏆 <b>Referral Contest (Weekly)</b>\n`];
-    lines.push(`${escapeHtml(weekLabel)}\n`);
-    lines.push(`<code>Position │ Friends │ Prize</code>\n`);
-
-    const prizes = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
-
-    for (let i = 0; i < topN; i++) {
-      const row = rows[i];
-      const pos = positionEmoji(i + 1);
-      const name = row ? escapeHtml(row.first_name || row.username || `User ${i + 1}`) : '—';
-      const friends = row ? parseInt(row.referral_count) : 0;
-      const prize = prizes[i] ? ` │ ${escapeHtml(prizes[i])}` : '';
-      lines.push(`${pos} ${name}${row ? ` │ ${friends}${prize}` : ''}`);
-    }
-
-    lines.push(`\n🕐 ${nowStr}`);
-
-    if (callerRank === null) {
-      lines.push(`\n📌 You're not ranked this week yet.`);
-    }
-
-    const text = lines.join('\n');
-    const replyMarkup = {
-      inline_keyboard: [[
-        { text: '🔄 Refresh', callback_data: 'ref_contest_refresh' },
-        { text: '↩️ Back', callback_data: 'ref_contest_back' },
-      ]],
-    };
-
-    if (messageId) {
-      await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/editMessageText`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, message_id: messageId, text, parse_mode: 'HTML', reply_markup: replyMarkup }),
-      });
+    let text: string;
+    if (!enabled) {
+      text = `🏆 <b>Monthly Referral Contest</b>\n\n⛔ Contest is not active at this time.`;
     } else {
-      await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', reply_markup: replyMarkup }),
-      });
+      const topN = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.length;
+      const result = await dbConn.execute(sqlFn`
+        WITH friend_earnings AS (
+          SELECT user_id, SUM(amount)::numeric AS total_earned_usd FROM earnings
+          WHERE currency = 'USD' AND source NOT LIKE '%contest%' GROUP BY user_id
+          HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD}::numeric
+        ), activity_days AS (
+          SELECT user_id, day_key AS activity_day FROM daily_site_visits WHERE credited_at IS NOT NULL
+          UNION SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
+          UNION SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS activity_day
+            FROM earnings WHERE currency = 'USD' AND source NOT LIKE '%contest%'
+        ), activity_counts AS (
+          SELECT user_id, COUNT(DISTINCT activity_day)::int AS active_days FROM activity_days GROUP BY user_id
+        ), qualified_friends AS (
+          SELECT r.referrer_id, COUNT(DISTINCT r.referee_id)::int AS qualifying_active_friends
+          FROM referrals r INNER JOIN users friend ON friend.id = r.referee_id
+          INNER JOIN friend_earnings fe ON fe.user_id = friend.id INNER JOIN activity_counts ac ON ac.user_id = friend.id
+          WHERE r.status IN ('completed', 'active') AND COALESCE(friend.banned, false) = false
+            AND NULLIF(BTRIM(friend.username), '') IS NOT NULL AND ac.active_days >= ${REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS}
+          GROUP BY r.referrer_id HAVING COUNT(DISTINCT r.referee_id) >= ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS}
+        ), commissions AS (
+          SELECT user_id, SUM(amount)::numeric AS commission_earnings_usd FROM earnings
+          WHERE source = 'referral'
+            ${startDate ? sqlFn`AND created_at >= ${new Date(startDate)}` : sqlFn``}
+            ${endExclusive ? sqlFn`AND created_at < ${endExclusive}` : sqlFn``}
+          GROUP BY user_id
+        ), ranked AS (
+          SELECT u.id, u.username, u.first_name, q.qualifying_active_friends,
+            COALESCE(c.commission_earnings_usd, 0)::numeric AS commission_earnings_usd,
+            ROW_NUMBER() OVER (ORDER BY COALESCE(c.commission_earnings_usd, 0)::numeric DESC, u.id ASC)::int AS rank
+          FROM qualified_friends q INNER JOIN users u ON u.id = q.referrer_id
+          LEFT JOIN commissions c ON c.user_id = u.id WHERE COALESCE(u.banned, false) = false
+        ) SELECT * FROM ranked ORDER BY rank LIMIT ${topN}
+      `);
+      const rows = result.rows as any[];
+      const caller = await storage.getUserByTelegramId(chatId);
+      const callerRow = rows.find((row) => String(row.id) === String(caller?.id));
+      const prizes = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
+      const lines = [
+        `🏆 <b>Monthly Referral Contest</b>`,
+        `${escapeHtml(monthLabel)}`,
+        `<code>Rank │ Invite bonus earned │ Active friends │ Prize</code>`,
+      ];
+      for (let i = 0; i < topN; i++) {
+        const row = rows[i];
+        const name = row ? escapeHtml(row.username ? `@${String(row.username).replace(/^@/, '')}` : (row.first_name || `User ${i + 1}`)) : '—';
+        const commission = row ? `$${Number(row.commission_earnings_usd || 0).toFixed(4)}` : '—';
+        const friends = row ? Number(row.qualifying_active_friends || 0) : '—';
+        lines.push(`${positionEmoji(i + 1)} ${name} │ ${commission} │ ${friends} │ ${prizes[i]}`);
+      }
+      lines.push(`\nEligibility: ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS}+ friends with a username, $${Number(REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD).toFixed(2)}+ earned and ${REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS}+ active days.`);
+      if (!callerRow) lines.push(`\n📌 You need ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS}+ qualifying active friends to appear on the leaderboard.`);
+      lines.push(`\n🕐 ${nowStr}`);
+      text = lines.join('\n');
     }
+    const replyMarkup = { inline_keyboard: [[{ text: '🔄 Refresh', callback_data: 'ref_contest_refresh' }, { text: '↩️ Back', callback_data: 'ref_contest_back' }]] };
+    const endpoint = messageId ? 'editMessageText' : 'sendMessage';
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${endpoint}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, ...(messageId ? { message_id: messageId } : {}), text, parse_mode: 'HTML', reply_markup: replyMarkup }),
+    });
   } catch (err) {
-    console.error('❌ Error sending weekly referral contest:', err);
+    console.error('❌ Error sending monthly referral contest:', err);
   }
 }
 
@@ -1950,52 +1922,68 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
 
     const nowDate = new Date();
 
-    // ── Weekly Referral Contest snapshot ─────────────────────────────────────
-    const weeklyEnabled = getSetting('weekly_referral_contest_enabled', 'false') === 'true';
-    const weeklyEndDate = getSetting('weekly_referral_end_date', '');
-    const weekLabel = getCurrentISOWeekLabel();
-    const startDate = getSetting('weekly_referral_start_date', '');
-    const periodToken = `${startDate || 'no-start'}_${weeklyEndDate}`.replace(/[^a-zA-Z0-9-]/g, '_');
-    const weeklySnapshotKey = `weekly_contest_snapshot_sent_${periodToken}`;
-    const weeklySnapshotSent = getSetting(weeklySnapshotKey, 'false') === 'true';
+    // ── Monthly Referral Contest snapshot and settlement ──────────────────────
+    const referralEnabled = getSetting('weekly_referral_contest_enabled', 'false') === 'true';
+    const referralEndDate = getSetting('weekly_referral_end_date', '');
+    const referralStartDate = getSetting('weekly_referral_start_date', '');
+    const referralMonthLabel = getMonthLabel();
+    const periodToken = `${referralStartDate || 'no-start'}_${referralEndDate}`.replace(/[^a-zA-Z0-9-]/g, '_');
+    const referralSnapshotKey = `monthly_referral_snapshot_sent_${periodToken}`;
+    const snapshotSent = getSetting(referralSnapshotKey, 'false') === 'true';
 
-    if (weeklyEnabled && weeklyEndDate && !weeklySnapshotSent) {
-      const endDate = new Date(weeklyEndDate);
-      if (nowDate > endDate) {
-        const topN = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.length;
-        const prizes = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
-
-        const settlementKey = `weekly_referral_rewards_settled_${periodToken}`;
+    if (referralEnabled && referralEndDate && !snapshotSent) {
+      const parsedEnd = new Date(referralEndDate);
+      const endExclusive = Number.isFinite(parsedEnd.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(referralEndDate)
+        ? new Date(parsedEnd.getTime() + 24 * 60 * 60 * 1000) : parsedEnd;
+      if (nowDate >= endExclusive) {
+        const topN = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.length;
+        const prizes = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
+        const settlementKey = `monthly_referral_rewards_settled_${periodToken}`;
         const { rows, awardsCredited } = await dbConn.transaction(async (tx) => {
           await tx.execute(sqlFn`SELECT pg_advisory_xact_lock(hashtext(${settlementKey}))`);
           const topQuery = await tx.execute(sqlFn`
-            SELECT u.id, u.username, u.first_name, COUNT(r.id) AS referral_count
-            FROM users u
-            INNER JOIN referrals r ON r.referrer_id = u.id
-            WHERE r.status = 'completed'
-              AND u.banned = false
-              ${startDate ? sqlFn`AND r.created_at >= ${new Date(startDate)}` : sqlFn``}
-              AND r.created_at <= ${endDate}
-            GROUP BY u.id, u.username, u.first_name
-            HAVING COUNT(r.id) > 0
-            ORDER BY referral_count DESC, u.id ASC
-            LIMIT ${topN}
+            WITH friend_earnings AS (
+              SELECT user_id, SUM(amount)::numeric AS total_earned_usd FROM earnings
+              WHERE currency = 'USD' AND source NOT LIKE '%contest%' GROUP BY user_id
+              HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD}::numeric
+            ), activity_days AS (
+              SELECT user_id, day_key AS activity_day FROM daily_site_visits WHERE credited_at IS NOT NULL
+              UNION SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
+              UNION SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS activity_day
+                FROM earnings WHERE currency = 'USD' AND source NOT LIKE '%contest%'
+            ), activity_counts AS (
+              SELECT user_id, COUNT(DISTINCT activity_day)::int AS active_days FROM activity_days GROUP BY user_id
+            ), qualified_friends AS (
+              SELECT r.referrer_id, COUNT(DISTINCT r.referee_id)::int AS qualifying_active_friends
+              FROM referrals r INNER JOIN users friend ON friend.id = r.referee_id
+              INNER JOIN friend_earnings fe ON fe.user_id = friend.id INNER JOIN activity_counts ac ON ac.user_id = friend.id
+              WHERE r.status IN ('completed', 'active') AND COALESCE(friend.banned, false) = false
+                AND NULLIF(BTRIM(friend.username), '') IS NOT NULL AND ac.active_days >= ${REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS}
+              GROUP BY r.referrer_id HAVING COUNT(DISTINCT r.referee_id) >= ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS}
+            ), commissions AS (
+              SELECT user_id, SUM(amount)::numeric AS commission_earnings_usd FROM earnings
+              WHERE source = 'referral'
+                ${referralStartDate ? sqlFn`AND created_at >= ${new Date(referralStartDate)}` : sqlFn``}
+                AND created_at < ${endExclusive}
+              GROUP BY user_id
+            ), ranked AS (
+              SELECT u.id, u.username, u.first_name, q.qualifying_active_friends,
+                COALESCE(c.commission_earnings_usd, 0)::numeric AS commission_earnings_usd,
+                ROW_NUMBER() OVER (ORDER BY COALESCE(c.commission_earnings_usd, 0)::numeric DESC, u.id ASC)::int AS rank
+              FROM qualified_friends q INNER JOIN users u ON u.id = q.referrer_id
+              LEFT JOIN commissions c ON c.user_id = u.id WHERE COALESCE(u.banned, false) = false
+            ) SELECT * FROM ranked ORDER BY rank LIMIT ${topN}
           `);
           const rankedRows = topQuery.rows as any[];
           const [settlementMarker] = await tx.select({ settingValue: adminSettingsTable.settingValue })
-            .from(adminSettingsTable)
-            .where(eqFn(adminSettingsTable.settingKey, settlementKey))
-            .limit(1);
+            .from(adminSettingsTable).where(eqFn(adminSettingsTable.settingKey, settlementKey)).limit(1);
           if (settlementMarker?.settingValue === 'true') return { rows: rankedRows, awardsCredited: [] as any[] };
-
           const awards: any[] = [];
-          const prizeAmounts = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD;
           for (let index = 0; index < rankedRows.length; index++) {
             const row = rankedRows[index];
-            const userId = String(row.id);
-            const amount = prizeAmounts[index];
+            const amount = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[index];
             if (!amount) continue;
-
+            const userId = String(row.id);
             const creditedUser = await tx.update(usersTable).set({
               usdBalance: sqlFn`COALESCE(${usersTable.usdBalance}, 0) + ${amount}::numeric`,
               totalEarned: sqlFn`COALESCE(${usersTable.totalEarned}, 0) + ${amount}::numeric`,
@@ -2003,21 +1991,15 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
               updatedAt: new Date(),
             }).where(eqFn(usersTable.id, userId)).returning({ id: usersTable.id });
             if (!creditedUser.length) continue;
-
-            const description = `Weekly Referral Contest — Rank ${index + 1} reward`;
-            const source = `referral_contest_${periodToken}_rank_${index + 1}`;
+            const description = `Monthly Referral Contest — Rank ${index + 1} reward`;
+            const source = `monthly_referral_contest_${periodToken}_rank_${index + 1}`;
             await tx.insert(earningsTable).values({ userId, amount, source: 'referral_contest', description, currency: 'USD' });
             await tx.insert(transactionsTable).values({
-              userId,
-              amount,
-              type: 'addition',
-              source,
-              description,
-              metadata: { rank: index + 1, referralCount: Number(row.referral_count) || 0, contestStartDate: startDate || null, contestEndDate: weeklyEndDate, currency: 'USD', autoCredited: true },
+              userId, amount, type: 'addition', source, description,
+              metadata: { rank: index + 1, referralCommissionUsd: String(row.commission_earnings_usd || '0'), qualifyingActiveFriends: Number(row.qualifying_active_friends) || 0, contestStartDate: referralStartDate || null, contestEndDate: referralEndDate, currency: 'USD', autoCredited: true },
             });
             awards.push({ userId, rank: index + 1, amount });
           }
-
           await tx.execute(sqlFn`
             INSERT INTO admin_settings (setting_key, setting_value, updated_at)
             VALUES (${settlementKey}, 'true', NOW())
@@ -2025,39 +2007,30 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
           `);
           return { rows: rankedRows, awardsCredited: awards };
         });
-        if (awardsCredited.length) console.log(`✅ Credited ${awardsCredited.length} weekly referral contest prize(s) for ${periodToken}`);
-
-        let lines = [
-          `🏆 <b>Referral Contest — Final Results</b>`,
-          ``,
-          `📅 Period: ${startDate ? new Date(startDate).toDateString() : '—'} → ${endDate.toDateString()}`,
-          `🏷 Contest: ${escapeHtml(weekLabel)}`,
-          ``,
-          `<code>Pos │ Name │ Active Referrals │ Prize</code>`,
+        if (awardsCredited.length) console.log(`✅ Credited ${awardsCredited.length} monthly referral contest prize(s) for ${periodToken}`);
+        const lines = [
+          `🏆 <b>Monthly Referral Contest — Final Results</b>`,
+          `📅 Period: ${referralStartDate ? new Date(referralStartDate).toDateString() : '—'} → ${new Date(endExclusive.getTime() - 1).toDateString()}`,
+          `🏷 Contest: ${escapeHtml(referralMonthLabel)}`,
+          `<code>Rank │ Invite bonus earned │ Active friends │ Prize</code>`,
           `✅ USD prizes are automatically credited to winners' USD balances.`,
         ];
         for (let i = 0; i < rows.length; i++) {
           const row = rows[i];
-          const pos = positionEmoji(i + 1);
-          const name = escapeHtml(row.username ? `@${row.username}` : (row.first_name || `User ${i + 1}`));
-          const count = parseInt(row.referral_count);
-          const prize = prizes[i] ? ` │ ${escapeHtml(prizes[i])}` : '';
-          lines.push(`${pos} ${name} │ ${count}${prize}`);
+          const name = escapeHtml(row.username ? `@${String(row.username).replace(/^@/, '')}` : (row.first_name || `User ${i + 1}`));
+          lines.push(`${positionEmoji(i + 1)} ${name} │ $${Number(row.commission_earnings_usd || 0).toFixed(4)} │ ${Number(row.qualifying_active_friends) || 0} │ ${escapeHtml(prizes[i])}`);
         }
-        if (rows.length === 0) lines.push('No participants this week.');
-        lines.push(``, `🕐 Snapshot taken: ${nowDate.toUTCString()}`);
-
-        const snapshotText = lines.join('\n');
+        if (!rows.length) lines.push('No eligible participants this month.');
+        lines.push(`🕐 Snapshot taken: ${nowDate.toUTCString()}`);
         if (TELEGRAM_BOT_TOKEN) {
           for (const adminId of adminIds) {
             await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ chat_id: adminId, text: snapshotText, parse_mode: 'HTML' }),
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: adminId, text: lines.join('\n'), parse_mode: 'HTML' }),
             }).catch(() => {});
           }
-          await setSetting(weeklySnapshotKey, 'true');
-          console.log(`✅ Weekly contest snapshot sent for ${weekLabel}`);
+          await setSetting(referralSnapshotKey, 'true');
+          console.log(`✅ Monthly referral contest snapshot sent for ${referralMonthLabel}`);
         }
       }
     }

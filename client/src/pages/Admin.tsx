@@ -4668,12 +4668,11 @@ function ContestSection() {
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [weeklyTopNRaw, setWeeklyTopNRaw] = useState('10');
   const [form, setForm] = useState({
     weeklyReferralContestEnabled: false,
     weeklyReferralStartDate: '',
     weeklyReferralEndDate: '',
-    weeklyReferralTopUsers: 10,
+    weeklyReferralTopUsers: 20,
     monthlyContestEnabled: false,
     monthlyContestStartDate: '',
     monthlyContestEndDate: '',
@@ -4703,8 +4702,7 @@ function ContestSection() {
   useEffect(() => {
     if (data) {
       const monthly = 30;
-      const weekly = data.weeklyReferralTopUsers ?? 10;
-      setWeeklyTopNRaw(String(weekly));
+      const weekly = 20;
       setForm({
         weeklyReferralContestEnabled: data.weeklyReferralContestEnabled ?? false,
         weeklyReferralStartDate: data.weeklyReferralStartDate ?? '',
@@ -4730,8 +4728,7 @@ function ContestSection() {
     setSaving(true);
     // Normalise the raw string inputs at save time so blur is never required
     const monthly = 30;
-    const weekly  = Math.max(1, Math.min(1000, parseInt(weeklyTopNRaw)  || 1));
-    setWeeklyTopNRaw(String(weekly));
+    const weekly  = 20;
     const payload = { ...form, monthlyContestTopUsers: monthly, weeklyReferralTopUsers: weekly };
     try {
       const res = await apiRequest('POST', '/api/admin/contest-settings', payload);
@@ -4845,11 +4842,11 @@ function ContestSection() {
         </CardContent>
       </Card>
 
-      {/* Weekly Referral Contest */}
+      {/* Monthly Referral Contest */}
       <Card className="bg-[#101015] border-white/10">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Users size={14} className="text-[#7565EA]" /> Weekly Referral Contest
+            <Users size={14} className="text-[#7565EA]" /> Monthly Referral Contest
           </CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4 space-y-3">
@@ -4864,29 +4861,17 @@ function ContestSection() {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label className="text-xs text-muted-foreground">Start Date</Label>
+              <Label className="text-xs text-muted-foreground">Month Start Date</Label>
               <Input type="date" value={form.weeklyReferralStartDate} onChange={e => setForm(f => ({ ...f, weeklyReferralStartDate: e.target.value }))} className="h-8 text-xs mt-1" />
             </div>
             <div>
-              <Label className="text-xs text-muted-foreground">End Date</Label>
+              <Label className="text-xs text-muted-foreground">Month End Date</Label>
               <Input type="date" value={form.weeklyReferralEndDate} onChange={e => setForm(f => ({ ...f, weeklyReferralEndDate: e.target.value }))} className="h-8 text-xs mt-1" />
             </div>
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Top N Users</Label>
-            <Input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              value={weeklyTopNRaw}
-              onChange={e => setWeeklyTopNRaw(e.target.value.replace(/[^0-9]/g, ''))}
-              onBlur={() => {
-                const n = Math.max(1, Math.min(1000, parseInt(weeklyTopNRaw) || 1));
-                setWeeklyTopNRaw(String(n));
-                setForm(f => ({ ...f, weeklyReferralTopUsers: n }));
-              }}
-              className="h-8 text-sm mt-1"
-            />
+            <Label className="text-xs text-muted-foreground">Monthly Prize Places</Label>
+            <p className="mt-1 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/75">20 eligible referrers share the $10.00 pool</p>
           </div>
         </CardContent>
       </Card>

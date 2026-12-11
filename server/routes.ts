@@ -71,6 +71,10 @@ import {
   MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD,
   MONTHLY_AD_WATCH_MIN_EARNINGS_USD,
   WEEKLY_CONTEST_PRIZE_AMOUNTS_USD,
+  MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD,
+  REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS,
+  REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD,
+  REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS,
 } from "../shared/constants";
 import { registerSpinRoutes } from "./spinRoutes";
 
@@ -1887,7 +1891,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         weeklyReferralContestEnabled: getSetting('weekly_referral_contest_enabled', 'false') === 'true',
         weeklyReferralStartDate: getSetting('weekly_referral_start_date', ''),
         weeklyReferralEndDate: getSetting('weekly_referral_end_date', ''),
-        weeklyReferralTopUsers: Math.max(1, Math.min(1000, parseInt(getSetting('weekly_referral_top_users', '10')) || 10)),
+        weeklyReferralTopUsers: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.length,
         monthlyContestEnabled: getSetting('monthly_contest_enabled', 'false') === 'true',
         monthlyContestStartDate: getSetting('monthly_contest_start_date', ''),
         monthlyContestEndDate: getSetting('monthly_contest_end_date', ''),
@@ -14203,91 +14207,141 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ── Leaderboard: Weekly Referral Contest ──────────────────────────────────────
+  // ── Leaderboard: Monthly Referral Contest ───────────────────────────────────
   app.get('/api/leaderboard/referral', async (req: any, res) => {
     try {
       const userId = req.session?.user?.user?.id || req.user?.user?.id || null;
-
       const allSettings = await db.select().from(adminSettings);
-      const getSetting = (key: string, def: string) =>
-        allSettings.find(s => s.settingKey === key)?.settingValue || def;
-
-      const contestEnabled = getSetting('weekly_referral_contest_enabled', 'false') === 'true';
-      const topN = Math.max(1, Math.min(1000, parseInt(getSetting('weekly_referral_top_users', '10')) || 10));
-      const endDate = getSetting('weekly_referral_end_date', '');
+      const getSetting = (key: string, fallback = '') => allSettings.find((row) => row.settingKey === key)?.settingValue || fallback;
+      const contestActive = getSetting('weekly_referral_contest_enabled', 'false') === 'true';
       const startDate = getSetting('weekly_referral_start_date', '');
-      // Both weekly contests use the same fixed rank rewards.
-      const prizes = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
+      const configuredEndDate = getSetting('weekly_referral_end_date', '');
+      const parsedEnd = configuredEndDate ? new Date(configuredEndDate) : null;
+      const endExclusive = parsedEnd && Number.isFinite(parsedEnd.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(configuredEndDate)
+        ? new Date(parsedEnd.getTime() + 24 * 60 * 60 * 1000)
+        : parsedEnd;
+      const endDate = endExclusive && Number.isFinite(endExclusive.getTime()) ? endExclusive.toISOString() : null;
+      const topN = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.length;
+      const prizes = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
       const sponsorship = await getPublicSponsorInfo('referral');
-
-      if (!contestEnabled) {
-        return res.json({ leaderboard: [], userRank: null, contestActive: false, topN, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
+      const requirements = {
+        telegramUsername: true,
+        activeFriends: REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS,
+        friendEarningsUsd: REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD,
+        friendActiveDays: REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS,
+      };
+      if (!contestActive) {
+        return res.json({ leaderboard: [], userRank: null, userProgress: null, contestActive: false, topN, endDate, startDate: startDate || null, prizes, sponsorship, requirements });
       }
 
-      // Only completed/active referrals count toward final contest placement.
-      const topReferrers = await db.execute(sql`
-        SELECT u.id, u.username, u.first_name, u.profile_image_url, COUNT(r.id) AS referral_count
-        FROM users u
-        INNER JOIN referrals r ON r.referrer_id = u.id
-        WHERE u.banned = false
-          AND r.status = 'completed'
-          ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``}
-          ${endDate ? sql`AND r.created_at <= ${new Date(endDate)}` : sql``}
-        GROUP BY u.id, u.username, u.first_name, u.profile_image_url
-        HAVING COUNT(r.id) > 0
-        ORDER BY referral_count DESC, u.id ASC
-        LIMIT ${topN}
+      const rankedResult = await db.execute(sql`
+        WITH friend_earnings AS (
+          SELECT user_id, SUM(amount)::numeric AS total_earned_usd
+          FROM earnings
+          WHERE currency = 'USD' AND source NOT LIKE '%contest%'
+          GROUP BY user_id
+          HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD}::numeric
+        ), activity_days AS (
+          SELECT user_id, day_key AS activity_day FROM daily_site_visits WHERE credited_at IS NOT NULL
+          UNION
+          SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
+          UNION
+          SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS activity_day
+          FROM earnings WHERE currency = 'USD' AND source NOT LIKE '%contest%'
+        ), activity_counts AS (
+          SELECT user_id, COUNT(DISTINCT activity_day)::int AS active_days FROM activity_days GROUP BY user_id
+        ), qualified_friends AS (
+          SELECT r.referrer_id, COUNT(DISTINCT r.referee_id)::int AS qualifying_active_friends
+          FROM referrals r
+          INNER JOIN users friend ON friend.id = r.referee_id
+          INNER JOIN friend_earnings fe ON fe.user_id = friend.id
+          INNER JOIN activity_counts ac ON ac.user_id = friend.id
+          WHERE r.status IN ('completed', 'active')
+            AND COALESCE(friend.banned, false) = false
+            AND NULLIF(BTRIM(friend.username), '') IS NOT NULL
+            AND ac.active_days >= ${REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS}
+          GROUP BY r.referrer_id
+          HAVING COUNT(DISTINCT r.referee_id) >= ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS}
+        ), commission_totals AS (
+          SELECT user_id, SUM(amount)::numeric AS commission_earnings_usd
+          FROM earnings
+          WHERE source = 'referral'
+            ${startDate ? sql`AND created_at >= ${new Date(startDate)}` : sql``}
+            ${endExclusive ? sql`AND created_at < ${endExclusive}` : sql``}
+          GROUP BY user_id
+        ), ranked AS (
+          SELECT u.id, u.username, u.first_name, u.profile_image_url,
+            q.qualifying_active_friends, COALESCE(c.commission_earnings_usd, 0)::numeric AS commission_earnings_usd,
+            ROW_NUMBER() OVER (ORDER BY COALESCE(c.commission_earnings_usd, 0)::numeric DESC, u.id ASC)::int AS rank
+          FROM qualified_friends q
+          INNER JOIN users u ON u.id = q.referrer_id
+          LEFT JOIN commission_totals c ON c.user_id = u.id
+          WHERE COALESCE(u.banned, false) = false
+        )
+        SELECT * FROM ranked WHERE rank <= ${topN} OR id = ${String(userId || '')} ORDER BY rank
       `);
-
-      const leaderboard = (topReferrers.rows as any[]).map((row, i) => ({
+      const rankedRows = rankedResult.rows as any[];
+      const leaderboard = rankedRows.filter((row) => Number(row.rank) <= topN).map((row) => ({
         userId: row.id,
         username: row.username,
         firstName: row.first_name,
         avatarUrl: row.profile_image_url || null,
-        referralCount: parseInt(row.referral_count) || 0,
-        rank: i + 1,
+        referralCount: Number(row.qualifying_active_friends) || 0,
+        qualifyingActiveFriends: Number(row.qualifying_active_friends) || 0,
+        referralCommissionUsd: String(row.commission_earnings_usd || '0'),
+        rank: Number(row.rank),
       }));
-
-      let userRank = null;
-
+      const ownRank = userId ? rankedRows.find((row) => String(row.id) === String(userId)) : null;
+      let userProgress: any = null;
       if (userId) {
-        const user = await storage.getUser(userId);
-        if (user) {
-          const userCountResult = await db.execute(sql`
-            SELECT COUNT(r.id) AS referral_count
-            FROM referrals r
-            WHERE r.referrer_id = ${userId}
-              AND r.status = 'completed'
-              ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``}
-              ${endDate ? sql`AND r.created_at <= ${new Date(endDate)}` : sql``}
-          `);
-          const userCount = parseInt((userCountResult.rows[0] as any)?.referral_count || '0');
-
-          if (userCount > 0) {
-            const rankResult = await db.execute(sql`
-              SELECT COUNT(DISTINCT sub.referrer_id) + 1 AS rank
-              FROM (
-                SELECT r.referrer_id, COUNT(r.id) AS rc
-                FROM referrals r
-                INNER JOIN users u ON u.id = r.referrer_id
-                WHERE u.banned = false
-                  AND r.status = 'completed'
-                  ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``}
-                  ${endDate ? sql`AND r.created_at <= ${new Date(endDate)}` : sql``}
-                GROUP BY r.referrer_id
-              ) sub
-              WHERE sub.rc > ${userCount}
-            `);
-            const rank = parseInt((rankResult.rows[0] as any)?.rank || '1');
-            userRank = { rank, referralCount: userCount, avatarUrl: (user as any).profileImageUrl || null };
-          }
-        }
+        const progressResult = await db.execute(sql`
+          WITH friend_earnings AS (
+            SELECT user_id, SUM(amount)::numeric AS total_earned_usd FROM earnings
+            WHERE currency = 'USD' AND source NOT LIKE '%contest%'
+            GROUP BY user_id HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD}::numeric
+          ), activity_days AS (
+            SELECT user_id, day_key AS activity_day FROM daily_site_visits WHERE credited_at IS NOT NULL
+            UNION SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
+            UNION SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS activity_day
+              FROM earnings WHERE currency = 'USD' AND source NOT LIKE '%contest%'
+          ), activity_counts AS (
+            SELECT user_id, COUNT(DISTINCT activity_day)::int AS active_days FROM activity_days GROUP BY user_id
+          )
+          SELECT
+            (SELECT COUNT(DISTINCT r.referee_id)::int FROM referrals r
+              INNER JOIN users friend ON friend.id = r.referee_id
+              INNER JOIN friend_earnings fe ON fe.user_id = friend.id
+              INNER JOIN activity_counts ac ON ac.user_id = friend.id
+              WHERE r.referrer_id = ${String(userId)} AND r.status IN ('completed', 'active')
+                AND COALESCE(friend.banned, false) = false AND NULLIF(BTRIM(friend.username), '') IS NOT NULL
+                AND ac.active_days >= ${REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS}) AS qualifying_active_friends,
+            COALESCE((SELECT SUM(amount) FROM earnings WHERE user_id = ${String(userId)}
+              AND source = 'referral'
+              ${startDate ? sql`AND created_at >= ${new Date(startDate)}` : sql``}
+              ${endExclusive ? sql`AND created_at < ${endExclusive}` : sql``}), 0)::text AS commission_earnings_usd,
+            (SELECT NULLIF(BTRIM(username), '') FROM users WHERE id = ${String(userId)}) AS telegram_username
+        `);
+        const progress = (progressResult.rows as any[])[0] || {};
+        const qualifyingActiveFriends = Number(progress.qualifying_active_friends || 0);
+        userProgress = {
+          telegramUsername: String(progress.telegram_username || ''),
+          qualifyingActiveFriends,
+          requiredActiveFriends: REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS,
+          referralCommissionUsd: String(progress.commission_earnings_usd || '0'),
+          eligible: qualifyingActiveFriends >= REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS,
+        };
       }
-
-      res.json({ leaderboard, userRank, contestActive: true, topN, endDate: endDate || null, startDate: startDate || null, prizes, sponsorship });
+      const userRank = ownRank ? {
+        rank: Number(ownRank.rank),
+        referralCount: Number(ownRank.qualifying_active_friends) || 0,
+        qualifyingActiveFriends: Number(ownRank.qualifying_active_friends) || 0,
+        referralCommissionUsd: String(ownRank.commission_earnings_usd || '0'),
+        eligible: true,
+      } : null;
+      return res.json({ leaderboard, userRank, userProgress, contestActive: true, topN, endDate, startDate: startDate || null, prizes, sponsorship, requirements });
     } catch (error) {
-      console.error('Error fetching referral leaderboard:', error);
-      res.status(500).json({ error: 'Failed to fetch referral leaderboard' });
+      console.error('Error fetching monthly referral leaderboard:', error);
+      res.status(500).json({ error: 'Failed to fetch monthly referral leaderboard' });
     }
   });
 
@@ -14302,7 +14356,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         weeklyReferralContestEnabled: getSetting('weekly_referral_contest_enabled', 'false') === 'true',
         weeklyReferralStartDate: getSetting('weekly_referral_start_date', ''),
         weeklyReferralEndDate: getSetting('weekly_referral_end_date', ''),
-        weeklyReferralTopUsers: Math.max(1, Math.min(1000, parseInt(getSetting('weekly_referral_top_users', '10')) || 10)),
+        weeklyReferralTopUsers: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.length,
         monthlyContestEnabled: getSetting('monthly_contest_enabled', 'false') === 'true',
         monthlyContestStartDate: getSetting('monthly_contest_start_date', ''),
         monthlyContestEndDate: getSetting('monthly_contest_end_date', ''),
@@ -14334,7 +14388,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         weekly_referral_contest_enabled: req.body.weeklyReferralContestEnabled ? 'true' : 'false',
         weekly_referral_start_date: req.body.weeklyReferralStartDate || '',
         weekly_referral_end_date: req.body.weeklyReferralEndDate || '',
-        weekly_referral_top_users: String(Math.max(1, Math.min(1000, parseInt(req.body.weeklyReferralTopUsers) || 10))),
+        weekly_referral_top_users: String(MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.length),
         monthly_contest_enabled: req.body.monthlyContestEnabled ? 'true' : 'false',
         monthly_contest_start_date: req.body.monthlyContestStartDate || '',
         monthly_contest_end_date: req.body.monthlyContestEndDate || '',
