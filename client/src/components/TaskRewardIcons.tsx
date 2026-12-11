@@ -103,12 +103,12 @@ export function BalanceFireIcon({ size = 18 }: IconProps) {
 }
 
 export function NavigationHomeIcon({ size = 28, active }: NavIconProps) {
-  return <svg className="task-reward-icon task-reward-icon--nav-home" width={size} height={size} viewBox="0 0 40 40" fill="none" data-active={active} aria-hidden="true" focusable="false">
-    <path d="m4.5 18 15.5-13 15.5 13" stroke="#FBBF24" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M8.5 16.5v17h23v-17L20 7.3 8.5 16.5Z" fill="#0E7490" stroke="#67E8F9" strokeWidth="1.8" strokeLinejoin="round" />
-    <rect x="11.5" y="20" width="6" height="6" rx="1.2" fill="#FBBF24" stroke="#FEF3C7" strokeWidth="1" />
-    <path d="M22 33.5V23h6.5v10.5" fill="#7C3AED" stroke="#C4B5FD" strokeWidth="1.5" strokeLinejoin="round" />
-    <path d="m31.5 7 .9 2.1 2.2.2-1.7 1.5.5 2.1-1.9-1.1-1.9 1.1.5-2.1-1.7-1.5 2.2-.2.9-2.1Z" fill="#FB7185" />
+  const c = active ? "#FFFFFF" : "#777386";
+  return <svg className="task-reward-icon task-reward-icon--nav-home" width={size} height={size} viewBox="0 0 24 24" fill="none" data-active={active} aria-hidden="true" focusable="false">
+    <rect x="2.8" y="5" width="16.2" height="14" rx="4" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" />
+    <path d="M9.2 9.1 14 12l-4.8 2.9V9.1Z" fill={c} stroke={c} strokeWidth="1.1" strokeLinejoin="round" />
+    <path d="m19 9 2.2-1.5v9L19 15" stroke={c} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M7 2.7v2.2M5.9 3.8h2.2" stroke={c} strokeWidth="1.4" strokeLinecap="round" />
   </svg>;
 }
 
