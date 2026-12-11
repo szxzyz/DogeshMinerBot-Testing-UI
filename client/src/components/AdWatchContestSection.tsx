@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Award, AtSign, CalendarCheck2, CheckCircle2, ChevronDown, ChevronUp, Circle, CircleDollarSign, FileText, LockKeyhole, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import type { ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
-import { MONTHLY_AD_WATCH_MIN_EARNINGS_USD, MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD, WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD } from '@shared/constants';
+import { MONTHLY_AD_WATCH_MIN_EARNINGS_USD, MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD, WEEKLY_AD_WATCH_MIN_EARNINGS_USD, WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD } from '@shared/constants';
 
 const ContestSponsorshipCard = lazy(() => import('@/components/ContestSponsorshipCard'));
 
@@ -146,8 +146,8 @@ const WEEKLY_PRIZES = [
 function WeeklyContestGuide() {
   const [open, setOpen] = useState(false);
   const steps = [
-    ['Complete your daily quests', 'Every day, claim the daily bonus, watch 3 reward ads and visit all 20 sites. That makes one full day.'],
-    ['Earn and stay eligible', 'Finish 5 full days this week, set a Telegram username and earn at least $0.02. The more you earn, the higher your place.'],
+    ['Complete your daily quests', 'Every day, claim the daily bonus, watch 3 reward ads and visit all 10 sites. That makes one full day.'],
+    ['Earn and stay eligible', 'Finish 5 full days this week, set a Telegram username and earn at least $0.0100. The more you earn, the higher your place.'],
     ['Top 10 share the pool', 'When the timer ends, $0.50 is split among the top 10 eligible players. 1st place gets $0.20.'],
   ];
   return (
@@ -242,7 +242,7 @@ function MonthlyEligibilityCard({ progress }: { progress: NonNullable<AdContestD
 function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestData['userProgress']> }) {
   const username = String(progress.telegramUsername || '').trim().replace(/^@/, '');
   const earned = Number(progress.weeklyEarningsUsd || 0);
-  const earningsRequired = Number(progress.earningsRequiredUsd || 0.02);
+  const earningsRequired = Number(progress.earningsRequiredUsd || WEEKLY_AD_WATCH_MIN_EARNINGS_USD);
   const qualifyingDays = Number(progress.qualifyingDays || 0);
   const daysRequired = Number(progress.daysRequired || 5);
   const eligible = Boolean(progress.eligible);
@@ -266,7 +266,7 @@ function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestDa
     {
       label: 'Full days (all daily tasks)',
       value: `${Math.min(qualifyingDays, daysRequired)} / ${daysRequired} days`,
-      detail: 'Each full day needs the daily bonus, 3 reward ads and all 20 site visits',
+      detail: 'Each full day needs the daily bonus, 3 reward ads and all 10 site visits',
       complete: qualifyingDays >= daysRequired,
       Icon: CalendarCheck2,
       color: '#FFC928',

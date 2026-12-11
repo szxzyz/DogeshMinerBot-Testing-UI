@@ -22,6 +22,8 @@ export const MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD = [
 ] as const;
 export const MONTHLY_AD_WATCH_MIN_EARNINGS_USD = '0.5000';
 export const DAILY_SITE_VISIT_REWARD_USD = '0.0002';
+// Five qualifying days at 10 daily visits of $0.0002 each.
+export const WEEKLY_AD_WATCH_MIN_EARNINGS_USD = '0.0100';
 export const DAILY_SITE_VISIT_MIN_SECONDS = 10;
 export const DAILY_SITE_VISIT_LINKS = [
   { id: '12467597', url: 'https://uplcm.com/4/12467597' },
@@ -34,16 +36,6 @@ export const DAILY_SITE_VISIT_LINKS = [
   { id: '12467586', url: 'https://uplcm.com/4/12467586' },
   { id: '12467585', url: 'https://uplcm.com/4/12467585' },
   { id: '12467584', url: 'https://uplcm.com/4/12467584' },
-  { id: '12467583', url: 'https://uplcm.com/4/12467583' },
-  { id: '12467582', url: 'https://uplcm.com/4/12467582' },
-  { id: '12467581', url: 'https://uplcm.com/4/12467581' },
-  { id: '12467580', url: 'https://uplcm.com/4/12467580' },
-  { id: '12467579', url: 'https://uplcm.com/4/12467579' },
-  { id: '12467578', url: 'https://uplcm.com/4/12467578' },
-  { id: '12467577', url: 'https://uplcm.com/4/12467577' },
-  { id: '12467576', url: 'https://uplcm.com/4/12467576' },
-  { id: '9771441', url: 'https://uplcm.com/4/9771441' },
-  { id: '10266101', url: 'https://uplcm.com/4/10266101' },
 ] as const;
 export const APP_COLORS = {
   primary: "#4aa8ff", // light blue

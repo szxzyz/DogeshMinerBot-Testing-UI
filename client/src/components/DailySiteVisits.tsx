@@ -33,7 +33,7 @@ export default function DailySiteVisits() {
   });
   const completedIds = new Set(data?.completedIds || []);
   const readyIds = new Set(data?.readyIds || []);
-  const completedCount = completedIds.size;
+  const completedCount = DAILY_SITE_VISIT_LINKS.filter(({ id }) => completedIds.has(id)).length;
 
   const verifyReturn = useCallback(async () => {
     const active = activeVisitRef.current;
@@ -112,15 +112,21 @@ export default function DailySiteVisits() {
   const startVisit = async (id: string, url: string) => {
     if (busyVisitId || activeVisitId || completedIds.has(id) || readyIds.has(id)) return;
     setBusyVisitId(id);
-    // Reserve a tab in the original user gesture so popup blockers allow the link.
-    const popup = window.open('about:blank', '_blank');
+    const telegram = (window as any).Telegram?.WebApp;
+    const canOpenTelegramLink = typeof telegram?.openLink === 'function';
+    // Reserve a browser tab synchronously in the click gesture. Telegram's
+    // openLink must also be called before any await or its gesture can expire.
+    const popup = canOpenTelegramLink ? null : window.open('about:blank', '_blank');
+    const active: ActiveVisit = { id, startedAt: Date.now() };
+    activeVisitRef.current = active;
+    setActiveVisitId(id);
+    let openedByTelegram = false;
+
     try {
-      await apiRequest('POST', `/api/daily-site-visits/${encodeURIComponent(id)}/start`);
-      const active: ActiveVisit = { id, startedAt: Date.now() };
-      // Register the server-timer request before switching apps so a quick
-      // Telegram activation cannot race ahead of the departure timestamp.
-      active.departurePromise = apiRequest('POST', `/api/daily-site-visits/${encodeURIComponent(id)}/leave`)
-        .then(async (departureResponse) => {
+      const startRequest = apiRequest('POST', `/api/daily-site-visits/${encodeURIComponent(id)}/start`);
+      active.departurePromise = startRequest
+        .then(async () => {
+          const departureResponse = await apiRequest('POST', `/api/daily-site-visits/${encodeURIComponent(id)}/leave`);
           const departure = await departureResponse.json();
           const leftAt = new Date(departure.leftAppAt).getTime();
           const current = activeVisitRef.current;
@@ -130,14 +136,23 @@ export default function DailySiteVisits() {
           return true;
         })
         .catch(() => false);
-      activeVisitRef.current = active;
-      setActiveVisitId(id);
-      const telegram = (window as any).Telegram?.WebApp;
-      if (popup && !telegram?.openLink) popup.location.href = url;
-      else {
-        popup?.close();
-        if (telegram?.openLink) telegram.openLink(url);
-        else window.open(url, '_blank', 'noopener,noreferrer');
+
+      if (canOpenTelegramLink) {
+        try {
+          telegram.openLink(url, { try_instant_view: false });
+          openedByTelegram = true;
+        } catch {
+          // If Telegram cannot open the external URL, use same-tab navigation below.
+        }
+      }
+
+      await startRequest;
+      const departureVerified = await active.departurePromise;
+      if (!departureVerified) throw new Error('The visit timer could not be started. Please try again.');
+
+      if (!openedByTelegram) {
+        if (popup && !popup.closed) popup.location.href = url;
+        else window.location.assign(url);
       }
     } catch (error: any) {
       activeVisitRef.current = null;

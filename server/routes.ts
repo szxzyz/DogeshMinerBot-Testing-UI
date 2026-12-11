@@ -68,6 +68,7 @@ import {
   DAILY_SITE_VISIT_MIN_SECONDS,
   DAILY_SITE_VISIT_REWARD_USD,
   WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD,
+  WEEKLY_AD_WATCH_MIN_EARNINGS_USD,
   MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD,
   MONTHLY_AD_WATCH_MIN_EARNINGS_USD,
   WEEKLY_CONTEST_PRIZE_AMOUNTS_USD,
@@ -126,7 +127,7 @@ async function getWeeklyAdWatchEligibleRows(startDay: string, endDay: string, st
       FROM visit_days v
       INNER JOIN ad_days a ON a.user_id = v.user_id AND a.day_key = v.day_key
       INNER JOIN checkin_days c ON c.user_id = v.user_id AND c.day_key = v.day_key
-      WHERE v.visits >= 20 AND a.ads >= 3
+      WHERE v.visits >= 10 AND a.ads >= 3
     ), qualifying_users AS (
       SELECT user_id, COUNT(*)::int AS qualifying_days
       FROM qualifying_days
@@ -145,7 +146,7 @@ async function getWeeklyAdWatchEligibleRows(startDay: string, endDay: string, st
     INNER JOIN visit_earnings ve ON ve.user_id = q.user_id
     WHERE COALESCE(u.banned, false) = false
       AND NULLIF(BTRIM(u.username), '') IS NOT NULL
-      AND ve.weekly_earnings_usd >= 0.02
+      AND ve.weekly_earnings_usd >= ${WEEKLY_AD_WATCH_MIN_EARNINGS_USD}::numeric
     ORDER BY ve.weekly_earnings_usd DESC, q.qualifying_days DESC, u.id ASC
   `);
   return result.rows as any[];
@@ -14164,7 +14165,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             SELECT v.user_id, v.day_key FROM visit_days v
             INNER JOIN ad_days a ON a.user_id = v.user_id AND a.day_key = v.day_key
             INNER JOIN checkin_days c ON c.user_id = v.user_id AND c.day_key = v.day_key
-            WHERE v.visits >= 20 AND a.ads >= 3
+            WHERE v.visits >= 10 AND a.ads >= 3
           )
           SELECT
             (SELECT COUNT(*)::int FROM qualifying_days WHERE user_id = ${String(userId)}) AS qualifying_days,
@@ -14186,7 +14187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           dailyBonusClaimedToday: Boolean(progress.daily_bonus_claimed_today),
           telegramUsername: String(progress.telegram_username || '').trim(),
           weeklyEarningsUsd: userEarningsUsd,
-          earningsRequiredUsd: '0.0200',
+          earningsRequiredUsd: WEEKLY_AD_WATCH_MIN_EARNINGS_USD,
           eligible: eligibleIndex >= 0,
         };
       }
@@ -14199,7 +14200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         startDay: week.startDay, endDay: week.endDay,
         prizes: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`),
         sponsorship,
-        requirements: { dailyBonus: true, adsPerDay: 3, siteVisitsPerDay: 20, qualifyingDays: 5, telegramUsername: true, weeklyEarningsUsd: '0.0200' },
+        requirements: { dailyBonus: true, adsPerDay: 3, siteVisitsPerDay: 10, qualifyingDays: 5, telegramUsername: true, weeklyEarningsUsd: WEEKLY_AD_WATCH_MIN_EARNINGS_USD },
       });
     } catch (error) {
       console.error('Error fetching weekly Ad Watch leaderboard:', error);
