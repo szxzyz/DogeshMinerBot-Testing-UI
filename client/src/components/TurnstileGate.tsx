@@ -304,20 +304,45 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
     }
   }
 
-  // Render the normal app splash while the challenge is being verified.
-  // Cloudflare contributes only its own widget here: no separate card or copy.
+  // Keep the app branded and visibly loading while verification blocks the app.
   if (state === "done") return <>{children}</>;
 
   const widgetIsVisible =
     state === "widget" || state === "submitting" || state === "error" || state === "unavailable";
   const screenReaderMessage = state === "error" || state === "unavailable" ? msg : "";
+  const loadingMessage = state === "checking"
+    ? "Loading AdzBux…"
+    : state === "submitting"
+      ? "Verifying…"
+      : state === "success"
+        ? "Verified. Opening AdzBux…"
+        : state === "widget"
+          ? "Complete the security check to continue"
+          : msg;
 
   return (
-    <>
-      {widgetIsVisible && siteKey && (
-        <div ref={containerRef} style={{ marginTop: 16, lineHeight: 0 }} />
+    <main className="adzbux-splash" aria-label="AdzBux loading screen">
+      <h1 className="adzbux-splash__title">AdzBux</h1>
+      <img className="adzbux-splash__image" src="/adzbux-loading.png" alt="AdzBux" />
+      <p className="adzbux-splash__message" role="status" aria-live="polite">{loadingMessage}</p>
+      {(state === "checking" || state === "submitting" || state === "success") && (
+        <span className="adzbux-splash__spinner" aria-hidden="true" />
       )}
-      <span className="sr-only" role="status" aria-live="polite">{screenReaderMessage}</span>
-    </>
+      {widgetIsVisible && siteKey && (
+        <div ref={containerRef} className="adzbux-splash__widget" />
+      )}
+      {screenReaderMessage && (
+        <button
+          type="button"
+          className="adzbux-splash__retry"
+          onClick={() => {
+            setMsg("");
+            void checkStatus();
+          }}
+        >
+          Try again
+        </button>
+      )}
+    </main>
   );
 }
