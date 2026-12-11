@@ -4,6 +4,14 @@ export const SWAG_TO_USD = 100_000; // 100,000 GEM = 1 USDT
 export const WEEKLY_CONTEST_PRIZE_AMOUNTS_USD = ['0.50', '0.30', '0.20'] as const;
 // Automatic Ad Watch weekly contest prizes, ranks 1–10. The amounts total $0.50.
 export const WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD = ['0.20', '0.10', '0.06', '0.04', '0.03', '0.02', '0.02', '0.01', '0.01', '0.01'] as const;
+// Monthly Ad Watch contest prizes, ranks 1–30. The amounts total $5.00.
+export const MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD = [
+  '1.20', '0.70', '0.50', '0.35', '0.30', '0.20', '0.15',
+  '0.10', '0.10', '0.10',
+  '0.08', '0.08', '0.08', '0.08', '0.08', '0.08', '0.08', '0.08', '0.08', '0.08',
+  '0.05', '0.05', '0.05', '0.05', '0.05', '0.05', '0.05', '0.05', '0.05', '0.05',
+] as const;
+export const MONTHLY_AD_WATCH_MIN_EARNINGS_USD = '0.5000';
 export const DAILY_SITE_VISIT_REWARD_USD = '0.0002';
 export const DAILY_SITE_VISIT_MIN_SECONDS = 10;
 export const DAILY_SITE_VISIT_LINKS = [

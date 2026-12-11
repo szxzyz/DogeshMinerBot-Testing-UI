@@ -68,6 +68,8 @@ import {
   DAILY_SITE_VISIT_MIN_SECONDS,
   DAILY_SITE_VISIT_REWARD_USD,
   WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD,
+  MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD,
+  MONTHLY_AD_WATCH_MIN_EARNINGS_USD,
   WEEKLY_CONTEST_PRIZE_AMOUNTS_USD,
 } from "../shared/constants";
 import { registerSpinRoutes } from "./spinRoutes";
@@ -197,51 +199,64 @@ export async function settleExpiredAdContest(): Promise<void> {
   const getSetting = (key: string, fallback = '') => settings.find((row) => row.settingKey === key)?.settingValue || fallback;
   if (getSetting('monthly_contest_enabled', 'false') !== 'true') return;
   const endDate = getSetting('monthly_contest_end_date', '');
-  const endMs = endDate ? new Date(endDate).getTime() : NaN;
-  if (!Number.isFinite(endMs) || Date.now() <= endMs) return;
+  const startDate = getSetting('monthly_contest_start_date', '');
+  const endDateParsed = endDate ? new Date(endDate) : null;
+  if (!endDateParsed || !Number.isFinite(endDateParsed.getTime())) return;
+  // Date-only admin values include the full selected calendar day.
+  const endExclusive = /^\d{4}-\d{2}-\d{2}$/.test(endDate)
+    ? new Date(endDateParsed.getTime() + 24 * 60 * 60 * 1000)
+    : endDateParsed;
+  if (Date.now() < endExclusive.getTime()) return;
 
-  const periodKey = `ad_watch_contest_settled_${endDate.replace(/[^0-9A-Za-z]/g, '_')}`;
+  const periodKey = `monthly_ad_watch_settled_${endDate.replace(/[^0-9A-Za-z]/g, '_')}`;
   const [lock] = await db.insert(adminSettings).values({
     settingKey: periodKey,
     settingValue: 'processing',
-    description: 'Ad Watch Contest automatic prize settlement lock',
+    description: 'Monthly Ad Watch contest automatic prize settlement lock',
   }).onConflictDoNothing().returning({ settingKey: adminSettings.settingKey });
   if (!lock) return;
 
   try {
-    const topN = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD.length;
-    const startDate = getSetting('monthly_contest_start_date', '');
     const winners = await db.execute(sql`
-      SELECT u.id, u.weekly_stars FROM users u
-      WHERE u.weekly_stars > 0 AND u.banned = false
-        AND NULLIF(u.username, '') IS NOT NULL
-        AND EXISTS (SELECT 1 FROM referrals r WHERE r.referrer_id = u.id AND r.status = 'completed'
-          ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``}
-          AND r.created_at <= ${new Date(endDate)})
-      ORDER BY u.weekly_stars DESC, u.id ASC
-      LIMIT ${topN}
+      SELECT u.id, earned.period_earnings_usd
+      FROM users u
+      INNER JOIN (
+        SELECT user_id, SUM(amount)::numeric AS period_earnings_usd
+        FROM earnings
+        WHERE currency = 'USD'
+          AND source NOT LIKE '%contest%'
+          ${startDate ? sql`AND created_at >= ${new Date(startDate)}` : sql``}
+          AND created_at < ${endExclusive}
+        GROUP BY user_id
+        HAVING SUM(amount)::numeric >= ${MONTHLY_AD_WATCH_MIN_EARNINGS_USD}::numeric
+      ) earned ON earned.user_id = u.id
+      WHERE COALESCE(u.banned, false) = false AND NULLIF(BTRIM(u.username), '') IS NOT NULL
+      ORDER BY earned.period_earnings_usd DESC, u.id ASC
+      LIMIT ${MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD.length}
     `);
     for (const [index, winner] of (winners.rows as any[]).entries()) {
-      const amount = WEEKLY_CONTEST_PRIZE_AMOUNTS_USD[index];
-      if (!amount) continue;
+      const amount = MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[index];
       const userId = String(winner.id);
-      const description = `Weekly Ads Contest prize — rank ${index + 1}`;
-      const [earning] = await db.insert(earnings).values({ userId, amount, source: 'ad_contest', description, currency: 'USD' }).returning({ id: earnings.id });
-      await db.insert(transactions).values({ userId, amount, type: 'addition', source: 'ad_contest', description, metadata: { rank: index + 1, weeklyStars: Number(winner.weekly_stars) || 0, autoCredited: true, contestEndDate: endDate, earningId: earning?.id } });
+      const description = `Monthly Ad Watch Contest prize — rank ${index + 1}`;
+      const [earning] = await db.insert(earnings).values({ userId, amount, source: 'monthly_ad_watch_contest', description, currency: 'USD' }).returning({ id: earnings.id });
+      await db.insert(transactions).values({ userId, amount, type: 'addition', source: 'monthly_ad_watch_contest', description, metadata: { rank: index + 1, contestPeriodEarningsUsd: String(winner.period_earnings_usd), autoCredited: true, contestStartDate: startDate || null, contestEndDate: endDate, earningId: earning?.id } });
       await db.execute(sql`UPDATE users SET usd_balance = COALESCE(usd_balance, 0) + ${amount}::numeric, total_earned = COALESCE(total_earned, 0) + ${amount}::numeric, total_earnings = COALESCE(total_earnings, 0) + ${amount}::numeric, updated_at = NOW() WHERE id = ${userId}`);
     }
-    const noticeTargets = await db.execute(sql`SELECT DISTINCT u.telegram_id FROM users u WHERE u.telegram_id IS NOT NULL AND u.banned = false AND NULLIF(u.username, '') IS NOT NULL AND EXISTS (SELECT 1 FROM referrals r WHERE r.referrer_id = u.id AND r.status = 'completed' ${startDate ? sql`AND r.created_at >= ${new Date(startDate)}` : sql``} AND r.created_at <= ${new Date(endDate)})`);
-    const contestUrl = `${getWebappUrl().replace(/\/$/, '')}/leaderboard?contest=ad`;
-    const announcement = "🏆 The USD giveaway has ended, check if you're a winner";
-    const markup = { inline_keyboard: [[{ text: '👇 check the winners', url: contestUrl }]] };
+    const noticeTargets = await db.execute(sql`
+      SELECT u.telegram_id FROM users u WHERE u.telegram_id IS NOT NULL AND COALESCE(u.banned, false) = false
+        AND NULLIF(BTRIM(u.username), '') IS NOT NULL
+        AND EXISTS (SELECT 1 FROM earnings e WHERE e.user_id = u.id AND e.currency = 'USD'
+          AND e.source NOT LIKE '%contest%' ${startDate ? sql`AND e.created_at >= ${new Date(startDate)}` : sql``}
+          AND e.created_at < ${endExclusive} GROUP BY e.user_id HAVING SUM(e.amount)::numeric >= ${MONTHLY_AD_WATCH_MIN_EARNINGS_USD}::numeric)
+    `);
+    const contestUrl = `${getWebappUrl().replace(/\/$/, '')}/leaderboard?contest=monthly`;
+    const markup = { inline_keyboard: [[{ text: 'Check monthly contest results', url: contestUrl }]] };
     if (contestUrl.startsWith('https://')) for (const target of noticeTargets.rows as any[]) {
-      await sendUserTelegramNotification(String(target.telegram_id), announcement, markup).catch(() => false);
+      await sendUserTelegramNotification(String(target.telegram_id), '🏆 The Monthly Contest has ended. Check the leaderboard to see if you won!', markup).catch(() => false);
     }
-    await db.execute(sql`UPDATE users SET weekly_stars = 0, updated_at = NOW() WHERE weekly_stars <> 0`);
     await db.update(adminSettings).set({ settingValue: 'settled', updatedAt: new Date() }).where(eq(adminSettings.settingKey, periodKey));
-    console.log(`✅ Ad Watch Contest prizes automatically credited for period ending ${endDate}`);
+    console.log(`✅ Monthly Ad Watch contest settled for period ending ${endDate}; ${Math.min(winners.rows.length, MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD.length)} prizes credited`);
   } catch (error) {
-    // Release the lock so the next scheduler tick can retry after a transient DB failure.
     await db.delete(adminSettings).where(eq(adminSettings.settingKey, periodKey)).catch(() => {});
     throw error;
   }
@@ -1876,7 +1891,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         monthlyContestEnabled: getSetting('monthly_contest_enabled', 'false') === 'true',
         monthlyContestStartDate: getSetting('monthly_contest_start_date', ''),
         monthlyContestEndDate: getSetting('monthly_contest_end_date', ''),
-        monthlyContestTopUsers: parseInt(getSetting('monthly_contest_top_users', '10')),
+        monthlyContestTopUsers: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD.length,
         monthlyContestPrizes: getSetting('monthly_contest_prizes', ''),
         starsPerAd: parseInt(getSetting('stars_per_ad', '1')),
       });
@@ -13941,8 +13956,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ── Leaderboard: Monthly Stars Contest (legacy weekly URL remains an alias) ──
-  app.get(['/api/leaderboard/monthly', '/api/leaderboard/weekly'], async (req: any, res) => {
+  // ── Leaderboard: monthly earnings contest ───────────────────────────────────
+  app.get('/api/leaderboard/monthly', async (req: any, res) => {
+    try {
+      await settleExpiredAdContest();
+      const userId = req.session?.user?.user?.id || req.user?.user?.id || null;
+      const allSettings = await db.select().from(adminSettings);
+      const getSetting = (key: string, fallback = '') => allSettings.find((row) => row.settingKey === key)?.settingValue || fallback;
+      const contestActive = getSetting('monthly_contest_enabled', 'false') === 'true';
+      const startDate = getSetting('monthly_contest_start_date', '');
+      const configuredEndDate = getSetting('monthly_contest_end_date', '');
+      const parsedEnd = configuredEndDate ? new Date(configuredEndDate) : null;
+      const endExclusive = parsedEnd && Number.isFinite(parsedEnd.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(configuredEndDate)
+        ? new Date(parsedEnd.getTime() + 24 * 60 * 60 * 1000)
+        : parsedEnd;
+      const endDate = endExclusive && Number.isFinite(endExclusive.getTime()) ? endExclusive.toISOString() : null;
+      const prizes = MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
+      const topN = MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD.length;
+      const empty = { leaderboard: [], userRank: null, userStars: 0, userEarningsUsd: '0', userProgress: null, contestActive: false, topN, startDate: startDate || null, endDate, prizes, requirements: { telegramUsername: true, monthlyEarningsUsd: MONTHLY_AD_WATCH_MIN_EARNINGS_USD } };
+      if (!contestActive) return res.json(empty);
+
+      const eligibleRows = await db.execute(sql`
+        SELECT u.id, u.username, u.first_name, u.profile_image_url, earned.period_earnings_usd
+        FROM users u
+        INNER JOIN (
+          SELECT user_id, SUM(amount)::numeric AS period_earnings_usd
+          FROM earnings
+          WHERE currency = 'USD' AND source NOT LIKE '%contest%'
+            ${startDate ? sql`AND created_at >= ${new Date(startDate)}` : sql``}
+            ${endExclusive ? sql`AND created_at < ${endExclusive}` : sql``}
+          GROUP BY user_id
+          HAVING SUM(amount)::numeric >= ${MONTHLY_AD_WATCH_MIN_EARNINGS_USD}::numeric
+        ) earned ON earned.user_id = u.id
+        WHERE COALESCE(u.banned, false) = false AND NULLIF(BTRIM(u.username), '') IS NOT NULL
+        ORDER BY earned.period_earnings_usd DESC, u.id ASC
+        LIMIT ${topN}
+      `);
+      const leaderboard = (eligibleRows.rows as any[]).map((row, index) => ({
+        userId: row.id, username: row.username, firstName: row.first_name,
+        avatarUrl: row.profile_image_url || null, weeklyStars: 0,
+        weeklyEarningsUsd: String(row.period_earnings_usd), eligible: true, rank: index + 1,
+      }));
+      let userRank: any = null;
+      let userEarningsUsd = '0';
+      let userProgress: any = null;
+      if (userId) {
+        const userResult = await db.execute(sql`
+          SELECT u.username, u.banned, COALESCE(SUM(e.amount), 0)::numeric AS period_earnings_usd
+          FROM users u LEFT JOIN earnings e ON e.user_id = u.id AND e.currency = 'USD' AND e.source NOT LIKE '%contest%'
+            ${startDate ? sql`AND e.created_at >= ${new Date(startDate)}` : sql``}
+            ${endExclusive ? sql`AND e.created_at < ${endExclusive}` : sql``}
+          WHERE u.id = ${String(userId)} GROUP BY u.id, u.username, u.banned
+        `);
+        const progress = (userResult.rows as any[])[0] || {};
+        const username = String(progress.username || '').trim().replace(/^@/, '');
+        userEarningsUsd = String(progress.period_earnings_usd || '0');
+        const eligible = !progress.banned && !!username && Number(userEarningsUsd) >= Number(MONTHLY_AD_WATCH_MIN_EARNINGS_USD);
+        if (eligible) {
+          const rankResult = await db.execute(sql`
+            WITH totals AS (
+              SELECT user_id, SUM(amount)::numeric AS period_earnings_usd FROM earnings
+              WHERE currency = 'USD' AND source NOT LIKE '%contest%'
+                ${startDate ? sql`AND created_at >= ${new Date(startDate)}` : sql``}
+                ${endExclusive ? sql`AND created_at < ${endExclusive}` : sql``}
+              GROUP BY user_id HAVING SUM(amount)::numeric >= ${MONTHLY_AD_WATCH_MIN_EARNINGS_USD}::numeric
+            ), ranked AS (
+              SELECT u.id, ROW_NUMBER() OVER (ORDER BY totals.period_earnings_usd DESC, u.id ASC)::int AS rank
+              FROM users u INNER JOIN totals ON totals.user_id = u.id
+              WHERE COALESCE(u.banned, false) = false AND NULLIF(BTRIM(u.username), '') IS NOT NULL
+            ) SELECT rank FROM ranked WHERE id = ${String(userId)}
+          `);
+          userRank = { rank: Number((rankResult.rows as any[])[0]?.rank || 0), weeklyStars: 0, weeklyEarningsUsd: userEarningsUsd, eligible: true };
+        }
+        userProgress = { telegramUsername: username, monthlyEarningsUsd: userEarningsUsd, earningsRequiredUsd: MONTHLY_AD_WATCH_MIN_EARNINGS_USD, eligible };
+      }
+      return res.json({ leaderboard, userRank, userStars: 0, userEarningsUsd, userProgress, contestActive: true, topN, startDate: startDate || null, endDate, prizes, requirements: { telegramUsername: true, monthlyEarningsUsd: MONTHLY_AD_WATCH_MIN_EARNINGS_USD } });
+    } catch (error) {
+      console.error('Error fetching monthly earnings leaderboard:', error);
+      return res.status(500).json({ error: 'Failed to fetch monthly leaderboard' });
+    }
+  });
+
+  // ── Leaderboard: legacy monthly-stars contest retained on its weekly alias ──
+  app.get('/api/leaderboard/weekly', async (req: any, res) => {
     try {
       await settleExpiredAdContest();
       const userId = req.session?.user?.user?.id || req.user?.user?.id || null;
@@ -14211,7 +14307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         monthlyContestStartDate: getSetting('monthly_contest_start_date', ''),
         monthlyContestEndDate: getSetting('monthly_contest_end_date', ''),
         monthlyContestPrizes: getSetting('monthly_contest_prizes', ''),
-        monthlyContestTopUsers: parseInt(getSetting('monthly_contest_top_users', '10')),
+        monthlyContestTopUsers: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD.length,
         starsPerAd: parseInt(getSetting('stars_per_ad', '1')),
         weeklySponsorEnabled: getSetting('weekly_sponsor_enabled', 'false') === 'true',
         weeklySponsorPriceTon: getSetting('weekly_sponsor_price_ton', '0'),
@@ -14243,7 +14339,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         monthly_contest_start_date: req.body.monthlyContestStartDate || '',
         monthly_contest_end_date: req.body.monthlyContestEndDate || '',
         monthly_contest_prizes: req.body.monthlyContestPrizes || '',
-        monthly_contest_top_users: String(Math.max(1, Math.min(1000, parseInt(req.body.monthlyContestTopUsers) || 10))),
+        monthly_contest_top_users: String(MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD.length),
         stars_per_ad: String(req.body.starsPerAd || 1),
         weekly_sponsor_enabled: req.body.weeklySponsorEnabled ? 'true' : 'false',
         weekly_sponsor_price_ton: sponsorPrice(req.body.weeklySponsorPriceTon),

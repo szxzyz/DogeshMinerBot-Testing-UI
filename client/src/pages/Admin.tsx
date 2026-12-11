@@ -4668,7 +4668,6 @@ function ContestSection() {
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [monthlyTopNRaw, setMonthlyTopNRaw] = useState('10');
   const [weeklyTopNRaw, setWeeklyTopNRaw] = useState('10');
   const [form, setForm] = useState({
     weeklyReferralContestEnabled: false,
@@ -4679,7 +4678,7 @@ function ContestSection() {
     monthlyContestStartDate: '',
     monthlyContestEndDate: '',
     monthlyContestPrizes: '',
-    monthlyContestTopUsers: 10,
+    monthlyContestTopUsers: 30,
     starsPerAd: 1,
     weeklySponsorEnabled: false,
     weeklySponsorPriceTon: '0',
@@ -4703,9 +4702,8 @@ function ContestSection() {
 
   useEffect(() => {
     if (data) {
-      const monthly = data.monthlyContestTopUsers ?? 10;
+      const monthly = 30;
       const weekly = data.weeklyReferralTopUsers ?? 10;
-      setMonthlyTopNRaw(String(monthly));
       setWeeklyTopNRaw(String(weekly));
       setForm({
         weeklyReferralContestEnabled: data.weeklyReferralContestEnabled ?? false,
@@ -4731,9 +4729,8 @@ function ContestSection() {
   const save = async () => {
     setSaving(true);
     // Normalise the raw string inputs at save time so blur is never required
-    const monthly = Math.max(1, Math.min(1000, parseInt(monthlyTopNRaw) || 1));
+    const monthly = 30;
     const weekly  = Math.max(1, Math.min(1000, parseInt(weeklyTopNRaw)  || 1));
-    setMonthlyTopNRaw(String(monthly));
     setWeeklyTopNRaw(String(weekly));
     const payload = { ...form, monthlyContestTopUsers: monthly, weeklyReferralTopUsers: weekly };
     try {
@@ -4839,20 +4836,8 @@ function ContestSection() {
             </div>
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Top N Users</Label>
-            <Input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              value={monthlyTopNRaw}
-              onChange={e => setMonthlyTopNRaw(e.target.value.replace(/[^0-9]/g, ''))}
-              onBlur={() => {
-                const n = Math.max(1, Math.min(1000, parseInt(monthlyTopNRaw) || 1));
-                setMonthlyTopNRaw(String(n));
-                setForm(f => ({ ...f, monthlyContestTopUsers: n }));
-              }}
-              className="h-8 text-sm mt-1"
-            />
+            <Label className="text-xs text-muted-foreground">Monthly Prize Places</Label>
+            <p className="mt-1 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/75">30 eligible players share the $5.00 pool</p>
           </div>
           <Button size="sm" variant="destructive" className="h-7 text-xs w-full" onClick={resetStars} disabled={resetting}>
             {resetting ? 'Resetting...' : '⭐ Reset All Weekly Stars'}
