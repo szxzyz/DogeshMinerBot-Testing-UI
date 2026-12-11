@@ -19,10 +19,10 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 0, adType: "adsgram", title: "AdsGram", accentColor: "#4936D5", logo: "/adsgram-logo.jpg" },
-  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#7565EA", logo: "/monetag-logo.jpg" },
-  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#4936D5", logo: "/gigapub-logo.jpg" },
-  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#4936D5", logo: "/usl-logo.jpg" },
+  { id: 0, adType: "adsgram", title: "AdsGram", accentColor: "#2563eb", logo: "/adsgram-logo.jpg" },
+  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#3b82f6", logo: "/monetag-logo.jpg" },
+  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6", logo: "/gigapub-logo.jpg" },
+  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", logo: "/usl-logo.jpg" },
 ];
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle, lightMode = false }: AdWatchingSectionProps) {

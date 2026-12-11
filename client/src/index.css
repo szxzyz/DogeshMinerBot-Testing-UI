@@ -1123,3 +1123,30 @@ select {
   .mission-summary-card h1 { font-size: 17px; }
   .mission-summary-card__heading p { font-size: 10px; }
 }
+
+/* Keep ad-watch cards aligned with swag-bux instead of legacy purple overrides above. */
+#root .ad-watch-card {
+  background: linear-gradient(145deg, #1a1c20 0%, #121317 100%) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25) !important;
+}
+
+#root .ad-watch-card::before {
+  background: none !important;
+}
+
+#root .ad-watch-card button:not(:disabled) {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+#root .ad-watch-card button:disabled {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: rgba(255, 255, 255, 0.3) !important;
+}
+
+#root .ad-watch-card img {
+  border-radius: 10px;
+}
