@@ -7,7 +7,6 @@ import Layout from '@/components/Layout';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
-import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 import CreatePanel from '@/components/CreatePanel';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -58,8 +57,6 @@ export default function Mission() {
             <StarterTasksSection hideTitle />
           </div>
         </section>
-
-        <FeaturedTasksSection />
 
         <section id="mission-tasks" aria-label="Game and social tasks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <h2 style={{ margin: '0 0 9px 4px', color: '#fff', fontSize: 17, fontWeight: 900 }}>Game &amp; social tasks</h2>

@@ -6,6 +6,7 @@ import Layout from '@/components/Layout';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 import DailySiteVisits from '@/components/DailySiteVisits';
+import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 
 function ContestLeaderboardIcon({ size = 26 }: { size?: number }) {
   return (
@@ -91,8 +92,10 @@ export default function Home() {
           </button>
         </section>
 
+        <FeaturedTasksSection />
+
         <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
-          <h2 style={{ margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Daily bonus and ads</h2>
+          <h2 style={{ margin: '0 0 8px 4px', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Viewing ads</h2>
           <AdWatchingSection user={user} hideTitle />
         </section>
 
