@@ -51,10 +51,10 @@ export default function Mission() {
 
         <section id="daily-quests" className="section-group--daily" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <h2 style={{ margin: '0 0 9px 4px', color: '#fff', fontSize: 17, fontWeight: 900 }}>Daily quests</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <DailyCheckinCard />
-            <DailyMissionTasks />
-            <StarterTasksSection hideTitle />
+          <div className="angular-page-card" style={{ display: 'flex', flexDirection: 'column', gap: 0, padding: '3px 12px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
+            <DailyCheckinCard grouped />
+            <DailyMissionTasks grouped />
+            <StarterTasksSection hideTitle grouped />
           </div>
         </section>
 

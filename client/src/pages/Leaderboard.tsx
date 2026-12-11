@@ -32,10 +32,10 @@ export default function Leaderboard() {
 
   return (
     <Layout>
-      <main style={{ background: 'transparent', minHeight: '100%', paddingBottom: 'calc(76px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px))' }}>
-        <header style={{ margin: '16px 16px 12px' }}>
+      <main className="max-w-md mx-auto px-3 pt-2 pb-28 text-white" style={{ background: 'transparent', minHeight: '100%', paddingBottom: 'calc(76px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px))' }}>
+        <header style={{ margin: '2px 4px 14px' }}>
           <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>
-            Climb the <span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Ranks</span>
+            Rise to the<br /><span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Top</span>
           </h1>
           <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,0.62)', fontSize: 13, lineHeight: 1.4, fontWeight: 500 }}>Weekly, monthly and referral contests. Compete, rank up, win.</p>
         </header>

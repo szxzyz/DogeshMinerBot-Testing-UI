@@ -6,10 +6,10 @@ import { formatUserReward } from "@/lib/rewardFormat";
 import ProfileMissionPopup from "@/components/ProfileMissionPopup";
 import { BioLinkIcon, InviteFriendsIcon, ShareFriendsIcon, UpdatesIcon } from "@/components/TaskRewardIcons";
 
-function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction }: any) {
+function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction, grouped = false }: any) {
   const Icon = type === "updates" ? UpdatesIcon : type === "share" ? ShareFriendsIcon : type === "referral_bio" ? BioLinkIcon : InviteFriendsIcon;
   const label = isClaimed ? "DONE" : isBusy ? "..." : type === "invite" && isCompleted ? "CLAIM" : buttonLabel;
-  return <article className="angular-page-card daily-quest-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#15131F", border: "none", borderRadius: 18, boxShadow: "none" }}>
+  return <article className="angular-page-card daily-quest-card" style={{ width: "100%", boxSizing: "border-box", padding: grouped ? "10px 0" : "11px 12px", background: grouped ? "transparent" : "#15131F", border: "none", borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none", borderRadius: grouped ? 0 : 18, boxShadow: "none" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <div style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
         <Icon size={42} />
@@ -23,8 +23,8 @@ function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isComplete
   </article>;
 }
 
-function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isCompleted, isClaimed, isBusy = false, onAction, onClaim }: any) {
-  return <article className="angular-page-card daily-quest-card" style={{ width: "100%", boxSizing: "border-box", padding: "11px 12px", background: "#15131F", border: "none", borderRadius: 18, boxShadow: "none" }}>
+function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isCompleted, isClaimed, isBusy = false, onAction, onClaim, grouped = false }: any) {
+  return <article className="angular-page-card daily-quest-card" style={{ width: "100%", boxSizing: "border-box", padding: grouped ? "10px 0" : "11px 12px", background: grouped ? "transparent" : "#15131F", border: "none", borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none", borderRadius: grouped ? 0 : 18, boxShadow: "none" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <div className="angular-cut-control" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4936D5, #5B48E8)", color: "#fff", boxShadow: "0 5px 12px rgba(37,99,235,0.24)" }}><Gift size={23} aria-hidden="true" /></div>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -37,7 +37,7 @@ function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isComple
   </article>;
 }
 
-export default function DailyMissionTasks() {
+export default function DailyMissionTasks({ grouped = false }: { grouped?: boolean }) {
   const queryClient = useQueryClient();
   const [busyTaskTypes, setBusyTaskTypes] = useState<Set<string>>(() => new Set());
   const [updatesOpened, setUpdatesOpened] = useState(false);
@@ -145,16 +145,16 @@ export default function DailyMissionTasks() {
   };
 
   return <>
-    <div aria-label="Daily quests" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "0 0 4px" }}>
-      <DailyTaskCard type="share" title="Share with friends" buttonLabel="Share" reward={0.001} isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={busyTaskTypes.has("share_referral")} onAction={() => void shareFriends("share_referral")} />
-      <DailyTaskCard type="updates" title="Check for updates" buttonLabel={updatesOpened ? "VERIFY" : "START"} reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={busyTaskTypes.has("check_for_updates")} onAction={openUpdates} />
-      <DailyTaskCard type="referral_bio" title="Your link in bio" buttonLabel="Check" reward={0.001} isClaimed={!!missionStatus?.referralBio?.claimed} isBusy={busyTaskTypes.has("referral_bio")} onAction={checkReferralBio} />
+    <div aria-label="Daily quests" style={{ display: "flex", flexDirection: "column", gap: grouped ? 0 : 12, padding: grouped ? 0 : "0 0 4px" }}>
+      <DailyTaskCard grouped={grouped} type="share" title="Share with friends" buttonLabel="Share" reward={0.001} isClaimed={!!missionStatus?.shareReferral?.claimed} isBusy={busyTaskTypes.has("share_referral")} onAction={() => void shareFriends("share_referral")} />
+      <DailyTaskCard grouped={grouped} type="updates" title="Check for updates" buttonLabel={updatesOpened ? "VERIFY" : "START"} reward={0.001} isClaimed={!!missionStatus?.checkForUpdates?.claimed} isBusy={busyTaskTypes.has("check_for_updates")} onAction={openUpdates} />
+      <DailyTaskCard grouped={grouped} type="referral_bio" title="Your link in bio" buttonLabel="Check" reward={0.001} isClaimed={!!missionStatus?.referralBio?.claimed} isBusy={busyTaskTypes.has("referral_bio")} onAction={checkReferralBio} />
     </div>
     <ProfileMissionPopup mode="referral_bio" open={referralBioOpen} checking={busyTaskTypes.has("referral_bio")} missing={referralBioMissing} referralLink={referralLinkForBio} onClose={() => setReferralBioOpen(false)} onCheck={checkReferralBio} />
   </>;
 }
 
-export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean }) {
+export function StarterTasksSection({ hideTitle = false, grouped = false }: { hideTitle?: boolean; grouped?: boolean }) {
   const queryClient = useQueryClient();
   const { data } = useQuery<any>({ queryKey: ["/api/starter-tasks"], retry: false });
   const starterClaim = useMutation({
@@ -176,7 +176,7 @@ export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean
   });
   const tasks = data?.tasks || [];
   if (!tasks.length) return null;
-  return <section style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
+  return <section style={{ width: "100%", display: "flex", flexDirection: "column", gap: grouped ? 0 : 10 }}>
     {!hideTitle && <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, letterSpacing: "0.02em" }}>SPECIAL TASKS</div>}
     {tasks.map((task: any) => {
       const configuredReward = Number(task.rewardAmount) || 0;
@@ -189,6 +189,7 @@ export function StarterTasksSection({ hideTitle = false }: { hideTitle?: boolean
         usdReward={usdReward}
         isCompleted={!task.claimed}
         isClaimed={task.claimed}
+        grouped={grouped}
         onAction={() => {
           if (task.link) window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(task.link) : window.open(task.link, "_blank");
         }}

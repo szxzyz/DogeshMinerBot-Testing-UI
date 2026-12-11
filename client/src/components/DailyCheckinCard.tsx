@@ -9,7 +9,7 @@ const DAILY_BONUS_USD = 0.005;
 
 type ClaimError = Error & { requiresNameTag?: boolean };
 
-export default function DailyCheckinCard({ referenceStyle = false }: { referenceStyle?: boolean }) {
+export default function DailyCheckinCard({ referenceStyle = false, grouped = false }: { referenceStyle?: boolean; grouped?: boolean }) {
   const queryClient = useQueryClient();
   const [nameTagOpen, setNameTagOpen] = useState(false);
   const [nameTagMissing, setNameTagMissing] = useState(false);
@@ -68,8 +68,9 @@ export default function DailyCheckinCard({ referenceStyle = false }: { reference
     {!claimed && !dismissed && <section aria-label="Daily Check-in Reward">
       <div className="angular-page-card section-card--checkin" style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
-        boxSizing: "border-box", padding: "8px 10px", border: "none", borderRadius: 18,
-        background: referenceStyle ? "#fff" : "#15131F", boxShadow: referenceStyle ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "none", color: referenceStyle ? "#17203d" : "#fff", textAlign: "left",
+        boxSizing: "border-box", padding: grouped ? "10px 0" : "8px 10px", border: "none", borderRadius: grouped ? 0 : 18,
+        borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none",
+        background: grouped ? "transparent" : referenceStyle ? "#fff" : "#15131F", boxShadow: referenceStyle && !grouped ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "none", color: referenceStyle ? "#17203d" : "#fff", textAlign: "left",
       }}>
         <span aria-hidden="true" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
           <DailyCheckinIcon size={42} />
