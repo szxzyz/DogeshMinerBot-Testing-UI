@@ -390,7 +390,7 @@
 .task-reward-icon--stats { animation: task-icon-stats 2.7s ease-in-out infinite; }
 .task-reward-icon--copy { animation: task-icon-copy 2.6s ease-in-out infinite; }
 .task-reward-icon--streak { animation: task-icon-fire 1.8s ease-in-out infinite; }
-.task-reward-icon--nav-home { animation: task-icon-checkin 3s ease-in-out infinite; }
+.task-reward-icon--nav-home { animation: home-watch-lift 2.1s ease-in-out infinite; }
 .task-reward-icon--nav-mission { animation: task-icon-bio 3.2s ease-in-out infinite; }
 .task-reward-icon--nav-friends { animation: task-icon-invite 2.8s ease-in-out infinite; }
 .task-reward-icon--nav-game { animation: task-icon-share 2.6s ease-in-out infinite; }

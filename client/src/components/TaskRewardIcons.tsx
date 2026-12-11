@@ -103,12 +103,13 @@ export function BalanceFireIcon({ size = 18 }: IconProps) {
 }
 
 export function NavigationHomeIcon({ size = 28, active }: NavIconProps) {
-  const c = active ? "#FFFFFF" : "#777386";
-  return <svg className="task-reward-icon task-reward-icon--nav-home" width={size} height={size} viewBox="0 0 24 24" fill="none" data-active={active} aria-hidden="true" focusable="false">
-    <rect x="2.8" y="5" width="16.2" height="14" rx="4" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" />
-    <path d="M9.2 9.1 14 12l-4.8 2.9V9.1Z" fill={c} stroke={c} strokeWidth="1.1" strokeLinejoin="round" />
-    <path d="m19 9 2.2-1.5v9L19 15" stroke={c} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M7 2.7v2.2M5.9 3.8h2.2" stroke={c} strokeWidth="1.4" strokeLinecap="round" />
+  return <svg className="task-reward-icon task-reward-icon--nav-home home-shortcut-watch-icon" width={size} height={size} viewBox="0 0 40 40" fill="none" data-active={active} aria-hidden="true" focusable="false">
+    <path d="M7 15h26v20H7z" fill="#92400e" stroke="#fbbf24" strokeWidth="1.8" strokeLinejoin="round" />
+    <g className="home-shortcut-watch-clapper">
+      <path d="m5 12 25-7 4 8-25 7z" fill="#b91c1c" stroke="#fb7185" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="m10 10.6 4.2 3.3m2-5 4.2 3.3m2-5 4.2 3.3" stroke="#ffedd5" strokeWidth="1.8" strokeLinecap="round" />
+    </g>
+    <path d="m17 21 8 4.5-8 4.5z" fill="#fef3c7" />
   </svg>;
 }
 
