@@ -61,13 +61,13 @@ export default function Home() {
         <LiveWithdrawalsTicker />
 
         <section aria-label="Weekly contest" style={{ margin: '10px 0 16px' }}>
-          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open $0.5 USDT weekly contest ranking" style={{ boxSizing: 'border-box', width: '100%', minHeight: 56, padding: '8px 12px', border: 0, borderRadius: 16, background: '#FFC928', color: '#101015', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, boxShadow: '0 5px 14px rgba(0,0,0,0.18)' }}>
+          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open $0.5 USDT weekly contest ranking" style={{ boxSizing: 'border-box', width: '100%', minHeight: 46, padding: '5px 12px', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, background: 'linear-gradient(120deg, #075E54 0%, #0F766E 52%, #0D9488 100%)', color: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, boxShadow: '0 6px 16px rgba(4,72,65,0.28)' }}>
             <ContestLeaderboardIcon size={30} />
             <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, flex: 1 }}>
               <strong style={{ fontSize: 14, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.01em' }}>$0.5 USDT Contest</strong>
-              <span style={{ fontSize: 10, lineHeight: 1.15, fontWeight: 750, color: 'rgba(16,16,21,0.68)', fontVariantNumeric: 'tabular-nums' }}>Ending in {contestCountdown}</span>
+              <span style={{ fontSize: 10, lineHeight: 1.15, fontWeight: 750, color: 'rgba(255,255,255,0.78)', fontVariantNumeric: 'tabular-nums' }}>Ending in {contestCountdown}</span>
             </span>
-            <span style={{ flex: '0 0 auto', fontSize: 11, lineHeight: 1, fontWeight: 900, letterSpacing: '0.04em' }}>Rank ›</span>
+            <span style={{ flex: '0 0 auto', fontSize: 11, lineHeight: 1, fontWeight: 900, letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>You #{weeklyContest?.userRank?.rank || '—'}</span>
           </button>
         </section>
 
