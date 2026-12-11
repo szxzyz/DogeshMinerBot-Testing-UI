@@ -521,6 +521,21 @@ export const adSessions = pgTable("ad_sessions", {
   usedAt: timestamp("used_at"),
 });
 
+export const miniGameRuns = pgTable("mini_game_runs", {
+  id: varchar("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  gameId: varchar("game_id").notNull(),
+  challenge: jsonb("challenge").notNull(),
+  score: integer("score").notNull().default(0),
+  answeredCount: integer("answered_count").notNull().default(0),
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  completedAt: timestamp("completed_at"),
+  claimedAt: timestamp("claimed_at"),
+  doubleClaimedAt: timestamp("double_claimed_at"),
+}, (table) => [
+  index("mini_game_runs_user_started_idx").on(table.userId, table.startedAt),
+]);
+
 // AdsGram server-side reward callbacks. The callback key is unique so AdsGram
 // retries (or a callback arriving after the client-side claim) never mint a
 // second reward.

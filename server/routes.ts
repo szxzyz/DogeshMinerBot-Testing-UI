@@ -78,6 +78,7 @@ import {
   REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS,
 } from "../shared/constants";
 import { registerSpinRoutes } from "./spinRoutes";
+import { registerMiniGameRoutes } from "./miniGameRoutes";
 
 // Telegram retries a webhook when the handler takes too long. Database-backed
 // commands can legitimately take longer than Telegram's webhook timeout, so
@@ -1928,13 +1929,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid session ID", errorType: 'invalid_session' });
       }
 
-      const allowedContexts = ['ads_watch', 'mission_ad', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad'];
+      const allowedContexts = ['ads_watch', 'mission_ad', 'daily_checkin', 'mystery_box', 'promo_code', 'spin_ad', 'mini_game_double'];
       const normalizedContext = allowedContexts.includes(context ?? '') ? (context as string) : 'ads_watch';
       const allowedAdTypes =
         normalizedContext === 'mission_ad' ? ['monetag', 'gigapub']
         : normalizedContext === 'promo_code' ? ['monetag']
         : normalizedContext === 'daily_checkin' ? ['monetag']
-        : normalizedContext === 'mystery_box' ? ['adsgram'] : ['adsgram', 'monetag', 'gigapub', 'uslads'];
+        : normalizedContext === 'mystery_box' ? ['adsgram']
+        : normalizedContext === 'mini_game_double' ? ['monetag'] : ['adsgram', 'monetag', 'gigapub', 'uslads'];
       const normalizedAdType = allowedAdTypes.includes(adType ?? '') ? (adType as string) : null;
       if (!normalizedAdType) {
         return res.status(400).json({ message: "Invalid ad type", errorType: 'invalid_ad_type' });
@@ -11815,6 +11817,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Spin & win endpoints (server-authoritative, transactional implementation).
   registerSpinRoutes(app);
+  registerMiniGameRoutes(app);
 
   // ==================== DAILY MISSIONS ====================
 

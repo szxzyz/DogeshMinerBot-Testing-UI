@@ -445,6 +445,22 @@ export async function ensureDatabaseSchema(): Promise<void> {
     await db.execute(sql`CREATE INDEX IF NOT EXISTS ad_sessions_registered_idx ON ad_sessions(registered_at)`);
 
     await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS mini_game_runs (
+        id VARCHAR PRIMARY KEY,
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        game_id VARCHAR NOT NULL,
+        challenge JSONB NOT NULL,
+        started_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        completed_at TIMESTAMP,
+        claimed_at TIMESTAMP,
+        double_claimed_at TIMESTAMP
+      )
+    `);
+    await db.execute(sql`ALTER TABLE mini_game_runs ADD COLUMN IF NOT EXISTS score INTEGER NOT NULL DEFAULT 0`);
+    await db.execute(sql`ALTER TABLE mini_game_runs ADD COLUMN IF NOT EXISTS answered_count INTEGER NOT NULL DEFAULT 0`);
+    await db.execute(sql`CREATE INDEX IF NOT EXISTS mini_game_runs_user_started_idx ON mini_game_runs(user_id, started_at)`);
+
+    await db.execute(sql`
       CREATE TABLE IF NOT EXISTS mission_ad_claims (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id VARCHAR NOT NULL REFERENCES users(id),

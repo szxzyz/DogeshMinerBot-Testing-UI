@@ -6,11 +6,10 @@ function getDailyResetCountdown() {
   const now = new Date();
   const minuteOfDay = now.getUTCHours() * 60 + now.getUTCMinutes();
   const nextReset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  if (minuteOfDay < 6 * 60 + 30) nextReset.setUTCHours(6, 30, 0, 0);
-  else if (minuteOfDay < 18 * 60 + 30) nextReset.setUTCHours(18, 30, 0, 0);
+  if (minuteOfDay < 18 * 60 + 30) nextReset.setUTCHours(18, 30, 0, 0);
   else {
     nextReset.setUTCDate(nextReset.getUTCDate() + 1);
-    nextReset.setUTCHours(6, 30, 0, 0);
+    nextReset.setUTCHours(18, 30, 0, 0);
   }
   const secondsLeft = Math.max(0, Math.ceil((nextReset.getTime() - now.getTime()) / 1000));
   const hours = Math.floor(secondsLeft / 3600);
@@ -35,8 +34,8 @@ export default function Arcade() {
           <span style={{ background: "linear-gradient(90deg,#9657f5,#e143a7)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>The more you earn</span>
         </h1>
         <p style={{ display: "flex", alignItems: "center", gap: 7, margin: "8px 0 0", color: "rgba(235,232,242,0.68)", fontSize: 12, lineHeight: 1.4 }}>
-          <span>Paid runs reset in</span>
-          <time aria-label={`Paid game runs reset in ${resetCountdown} UTC`} style={{ color: "#e9d5ff", fontSize: 12, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{resetCountdown} UTC</time>
+          <span>Daily game limit resets in</span>
+          <time aria-label={`Daily game limit resets in ${resetCountdown} India Standard Time`} style={{ color: "#e9d5ff", fontSize: 12, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{resetCountdown} IST</time>
         </p>
       </header>
       <section aria-label="Promo code" style={{ marginBottom: 14 }}>

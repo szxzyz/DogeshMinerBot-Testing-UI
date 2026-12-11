@@ -25,6 +25,7 @@ import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
 import Leaderboard from "@/pages/Leaderboard";
 import Arcade from "@/pages/Arcade";
+import ArcadeGame from "@/pages/ArcadeGame";
 
 // Lazy-load heavy/rare pages only
 const Admin = lazy(() => import("@/pages/Admin"));
@@ -41,6 +42,7 @@ function Router() {
         <Route path="/ambassador" component={Ambassador} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
+        <Route path="/game/:slug" component={ArcadeGame} />
         <Route path="/game" component={Arcade} />
         <Route path="/spin" component={LegacySpinRedirect} />
         <Route path="/ad-surfing" component={LegacyAdsRedirect} />
