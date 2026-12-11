@@ -34,7 +34,9 @@ export default function Leaderboard() {
     <Layout>
       <main style={{ background: 'transparent', minHeight: '100%', paddingBottom: 'calc(76px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px))' }}>
         <header style={{ margin: '16px 16px 12px' }}>
-          <h1 style={{ margin: 0, color: '#fff', fontSize: 24, lineHeight: 1.2, fontWeight: 900, letterSpacing: '-0.03em' }}>Ranks</h1>
+          <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>
+            Climb the <span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Ranks</span>
+          </h1>
           <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,0.62)', fontSize: 13, lineHeight: 1.4, fontWeight: 500 }}>Weekly, monthly and referral contests. Compete, rank up, win.</p>
         </header>
         <div className="filter-button-group" role="tablist" aria-label="Leaderboard contests" style={{ display: 'flex', gap: 6, padding: 4, margin: '0 12px 10px', background: '#101015', borderRadius: 16 }}>
