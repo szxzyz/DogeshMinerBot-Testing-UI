@@ -4,8 +4,9 @@ if (!process.env.DATABASE_URL) {
   console.warn("DATABASE_URL not set - database operations may fail");
 }
 
-// Validate TLS certificates by default. Private-CA deployments can provide
-// DB_SSL_CA; DB_SSL_REJECT_UNAUTHORIZED=false is the explicit opt-out.
+// Managed Postgres (Render/Aiven/Neon) chains do not validate against the
+// system CA store; verify strictly only when DB_SSL_CA is supplied
+// (DB_SSL_REJECT_UNAUTHORIZED=false opts out even then). See server/dbSsl.ts.
 function getSSLConfig() {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) return false;
@@ -23,7 +24,9 @@ function getSSLConfig() {
 
   const ca = process.env.DB_SSL_CA?.replace(/\\n/g, '\n').trim();
   return {
-    rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
+    rejectUnauthorized: ca
+      ? process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false'
+      : process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true',
     ...(ca ? { ca } : {}),
   };
 }

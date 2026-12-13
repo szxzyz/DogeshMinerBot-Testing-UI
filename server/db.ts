@@ -37,8 +37,7 @@ function normalizeConnectionString(value: string): { connectionString: string; s
 const { connectionString, sslDisabled } = normalizeConnectionString(rawConnectionString);
 // Local PostgreSQL (localhost / 127.0.0.1) does NOT need SSL.
 const isLocalDb = connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
-const effectiveSslDisabled = sslDisabled && isLocalDb;
-const sslConfig = getDbSslConfig({ isLocal: isLocalDb, sslDisabled: effectiveSslDisabled });
+const sslConfig = getDbSslConfig({ isLocal: isLocalDb, sslDisabled });
 
 export const pool = new Pool({
   connectionString,
