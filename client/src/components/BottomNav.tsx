@@ -29,7 +29,6 @@ const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
 
 export const TasksIcon = ({ active }: { active: boolean; c: string }) => <TabIcon kind="mission" active={active} />;
 export const FriendsIcon = ({ active }: { active: boolean; c: string }) => <TabIcon kind="friends" active={active} />;
-export const SpinIcon = () => <TabIcon kind="game" active />;
 
 export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const [location, setLocation] = useLocation();

@@ -29,13 +29,12 @@ export interface ReferralNode {
   underReview: boolean;
   rewardsFrozen: boolean;
   suspicionScore: number;
-  balance: string;
+  usdBalance: string;
   totalEarned: string;
   referralCount: number;
   deviceId: string | null;
   lastLoginIp: string | null;
   browserFingerprint: string | null;
-  tonWalletAddress: string | null;
   registeredAt: string | null;
   children: ReferralNode[];
   depth: number;
@@ -82,8 +81,7 @@ export async function buildReferralTree(
   // Fetch user data
   const result = await pool.query(
     `SELECT u.id, u.personal_code, u.username, u.telegram_id, u.banned, u.under_review,
-            u.rewards_frozen, u.suspicion_score, u.balance, u.total_earned,
-            u.device_id, u.last_login_ip, u.browser_fingerprint, u.ton_wallet_address,
+            u.rewards_frozen, u.suspicion_score, u.usd_balance, u.total_earned,
             u.registered_at,
             (SELECT COUNT(*) FROM referrals r WHERE r.referrer_id = u.id) AS referral_count
      FROM users u WHERE u.id = $1 LIMIT 1`,
@@ -114,13 +112,12 @@ export async function buildReferralTree(
     underReview: u.under_review ?? false,
     rewardsFrozen: u.rewards_frozen ?? false,
     suspicionScore: u.suspicion_score ?? 0,
-    balance: u.balance ?? '0',
+    usdBalance: u.usd_balance ?? '0',
     totalEarned: u.total_earned ?? '0',
     referralCount: parseInt(u.referral_count ?? '0'),
     deviceId: u.device_id,
     lastLoginIp: u.last_login_ip,
     browserFingerprint: u.browser_fingerprint,
-    tonWalletAddress: u.ton_wallet_address,
     registeredAt: u.registered_at,
     children,
     depth,
@@ -186,7 +183,6 @@ export async function detectFraudClusters(userId: string): Promise<FraudCluster[
     clusterFor('device', 'device_id', user.deviceId),
     clusterFor('ip', 'last_login_ip', user.lastLoginIp),
     clusterFor('fingerprint', 'browser_fingerprint', user.browserFingerprint),
-    clusterFor('wallet', 'ton_wallet_address', user.tonWalletAddress),
     clusterFor('telegram', 'telegram_id', user.telegram_id),
   ]);
 
@@ -472,7 +468,8 @@ export async function unfreezeUserRewards(
 
 /**
  * Remove all referral earnings from a user.
- * Deducts referral-sourced balance and marks referral records as voided.
+ * Adjusts the cumulative total and marks referral records as voided.
+ * No legacy-balance deduction is performed (column removed).
  */
 export async function removeReferralEarnings(
   targetUserId: string,
@@ -490,9 +487,12 @@ export async function removeReferralEarnings(
     const totalReferralEarnings = parseFloat(earningsRes.rows[0]?.total ?? '0');
 
     if (totalReferralEarnings > 0) {
-      // Deduct balance (floor at 0)
+      // Legacy balance column has been removed: no balance deduction is
+      // performed here (legacy amounts are not redirected into USD).
+      // Only the cumulative total_earned counter is adjusted; the
+      // referral earning records are voided below.
       await pool.query(
-        `UPDATE users SET balance = GREATEST(0, balance - $1), total_earned = GREATEST(0, total_earned - $1), updated_at = NOW() WHERE id = $2`,
+        `UPDATE users SET total_earned = GREATEST(0, total_earned - $1), updated_at = NOW() WHERE id = $2`,
         [totalReferralEarnings, targetUserId],
       );
 
@@ -601,7 +601,7 @@ function collectNodes(node: ReferralNode | null): ReferralNode[] {
 
 export async function getReviewQueue(): Promise<any[]> {
   const result = await pool.query(
-    `SELECT u.id, u.personal_code, u.username, u.telegram_id, u.balance, u.total_earned,
+    `SELECT u.id, u.personal_code, u.username, u.telegram_id, u.usd_balance, u.total_earned,
             u.review_reason, u.frozen_at, u.suspicion_score, u.referred_by,
             u.last_login_ip, u.device_id, u.created_at,
             (SELECT COUNT(*) FROM referrals r WHERE r.referrer_id = u.id) AS referral_count,

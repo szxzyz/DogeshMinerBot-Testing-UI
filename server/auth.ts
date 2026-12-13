@@ -18,18 +18,23 @@ import { computeRiskScore, persistRiskScore, checkRateLimit, checkKnownBotSignat
 import { users } from "../shared/schema";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
+import { verifyTelegramInitData, isRecentTimestamp } from "./securityUtils";
 
-// Helper to extract client IP from request
+// One process-wide secret. If SESSION_SECRET is unset we still generate a
+// random secret (which invalidates sessions on restart) but never a hardcoded
+// credential; WebSocket tokens use the same secret.
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+
+export function getSessionSecret(): string {
+  return SESSION_SECRET;
+}
+
+// Helper to extract client IP from request. Express's `req.ip` honours the
+// configured `trust proxy` setting; prefer it over manually trusting an
+// attacker-supplied X-Forwarded-For header.
 function getClientIP(req: any): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (forwarded) {
-    // Take first IP in case of multiple proxies
-    return (typeof forwarded === 'string' ? forwarded : forwarded[0]).split(',')[0].trim();
-  }
-  return req.headers['x-real-ip'] || 
-         req.connection?.remoteAddress || 
-         req.socket?.remoteAddress ||
-         'unknown';
+  if (typeof req.ip === 'string' && req.ip.trim()) return req.ip.trim();
+  return req.socket?.remoteAddress || req.connection?.remoteAddress || 'unknown';
 }
 
 // Session configuration
@@ -46,70 +51,143 @@ export function getSession() {
   });
   
   return session({
-    secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
+    secret: SESSION_SECRET,
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      // 'none' is required for the session cookie to survive cross-origin
-      // requests (the client's fetch() calls use credentials: "include" for
-      // exactly this reason). Browsers require secure:true whenever
-      // sameSite:'none' is used, so only do this in production (where
-      // secure is also true) — sameSite:'none' without secure is rejected
-      // outright by modern browsers.
-      sameSite: (process.env.NODE_ENV === 'production' ? 'none' : 'lax') as 'none' | 'lax',
+      // The API and the Mini App are served by the same Express process, so
+      // SameSite=Lax is sufficient and blocks cross-site form POSTs. If a
+      // deployment truly needs cross-site cookies it can opt in explicitly,
+      // but CSRF middleware still validates Origin/Referer and requires an
+      // un-forgeable custom header when the browser omits both.
+      sameSite: (process.env.COOKIE_SAME_SITE === 'none' ? 'none' : 'lax') as 'none' | 'lax',
       maxAge: sessionTtl,
     },
   });
 }
 
-// Verify Telegram WebApp data integrity
-export function verifyTelegramWebAppData(initData: string, botToken: string): { isValid: boolean; user?: any } {
-  try {
-    const urlParams = new URLSearchParams(initData);
-    const hash = urlParams.get('hash');
-    
-    if (!hash) {
-      return { isValid: false };
-    }
-    
-    // Remove hash from params and sort alphabetically
-    urlParams.delete('hash');
-    const dataCheckString = Array.from(urlParams.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, value]) => `${key}=${value}`)
-      .join('\n');
-    
-    // Create HMAC secret key
-    const secretKey = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
-    
-    // Generate HMAC hash
-    const calculatedHash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
-    
-    const isValid = calculatedHash === hash;
-    
-    if (!isValid) {
-      console.log('❌ Telegram data verification failed - invalid hash');
-      return { isValid: false };
-    }
-    
-    // Parse user data
-    const userString = urlParams.get('user');
-    if (!userString) {
-      return { isValid: false };
-    }
-    
-    const user = JSON.parse(userString);
-    console.log('✅ Telegram data verified successfully for user:', user.id);
-    
-    return { isValid: true, user };
-  } catch (error) {
-    console.error('❌ Error verifying Telegram data:', error);
+// Verify Telegram WebApp data integrity and freshness.
+// `maxAgeSeconds` defaults to 24h for normal login; callers that protect
+// high-risk admin actions pass a shorter window.
+export function verifyTelegramWebAppData(
+  initData: string,
+  botToken: string,
+  options: { maxAgeSeconds?: number } = {},
+): { isValid: boolean; user?: any; authDate?: number } {
+  const result = verifyTelegramInitData(initData, botToken, options);
+  if (!result.isValid) {
+    // Do not log the hash, initData body or user id here.
+    console.warn(`❌ Telegram data verification failed: ${result.error || 'invalid'}`);
     return { isValid: false };
   }
+  return { isValid: true, user: result.user, authDate: result.authDate };
 }
+
+/**
+ * Mark the server-side session as having been created from verified Telegram
+ * initData. Sensitive middleware can then distinguish a real Telegram session
+ * from any future cookie-only auth path.
+ */
+export function markSessionTelegramVerified(req: any, userId: string, authDate?: number): void {
+  if (!req?.session) return;
+  req.session.telegramVerified = true;
+  req.session.telegramVerifiedAt = Date.now();
+  req.session.telegramAuthDate = authDate ?? null;
+  req.session.telegramUserId = String(userId);
+}
+
+export function isSessionTelegramVerified(req: any): boolean {
+  if (!req?.session) return false;
+  return req.session.telegramVerified === true ||
+    Boolean(req.session?.user?.telegramUser) ||
+    Boolean(req.user?.telegramUser);
+}
+
+/**
+ * Persist the authenticated user in the server-side session.
+ *
+ * The session id is regenerated whenever the authenticated account changes (or
+ * when no session existed) to prevent session fixation. Reconnects for the same
+ * account keep their id so an open WebSocket is not invalidated by each API
+ * request carrying initData.
+ */
+export async function establishAuthenticatedSession(
+  req: any,
+  userContext: any,
+  authDate?: number,
+): Promise<void> {
+  const nextUserId = userContext?.user?.id;
+  const currentUserId = req.session?.user?.user?.id;
+  const shouldRegenerate = Boolean(nextUserId) && nextUserId !== currentUserId;
+
+  if (shouldRegenerate) {
+    await new Promise<void>((resolve, reject) => {
+      req.session.regenerate((error: Error | null) => (error ? reject(error) : resolve()));
+    });
+  }
+
+  req.user = userContext;
+  req.session.user = userContext;
+  markSessionTelegramVerified(req, String(nextUserId || userContext?.telegramUser?.id || ""), authDate);
+  await new Promise<void>((resolve, reject) => {
+    req.session.save((error: Error | null) => (error ? reject(error) : resolve()));
+  });
+}
+
+/**
+ * Middleware for value-moving actions. Requires proof that the current request
+ * was authenticated by signed Telegram data (header HMAC or a session created
+ * from it) within STEP_UP_MAX_AGE_MS.
+ */
+export const requireRecentTelegramAuth: RequestHandler = (req: any, res, next) => {
+  try {
+    const maxAgeMs = 24 * 60 * 60 * 1000;
+    const headerData = req.headers["x-telegram-data"];
+    if (typeof headerData === "string" && headerData) {
+      const botToken = process.env.TELEGRAM_BOT_TOKEN;
+      if (botToken) {
+        const result = verifyTelegramInitData(headerData, botToken, { maxAgeSeconds: maxAgeMs / 1000 });
+        const requestUserId = req.user?.user?.id ?? req.session?.user?.user?.id;
+        const requestTelegramId = String(req.user?.user?.telegram_id ?? req.user?.telegramUser?.id ?? "");
+        if (
+          result.isValid &&
+          result.user &&
+          requestUserId &&
+          requestTelegramId &&
+          String(result.user.id) === requestTelegramId &&
+          isRecentTimestamp((result.authDate || 0) * 1000, maxAgeMs)
+        ) {
+          req.telegramAuthFreshAt = Date.now();
+          return next();
+        }
+      }
+    }
+
+    if (
+      isSessionTelegramVerified(req) &&
+      isRecentTimestamp(req.session?.telegramVerifiedAt, maxAgeMs)
+    ) {
+      return next();
+    }
+
+    return res.status(403).json({
+      success: false,
+      message: "Please reopen the app from Telegram to verify this action.",
+      errorType: "step_up_required",
+      error_code: "STEP_UP_REQUIRED",
+    });
+  } catch {
+    return res.status(403).json({
+      success: false,
+      message: "Please reopen the app from Telegram to verify this action.",
+      errorType: "step_up_required",
+      error_code: "STEP_UP_REQUIRED",
+    });
+  }
+};
 
 // Modern Telegram authentication middleware
 export const authenticateTelegram: RequestHandler = async (req: any, res, next) => {
@@ -185,6 +263,9 @@ export const authenticateTelegram: RequestHandler = async (req: any, res, next) 
     if (!telegramData && req.session?.user?.user?.id) {
       console.log('🔄 Using existing session for user:', req.session.user.user.id);
       req.user = req.session.user;
+      if (isSessionTelegramVerified(req)) {
+        req.telegramAuthFreshAt = req.session.telegramVerifiedAt || null;
+      }
       return next();
     }
     
@@ -212,7 +293,6 @@ export const authenticateTelegram: RequestHandler = async (req: any, res, next) 
         username: testUser.username,
         telegram_id: testUser.id.toString(),
         personalCode: testUser.username || testUser.id.toString(),
-        withdrawBalance: '0',
         totalEarnings: '0',
         adsWatched: 0,
         dailyAdsWatched: 0,
@@ -228,13 +308,11 @@ export const authenticateTelegram: RequestHandler = async (req: any, res, next) 
         await storage.generateReferralCode(upsertedUser.id);
       }
       
-      req.user = { 
+      const testContext = {
         telegramUser: { ...testUser, id: testUserId },
         user: upsertedUser
       };
-      
-      // Save user data to session for WebSocket authentication
-      req.session.user = req.user;
+      await establishAuthenticatedSession(req, testContext, Math.floor(Date.now() / 1000));
       return next();
     }
     
@@ -255,8 +333,8 @@ export const authenticateTelegram: RequestHandler = async (req: any, res, next) 
       });
     }
     
-    // Verify Telegram data integrity
-    const { isValid, user: telegramUser } = verifyTelegramWebAppData(telegramData, botToken);
+    // Verify Telegram data integrity and freshness
+    const { isValid, user: telegramUser, authDate } = verifyTelegramWebAppData(telegramData, botToken);
     
     if (!isValid || !telegramUser) {
       console.log('❌ Authentication failed - invalid Telegram data');
@@ -289,14 +367,14 @@ export const authenticateTelegram: RequestHandler = async (req: any, res, next) 
             // Keep the original account visible, but retain a server-side
             // marker so the secondary Telegram account cannot withdraw from
             // the primary account's balance.
-            req.user = {
+            const primaryContext = {
               telegramUser,
               user: primaryUser,
               secondaryAccountBlocked: true,
               primaryAccountName: primaryUser.firstName || primaryUser.username || 'your primary account',
               primaryTelegramId: primaryUser.telegram_id,
             };
-            req.session.user = req.user;
+            await establishAuthenticatedSession(req, primaryContext, authDate);
             return next();
           }
         } catch (e) {
@@ -327,7 +405,6 @@ export const authenticateTelegram: RequestHandler = async (req: any, res, next) 
       username: telegramUser.username,
       profileImageUrl: telegramUser.photo_url || '',
       personalCode: telegramUser.username || telegramUser.id.toString(),
-      withdrawBalance: '0',
       totalEarnings: '0',
       adsWatched: 0,
       dailyAdsWatched: 0,
@@ -427,14 +504,15 @@ export const authenticateTelegram: RequestHandler = async (req: any, res, next) 
       }
     }
     
-    req.user = { 
+    const userContext = {
       telegramUser,
-      user: upsertedUser 
+      user: upsertedUser
     };
-    
-    // Save user data to session for WebSocket authentication
-    req.session.user = req.user;
-    
+
+    // Persist the authenticated account. Reusing an existing session for the
+    // same account keeps its id; a new/different account regenerates it.
+    await establishAuthenticatedSession(req, userContext, authDate);
+
     next();
   } catch (error) {
     console.error("❌ Telegram authentication error:", error);

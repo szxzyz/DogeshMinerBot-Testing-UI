@@ -25,7 +25,7 @@ const MIN_NOTIFICATION_DURATION = 3000; // Keep notifications readable for at le
 
 function renderRewardAmounts(message: string | React.ReactNode): React.ReactNode {
   if (typeof message !== "string") return message;
-  const pattern = /(?:\+\s*)?(?:\$\s*)?\d[\d,]*(?:\.\d+)?\s*(?:USD|Gold|Gems?|SWAG|TON)\b/gi;
+  const pattern = /(?:\+\s*)?(?:\$\s*)?\d[\d,]*(?:\.\d+)?\s*(?:USD|TON)\b/gi;
   const parts: React.ReactNode[] = [];
   let cursor = 0;
   let match: RegExpExecArray | null;
@@ -82,18 +82,7 @@ export default function AppNotification() {
       let finalMessage = msg;
       const suppliedUsd = amount !== undefined ? Number(amount) : NaN;
       const messageIncludesUsdAmount = typeof msg === "string" && /\$\s*\d[\d,]*(?:\.\d+)?\s*USD\b/i.test(msg);
-      const isRewardMessage = typeof msg === "string" && /\b(earned|claimed|reward|bonus|received)\b/i.test(msg);
-      const legacyGoldReward = isRewardMessage && typeof msg === "string"
-        ? msg.match(/(?:\+\s*)?(\d[\d,]*(?:\.\d+)?)\s*(?:gold|gems?)\b/i)
-        : null;
-
-      if (notifType === "success" && legacyGoldReward && typeof msg === "string") {
-        const legacyUnits = Number(legacyGoldReward[1].replace(/,/g, ""));
-        if (Number.isFinite(legacyUnits)) {
-          const usdEquivalent = Number.isFinite(suppliedUsd) && suppliedUsd > 0 ? suppliedUsd : legacyUnits / 100_000;
-          finalMessage = msg.replace(legacyGoldReward[0], `$${formatUserReward(usdEquivalent)} USD`);
-        }
-      } else if (notifType === "success" && Number.isFinite(suppliedUsd) && suppliedUsd > 0 && !messageIncludesUsdAmount) {
+      if (notifType === "success" && Number.isFinite(suppliedUsd) && suppliedUsd > 0 && !messageIncludesUsdAmount) {
         finalMessage = (
           <span className="inline-flex items-center gap-1 whitespace-nowrap">
             <span>{msg}</span><span className="reward-amount-green">+${formatUserReward(suppliedUsd)} USD</span>

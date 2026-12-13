@@ -9,6 +9,7 @@ import {
   Radio, Rocket,
 } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
+import { safeExternalHref } from "@/lib/safeUrl";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/hooks/useLanguage";
 import DepositPopup from "@/components/DepositPopup";
@@ -666,7 +667,7 @@ function MyMissionsList({
               <MissionStatusBadge status={task.status} />
             </div>
 
-            <a href={task.link} target="_blank" rel="noopener noreferrer"
+            <a href={safeExternalHref(task.link)} target="_blank" rel="noopener noreferrer"
               style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 4, color: "rgba(76,211,255,0.7)", fontSize: 11.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textDecoration: "none" }}>
               <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{task.link}</span>
               <ArrowUpRight size={12} style={{ flexShrink: 0 }} />

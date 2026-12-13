@@ -3,6 +3,7 @@ const { Pool } = pkg;
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from "../shared/schema";
 import { sql } from 'drizzle-orm';
+import { getDbSslConfig } from './dbSsl';
 
 export async function ensureDatabaseSchema(): Promise<void> {
   // Prefer Render's managed database URL; keep Aiven only as a legacy
@@ -26,9 +27,10 @@ export async function ensureDatabaseSchema(): Promise<void> {
     sslDisabled = rawConnectionString.includes('sslmode=disable');
   }
 
+  const sslConfig = getDbSslConfig({ isLocal: isLocalDb, sslDisabled });
   const pool = new Pool({
     connectionString,
-    ssl: sslDisabled && isLocalDb ? false : { rejectUnauthorized: false },
+    ...(sslConfig ? { ssl: sslConfig } : {}),
     connectionTimeoutMillis: 15000,
     statement_timeout: 60000,
   });
@@ -65,8 +67,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
         last_name TEXT,
         profile_image_url TEXT,
         personal_code TEXT,
-        balance DECIMAL(20, 0) DEFAULT '0',
-        withdraw_balance DECIMAL(30, 10),
         total_earnings DECIMAL(30, 10),
         total_earned DECIMAL(30, 10) DEFAULT '0',
         ads_watched INTEGER DEFAULT 0,
@@ -99,19 +99,13 @@ export async function ensureDatabaseSchema(): Promise<void> {
         last_reset_date TIMESTAMP,
         extra_ads_watched_today INTEGER DEFAULT 0,
         last_extra_ad_date TIMESTAMP,
-        ton_wallet_address TEXT,
-        ton_wallet_comment TEXT,
         telegram_username_wallet TEXT,
-        cwallet_id TEXT,
         wallet_updated_at TIMESTAMP,
         pending_referral_bonus DECIMAL(30, 10) DEFAULT '0',
         total_claimed_referral_bonus DECIMAL(30, 10) DEFAULT '0',
         ton_balance DECIMAL(30, 10) DEFAULT '0',
         usd_balance DECIMAL(30, 10) DEFAULT '0',
-        pdz_balance DECIMAL(30, 10) DEFAULT '0',
-        bug_balance DECIMAL(30, 10) DEFAULT '0',
         usdt_wallet_address TEXT,
-        telegram_stars_username TEXT,
         task_share_completed_today BOOLEAN DEFAULT false,
         task_channel_completed_today BOOLEAN DEFAULT false,
         task_community_completed_today BOOLEAN DEFAULT false,
@@ -135,11 +129,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
 	        gigapub_ads_watched_today INTEGER DEFAULT 0,
         uslads_ads_watched_today INTEGER DEFAULT 0,
         role VARCHAR(20) DEFAULT 'user' NOT NULL,
-        mining_started_at TIMESTAMP,
-        mining_boost_multiplier DECIMAL(8, 4) DEFAULT '1',
-        mining_boost_step INTEGER DEFAULT 0,
-        mining_accrued_gold DECIMAL(30, 10) DEFAULT '0',
-        mining_last_accrual_at TIMESTAMP,
         created_at TIMESTAMP DEFAULT NOW(),
 	        updated_at TIMESTAMP DEFAULT NOW()
 	      )
@@ -233,9 +222,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         referrer_id VARCHAR NOT NULL REFERENCES users(id),
         referee_id VARCHAR NOT NULL REFERENCES users(id),
-        reward_amount DECIMAL(12, 5) DEFAULT '0.01',
         usd_reward_amount DECIMAL(30, 10) DEFAULT '0',
-        bug_reward_amount DECIMAL(30, 10) DEFAULT '0',
         status VARCHAR DEFAULT 'pending',
         created_at TIMESTAMP DEFAULT NOW(),
         UNIQUE(referrer_id, referee_id)
@@ -258,7 +245,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         code VARCHAR UNIQUE NOT NULL,
         reward_amount DECIMAL(30, 10) NOT NULL,
-        reward_type VARCHAR DEFAULT 'SWAG' NOT NULL,
+        reward_type VARCHAR DEFAULT 'USD' NOT NULL,
         reward_currency VARCHAR DEFAULT 'USDT',
         usage_limit INTEGER,
         usage_count INTEGER DEFAULT 0,
@@ -309,30 +296,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
         created_at TIMESTAMP DEFAULT NOW(),
         updated_at TIMESTAMP DEFAULT NOW()
       )
-    `);
-
-    await db.execute(sql`
-      CREATE TABLE IF NOT EXISTS contest_sponsorships (
-        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
-        user_id VARCHAR NOT NULL REFERENCES users(id),
-        contest_type VARCHAR NOT NULL CHECK (contest_type IN ('weekly', 'referral')),
-        sponsor_link TEXT NOT NULL,
-        amount_ton DECIMAL(20, 9) NOT NULL,
-        status VARCHAR NOT NULL DEFAULT 'pending',
-        payment_hash VARCHAR UNIQUE,
-        reservation_expires_at TIMESTAMP NOT NULL,
-        sponsor_expires_at TIMESTAMP,
-        created_at TIMESTAMP DEFAULT NOW(),
-        updated_at TIMESTAMP DEFAULT NOW()
-      )
-    `);
-    await db.execute(sql`
-      CREATE UNIQUE INDEX IF NOT EXISTS contest_sponsorships_one_open_slot
-      ON contest_sponsorships (contest_type) WHERE status IN ('pending', 'active')
-    `);
-    await db.execute(sql`
-      CREATE INDEX IF NOT EXISTS contest_sponsorships_type_status_idx
-      ON contest_sponsorships (contest_type, status)
     `);
 
     // Advertiser tasks table — ALL columns included to avoid ALTER TABLE on new DBs
@@ -538,58 +501,17 @@ export async function ensureDatabaseSchema(): Promise<void> {
         user_id VARCHAR NOT NULL REFERENCES users(id),
         amount DECIMAL(30, 10) NOT NULL,
         boc TEXT NOT NULL UNIQUE,
+        tx_hash TEXT,
         status VARCHAR DEFAULT 'pending',
         created_at TIMESTAMP DEFAULT NOW(),
         confirmed_at TIMESTAMP
       )
     `);
-
+    await db.execute(sql`ALTER TABLE ton_deposits ADD COLUMN IF NOT EXISTS tx_hash TEXT`);
     await db.execute(sql`
-      CREATE TABLE IF NOT EXISTS spin_data (
-        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
-        user_id VARCHAR NOT NULL UNIQUE REFERENCES users(id),
-        free_spin_used BOOLEAN DEFAULT false,
-        extra_spins INTEGER DEFAULT 0,
-        spin_ads_watched INTEGER DEFAULT 0,
-        invite_spins_earned INTEGER DEFAULT 0,
-        last_spin_date VARCHAR,
-        spin_period_key VARCHAR,
-        created_at TIMESTAMP DEFAULT NOW(),
-        updated_at TIMESTAMP DEFAULT NOW()
-      )
+      CREATE UNIQUE INDEX IF NOT EXISTS ton_deposits_tx_hash_unique
+      ON ton_deposits(tx_hash) WHERE tx_hash IS NOT NULL
     `);
-
-    await db.execute(sql`
-      CREATE TABLE IF NOT EXISTS spin_history (
-        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
-        user_id VARCHAR NOT NULL REFERENCES users(id),
-        reward_type VARCHAR NOT NULL,
-        reward_amount DECIMAL(30, 10) NOT NULL,
-        spin_type VARCHAR NOT NULL,
-        request_id VARCHAR UNIQUE,
-        multiplier INTEGER NOT NULL DEFAULT 1,
-        prize_label VARCHAR,
-        created_at TIMESTAMP DEFAULT NOW()
-      )
-    `);
-
-    await db.execute(sql`ALTER TABLE spin_data ADD COLUMN IF NOT EXISTS spin_period_key VARCHAR`);
-    await db.execute(sql`ALTER TABLE spin_history ADD COLUMN IF NOT EXISTS request_id VARCHAR`);
-    await db.execute(sql`ALTER TABLE spin_history ADD COLUMN IF NOT EXISTS multiplier INTEGER NOT NULL DEFAULT 1`);
-    await db.execute(sql`ALTER TABLE spin_history ADD COLUMN IF NOT EXISTS prize_label VARCHAR`);
-    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS spin_history_request_id_unique ON spin_history(request_id) WHERE request_id IS NOT NULL`);
-    await db.execute(sql`
-      CREATE TABLE IF NOT EXISTS spin_awards (
-        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
-        user_id VARCHAR NOT NULL REFERENCES users(id),
-        source VARCHAR NOT NULL,
-        source_event_id VARCHAR NOT NULL,
-        spins INTEGER NOT NULL DEFAULT 1,
-        created_at TIMESTAMP DEFAULT NOW(),
-        UNIQUE(source, source_event_id)
-      )
-    `);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS spin_awards_user_created_idx ON spin_awards(user_id, created_at)`);
 
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS admin_roles (
@@ -622,7 +544,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
       db.execute(sql`CREATE INDEX IF NOT EXISTS idx_ban_logs_created_at ON ban_logs(created_at)`),
       db.execute(sql`CREATE INDEX IF NOT EXISTS idx_blocked_countries_code ON blocked_countries(country_code)`),
       db.execute(sql`CREATE INDEX IF NOT EXISTS idx_ton_deposits_user ON ton_deposits(user_id)`),
-      db.execute(sql`CREATE INDEX IF NOT EXISTS idx_spin_history_user ON spin_history(user_id)`),
     ]).catch(() => {
       // Indexes are performance-only; failure is non-fatal
     });
@@ -672,17 +593,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
       // Already exists
     }
 
-    // Older Admin UI saved the activation reward as referral_reward_swag,
-    // while the referral engine reads referral_reward_pad. Copy that value
-    // before inserting defaults so an existing admin amount is preserved.
-    await db.execute(sql`
-      INSERT INTO admin_settings (setting_key, setting_value, description)
-      SELECT 'referral_reward_pad', setting_value, 'Migrated GEM reward after referral activation'
-      FROM admin_settings
-      WHERE setting_key = 'referral_reward_swag'
-      ON CONFLICT (setting_key) DO NOTHING
-    `);
-
     // Starter Tasks are official admin-created tasks, separate from advertiser/partner tasks.
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS starter_tasks (
@@ -690,7 +600,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
         title TEXT NOT NULL,
         subtitle TEXT DEFAULT '',
         link TEXT DEFAULT '',
-        reward_amount DECIMAL(30,0) NOT NULL DEFAULT '100',
+        reward_amount DECIMAL(30,10) NOT NULL DEFAULT '0.001',
         is_active BOOLEAN NOT NULL DEFAULT TRUE,
         sort_order INTEGER NOT NULL DEFAULT 0,
         created_at TIMESTAMP DEFAULT NOW(),
@@ -700,15 +610,15 @@ export async function ensureDatabaseSchema(): Promise<void> {
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         starter_task_id VARCHAR NOT NULL REFERENCES starter_tasks(id),
         user_id VARCHAR NOT NULL REFERENCES users(id),
-        reward_amount DECIMAL(30,0) NOT NULL,
+        reward_amount DECIMAL(30,10) NOT NULL,
         claimed_at TIMESTAMP DEFAULT NOW(),
         CONSTRAINT starter_task_user_unique UNIQUE (starter_task_id, user_id)
       );
     `);
     await db.execute(sql`
       INSERT INTO admin_settings (setting_key, setting_value, description) VALUES
-        ('referral_bio_reward', '500', 'GEM reward for putting the referral link in Telegram bio'),
-        ('ads_10_reward', '100', 'GEM reward for watching 10 video ads')
+        ('referral_bio_reward_usd', '0.005', 'USD reward for putting the referral link in Telegram bio'),
+        ('ads_10_reward_usd', '0.001', 'USD reward for watching 10 video ads')
       ON CONFLICT (setting_key) DO NOTHING
     `);
 
@@ -717,93 +627,26 @@ export async function ensureDatabaseSchema(): Promise<void> {
       INSERT INTO admin_settings (setting_key, setting_value, description)
       VALUES
         ('l1_commission_percent', '5', 'Direct referral commission percentage'),
-        ('referral_reward_join_gold', '500', 'GEM reward when a referred friend joins'),
-        ('referral_reward_pad', '2000', 'GEM reward when a referred friend becomes active'),
+        ('referral_reward_join_usd', '0.005', 'USD reward when a referred friend joins'),
+        ('referral_reward_active_usd', '0.02', 'USD reward when a referred friend becomes active'),
         ('referral_ads_required', '15', 'AdsGram rewarded ads required to activate a referral'),
         ('daily_ad_limit', '510', 'Maximum number of ads a user can watch per day'),
         ('hourly_ad_limit', '63', 'Maximum number of ads a user can watch per hour'),
-        ('ad_reward_pad', '1000', 'SWAG reward amount per ad watched'),
-        ('ad_reward_ton', '0.00010000', 'TON reward amount per ad watched'),
-        ('withdrawal_currency', 'TON', 'Currency used for withdrawal displays (TON or SWAG)'),
-        ('task_reward_no_verify', '100', 'GEM reward per social/game task without verification'),
-        ('task_reward_with_verify', '500', 'GEM reward per social/game task with verification'),
+        ('task_reward_no_verify_usd', '0.001', 'USD reward per social/game task without verification'),
+        ('task_reward_with_verify_usd', '0.005', 'USD reward per social/game task with verification'),
+        ('partner_task_reward_usd', '0.002', 'USD reward per partner task completion'),
+        ('reward_per_ad_usd', '0.00003', 'USD reward per ad watched'),
         ('adsgram_ad_limit', '40', 'Default daily AdsGram ad limit'),
-        ('adsgram_reward_per_ad', '50', 'Default AdsGram GEM reward per ad'),
+        ('adsgram_reward_per_ad_usd', '0.0005', 'Default AdsGram USD reward per ad'),
         ('monetag_ad_limit', '30', 'Default daily Monetag ad limit'),
-        ('monetag_reward_per_ad', '30', 'Default Monetag GEM reward per ad'),
+        ('monetag_reward_per_ad_usd', '0.0003', 'Default Monetag USD reward per ad'),
         ('gigapub_ad_limit', '30', 'Default daily Gigapub ad limit'),
-        ('gigapub_reward_per_ad', '30', 'Default Gigapub GEM reward per ad'),
+        ('gigapub_reward_per_ad_usd', '0.0003', 'Default Gigapub USD reward per ad'),
         ('uslads_ad_limit', '20', 'Default daily USL ad limit'),
-        ('uslads_reward_per_ad', '30', 'Default USL GEM reward per ad')
+        ('uslads_reward_per_ad_usd', '0.0003', 'Default USL USD reward per ad')
       ON CONFLICT (setting_key) DO NOTHING
     `);
     console.log('✅ [MIGRATION] Admin settings defaults ensured');
-
-    // Upgrade only the previous referral defaults once. Admins can still set
-    // custom values afterward, including 0 or a different AdsGram threshold.
-    await db.execute(sql`
-      DO $$
-      BEGIN
-        IF NOT EXISTS (
-          SELECT 1 FROM admin_settings WHERE setting_key = 'referral_adsgram_defaults_500_2000_15_migrated'
-        ) THEN
-          UPDATE admin_settings
-          SET setting_value = '500', description = 'GEM reward when a referred friend joins', updated_at = NOW()
-          WHERE setting_key = 'referral_reward_join_gold' AND setting_value = '0';
-
-          UPDATE admin_settings
-          SET setting_value = '2000', description = 'GEM reward when a referred friend becomes active', updated_at = NOW()
-          WHERE setting_key = 'referral_reward_pad' AND setting_value = '2500';
-
-          UPDATE admin_settings
-          SET setting_value = '15', description = 'AdsGram rewarded ads required to activate a referral', updated_at = NOW()
-          WHERE setting_key = 'referral_ads_required' AND setting_value IN ('5', '10');
-
-          UPDATE admin_settings
-          SET description = 'GEM reward when a referred friend joins', updated_at = NOW()
-          WHERE setting_key = 'referral_reward_join_gold';
-          UPDATE admin_settings
-          SET description = 'GEM reward when a referred friend becomes active', updated_at = NOW()
-          WHERE setting_key = 'referral_reward_pad';
-          UPDATE admin_settings
-          SET description = 'AdsGram rewarded ads required to activate a referral', updated_at = NOW()
-          WHERE setting_key = 'referral_ads_required';
-
-          INSERT INTO admin_settings (setting_key, setting_value, description, updated_at)
-          VALUES ('referral_adsgram_defaults_500_2000_15_migrated', 'true', 'One-time migration of referral defaults to 500/2000 GEM and 15 AdsGram ads', NOW())
-          ON CONFLICT (setting_key) DO NOTHING;
-        END IF;
-      END $$
-    `);
-
-    // Apply the new requested USL reward default to the previous seeded value.
-    await db.execute(sql`
-      UPDATE admin_settings
-      SET setting_value = '30', updated_at = NOW()
-      WHERE setting_key = 'uslads_reward_per_ad' AND setting_value = '20'
-    `);
-    console.log('✅ [MIGRATION] USL reward default normalized to 30 GEM');
-
-    // 20% was the old UI's hard-coded default and could have been persisted
-    // when an admin saved unrelated settings. Change that legacy default once;
-    // later intentional admin values are left untouched across restarts.
-    await db.execute(sql`
-      DO $$
-      BEGIN
-        IF NOT EXISTS (
-          SELECT 1 FROM admin_settings WHERE setting_key = 'l1_commission_default_5_migrated'
-        ) THEN
-          UPDATE admin_settings
-          SET setting_value = '5', updated_at = NOW()
-          WHERE setting_key IN ('l1_commission_percent', 'l1CommissionPercent')
-            AND setting_value = '20';
-
-          INSERT INTO admin_settings (setting_key, setting_value, description, updated_at)
-          VALUES ('l1_commission_default_5_migrated', 'true', 'One-time migration of the legacy 20% commission default', NOW())
-          ON CONFLICT (setting_key) DO NOTHING;
-        END IF;
-      END $$
-    `);
 
     // ─── BATCH 4: ALTER TABLE for existing production DBs ─────────────────────
     // These are all idempotent (ADD COLUMN IF NOT EXISTS). Batched into a few
@@ -816,20 +659,13 @@ export async function ensureDatabaseSchema(): Promise<void> {
         BEGIN
           ALTER TABLE users ADD COLUMN IF NOT EXISTS extra_ads_watched_today INTEGER DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS last_extra_ad_date TIMESTAMP;
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS ton_wallet_address TEXT;
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS ton_wallet_comment TEXT;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_username_wallet TEXT;
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS cwallet_id TEXT;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS wallet_updated_at TIMESTAMP;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS pending_referral_bonus DECIMAL(12, 8) DEFAULT '0';
           ALTER TABLE users ADD COLUMN IF NOT EXISTS total_claimed_referral_bonus DECIMAL(12, 8) DEFAULT '0';
           ALTER TABLE users ADD COLUMN IF NOT EXISTS ton_balance DECIMAL(30, 10) DEFAULT '0';
           ALTER TABLE users ADD COLUMN IF NOT EXISTS usd_balance DECIMAL(30, 10) DEFAULT '0';
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS faucetpay_email TEXT;
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS pdz_balance DECIMAL(30, 10) DEFAULT '0';
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS bug_balance DECIMAL(30, 10) DEFAULT '0';
           ALTER TABLE users ADD COLUMN IF NOT EXISTS usdt_wallet_address TEXT;
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_stars_username TEXT;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS task_share_completed_today BOOLEAN DEFAULT false;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS task_channel_completed_today BOOLEAN DEFAULT false;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS task_community_completed_today BOOLEAN DEFAULT false;
@@ -850,7 +686,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
           ALTER TABLE users ADD COLUMN IF NOT EXISTS suspicion_score INTEGER DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS platform VARCHAR(20);
           ALTER TABLE users ADD COLUMN IF NOT EXISTS monetag_ads_watched_today INTEGER DEFAULT 0;
-          ALTER TABLE users DROP COLUMN IF EXISTS diamond_balance;
+          ALTER TABLE promo_codes ALTER COLUMN reward_type SET DEFAULT 'USD';
           ALTER TABLE users ADD COLUMN IF NOT EXISTS gigapub_ads_watched_today INTEGER DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS uslads_ads_watched_today INTEGER DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS welcome_message_sent BOOLEAN DEFAULT false;
@@ -896,7 +732,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
 	      }
 	      
       await db.execute(sql`
-        ALTER TABLE earnings ADD COLUMN IF NOT EXISTS currency VARCHAR(12) DEFAULT 'GOLD';
+        ALTER TABLE earnings ADD COLUMN IF NOT EXISTS currency VARCHAR(12) DEFAULT 'USD';
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS level INTEGER NOT NULL DEFAULT 1;
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS first_ad_completed BOOLEAN NOT NULL DEFAULT false;
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS first_ad_bonus DECIMAL(30, 10) DEFAULT '0.01';
@@ -905,32 +741,14 @@ export async function ensureDatabaseSchema(): Promise<void> {
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS first_ad_bonus_paid_at TIMESTAMP;
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS first_ad_bonus_error TEXT;
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS payout_currency VARCHAR(12) DEFAULT 'TON';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS payout_currency VARCHAR(12) DEFAULT 'USDT';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS payout_wallet_address TEXT;
-        ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS gold_amount DECIMAL(30, 0);
         ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS usd_value DECIMAL(30, 10);
         ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS payout_currency VARCHAR(12);
         ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS crypto_amount DECIMAL(30, 18);
         ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS market_rate_usd DECIMAL(30, 18);
         ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS wallet_address TEXT;
         ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS provider_reference TEXT;
-        CREATE TABLE IF NOT EXISTS payout_records (
-          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
-          user_id VARCHAR NOT NULL REFERENCES users(id),
-          currency VARCHAR(12) NOT NULL,
-          amount DECIMAL(30, 10) NOT NULL,
-          recipient_email TEXT NOT NULL,
-          status VARCHAR(20) NOT NULL DEFAULT 'pending',
-          provider VARCHAR(30) NOT NULL DEFAULT 'faucetpay',
-          provider_reference TEXT,
-          source VARCHAR(40) NOT NULL,
-          error_message TEXT,
-          metadata JSONB,
-          created_at TIMESTAMP DEFAULT NOW(),
-          updated_at TIMESTAMP DEFAULT NOW()
-        );
-        CREATE INDEX IF NOT EXISTS payout_records_user_created_idx
-          ON payout_records(user_id, created_at DESC);
       `);
       console.log('✅ [MIGRATION] User columns and payout schema ensured');
     } catch (err) {
@@ -939,18 +757,16 @@ export async function ensureDatabaseSchema(): Promise<void> {
 
     // Users: fix column precisions (separate block because TYPE changes can fail if type is already correct)
     try {
-      await db.execute(sql`ALTER TABLE users ALTER COLUMN balance TYPE DECIMAL(20, 0) USING ROUND(balance)`);
-    } catch { /* already correct type */ }
-    try {
       await db.execute(sql`
         DO $$
         BEGIN
           ALTER TABLE users ALTER COLUMN usd_balance TYPE DECIMAL(30, 10);
           ALTER TABLE users ALTER COLUMN ton_balance TYPE DECIMAL(30, 10);
-          ALTER TABLE users ALTER COLUMN pdz_balance TYPE DECIMAL(30, 10);
+          ALTER TABLE users ALTER COLUMN payout_currency SET DEFAULT 'USDT';
+          ALTER TABLE earnings ALTER COLUMN currency SET DEFAULT 'USD';
+          ALTER TABLE promo_codes ALTER COLUMN reward_type SET DEFAULT 'USD';
           ALTER TABLE users ALTER COLUMN total_earned TYPE DECIMAL(30, 10);
           ALTER TABLE users ALTER COLUMN total_earnings TYPE DECIMAL(30, 10);
-          ALTER TABLE users ALTER COLUMN withdraw_balance TYPE DECIMAL(30, 10);
         END $$
       `);
     } catch { /* already correct type */ }
@@ -992,13 +808,12 @@ export async function ensureDatabaseSchema(): Promise<void> {
       console.log('ℹ️ [MIGRATION] advertiser_tasks columns already exist:', String(err).slice(0, 100));
     }
 
-    // Referrals: usd/bug reward columns
+    // Referrals: usd reward column (legacy bug reward column dropped in the main ALTER batch above)
     try {
       await db.execute(sql`
         DO $$
         BEGIN
           ALTER TABLE referrals ADD COLUMN IF NOT EXISTS usd_reward_amount DECIMAL(30, 10) DEFAULT '0';
-          ALTER TABLE referrals ADD COLUMN IF NOT EXISTS bug_reward_amount DECIMAL(30, 10) DEFAULT '0';
         END $$
       `);
     } catch { /* already exists */ }
@@ -1018,30 +833,13 @@ export async function ensureDatabaseSchema(): Promise<void> {
 
     // Promo codes: reward_type and reward_currency columns
     try {
-      await db.execute(sql`ALTER TABLE promo_codes ADD COLUMN IF NOT EXISTS reward_type VARCHAR DEFAULT 'GEMS' NOT NULL`);
+      await db.execute(sql`ALTER TABLE promo_codes ADD COLUMN IF NOT EXISTS reward_type VARCHAR DEFAULT 'USD' NOT NULL`);
     } catch (e) { console.log('reward_type column check failed:', e); }
     
     try {
       await db.execute(sql`ALTER TABLE promo_codes ADD COLUMN IF NOT EXISTS reward_currency VARCHAR DEFAULT 'USDT'`);
     } catch (e) { console.log('reward_currency column check failed:', e); }
 
-    // Promo codes: usage_count vs use_count normalization
-    try {
-      await db.execute(sql`
-        DO $$
-        BEGIN
-          IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'promo_codes' AND column_name = 'use_count') THEN
-            IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'promo_codes' AND column_name = 'usage_count') THEN
-              ALTER TABLE promo_codes RENAME COLUMN use_count TO usage_count;
-            ELSE
-              -- Both exist? Merge them if needed, but for now just drop the redundant one
-              ALTER TABLE promo_codes DROP COLUMN use_count;
-            END IF;
-          END IF;
-          ALTER TABLE promo_codes ADD COLUMN IF NOT EXISTS usage_count INTEGER DEFAULT 0;
-        END $$
-      `);
-    } catch (e) { console.log('usage_count column normalization failed:', e); }
 
     // Fix amount column precisions for financial accuracy
     try {
@@ -1056,28 +854,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
       `);
       console.log('✅ [MIGRATION] Amount column precisions fixed to numeric(30,10)');
     } catch { /* already correct */ }
-
-    // ─── BATCH 5: Admin settings snake_case migration ─────────────────────────
-    // Fix camelCase admin setting keys to snake_case (one-time migration)
-    try {
-      const allSettings = await db.execute(sql`SELECT id, setting_key FROM admin_settings`);
-      const toSnakeCase = (key: string) =>
-        key.replace(/([a-z\d])([A-Z])/g, '$1_$2')
-           .replace(/([A-Z]+)([A-Z][a-z])/g, '$1_$2')
-           .toLowerCase();
-
-      for (const row of (allSettings as any).rows ?? []) {
-        const correctKey = toSnakeCase(row.setting_key);
-        if (correctKey !== row.setting_key) {
-          await db.execute(sql`
-            INSERT INTO admin_settings (setting_key, setting_value, updated_at)
-            SELECT ${correctKey}, setting_value, NOW() FROM admin_settings WHERE id = ${row.id}
-            ON CONFLICT (setting_key) DO NOTHING
-          `);
-          await db.execute(sql`DELETE FROM admin_settings WHERE id = ${row.id}`);
-        }
-      }
-    } catch { /* non-critical */ }
 
     // ─── Ambassador Program Tables ─────────────────────────────────────────────
     await db.execute(sql`
@@ -1159,29 +935,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
     console.log('✅ [MIGRATION] Ambassador tables created successfully');
 
     // Channel penalty cases table
-    await db.execute(sql`
-      CREATE TABLE IF NOT EXISTS channel_penalty_cases (
-        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
-        user_id VARCHAR NOT NULL REFERENCES users(id),
-        telegram_id TEXT,
-        task_id VARCHAR NOT NULL,
-        channel_id TEXT NOT NULL,
-        channel_link TEXT NOT NULL,
-        original_reward INTEGER NOT NULL,
-        penalty_deducted INTEGER NOT NULL DEFAULT 0,
-        claimed_at TIMESTAMP NOT NULL,
-        left_at TIMESTAMP,
-        deadline_at TIMESTAMP,
-        resolved_at TIMESTAMP,
-        status VARCHAR NOT NULL DEFAULT 'watching',
-        created_at TIMESTAMP DEFAULT NOW(),
-        UNIQUE(user_id, task_id)
-      )
-    `);
-    try {
-      await db.execute(sql`CREATE INDEX IF NOT EXISTS idx_channel_penalty_status ON channel_penalty_cases(status)`);
-    } catch { /* already exists */ }
-
     console.log('✅ [MIGRATION] All tables and indexes created successfully');
 
     // ─── Anti-Fraud Referral Network: moderation_logs table ───────────────────
@@ -1211,11 +964,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
       await db.execute(sql`
         DO $$
         BEGIN
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_started_at TIMESTAMP;
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_boost_multiplier DECIMAL(8, 4) DEFAULT '1';
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_boost_step INTEGER DEFAULT 0;
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_accrued_gold DECIMAL(30, 10) DEFAULT '0';
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_last_accrual_at TIMESTAMP;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS under_review BOOLEAN DEFAULT false;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS review_reason TEXT;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS rewards_frozen BOOLEAN DEFAULT false;
@@ -1283,27 +1031,9 @@ export async function ensureDatabaseSchema(): Promise<void> {
       console.error('⚠️ [MIGRATION] Could not upgrade referral precision:', err);
     }
 
-    // USD-only earnings migration: reset legacy token balances exactly once.
-    try {
-      await db.execute(sql`
-        INSERT INTO admin_settings (setting_key, setting_value, description)
-        VALUES ('usd_only_earnings_v1', 'pending', 'One-time reset of legacy token balances')
-        ON CONFLICT (setting_key) DO NOTHING
-      `);
-      await db.execute(sql`
-        DO $$
-        BEGIN
-          IF EXISTS (SELECT 1 FROM admin_settings WHERE setting_key = 'usd_only_earnings_v1' AND setting_value = 'pending') THEN
-            UPDATE users SET balance = 0, withdraw_balance = 0, pending_referral_bonus = 0, total_claimed_referral_bonus = 0, mining_accrued_gold = 0, updated_at = NOW();
-            UPDATE user_balances SET balance = 0, updated_at = NOW();
-            UPDATE admin_settings SET setting_value = 'complete', updated_at = NOW() WHERE setting_key = 'usd_only_earnings_v1';
-          END IF;
-        END $$
-      `);
-      console.log('✅ [MIGRATION] USD-only legacy balance reset applied once');
-    } catch (err) {
-      console.error('⚠️ [MIGRATION] Could not apply USD-only reset:', err);
-    }
+    // NOTE: Legacy currency columns/tables are not created on a fresh
+    // database. USD balances (usd_balance / user_balances) and TON deposit
+    // balances (ton_balance) are the only balance columns.
 
     console.log('✅ [MIGRATION] Anti-fraud tables and columns ready');
 

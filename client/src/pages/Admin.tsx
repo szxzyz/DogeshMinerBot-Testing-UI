@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Crown, BarChart2, ClipboardList, Users, Tag, Wallet, ShieldOff, Settings, Shield, Star, CheckCircle2, XCircle, Plus, Minus, Wrench, Target, ShieldAlert, Eye, Trash2, Award, Handshake, Database, Download, RotateCcw, AlertTriangle, RefreshCw } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
+import { safeExternalHref } from "@/lib/safeUrl";
 import CreatePanel from "@/components/CreatePanel";
 import AdminUserEarnings from "@/components/AdminUserEarnings";
 
@@ -673,7 +674,7 @@ function BanUserButton({ user, onSuccess }: { user: any; onSuccess: () => void }
   );
 }
 
-type UserProfileTab = 'overview' | 'earnings' | 'tasks' | 'ads' | 'referrals' | 'withdrawals' | 'bans' | 'balance' | 'deposits' | 'createdTasks' | 'swaps';
+type UserProfileTab = 'overview' | 'earnings' | 'tasks' | 'ads' | 'referrals' | 'withdrawals' | 'bans' | 'balance' | 'deposits' | 'createdTasks';
 
 function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: () => void; onSelectUser?: (user: any) => void }) {
   const queryClient = useQueryClient();
@@ -738,12 +739,6 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
     enabled: activeTab === 'createdTasks',
   });
 
-  const { data: userSwaps } = useQuery({
-    queryKey: ["/api/admin/user-swaps", user.id],
-    queryFn: () => apiRequest("GET", `/api/admin/user-swaps/${user.id}`).then(res => res.json()),
-    enabled: activeTab === 'swaps',
-  });
-
   const { data: userAmbassador } = useQuery({
     queryKey: ["/api/admin/user-ambassador", user.id],
     queryFn: () => apiRequest("GET", `/api/admin/user-ambassador/${user.id}`).then(res => res.json()),
@@ -781,7 +776,6 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
     { id: 'ads' as const, label: 'Ads' },
     { id: 'referrals' as const, label: 'Referrals' },
     { id: 'withdrawals' as const, label: 'Withdrawals' },
-    { id: 'swaps' as const, label: 'Swaps' },
     { id: 'deposits' as const, label: 'Deposits' },
     { id: 'createdTasks' as const, label: 'Created Tasks' },
     { id: 'bans' as const, label: 'Bans' },
@@ -878,8 +872,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2">USD Earned By Source</p>
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div><p className="text-xs text-muted-foreground">From Tasks</p><p className="font-bold text-[#7565EA]">${parseFloat(analyticsData?.analytics?.powFromTasks || '0').toFixed(4)} USD</p></div>
-              <div><p className="text-xs text-muted-foreground">From Ads</p><p className="font-bold text-[#20D987]">${parseFloat(analyticsData?.analytics?.powFromAds || '0').toFixed(4)} USD</p></div>
+              <div><p className="text-xs text-muted-foreground">From Tasks</p><p className="font-bold text-[#7565EA]">${parseFloat(analyticsData?.analytics?.usdFromTasks || '0').toFixed(4)} USD</p></div>
+              <div><p className="text-xs text-muted-foreground">From Ads</p><p className="font-bold text-[#20D987]">${parseFloat(analyticsData?.analytics?.usdFromAds || '0').toFixed(4)} USD</p></div>
             </div>
           </div>
 
@@ -887,7 +881,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             <p className="text-xs text-muted-foreground mb-2">Promo Codes</p>
             <div className="grid grid-cols-2 gap-2 text-center">
               <div><p className="text-xs text-muted-foreground">Claimed</p><p className="font-bold">{analyticsData?.analytics?.promoCodesClaimed ?? 0}</p></div>
-              <div><p className="text-xs text-muted-foreground">USD From Promo Codes</p><p className="font-bold text-[#7565EA]">${parseFloat(analyticsData?.analytics?.powFromPromoCodes || '0').toFixed(4)} USD</p></div>
+              <div><p className="text-xs text-muted-foreground">USD From Promo Codes</p><p className="font-bold text-[#7565EA]">${parseFloat(analyticsData?.analytics?.usdFromPromoCodes || '0').toFixed(4)} USD</p></div>
             </div>
           </div>
 
@@ -916,11 +910,10 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             </div>
           )}
 
-          {(user.cwalletId || user.usdtWalletAddress) && (
+          {user.usdtWalletAddress && (
             <div className="bg-white/5 border border-white/10 p-2 rounded">
               <p className="text-xs text-muted-foreground mb-1">Wallet Addresses</p>
-              {user.cwalletId && <p className="font-mono text-xs text-[#4936D5] break-all">Legacy payout destination: {user.cwalletId}</p>}
-              {user.usdtWalletAddress && <p className="font-mono text-xs text-[#20D987] break-all">Legacy payout destination: {user.usdtWalletAddress}</p>}
+              <p className="font-mono text-xs text-[#20D987] break-all">USDT payout destination: {user.usdtWalletAddress}</p>
             </div>
           )}
 
@@ -1132,30 +1125,6 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
         );
       })()}
 
-      {activeTab === 'swaps' && (
-        <div className="space-y-2">
-          <div className="text-xs text-muted-foreground mb-2">Total Swaps: {userSwaps?.swaps?.length || 0}</div>
-          {userSwaps?.swaps?.length > 0 ? (
-            <div className="space-y-2 max-h-[300px] overflow-y-auto">
-              {userSwaps.swaps.map((s: any) => {
-                const desc: string = s.description || s.source || 'Balance adjustment';
-                return (
-                  <div key={s.id} className="bg-white/5 p-2 rounded border border-white/10">
-                    <div className="flex justify-between items-center">
-                      <p className="font-bold text-red-400">Balance adjustment</p>
-                    </div>
-                    <p className="text-xs text-muted-foreground">{desc}</p>
-                    <p className="text-xs text-muted-foreground">Date: {s.createdAt ? new Date(s.createdAt).toLocaleString() : 'N/A'}</p>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-center text-muted-foreground py-4">No swap history</p>
-          )}
-        </div>
-      )}
-
       {activeTab === 'deposits' && (
         <div className="space-y-2">
           <div className="text-xs text-muted-foreground mb-2">Total Deposits: {userDeposits?.deposits?.length || 0}</div>
@@ -1235,7 +1204,6 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             <p className="text-xs text-muted-foreground mb-2 font-semibold">Current Balances</p>
             <div className="grid grid-cols-2 gap-2 text-center">
               <div><p className="text-xs text-muted-foreground">USD</p><p className="font-bold text-[#20D987]">${parseFloat(user.usdBalance || '0').toFixed(4)}</p></div>
-              <div><p className="text-xs text-muted-foreground">TON</p><p className="font-bold text-[#7565EA]">{parseFloat(user.tonBalance || '0').toFixed(4)} TON</p></div>
             </div>
           </div>
 
@@ -1251,7 +1219,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               ))}
             </div>
             <div className="grid grid-cols-2 gap-1">
-              {(['usd', 'ton'] as const).map(c => (
+              {(['usd'] as const).map(c => (
                 <Button key={c} size="sm" variant={balanceForm.currency === c ? 'default' : 'outline'}
                   onClick={() => setBalanceForm(f => ({ ...f, currency: c }))}
                   className="h-7 text-xs">
@@ -1260,7 +1228,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               ))}
             </div>
             <Input type="number" placeholder={`Amount (${balanceForm.currency.toUpperCase()})`} value={balanceForm.amount} min="0"
-              step={balanceForm.currency === 'ton' ? '0.0001' : balanceForm.currency === 'usd' ? '0.01' : '1'}
+              step="0.01"
               onChange={e => setBalanceForm(f => ({ ...f, amount: e.target.value }))} className="h-8 text-sm" />
             <Input placeholder="Reason (optional)" value={balanceForm.reason}
               onChange={e => setBalanceForm(f => ({ ...f, reason: e.target.value }))} className="h-8 text-sm" />
@@ -1384,7 +1352,7 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
               <p className="text-xs text-muted-foreground">Banned (this page)</p>
             </div>
             <div className="bg-gradient-to-br from-[#4936D5]/20 to-[#4936D5]/5 p-3 rounded text-center border border-[#7565EA]/30">
-              <p className="text-2xl font-bold text-[#7565EA]">{users.filter((u: any) => u.cwalletId).length}</p>
+              <p className="text-2xl font-bold text-[#7565EA]">{users.filter((u: any) => u.usdtWalletAddress).length}</p>
               <p className="text-xs text-muted-foreground">Wallet (this page)</p>
             </div>
           </div>
@@ -1573,7 +1541,7 @@ function PromoCreatorSection() {
   const [formData, setFormData] = useState({
     code: '',
     rewardAmount: '',
-    rewardType: 'USD' as 'USD' | 'TON',
+    rewardType: 'USD' as 'USD',
     usageLimit: '',
     perUserLimit: '1',
     expiresAt: ''
@@ -1701,10 +1669,7 @@ function PromoCreatorSection() {
             <Input placeholder="PROMO CODE" value={formData.code} onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })} maxLength={20} className="flex-1 h-8 text-sm" />
             <Button type="button" variant="outline" onClick={handleGenerateCode} size="sm" className="h-8"><i className="fas fa-random"></i></Button>
           </div>
-          <div className="flex gap-2" aria-label="Promo reward currency">
-            {(['USD', 'TON'] as const).map(type => <Button key={type} type="button" variant={formData.rewardType === type ? 'default' : 'outline'} onClick={() => setFormData({ ...formData, rewardType: type })} className="h-8 text-xs">{type}</Button>)}
-          </div>
-          <Input type="number" step={formData.rewardType === 'TON' ? '0.000001' : '0.0001'} placeholder={`Amount (${formData.rewardType})`} value={formData.rewardAmount} onChange={(e) => setFormData({ ...formData, rewardAmount: e.target.value })} min="0" className="h-8 text-sm" />
+          <Input type="number" step="0.0001" placeholder="Amount (USD)" value={formData.rewardAmount} onChange={(e) => setFormData({ ...formData, rewardAmount: e.target.value })} min="0" className="h-8 text-sm" />
           <div className="grid grid-cols-2 gap-2">
             <Input type="number" placeholder="Max Claims" value={formData.usageLimit} onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value })} min="1" className="h-8 text-sm" />
             <Input type="date" value={formData.expiresAt} onChange={(e) => setFormData({ ...formData, expiresAt: e.target.value })} className="h-8 text-sm" />
@@ -1726,12 +1691,12 @@ function PromoCreatorSection() {
             </DialogHeader>
             <div className="space-y-3 pt-1">
               <div>
-                <label className="text-xs text-muted-foreground block mb-1">Reward Amount ({editingPromo?.rewardCurrency || editingPromo?.rewardType || 'USD'})</label>
+                <label className="text-xs text-muted-foreground block mb-1">Reward Amount (USD)</label>
                 <Input
                   type="number"
                   value={editForm.rewardAmount}
                   onChange={(e) => setEditForm({ ...editForm, rewardAmount: e.target.value })}
-                  placeholder="Enter reward amount" step={editingPromo?.rewardCurrency === 'TON' || editingPromo?.rewardType === 'TON' ? '0.000001' : '0.0001'}
+                  placeholder="Enter reward amount" step="0.0001"
                   min="0"
                   className="h-8 text-sm"
                 />
@@ -1795,8 +1760,8 @@ function PromoCreatorSection() {
             promoCodes.map((promo: any) => {
               const status = getPromoStatus(promo);
               const rawCurrency = String(promo.rewardCurrency || promo.rewardType || '').toUpperCase();
-              const rewardTypeLabel = rawCurrency === 'USD' || rawCurrency === 'TON' ? rawCurrency : 'RETIRED';
-              const rewardDisplay = rewardTypeLabel === 'USD' ? `$${Number(promo.rewardAmount || 0).toFixed(4)} USD` : rewardTypeLabel === 'TON' ? `${Number(promo.rewardAmount || 0).toFixed(6)} TON` : 'Retired reward';
+              const rewardTypeLabel = rawCurrency === 'USD' ? 'USD' : 'RETIRED';
+              const rewardDisplay = rewardTypeLabel === 'USD' ? `$${Number(promo.rewardAmount || 0).toFixed(4)} USD` : 'Retired reward';
               const totalDistributed = parseFloat(promo.rewardAmount || '0') * (promo.usageCount || 0);
               return (
                 <div key={promo.id} className="border border-white/10 rounded p-2 hover:bg-white/5">
@@ -3945,7 +3910,7 @@ function TaskManagementSection() {
                   </div>
                   <h3 className="font-semibold text-white text-sm mb-1">{task.title}</h3>
                   <a
-                    href={task.link}
+                    href={safeExternalHref(task.link)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-[#7565EA] hover:underline break-all"
@@ -4638,7 +4603,7 @@ function SecuritySection() {
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                     <div><span className="text-muted-foreground">Telegram ID: </span><span className="text-[#A9A5B8]">{user.telegramId || '—'}</span></div>
                     <div><span className="text-muted-foreground">Referral: </span><span className="text-[#A9A5B8]">{user.referralCode || '—'}</span></div>
-                    <div><span className="text-muted-foreground">Balance: </span><span className="text-[#A9A5B8]">{user.balance ?? 0} Gold</span></div>
+                    <div><span className="text-muted-foreground">Balance: </span><span className="text-[#20D987]">{parseFloat(user.usdBalance || '0').toFixed(4)} USD</span></div>
                     <div><span className="text-muted-foreground">Joined: </span><span className="text-[#A9A5B8]">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}</span></div>
                   </div>
                   <div className="flex gap-2 pt-1">
@@ -4691,12 +4656,6 @@ function ContestSection() {
     monthlyContestPrizes: '',
     monthlyContestTopUsers: 30,
     starsPerAd: 1,
-    weeklySponsorEnabled: false,
-    weeklySponsorPriceTon: '0',
-    weeklySponsorDurationDays: '7',
-    referralSponsorEnabled: false,
-    referralSponsorPriceTon: '0',
-    referralSponsorDurationDays: '7',
   });
 
   const { data, isLoading } = useQuery({
@@ -4704,13 +4663,6 @@ function ContestSection() {
     queryFn: () => apiRequest('GET', '/api/admin/contest-settings').then(r => r.json()),
     staleTime: 0,
   });
-  const { data: sponsorData, isLoading: sponsorsLoading } = useQuery<any>({
-    queryKey: ['/api/admin/contest-sponsorships'],
-    queryFn: () => apiRequest('GET', '/api/admin/contest-sponsorships').then(r => r.json()),
-    staleTime: 0,
-    refetchInterval: 30_000,
-  });
-
   useEffect(() => {
     if (data) {
       const monthly = 30;
@@ -4726,12 +4678,6 @@ function ContestSection() {
         monthlyContestPrizes: data.monthlyContestPrizes ?? '',
         monthlyContestTopUsers: monthly,
         starsPerAd: data.starsPerAd ?? 1,
-        weeklySponsorEnabled: data.weeklySponsorEnabled ?? false,
-        weeklySponsorPriceTon: String(data.weeklySponsorPriceTon ?? '0'),
-        weeklySponsorDurationDays: String(data.weeklySponsorDurationDays ?? 7),
-        referralSponsorEnabled: data.referralSponsorEnabled ?? false,
-        referralSponsorPriceTon: String(data.referralSponsorPriceTon ?? '0'),
-        referralSponsorDurationDays: String(data.referralSponsorDurationDays ?? 7),
       });
     }
   }, [data]);
@@ -4752,41 +4698,6 @@ function ContestSection() {
     } finally {
       setSaving(false);
     }
-  };
-
-  const updateSponsor = async (id: string, payload: Record<string, unknown>) => {
-    try {
-      await apiRequest('PATCH', `/api/admin/contest-sponsorships/${encodeURIComponent(id)}`, payload);
-      showNotification('Sponsor updated');
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/contest-sponsorships'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/ad-watch-weekly', 'current'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/referral'] });
-    } catch (error: any) {
-      showNotification(error?.error || 'Failed to update sponsor');
-    }
-  };
-
-  const resetStars = async () => {
-    if (!confirm('Reset ALL users\' weekly stars to 0? This cannot be undone.')) return;
-    setResetting(true);
-    try {
-      const res = await apiRequest('POST', '/api/admin/reset-stars', {});
-      if (!res.ok) throw new Error('Failed');
-      showNotification('All weekly stars reset to 0!');
-    } catch {
-      showNotification('Failed to reset stars');
-    } finally {
-      setResetting(false);
-    }
-  };
-
-  const sponsors: any[] = sponsorData?.sponsors || [];
-  const localDateTime = (value: string | Date | null) => {
-    if (!value) return '';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-    return local.toISOString().slice(0, 16);
   };
 
   if (isLoading) {
@@ -4888,80 +4799,10 @@ function ContestSection() {
         </CardContent>
       </Card>
 
-      {/* Weekly sponsorship pricing and availability */}
-      <Card className="bg-[#101015] border-white/10">
-        <CardHeader className="pb-2 pt-3 px-4">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Handshake size={14} className="text-[#FFC928]" /> Weekly Contest Sponsorship</CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 pb-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <Label className="text-xs">Allow users to sponsor</Label>
-            <button type="button" aria-label="Toggle Weekly sponsorship" onClick={() => setForm(f => ({ ...f, weeklySponsorEnabled: !f.weeklySponsorEnabled }))} className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.weeklySponsorEnabled ? 'bg-[#4936D5]' : 'bg-white/20'}`}>
-              <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${form.weeklySponsorEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div><Label className="text-xs text-muted-foreground">Price (TON)</Label><Input type="number" min="0" step="0.000000001" value={form.weeklySponsorPriceTon} onChange={e => setForm(f => ({ ...f, weeklySponsorPriceTon: e.target.value }))} className="h-8 text-xs mt-1" /></div>
-            <div><Label className="text-xs text-muted-foreground">Duration (days)</Label><Input type="number" min="1" max="365" step="1" value={form.weeklySponsorDurationDays} onChange={e => setForm(f => ({ ...f, weeklySponsorDurationDays: e.target.value }))} className="h-8 text-xs mt-1" /></div>
-          </div>
-          <p className="text-[10px] text-muted-foreground">Price must be greater than 0 TON before the public sponsor button is enabled. Default duration is 7 days.</p>
-        </CardContent>
-      </Card>
-
-      {/* Referral sponsorship pricing and availability */}
-      <Card className="bg-[#101015] border-white/10">
-        <CardHeader className="pb-2 pt-3 px-4">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Handshake size={14} className="text-[#7565EA]" /> Referral Contest Sponsorship</CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 pb-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <Label className="text-xs">Allow users to sponsor</Label>
-            <button type="button" aria-label="Toggle Referral sponsorship" onClick={() => setForm(f => ({ ...f, referralSponsorEnabled: !f.referralSponsorEnabled }))} className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.referralSponsorEnabled ? 'bg-[#4936D5]' : 'bg-white/20'}`}>
-              <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${form.referralSponsorEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div><Label className="text-xs text-muted-foreground">Price (TON)</Label><Input type="number" min="0" step="0.000000001" value={form.referralSponsorPriceTon} onChange={e => setForm(f => ({ ...f, referralSponsorPriceTon: e.target.value }))} className="h-8 text-xs mt-1" /></div>
-            <div><Label className="text-xs text-muted-foreground">Duration (days)</Label><Input type="number" min="1" max="365" step="1" value={form.referralSponsorDurationDays} onChange={e => setForm(f => ({ ...f, referralSponsorDurationDays: e.target.value }))} className="h-8 text-xs mt-1" /></div>
-          </div>
-          <p className="text-[10px] text-muted-foreground">This price and duration are independent from the Weekly contest.</p>
-        </CardContent>
-      </Card>
-
       <Button onClick={save} disabled={saving} className="w-full h-9 text-sm font-semibold">
         {saving ? 'Saving...' : '💾 Save Contest Settings'}
       </Button>
 
-      <Card className="bg-[#101015] border-white/10">
-        <CardHeader className="pb-2 pt-3 px-4">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Users size={14} className="text-[#FFC928]" /> Sponsor Management</CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 pb-4 space-y-2">
-          <p className="text-[10px] text-muted-foreground">Review active and pending sponsors, edit sponsor links or end time, and remove a sponsor. Links go live automatically only after chain verification.</p>
-          {sponsorsLoading ? <div className="text-center py-4 text-xs text-muted-foreground">Loading sponsors…</div>
-            : sponsors.length === 0 ? <div className="text-center py-4 text-xs text-muted-foreground">No sponsorship records yet.</div>
-              : <div className="max-h-[420px] overflow-y-auto space-y-2 pr-1">
-                {sponsors.slice(0, 50).map((sponsor) => (
-                  <div key={sponsor.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-white">{sponsor.contestType === 'weekly' ? 'Weekly' : 'Referral'} · {sponsor.firstName || sponsor.username || sponsor.userId?.slice(0, 8)}</div>
-                        <div className="text-[10px] text-muted-foreground mt-0.5">{sponsor.amountTon} TON · {sponsor.createdAt ? new Date(sponsor.createdAt).toLocaleString() : '—'}</div>
-                      </div>
-                      <Badge variant={sponsor.status === 'active' ? 'default' : sponsor.status === 'pending' ? 'secondary' : 'outline'} className="text-[9px] capitalize">{sponsor.status}</Badge>
-                    </div>
-                    <Input defaultValue={sponsor.sponsorLink} aria-label="Sponsor Telegram link" className="h-8 text-[10px]" onBlur={e => { if (e.target.value !== sponsor.sponsorLink) updateSponsor(sponsor.id, { link: e.target.value }); }} />
-                    {(sponsor.status === 'active' || sponsor.status === 'expired') && <div>
-                      <Label className="text-[10px] text-muted-foreground">Sponsor ends</Label>
-                      <Input type="datetime-local" defaultValue={localDateTime(sponsor.sponsorExpiresAt)} className="h-8 text-xs mt-1" onBlur={e => { if (e.target.value) updateSponsor(sponsor.id, { sponsorExpiresAt: new Date(e.target.value).toISOString() }); }} />
-                    </div>}
-                    {sponsor.paymentHash && <div className="text-[9px] text-muted-foreground font-mono break-all">Tx: {sponsor.paymentHash}</div>}
-                    {sponsor.status !== 'removed' && sponsor.status !== 'cancelled' && <Button size="sm" variant="destructive" className="h-7 w-full text-[10px]" onClick={() => updateSponsor(sponsor.id, { remove: true })}>Remove sponsor</Button>}
-                  </div>
-                ))}
-              </div>}
-        </CardContent>
-      </Card>
     </div>
   );
 }
@@ -5004,11 +4845,11 @@ function AmbassadorClaimHistory({ ambassadorId, promoCodeName }: { ambassadorId:
               </div>
               <div className="bg-white/5 rounded-lg p-2 text-center">
                 <p className="text-[10px] text-[#A9A5B8] uppercase tracking-wide">Commission</p>
-                <p className="text-sm font-bold text-[#20D987] mt-0.5">{Math.round(parseFloat(totals.totalEarningsUsd || '0') * 100000).toLocaleString()} Gold</p>
+                <p className="text-sm font-bold text-[#20D987] mt-0.5">${parseFloat(totals.totalEarningsUsd || '0').toLocaleString('en-US', { maximumFractionDigits: 4 })} USD</p>
               </div>
               <div className="bg-white/5 rounded-lg p-2 text-center">
                 <p className="text-[10px] text-[#A9A5B8] uppercase tracking-wide">Rewarded</p>
-                <p className="text-sm font-bold text-[#4936D5] mt-0.5">{Math.round(parseFloat(totals.totalRewardGiven || '0')).toLocaleString()} <span className="text-[9px] text-[#A9A5B8]">Gold</span></p>
+                <p className="text-sm font-bold text-[#4936D5] mt-0.5">${(parseFloat(totals.totalRewardGiven || '0') / 100000).toLocaleString('en-US', { maximumFractionDigits: 4 })} <span className="text-[9px] text-[#A9A5B8]">USD</span></p>
               </div>
             </div>
           )}
@@ -5032,7 +4873,7 @@ function AmbassadorClaimHistory({ ambassadorId, promoCodeName }: { ambassadorId:
                   ? `${entry.claimUserName}${entry.claimUserUsername ? ` @${entry.claimUserUsername}` : ''}`
                   : entry.claimUserCode || entry.claimUserId?.slice(0, 8) || 'Unknown';
                 const reward = entry.userRewardAmount != null
-                  ? `${Math.round(parseFloat(entry.userRewardAmount)).toLocaleString()} Gold`
+                  ? `$${(parseFloat(entry.userRewardAmount) / 100000).toLocaleString('en-US', { maximumFractionDigits: 4 })} USD`
                   : '—';
                 return (
                   <div key={entry.id} className="grid grid-cols-[1fr_1fr_auto_auto] gap-2 px-2 py-1.5 rounded-lg bg-white/3 hover:bg-white/5 transition-colors items-center">
@@ -5060,9 +4901,9 @@ function AmbassadorAdminSection() {
   const queryClient = useQueryClient();
   const [activeSubTab, setActiveSubTab] = useState<'applications' | 'ambassadors' | 'settings'>('applications');
   const [rejectReason, setRejectReason] = useState<Record<string, string>>({});
-  const [commission, setCommission] = useState('50');
+  const [commission, setCommission] = useState('0.0005');
   const [programEnabled, setProgramEnabled] = useState(true);
-  const [promoReward, setPromoReward] = useState('10000');
+  const [promoReward, setPromoReward] = useState('0.10');
   const [maxClaims, setMaxClaims] = useState('100');
   const [postingCooldown, setPostingCooldown] = useState('24');
   const [autoPosting, setAutoPosting] = useState(true);
@@ -5090,9 +4931,10 @@ function AmbassadorAdminSection() {
   // Sync form state whenever settings load from the server
   useEffect(() => {
     if (!settingsData) return;
-    setCommission(settingsData.ambassador_commission_gems || String(Math.round((Number(settingsData.ambassador_commission_usd || '0.0005') || 0.0005) * 100000)));
+    setCommission(String(Number(settingsData.ambassador_commission_usd) || 0.0005));
     setProgramEnabled(settingsData.ambassador_program_enabled !== 'false');
-    setPromoReward(settingsData.ambassador_promo_reward || '10000');
+    const storedPromoReward = Number(settingsData.ambassador_promo_reward);
+    setPromoReward(String(Number.isFinite(storedPromoReward) && storedPromoReward > 0 ? storedPromoReward : 0.10));
     setMaxClaims(settingsData.ambassador_max_claims || '100');
     setPostingCooldown(settingsData.ambassador_posting_cooldown || '24');
     setAutoPosting(settingsData.ambassador_auto_posting !== 'false');
@@ -5174,8 +5016,8 @@ function AmbassadorAdminSection() {
     try {
       await apiRequest('POST', '/api/admin/ambassadors/settings', {
         ambassadorProgramEnabled:   programEnabled,
-        ambassadorCommissionGems:  commission,
-        ambassadorPromoReward:      promoReward,
+        ambassadorCommissionUsd:  commission,
+        ambassadorPromoRewardUsd: promoReward,
         ambassadorMaxClaims:        maxClaims,
         ambassadorPostingCooldown:  postingCooldown,
         ambassadorAutoPosting:      autoPosting,
@@ -5474,16 +5316,17 @@ function AmbassadorAdminSection() {
             <div className="px-4 py-3 space-y-4">
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#A9A5B8] font-medium">Default Gold Reward</label>
+                <label className="text-xs text-[#A9A5B8] font-medium">Default USD Reward</label>
                 <Input
                   type="number"
-                  min="1"
+                  min="0"
+                  step="0.0001"
                   value={promoReward}
                   onChange={e => setPromoReward(e.target.value)}
-                  placeholder="10000"
+                  placeholder="0.10"
                   className="bg-[#15131F] border-white/10 text-white h-9 text-sm focus:border-white/25"
                 />
-                <p className="text-[10px] text-[#A9A5B8]">Gold given to each user who claims a promo code</p>
+                <p className="text-[10px] text-[#A9A5B8]">USD given to each user who claims a promo code</p>
               </div>
 
               <div className="space-y-1.5">
@@ -5561,17 +5404,17 @@ function AmbassadorAdminSection() {
             </div>
             <div className="px-4 py-3 space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs text-[#A9A5B8] font-medium">Commission per Claim (Gold)</label>
+                <label className="text-xs text-[#A9A5B8] font-medium">Commission per Claim (USD)</label>
                 <Input
                   type="number"
-                  step="1"
+                  step="0.0001"
                   min="0"
                   value={commission}
                   onChange={e => setCommission(e.target.value)}
-                  placeholder="50"
+                  placeholder="0.0005"
                   className="bg-[#15131F] border-white/10 text-white h-9 text-sm focus:border-white/25"
                 />
-                <p className="text-[10px] text-[#A9A5B8]">Gold credited to the ambassador for each successful promo-code claim</p>
+                <p className="text-[10px] text-[#A9A5B8]">USD credited to the ambassador for each successful promo-code claim</p>
               </div>
             </div>
           </div>
@@ -5610,7 +5453,7 @@ function StarterTasksSection() {
     </div>
     <div className="bg-[#101015] border border-white/10 rounded-xl divide-y divide-white/5">
       <div className="px-4 py-3 text-sm font-semibold text-white">Published starter tasks</div>
-      {isLoading ? <div className="p-4 text-xs text-[#A9A5B8]">Loading…</div> : (data?.tasks || []).length === 0 ? <div className="p-4 text-xs text-[#A9A5B8]">No starter tasks yet.</div> : (data?.tasks || []).map((task: any) => <div key={task.id} className="p-4 flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-white">{task.title}</p><p className="text-xs text-[#A9A5B8] mt-1">{task.subtitle || 'No subtitle'}</p>{editingId === task.id ? <div className="flex items-center gap-2 mt-2"><Input type="number" min="0" step="0.00001" value={editingReward} onChange={e => setEditingReward(e.target.value)} className="h-7 w-24 bg-[#15131F] border-white/10 text-white text-xs" /><Button size="sm" onClick={() => updateReward(task.id)} className="h-7 text-[10px] bg-[#4936D5]">Save</Button><Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-[10px]">Cancel</Button></div> : <p className="text-xs text-[#7565EA] mt-2">${(Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount)).toFixed(5)} USD · <button type="button" onClick={() => { setEditingId(task.id); const amount = Number(task.rewardAmount); setEditingReward((amount > 1 ? amount / 100000 : amount).toFixed(5)); }} className="underline">Edit reward</button> {task.link ? `· ${task.link}` : ''}</p>}</div><Button size="sm" variant="outline" onClick={() => remove(task.id)} className="h-7 text-[10px] border-red-500/30 text-red-400"><Trash2 size={12}/></Button></div>)}
+      {isLoading ? <div className="p-4 text-xs text-[#A9A5B8]">Loading…</div> : (data?.tasks || []).length === 0 ? <div className="p-4 text-xs text-[#A9A5B8]">No starter tasks yet.</div> : (data?.tasks || []).map((task: any) => <div key={task.id} className="p-4 flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-white">{task.title}</p><p className="text-xs text-[#A9A5B8] mt-1">{task.subtitle || 'No subtitle'}</p>{editingId === task.id ? <div className="flex items-center gap-2 mt-2"><Input type="number" min="0" step="0.00001" value={editingReward} onChange={e => setEditingReward(e.target.value)} className="h-7 w-24 bg-[#15131F] border-white/10 text-white text-xs" /><Button size="sm" onClick={() => updateReward(task.id)} className="h-7 text-[10px] bg-[#4936D5]">Save</Button><Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-[10px]">Cancel</Button></div> : <p className="text-xs text-[#7565EA] mt-2">${Number(task.rewardAmount).toFixed(5)} USD · <button type="button" onClick={() => { setEditingId(task.id); setEditingReward(Number(task.rewardAmount).toFixed(5)); }} className="underline">Edit reward</button> {task.link ? `· ${task.link}` : ''}</p>}</div><Button size="sm" variant="outline" onClick={() => remove(task.id)} className="h-7 text-[10px] border-red-500/30 text-red-400"><Trash2 size={12}/></Button></div>)}
     </div>
   </div>;
 }
@@ -5815,7 +5658,7 @@ function PartnerTasksSection() {
                 <p style={{ color: "rgba(253,230,138,0.8)", fontSize: 12, lineHeight: 1.6 }}>
                   {chState === "err" && chError
                     ? chError
-                    : <>Add <strong style={{ color: "#FFC928" }}>{botName || '@GoldBuxBot'}</strong> as <strong>Admin</strong> in your channel, then tap <strong>Verify</strong>.</>}
+                    : <>Add <strong style={{ color: "#FFC928" }}>{botName || '@MyWAdzBot'}</strong> as <strong>Admin</strong> in your channel, then tap <strong>Verify</strong>.</>}
                 </p>
               </div>
             )}
@@ -5869,7 +5712,7 @@ function PartnerTasksSection() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-white truncate">{task.title}</p>
                     <a
-                      href={task.link} target="_blank" rel="noopener noreferrer"
+                      href={safeExternalHref(task.link)} target="_blank" rel="noopener noreferrer"
                       className="text-xs text-[#4936D5]/60 hover:text-[#4936D5] truncate block mt-0.5 transition-colors"
                     >
                       {task.link}

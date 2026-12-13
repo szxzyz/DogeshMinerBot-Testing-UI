@@ -58,14 +58,14 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
                 margin: '0 auto 20px',
                 animation: 'iconPulse 2.4s ease-in-out infinite',
               }}>
-                <img src="/assets/gold.svg" alt="Gold" style={{ width: 48, height: 48, objectFit: 'contain' }} />
+                <span style={{ fontSize: 40 }}>💵</span>
               </div>
 
               <h1 style={{ fontSize: 24, fontWeight: 800, color: '#fff', margin: '0 0 6px', letterSpacing: '-0.3px' }}>
                 Under Maintenance
               </h1>
               <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', margin: 0, letterSpacing: '0.05em', textTransform: 'uppercase', fontWeight: 500 }}>
-                Gold BUX · Back Soon
+                Ad2Cash · Back Soon
               </p>
             </div>
 
@@ -80,7 +80,7 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
               <div style={{ height: 1, background: 'rgba(255,255,255,0.06)' }} />
               <Row icon="⏱️" title="How long?" text="Estimated 24–48 hours. Your balance and account are fully safe." />
               <div style={{ height: 1, background: 'rgba(255,255,255,0.06)' }} />
-              <Row icon="🔒" title="Your earnings?" text="All Gold, Stars, and referrals are preserved. Nothing is lost." />
+              <Row icon="🔒" title="Your earnings?" text="All USD earnings, Stars, and referrals are preserved. Nothing is lost." />
             </div>
 
             <div style={{
@@ -128,7 +128,7 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
             </button>
 
             <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.2)', textAlign: 'center', margin: '14px 0 0', letterSpacing: '0.03em' }}>
-              Need help? Contact us @GoldBuxBot
+              Need help? Contact us in the app.
             </p>
           </div>
         </div>

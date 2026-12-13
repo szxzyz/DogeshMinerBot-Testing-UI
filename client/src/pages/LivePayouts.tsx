@@ -10,8 +10,6 @@ type Payout = {
   paymentNumber: string;
   name: string;
   amountUsd: number;
-  amountTon: number;
-  network: string;
   transactionHash: string;
   paidAt: string | null;
 };
@@ -136,14 +134,14 @@ export default function LivePayouts() {
                 <span aria-hidden="true" style={{ width: 37, height: 37, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: "50%", background: "rgba(32,217,135,.12)", color: "#45d7b3" }}><CircleDollarSign size={20} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 6 }}><strong style={{ color: "#fff", fontSize: 13, fontWeight: 900 }}>{payout.name}</strong><span style={{ color: "rgba(255,255,255,.52)", fontSize: 10 }}>{payout.paymentNumber}</span></div>
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5, marginTop: 4, color: "rgba(255,255,255,.55)", fontSize: 10 }}><span>{payout.network === "TON" ? "TON network" : "USDT payout"}</span><span>·</span><span>{payout.amountTon > 0 ? `${payout.amountTon.toFixed(4)} TON` : payout.network === "USDT" ? "USDT" : "TON payout"}</span></div>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5, marginTop: 4, color: "rgba(255,255,255,.55)", fontSize: 10 }}><span>USDT payout</span><span>·</span><span>{money(payout.amountUsd)}</span></div>
                   {txUrl && <a href={txUrl} target="_blank" rel="noreferrer" aria-label={`View transaction ${payout.transactionHash}`} style={{ display: "inline-block", marginTop: 5, color: "#7565EA", fontSize: 10, lineHeight: 1, fontWeight: 800, textDecoration: "none" }}>View</a>}
                 </div>
                 <div style={{ flexShrink: 0, textAlign: "right" }}><strong style={{ display: "block", fontSize: 14, fontWeight: 950 }}>{money(payout.amountUsd)}</strong><span style={{ display: "inline-flex", alignItems: "center", gap: 3, marginTop: 4, color: "rgba(255,255,255,.49)", fontSize: 10 }}><Clock3 size={10} />{timeAgo(payout.paidAt)}</span></div>
               </article>;
             })}
         </section>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 10, color: "rgba(255,255,255,.35)", fontSize: 10 }}><BarChart3 size={12} /><span>Showing approved TON and USDT payouts</span><UsersRound size={12} /></div>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 10, color: "rgba(255,255,255,.35)", fontSize: 10 }}><BarChart3 size={12} /><span>Showing approved USD payouts</span><UsersRound size={12} /></div>
         </> : <><EarningsPeriodCard /><WithdrawHistorySection /></>}
       </main>
     </Layout>

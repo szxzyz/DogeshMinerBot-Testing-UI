@@ -82,7 +82,6 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/daily-bonus/status"] });
     },
     onError: (error: any) => {
       sessionRewardedRef.current = false;

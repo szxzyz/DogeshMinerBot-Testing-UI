@@ -1,27 +1,18 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Award, ArrowRight, ChevronDown, ChevronUp, CircleDollarSign, FileText, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import type { ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
 import { useLocation } from 'wouter';
 import { MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD, REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD, REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS, REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS } from '@shared/constants';
 
-const ContestSponsorshipCard = lazy(() => import('@/components/ContestSponsorshipCard'));
 
 const CONTEST_ACCENT = '#7565EA';
 const CONTEST_GRADIENT = 'linear-gradient(135deg, #263fd0 0%, #5034dc 100%)';
 const CONTEST_CTA_GRADIENT = 'linear-gradient(90deg, #4936D5, #5B48E8)';
 
-function hasPendingSponsorship(contestType: 'weekly' | 'referral') {
-  try {
-    return typeof window !== 'undefined' && !!window.sessionStorage.getItem(`cloverbounty-sponsor-${contestType}`);
-  } catch {
-    return false;
-  }
 }
 
 interface ReferralEntry {
-  userId: string;
   username: string | null;
   firstName: string | null;
   avatarUrl?: string | null;
@@ -29,6 +20,7 @@ interface ReferralEntry {
   qualifyingActiveFriends: number;
   referralCommissionUsd: string;
   rank: number;
+  isCurrentUser?: boolean;
 }
 
 interface ReferralContestData {
@@ -40,7 +32,6 @@ interface ReferralContestData {
   prizes: string[];
   startDate: string | null;
   endDate: string | null;
-  sponsorship?: ContestSponsorInfo;
 }
 
 function rankLabel(rank: number) {
@@ -68,15 +59,14 @@ function useCountdown(target: Date | null) {
   return time;
 }
 
-function ReferralParticipant({ rank, entry, prize, currentUserId }: {
+function ReferralParticipant({ rank, entry, prize }: {
   rank: number;
   entry: ReferralEntry | null;
   prize: string;
-  currentUserId?: string | number;
 }) {
   const name = entry?.firstName || entry?.username || `User ${rank}`;
   const username = entry?.username ? `@${entry.username.replace(/^@/, '')}` : '@username';
-  const isMe = !!entry && String(entry.userId) === String(currentUserId);
+  const isMe = !!entry?.isCurrentUser;
   const commissionUsd = Number(entry?.referralCommissionUsd || 0);
   const qualifyingFriends = entry?.qualifyingActiveFriends ?? entry?.referralCount ?? 0;
 
@@ -240,11 +230,10 @@ export default function ReferralContestSection({ highlighted = false }: { highli
               </div>}
       </section>
 
-      {(data?.sponsorship?.sponsor || hasPendingSponsorship('referral')) && <Suspense fallback={null}><ContestSponsorshipCard contestType="referral" sponsorship={data?.sponsorship} hideNewOffer /></Suspense>}
       <ReferralContestGuide onInvite={() => setLocation('/affiliates')} />
       {data?.userProgress && data.contestActive && <section aria-label="Referral contest eligibility progress" style={{ marginTop: 10, padding: 12, borderRadius: 16, background: 'var(--giveaway-card-surface)', color: '#fff' }}><strong style={{ fontSize: 13 }}>Eligibility progress</strong><p style={{ margin: '5px 0 0', color: 'rgba(255,255,255,.65)', fontSize: 11 }}>Qualifying active friends: {data.userProgress.qualifyingActiveFriends} / {data.userProgress.requiredActiveFriends}. {data.userProgress.eligible ? 'You qualify for the contest.' : 'Each friend needs a username, $0.50 earned, and 3+ active days.'}</p></section>}
       {showPlayerList && <><ReferralPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Referral contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
-        {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <ReferralParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}
+        {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <ReferralParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} />)}
         {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>Earn invite-activation bonuses and qualify with at least 3 active friends to appear on the leaderboard.</p>}
       </div></>}
     </div>

@@ -9,13 +9,15 @@
  */
 
 import type { RequestHandler } from "express";
+import { isSessionTelegramVerified } from "./auth";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 function getClientIP(req: any): string {
-  const fwd = req.headers["x-forwarded-for"];
-  if (fwd) return (typeof fwd === "string" ? fwd : fwd[0]).split(",")[0].trim();
-  return req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown";
+  // `req.ip` honours Express's `trust proxy` setting (set to 1 in auth) and
+  // cannot be rotated by a client-supplied X-Forwarded-For header.
+  if (typeof req.ip === "string" && req.ip.trim()) return req.ip.trim();
+  return req.socket?.remoteAddress || "unknown";
 }
 
 function fingerprintHash(req: any): string {
@@ -80,13 +82,58 @@ export function securityLog(event: SecurityEvent): void {
 /**
  * requireVerifiedSession
  *
- * This remains a no-op pass-through. The app-level TurnstileGate now verifies
- * challenges server-side and stamps the session, but action-level enforcement
- * is intentionally not restored: it previously 403'd withdrawals and wallet
- * mutations when Telegram's in-app browser failed to complete the challenge,
- * triggering retries and rate-limit cooldowns.
+ * Rejects money-moving requests that were not authenticated from signed
+ * Telegram initData. Cookie-only sessions created before this hardening must
+ * re-open the Mini App once. This closes the CSRF chain where a browser cookie
+ * alone was sufficient to change a payout wallet or create a withdrawal.
  */
-export const requireVerifiedSession: RequestHandler = (_req: any, _res, next) => {
+export const requireVerifiedSession: RequestHandler = (req: any, res, next) => {
+  if (!isSessionTelegramVerified(req)) {
+    securityLog({
+      event: "unverified_session",
+      endpoint: `${req.method} ${req.path}`,
+      userId: req.user?.user?.id ?? req.session?.user?.user?.id,
+      ip: getClientIP(req),
+      fingerprintHash: fingerprintHash(req),
+      reason: "Session has no verified Telegram authentication",
+      ts: new Date().toISOString(),
+    });
+    return res.status(403).json({
+      success: false,
+      message: "Please reopen the app from Telegram to verify this action.",
+      errorType: "step_up_required",
+      error_code: "STEP_UP_REQUIRED",
+    });
+  }
+  next();
+};
+
+/**
+ * requirePrimaryAccount
+ *
+ * A same-device secondary Telegram account is served the primary account's
+ * session with `secondaryAccountBlocked`. That marker must also stop payout
+ * wallet changes and balance conversions, not just withdrawals; otherwise a
+ * secondary account could redirect the primary account's funds.
+ */
+export const requirePrimaryAccount: RequestHandler = (req: any, res, next) => {
+  if (req.user?.secondaryAccountBlocked || req.session?.user?.secondaryAccountBlocked) {
+    securityLog({
+      event: "access_denied",
+      endpoint: `${req.method} ${req.path}`,
+      userId: req.user?.user?.id ?? req.session?.user?.user?.id,
+      ip: getClientIP(req),
+      fingerprintHash: fingerprintHash(req),
+      reason: "Secondary account cannot perform value-moving actions",
+      ts: new Date().toISOString(),
+    });
+    return res.status(403).json({
+      success: false,
+      code: "SECONDARY_ACCOUNT_BLOCKED",
+      message: "This is not your active account. Withdrawals and wallet changes are disabled here.",
+      primaryAccountName: req.user?.primaryAccountName || req.session?.user?.primaryAccountName || null,
+    });
+  }
   next();
 };
 
@@ -127,6 +174,10 @@ interface RateBucket {
 }
 
 const buckets = new Map<string, RateBucket>();
+
+// Each factory call gets its own bucket namespace. Without this, unrelated
+// routes/middleware shared one per-user counter and could lock each other out.
+let limiterSequence = 0;
 
 // Prune stale buckets every 10 minutes
 setInterval(
@@ -171,10 +222,11 @@ export function rateLimit(opts: RateLimitOptions = {}): RequestHandler {
     maxCooldownMs = 10 * 60_000,
   } = opts;
 
+  const limiterId = ++limiterSequence;
   return (req: any, res, next) => {
     const userId = req.user?.user?.id ?? req.session?.user?.user?.id;
     const ip = getClientIP(req);
-    const key = userId ? `user:${userId}` : `ip:${ip}`;
+    const key = `${limiterId}:${userId ? `user:${userId}` : `ip:${ip}`}`;
     const now = Date.now();
     const endpoint = `${req.method} ${req.path}`;
     const fp = fingerprintHash(req);
@@ -257,3 +309,10 @@ export const adWatchRateLimit = rateLimit({ limit: 30, windowMs: 60_000, cooldow
 export const withdrawRateLimit = rateLimit({ limit: 10, windowMs: 60_000, cooldownMs: 10_000, maxCooldownMs: 60_000 });
 export const walletMutationRateLimit = rateLimit({ limit: 30, windowMs: 60_000, cooldownMs: 15_000, maxCooldownMs: 60_000 });
 export const taskRateLimit = rateLimit({ limit: 60, windowMs: 60_000, cooldownMs: 10_000, maxCooldownMs: 60_000 });
+export const adminRateLimit = rateLimit({ limit: 120, windowMs: 60_000, cooldownMs: 15_000, maxCooldownMs: 120_000 });
+export const adminAuthFailureRateLimit = rateLimit({ limit: 10, windowMs: 60_000, cooldownMs: 60_000, maxCooldownMs: 10 * 60_000 });
+export const promoRedeemRateLimit = rateLimit({ limit: 10, windowMs: 60_000, cooldownMs: 30_000, maxCooldownMs: 5 * 60_000 });
+export const referralSearchRateLimit = rateLimit({ limit: 60, windowMs: 60_000, cooldownMs: 15_000, maxCooldownMs: 120_000 });
+export const webhookSetupRateLimit = rateLimit({ limit: 5, windowMs: 60_000, cooldownMs: 60_000, maxCooldownMs: 10 * 60_000 });
+export const internalApiRateLimit = rateLimit({ limit: 20, windowMs: 60_000, cooldownMs: 60_000, maxCooldownMs: 10 * 60_000 });
+export const depositVerifyRateLimit = rateLimit({ limit: 10, windowMs: 60_000, cooldownMs: 30_000, maxCooldownMs: 5 * 60_000 });

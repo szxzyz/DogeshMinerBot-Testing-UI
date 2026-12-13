@@ -1,22 +1,13 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Award, AtSign, CalendarCheck2, CheckCircle2, ChevronDown, ChevronUp, Circle, CircleDollarSign, FileText, LockKeyhole, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import type { ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
 import { MONTHLY_AD_WATCH_MIN_EARNINGS_USD, MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD, WEEKLY_AD_WATCH_MIN_EARNINGS_USD, WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD } from '@shared/constants';
 
-const ContestSponsorshipCard = lazy(() => import('@/components/ContestSponsorshipCard'));
 
-function hasPendingSponsorship(contestType: 'weekly' | 'referral') {
-  try {
-    return typeof window !== 'undefined' && !!window.sessionStorage.getItem(`cloverbounty-sponsor-${contestType}`);
-  } catch {
-    return false;
-  }
 }
 
 interface AdEntry {
-  userId: string;
   username: string | null;
   firstName: string | null;
   avatarUrl?: string | null;
@@ -24,6 +15,7 @@ interface AdEntry {
   weeklyEarningsUsd?: number | string;
   rank: number;
   eligible?: boolean;
+  isCurrentUser?: boolean;
 }
 
 interface AdContestData {
@@ -42,7 +34,6 @@ interface AdContestData {
     earningsRequiredUsd: string;
     eligible: boolean;
   } | null;
-  userGold: number;
   userStars: number;
   userEarningsUsd?: number | string;
   contestActive: boolean;
@@ -50,7 +41,6 @@ interface AdContestData {
   prizes: string[];
   startDate: string | null;
   endDate: string | null;
-  sponsorship?: ContestSponsorInfo;
 }
 
 const SURFACE = 'var(--giveaway-card-surface)';
@@ -80,16 +70,15 @@ function useCountdown(target: Date | null) {
   return time;
 }
 
-function AdParticipant({ rank, entry, prize, currentUserId, contestPeriod }: {
+function AdParticipant({ rank, entry, prize, contestPeriod }: {
   rank: number;
   entry: AdEntry | null;
   prize: string;
-  currentUserId?: string | number;
   contestPeriod: 'weekly' | 'monthly';
 }) {
   const name = entry?.firstName || entry?.username || `User ${rank}`;
   const username = entry?.username ? `@${entry.username.replace(/^@/, '')}` : '@username';
-  const isMe = !!entry && String(entry.userId) === String(currentUserId);
+  const isMe = !!entry?.isCurrentUser;
 
   return (
     <article style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: '#15131F', marginBottom: 0, border: isMe ? '1px solid rgba(59,130,246,0.6)' : 'none' }}>
@@ -360,11 +349,10 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
               </div>}
       </section>
 
-      {isWeekly && (data?.sponsorship?.sponsor || hasPendingSponsorship('weekly')) && <Suspense fallback={null}><ContestSponsorshipCard contestType="weekly" sponsorship={data?.sponsorship} hideNewOffer /></Suspense>}
       {isWeekly ? <WeeklyContestGuide /> : <MonthlyContestGuide />}
       {isWeekly ? (data?.userProgress && <WeeklyEligibilityCard progress={data.userProgress} />) : (data?.userProgress && <MonthlyEligibilityCard progress={data.userProgress} />)}
       {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} contestPeriod={contestPeriod} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
-        {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} contestPeriod={contestPeriod} />)}
+        {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} contestPeriod={contestPeriod} />)}
         {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>{isWeekly ? 'Complete daily quests to qualify for the weekly contest.' : 'Earn at least $0.5000 and add a Telegram username to qualify.'}</p>}
       </div></>}
 

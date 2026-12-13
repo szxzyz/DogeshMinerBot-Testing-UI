@@ -43,7 +43,6 @@ function Router() {
         <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/game/:slug" component={ArcadeGame} />
         <Route path="/game" component={Arcade} />
-        <Route path="/spin" component={LegacySpinRedirect} />
         <Route path="/ad-surfing" component={LegacyAdsRedirect} />
         <Route path="/ads" component={LegacyAdsRedirect} />
         <Route path="/admin" component={Admin} />
@@ -55,16 +54,6 @@ function Router() {
       </Switch>
     </Suspense>
   );
-}
-
-function LegacySpinRedirect() {
-  const [, setLocation] = useLocation();
-
-  useEffect(() => {
-    setLocation("/");
-  }, [setLocation]);
-
-  return null;
 }
 
 function LegacyTaskRedirect() {

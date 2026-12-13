@@ -207,15 +207,11 @@ export function getAllCountries() {
 }
 
 export function getClientIP(req: Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string') {
-    return forwarded.split(',')[0].trim();
-  }
-  const realIp = req.headers['x-real-ip'];
-  if (typeof realIp === 'string') {
-    return realIp;
-  }
-  return req.socket?.remoteAddress || req.ip || '';
+  // Express derives req.ip from the socket and the configured trust proxy.
+  // Never parse X-Forwarded-For/X-Real-IP here: clients can spoof them and
+  // country blocking/rate limits would then be trivially bypassed.
+  if (typeof req.ip === 'string' && req.ip.trim()) return req.ip.trim();
+  return req.socket?.remoteAddress || '';
 }
 
 export interface CountryLookupResult {

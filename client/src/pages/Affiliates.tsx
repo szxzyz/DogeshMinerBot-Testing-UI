@@ -66,8 +66,8 @@ export default function Affiliates() {
   });
   const { data: referralStats } = useQuery<any>({ queryKey: ['/api/referrals/stats'], retry: false });
   const commissionPercent = Math.max(0, Number(appSettings?.l1CommissionPercent ?? 5) || 0);
-  const joinRewardGems = Math.max(0, Number(appSettings?.referralJoinRewardGold ?? 500) || 0);
-  const activeRewardGems = Math.max(0, Number(appSettings?.referralActiveRewardGold ?? 2000) || 0);
+  const joinRewardUsd = Math.max(0, Number(appSettings?.referralJoinRewardUSD ?? 0.0005) || 0);
+  const activeRewardUsd = Math.max(0, Number(appSettings?.referralActiveRewardUSD ?? 0.002) || 0);
   const referralAdsRequired = Math.max(0, Number(appSettings?.referralAdsRequired ?? 15) || 0);
   const referralLink = user?.referralCode ? `https://t.me/${botInfo?.username || ''}/MyWAdz?startapp=${encodeURIComponent(user.referralCode)}` : '';
   const friends = referralData?.referrals || [];
@@ -113,8 +113,8 @@ export default function Affiliates() {
             <h2 style={{ margin: '0 4px 9px', color: '#fff', fontSize: 15, lineHeight: 1.1, fontWeight: 950, letterSpacing: '0.04em' }}>FOR EACH FRIEND</h2>
             <div className="angular-page-card" style={{ marginBottom: 11, padding: '3px 12px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
               {([
-                { key: 'join', label: 'Friend joins', amount: `+${formatReward(joinRewardGems)}`, subtext: 'Join reward' },
-                { key: 'active', label: 'Friend becomes active', amount: `+${formatReward(activeRewardGems)}`, subtext: `Friend watches ${referralAdsRequired} ads to activate` },
+                { key: 'join', label: 'Friend joins', amount: `+${formatReward(joinRewardUsd)}`, subtext: 'Join reward' },
+                { key: 'active', label: 'Friend becomes active', amount: `+${formatReward(activeRewardUsd)}`, subtext: `Friend watches ${referralAdsRequired} ads to activate` },
                 { key: 'commission', label: 'Life time Commission', amount: `${commissionPercent}%`, subtext: 'From friends' },
               ] as const).map(({ key, label, amount, subtext }, index) => (
                 <div key={key} style={{ minHeight: 58, display: 'flex', alignItems: 'center', gap: 11, padding: '8px 0', borderBottom: index < 2 ? '1px solid rgba(255,255,255,0.10)' : 'none' }}>

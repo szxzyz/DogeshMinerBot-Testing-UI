@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Loader2, Wallet, XCircle } from 'lucide-react';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
+import { beginCell } from '@ton/core';
 import { apiRequest } from '@/lib/queryClient';
 import { TonIcon } from '@/components/TonIcon';
 
@@ -49,10 +50,27 @@ export default function DepositPopup({ open = true, onClose }: Props) {
     try {
       setStatus('sending');
       setMessage('');
+      const intentResponse = await fetch('/api/ton/deposit/intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ amount: amt }),
+      });
+      const intent = await intentResponse.json();
+      if (!intentResponse.ok || !intent?.depositId || !intent?.memo) {
+        throw new Error(intent?.message || 'Could not create a deposit request.');
+      }
+
       const nanotons = BigInt(Math.round(amt * 1_000_000_000));
-      const result = await tonConnectUI.sendTransaction({
+      const payload = beginCell()
+        .storeUint(0, 32)
+        .storeStringTail(intent.memo)
+        .endCell()
+        .toBoc()
+        .toString('base64');
+      await tonConnectUI.sendTransaction({
         validUntil: Math.floor(Date.now() / 1000) + 600,
-        messages: [{ address: TREASURY, amount: nanotons.toString() }],
+        messages: [{ address: TREASURY, amount: nanotons.toString(), payload }],
       });
 
       setStatus('verifying');
@@ -60,7 +78,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ boc: result.boc, amount: amt }),
+        body: JSON.stringify({ depositId: intent.depositId }),
       });
       const data = await response.json();
       if (data.success) {

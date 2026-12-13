@@ -6,9 +6,9 @@ services:
     runtime: node
     plan: starter
     region: oregon
-    # Keep deployment builds deterministic; security updates must be reviewed
-    # separately because npm audit fix can install breaking major versions.
-    buildCommand: npm ci && npm run check && npm run build
+    # Keep deployment builds deterministic and use the lockfile that is
+    # regenerated with the security overrides in pnpm-workspace.yaml.
+    buildCommand: corepack pnpm install --frozen-lockfile && corepack pnpm run check && corepack pnpm run build
     startCommand: npm start
     envVars:
       - key: NODE_ENV
@@ -25,8 +25,11 @@ services:
       # Set these manually in Render dashboard → Environment:
       # DATABASE_URL       — your PostgreSQL connection string
       # TELEGRAM_BOT_TOKEN — your bot token from @BotFather
-      # SUPER_ADMIN_ID     — your Telegram numeric user ID
+      # TELEGRAM_ADMIN_ID  — your Telegram numeric user ID (super admin)
       # BOT_USERNAME       — your bot username e.g. Paid_Adzbot
+      # INTERNAL_API_SECRET — required for /api/internal/* endpoints
+      # TELEGRAM_WEBHOOK_SECRET — optional explicit webhook secret
+      # DB_SSL_REJECT_UNAUTHORIZED — set "false" only if DB cert can't be validated
     autoDeploy: false
 
 databases:

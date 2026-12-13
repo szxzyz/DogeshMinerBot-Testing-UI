@@ -166,8 +166,7 @@ export function StarterTasksSection({ hideTitle = false, grouped = false }: { hi
     },
     onSuccess: data => {
       const rewardUsd = Number(data?.rewardUSD ?? data?.usdReward ?? (data?.currency === "USD" ? data?.reward ?? data?.amount : NaN));
-      const legacyReward = Number(data?.rewardGold ?? data?.rewardGems ?? 0);
-      const reward = Number.isFinite(rewardUsd) ? rewardUsd : legacyReward > 0 ? legacyReward / 100_000 : undefined;
+      const reward = Number.isFinite(rewardUsd) ? rewardUsd : undefined;
       showNotification(data?.message || "Task claimed", "success", reward && reward > 0 ? reward : undefined);
       queryClient.invalidateQueries({ queryKey: ["/api/starter-tasks"] });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
@@ -179,8 +178,7 @@ export function StarterTasksSection({ hideTitle = false, grouped = false }: { hi
   return <section style={{ width: "100%", display: "flex", flexDirection: "column", gap: grouped ? 0 : 10 }}>
     {!hideTitle && <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, letterSpacing: "0.02em" }}>SPECIAL TASKS</div>}
     {tasks.map((task: any) => {
-      const configuredReward = Number(task.rewardAmount) || 0;
-      const usdReward = configuredReward > 1 ? configuredReward / 100_000 : configuredReward;
+      const usdReward = Number(task.usdRewardAmount ?? task.rewardAmount) || 0;
       return <StarterTaskCard
         key={task.id}
         title={task.title}
