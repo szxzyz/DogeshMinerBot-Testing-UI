@@ -10,8 +10,6 @@ const CONTEST_ACCENT = '#7565EA';
 const CONTEST_GRADIENT = 'linear-gradient(135deg, #263fd0 0%, #5034dc 100%)';
 const CONTEST_CTA_GRADIENT = 'linear-gradient(90deg, #4936D5, #5B48E8)';
 
-}
-
 interface ReferralEntry {
   username: string | null;
   firstName: string | null;

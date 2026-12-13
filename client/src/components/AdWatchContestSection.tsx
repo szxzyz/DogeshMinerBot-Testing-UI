@@ -4,9 +4,6 @@ import { Award, AtSign, CalendarCheck2, CheckCircle2, ChevronDown, ChevronUp, Ci
 import { useAuth } from '@/hooks/useAuth';
 import { MONTHLY_AD_WATCH_MIN_EARNINGS_USD, MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD, WEEKLY_AD_WATCH_MIN_EARNINGS_USD, WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD } from '@shared/constants';
 
-
-}
-
 interface AdEntry {
   username: string | null;
   firstName: string | null;
