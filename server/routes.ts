@@ -10978,7 +10978,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const today = getResetPeriodKey();
       const adsWatched = user.adsWatchedToday || 0;
       const requiredAds = goalType === 'ads_10' ? 10 : goalType === 'ads_30' ? 30 : 50;
-      const configuredReward = await getUsdAdminReward(`ads${requiredAds}_reward_usd`, `ads${requiredAds}_reward`, goalType === 'ads_30' ? 0 : 0.001);
+      const configuredReward = await getUsdAdminReward(`ads${requiredAds}_reward_usd`, goalType === 'ads_30' ? 0 : 0.001);
       const rewardUSD = goalType === 'ads_50' ? 0 : configuredReward;
 
       if (adsWatched < requiredAds) {
@@ -11726,15 +11726,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .select({ count: sql<number>`count(*)` })
         .from(promoCodeUsage)
         .where(eq(promoCodeUsage.userId, id));
-
-      const promoUsdStats = await db
-        .select({ total: sql<string>`COALESCE(SUM(${promoCodeUsage.rewardAmount}), 0)` })
-        .from(promoCodeUsage)
-        .innerJoin(promoCodes, eq(promoCodeUsage.promoCodeId, promoCodes.id))
-        .where(and(
-          eq(promoCodeUsage.userId, id),
-          sql`UPPER(${promoCodes.rewardType}) IN ('USD')`
-        ));
 
       // Recent transactions
       const recentTx = await db.select().from(transactions)

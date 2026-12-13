@@ -4700,6 +4700,20 @@ function ContestSection() {
     }
   };
 
+  const resetStars = async () => {
+    if (!confirm('Reset ALL users\' weekly stars to 0? This cannot be undone.')) return;
+    setResetting(true);
+    try {
+      const res = await apiRequest('POST', '/api/admin/reset-stars', {});
+      if (!res.ok) throw new Error('Failed');
+      showNotification('All weekly stars reset to 0!');
+    } catch {
+      showNotification('Failed to reset stars');
+    } finally {
+      setResetting(false);
+    }
+  };
+
   if (isLoading) {
     return <div className="text-center py-8 text-muted-foreground text-sm">Loading contest settings...</div>;
   }
