@@ -74,7 +74,7 @@ export default function Home() {
         <FeaturedTasksSection />
 
         <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
-          <h2 style={{ margin: '0 0 8px', textAlign: 'left', background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Viewing Ads</h2>
+          <h2 style={{ margin: '0 0 8px', textAlign: 'left', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Viewing Ads</h2>
           <p style={{ margin: '0 0 8px', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4, textAlign: 'left' }}>Get paid for watching short Ads on telegram</p>
           <AdWatchingSection user={user} hideTitle />
         </section>
