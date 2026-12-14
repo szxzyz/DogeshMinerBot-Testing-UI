@@ -819,6 +819,17 @@ select {
 .section-card--promo { --section-accent: var(--neon-magenta); --section-glow: rgba(37,82,124,0.16); --section-shadow: rgba(37,82,124,0.12); --section-border: rgba(37,82,124,0.22); }
 .home-shortcut-card--ambassador,
 .section-group--daily { --section-accent: var(--neon-teal); --section-glow: rgba(37,82,124,0.15); --section-shadow: rgba(37,82,124,0.10); --section-border: rgba(37,82,124,0.20); }
+
+/* Daily Quests shares the For Each Friend single-card structure: one flat
+   surface with transparent divider rows (no per-row inner boxes). */
+.section-group--daily > .angular-page-card {
+  background: #1E2A36 !important;
+}
+
+.section-group--daily .daily-quest-card,
+.section-group--daily .section-card--checkin {
+  background: transparent !important;
+}
 .home-shortcut-card--contest,
 .section-card--checkin { --section-accent: var(--neon-amber); --section-glow: rgba(255,201,40,0.14); --section-shadow: rgba(255,201,40,0.10); --section-border: rgba(255,201,40,0.20); }
 .home-shortcut-card--invite,

@@ -56,8 +56,8 @@ export default function Mission() {
         <PromoCodeInput />
 
         <section id="daily-quests" className="section-group--daily" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-          <h2 style={{ margin: '0 0 9px 4px', color: '#fff', fontSize: 17, fontWeight: 900 }}>Daily quests</h2>
-          <div className="angular-page-card" style={{ display: 'flex', flexDirection: 'column', gap: 0, padding: '3px 12px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
+          <h2 style={{ margin: '0 4px 9px', color: '#fff', fontSize: 15, lineHeight: 1.1, fontWeight: 950, letterSpacing: '0.04em' }}>DAILY QUESTS</h2>
+          <div className="angular-page-card" style={{ marginBottom: 11, padding: '3px 12px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
             <DailyCheckinCard grouped />
             <DailyMissionTasks grouped />
             <StarterTasksSection hideTitle grouped />
