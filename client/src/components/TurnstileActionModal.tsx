@@ -205,15 +205,15 @@ export default function TurnstileActionModal({
           {/* Status icon */}
           <div style={{
             width: 48, height: 48, borderRadius: "50%",
-            background: isErr ? "rgba(255,160,0,0.1)" : "rgba(61,21,128,0.12)",
-            border: `1.5px solid ${isErr ? "rgba(255,160,0,0.3)" : "rgba(61,21,128,0.25)"}`,
+            background: isErr ? "rgba(255,160,0,0.1)" : "rgba(37,82,124,0.12)",
+            border: `1.5px solid ${isErr ? "rgba(255,160,0,0.3)" : "rgba(37,82,124,0.25)"}`,
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             {state === "loading"
-              ? <Loader2 size={22} style={{ color: "#4936D5", animation: "spin 1s linear infinite" }} />
+              ? <Loader2 size={22} style={{ color: "#25527C", animation: "spin 1s linear infinite" }} />
               : isErr
                 ? <AlertTriangle size={22} style={{ color: "#ffa000" }} />
-                : <ShieldCheck size={22} style={{ color: "#6b21a8" }} />
+                : <ShieldCheck size={22} style={{ color: "#25527C" }} />
             }
           </div>
 
@@ -257,7 +257,7 @@ export default function TurnstileActionModal({
               onClick={retry}
               style={{
                 display: "flex", alignItems: "center", gap: 7,
-                background: "#4936D5", color: "#fff",
+                background: "#25527C", color: "#fff",
                 border: "none", borderRadius: 10,
                 padding: "10px 22px", fontSize: 14, fontWeight: 600,
                 cursor: "pointer", width: "100%", justifyContent: "center",

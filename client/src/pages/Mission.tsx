@@ -48,7 +48,7 @@ export default function Mission() {
         <header style={{ margin: '2px 4px 14px' }}>
           <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>
             Missions<br />
-            <span style={{ background: 'linear-gradient(90deg,#9657f5,#e143a7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Earn rewards every day</span>
+            <span style={{ background: 'linear-gradient(90deg,#326B9C,#55A8E8)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Earn rewards every day</span>
           </h1>
           <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>Complete quests, play games, and explore social tasks.</p>
         </header>
@@ -66,15 +66,15 @@ export default function Mission() {
 
         <section id="mission-tasks" aria-label="Game and social tasks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
           <h2 style={{ margin: '0 0 9px 4px', color: '#fff', fontSize: 17, fontWeight: 900 }}>Game &amp; social tasks</h2>
-          <div role="tablist" aria-label="Task category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 10, background: '#101015', borderRadius: 16 }}>
+          <div role="tablist" aria-label="Task category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 10, background: '#17212C', borderRadius: 16 }}>
             {(['all', 'game', 'social'] as const).map((tab) => {
               const selected = activeTaskTab === tab;
               const label = tab === 'all' ? 'All' : tab === 'game' ? 'Game' : 'Social';
-              return <button key={tab} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTaskTab(tab)} className="angular-cut-control" style={{ flex: 1, minHeight: 38, padding: '0 8px', border: 0, borderRadius: 12, background: selected ? 'linear-gradient(90deg, #4936D5, #5B48E8)' : '#15131F', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}>{label}</button>;
+              return <button key={tab} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTaskTab(tab)} className="angular-cut-control" style={{ flex: 1, minHeight: 38, padding: '0 8px', border: 0, borderRadius: 12, background: selected ? 'linear-gradient(90deg, #25527C, #326B9C)' : '#1E2A36', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}>{label}</button>;
             })}
           </div>
           {isAdmin && (
-            <button type="button" aria-label="Add your task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control mission-add-task-button" style={{ width: '100%', minHeight: 42, marginBottom: 10, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', background: 'linear-gradient(90deg, #7565EA, #4936D5)', border: 0, fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', cursor: 'pointer' }}>
+            <button type="button" aria-label="Add your task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control mission-add-task-button" style={{ width: '100%', minHeight: 42, marginBottom: 10, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', background: 'linear-gradient(90deg, #326B9C, #25527C)', border: 0, fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', cursor: 'pointer' }}>
               <Plus size={16} strokeWidth={3} aria-hidden="true" />ADD YOUR TASK
             </button>
           )}

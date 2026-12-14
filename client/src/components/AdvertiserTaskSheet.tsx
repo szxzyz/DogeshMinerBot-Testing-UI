@@ -6,8 +6,8 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 
-const BLUE_ACCENT = "#4936D5";
-const APP_BLUE = "#5B48E8";
+const BLUE_ACCENT = "#25527C";
+const APP_BLUE = "#326B9C";
 
 /** Returns true only for public t.me/username links the avatar proxy can resolve. */
 function hasTelegramAvatar(link: string | null | undefined): boolean {
@@ -452,7 +452,7 @@ export default function AdvertiserTaskSheet({
                       {isChannel ? "Follow on Telegram" : task.title}
                     </h2>
                     {startedAt && (
-                      <p style={{ color: "#7565EA", fontSize: "12px", fontWeight: 700, marginTop: "4px" }}>
+                      <p style={{ color: "#326B9C", fontSize: "12px", fontWeight: 700, marginTop: "4px" }}>
                         In progress
                       </p>
                     )}

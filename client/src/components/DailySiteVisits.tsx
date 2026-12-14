@@ -193,13 +193,13 @@ export default function DailySiteVisits() {
   };
 
   return (
-    <section className="angular-page-card daily-site-visits" aria-label="Daily site visits" style={{ marginBottom: 18, padding: 14, border: 0, borderRadius: 18, background: '#15131F', boxShadow: 'none' }}>
+    <section className="angular-page-card daily-site-visits" aria-label="Daily site visits" style={{ marginBottom: 18, padding: 14, border: 0, borderRadius: 18, background: '#1E2A36', boxShadow: 'none' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 5 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
-          <span style={{ width: 36, height: 36, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #4936D5, #5B48E8)' }}><Link2 size={19} /></span>
+          <span style={{ width: 36, height: 36, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #25527C, #326B9C)' }}><Link2 size={19} /></span>
           <div><h2 style={{ margin: 0, color: '#fff', fontSize: 15, lineHeight: 1.2, fontWeight: 900 }}>Daily site visits</h2><p style={{ margin: '3px 0 0', color: 'rgba(255,255,255,.48)', fontSize: 10 }}>Stay at each page for 10 seconds to earn</p></div>
         </div>
-        <strong style={{ flexShrink: 0, color: '#FFC928', fontSize: 13 }}>{completedCount}/{DAILY_SITE_VISIT_LINKS.length}</strong>
+        <strong style={{ flexShrink: 0, color: '#E9B64D', fontSize: 13 }}>{completedCount}/{DAILY_SITE_VISIT_LINKS.length}</strong>
       </div>
       <p style={{ margin: '0 0 10px 45px', color: '#20D987', fontSize: 11, fontWeight: 800 }}>${DAILY_SITE_VISIT_REWARD_USD} per completed visit</p>
       <div style={{ display: 'grid', gap: 7 }}>
@@ -211,7 +211,7 @@ export default function DailySiteVisits() {
           const disabled = completed || (!ready && (!!activeVisitId || !!busyVisitId)) || (ready && !!busyVisitId);
           return <div key={link.id} style={{ minHeight: 42, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '5px 8px 5px 11px', borderRadius: 12, background: 'rgba(255,255,255,.045)' }}>
             <span style={{ color: 'rgba(255,255,255,.78)', fontSize: 12, fontWeight: 750 }}>Visit {index + 1}</span>
-            <button type="button" onClick={() => ready ? void claimVisit(link.id) : void startVisit(link.id, link.url)} disabled={disabled || busy} style={{ minWidth: 112, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '0 10px', border: 0, borderRadius: 999, background: completed ? 'rgba(32,217,135,.15)' : ready ? 'linear-gradient(90deg, #11996B, #20B87B)' : active ? 'rgba(255,201,40,.14)' : disabled ? 'rgba(255,255,255,.08)' : 'linear-gradient(90deg, #4936D5, #5B48E8)', color: completed ? '#20D987' : ready ? '#fff' : active ? '#FFC928' : disabled ? 'rgba(255,255,255,.38)' : '#fff', fontSize: 11, fontWeight: 850, cursor: disabled || busy ? 'default' : 'pointer' }}>
+            <button type="button" onClick={() => ready ? void claimVisit(link.id) : void startVisit(link.id, link.url)} disabled={disabled || busy} style={{ minWidth: 112, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '0 10px', border: 0, borderRadius: 999, background: completed ? 'rgba(32,217,135,.15)' : ready ? 'linear-gradient(90deg, #11996B, #20B87B)' : active ? 'rgba(255,201,40,.14)' : disabled ? 'rgba(255,255,255,.08)' : 'linear-gradient(90deg, #25527C, #326B9C)', color: completed ? '#20D987' : ready ? '#fff' : active ? '#E9B64D' : disabled ? 'rgba(255,255,255,.38)' : '#fff', fontSize: 11, fontWeight: 850, cursor: disabled || busy ? 'default' : 'pointer' }}>
               {completed ? <><Check size={14} /> Completed</> : busy ? <><LoaderCircle size={14} /> {ready ? 'Claiming' : 'Opening'}</> : ready ? <><Check size={14} /> Claim $0.0002</> : active ? <><Clock3 size={14} /> {countdown ? `${countdown}s left` : 'Waiting for return'}</> : <><Link2 size={14} /> Visit</>}
             </button>
           </div>;

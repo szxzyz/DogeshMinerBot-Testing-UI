@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { NavigationFriendsIcon, NavigationGameIcon, NavigationHomeIcon, NavigationMissionIcon, NavigationRankIcon } from "@/components/TaskRewardIcons";
 
-const DIM = "#777386";
+const DIM = "#9AA8B6";
 const ACTIVE = "#FFFFFF";
 
 type TabKind = "home" | "rank" | "mission" | "game" | "friends";

@@ -12,7 +12,7 @@ function formatUSD(usd: number): string {
   if (!Number.isFinite(usd) || usd === 0) return '$0.0000';
   return '$' + usd.toFixed(4);
 }
-const CARD = '#101015';
+const CARD = '#17212C';
 
 function StatCard({ label, value, isLoading }: { label: string; value: string; isLoading: boolean }) {
   const num = parseFloat(value || '0');

@@ -46,7 +46,7 @@ function TaskAvatar({ link, isBot, lightMode = false }: { link: string | null; i
   return (
     <div className="angular-cut-control" style={{
       width: 42, height: 42, borderRadius: 15, flexShrink: 0,
-      overflow: "hidden", background: lightMode ? "#eef2ff" : "rgba(73,54,213,0.12)",
+      overflow: "hidden", background: lightMode ? "#eef2ff" : "rgba(37,82,124,0.12)",
       display: "flex", alignItems: "center", justifyContent: "center",
     }}>
       {imageOk && src ? (
@@ -57,9 +57,9 @@ function TaskAvatar({ link, isBot, lightMode = false }: { link: string | null; i
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : isBot ? (
-        <Bot style={{ width: 20, height: 20, color: "#3b82f6" }} />
+        <Bot style={{ width: 20, height: 20, color: "#326B9C" }} />
       ) : (
-        <Send style={{ width: 20, height: 20, color: "#3b82f6" }} />
+        <Send style={{ width: 20, height: 20, color: "#326B9C" }} />
       )}
     </div>
   );
@@ -94,7 +94,7 @@ function TaskCard({
       style={{
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: "8px 10px", borderRadius: 18, overflow: "hidden",
-        background: lightMode ? "#fff" : "#15131F", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)",
+        background: lightMode ? "#fff" : "#1E2A36", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 8px 22px rgba(0,0,0,0.25)",
         color: lightMode ? "#17203d" : "#fff", cursor: "pointer",
       }}
       className={`angular-page-card active:scale-[0.99] transition-transform ${featuredCarousel ? "featured-task-slide-in" : ""}`}
@@ -120,9 +120,9 @@ function TaskCard({
           height: 34, boxSizing: "border-box", padding: "0 10px", borderRadius: 10, minWidth: 82,
           fontSize: 12, fontWeight: 950, border: "none", cursor: disabled || directCooling ? "not-allowed" : "pointer",
           letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-          background: disabled ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.08)") : "linear-gradient(90deg, #4168e8, #5277ee)",
-          color: disabled ? (lightMode ? "#7b86a1" : "rgba(255,255,255,0.55)") : "#fff",
-          boxShadow: disabled ? "none" : "0 5px 15px rgba(73,54,213,0.16)",
+          background: disabled ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.08)") : "linear-gradient(90deg, #326B9C, #326B9C)",
+          color: disabled ? (lightMode ? "#9AA8B6" : "rgba(255,255,255,0.55)") : "#fff",
+          boxShadow: disabled ? "none" : "0 5px 15px rgba(37,82,124,0.16)",
         }}
       >
         {limitReached ? "Done" : directCooling ? <Loader2 size={17} className="animate-spin" aria-label="Task cooldown" /> : directReady ? "Claim" : featuredCarousel ? "Open" : "Start"}
@@ -286,10 +286,10 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       {allowCreate && (
         <button
           onClick={() => setLocation("/tasks/create")}
-          style={{ width: "100%", padding: "12px", borderRadius: 16, background: "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 14, fontWeight: 800, marginBottom: 10 }}
+          style={{ width: "100%", padding: "12px", borderRadius: 16, background: "linear-gradient(145deg, #1E2A36 0%, #17212C 100%)", boxShadow: "0 8px 22px rgba(0,0,0,0.25)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 14, fontWeight: 800, marginBottom: 10 }}
           className="active:scale-[0.98] transition-transform"
         >
-          <Plus size={18} color="#4936D5" strokeWidth={3} />
+          <Plus size={18} color="#25527C" strokeWidth={3} />
           Add Your Task
         </button>
       )}
@@ -301,7 +301,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
           role="status"
           aria-live="polite"
           className="angular-page-card"
-          style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: lightMode ? "#fff" : "#15131F", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 5px 14px rgba(0,0,0,0.16)", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
+          style={{ width: "100%", boxSizing: "border-box", textAlign: "center", padding: "13px 12px", background: lightMode ? "#fff" : "#1E2A36", border: lightMode ? "1px solid #e1e6f0" : "none", boxShadow: lightMode ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "0 5px 14px rgba(0,0,0,0.16)", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 650 }}
         >
           {kind === "all" ? "No game or social tasks are available right now." : kind === "social" || kind === "game" ? "No task available" : "No partner tasks are available right now."}
         </div>

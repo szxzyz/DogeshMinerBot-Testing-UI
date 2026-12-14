@@ -78,13 +78,13 @@ function AdParticipant({ rank, entry, prize, contestPeriod }: {
   const isMe = !!entry?.isCurrentUser;
 
   return (
-    <article style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: '#15131F', marginBottom: 0, border: isMe ? '1px solid rgba(59,130,246,0.6)' : 'none' }}>
+    <article style={{ width: '100%', borderRadius: 16, overflow: 'hidden', background: '#1E2A36', marginBottom: 0, border: isMe ? '1px solid rgba(59,130,246,0.6)' : 'none' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '11px 12px' }}>
         <div className="angular-contest-list-avatar" style={{ width: 39, height: 39, borderRadius: 11, flexShrink: 0, overflow: 'hidden', background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span style={{ fontSize: 13, fontWeight: 900, color: 'rgba(255,255,255,0.75)' }}>{entry ? name.slice(0, 2).toUpperCase() : '—'}</span>}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.2, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}{entry?.eligible && <span title="Qualified" style={{ marginLeft: 4, color: '#20D987' }}>✓</span>}{isMe && <span style={{ marginLeft: 5, fontSize: 9, color: '#7565EA' }}>You</span>}</p>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.2, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}{entry?.eligible && <span title="Qualified" style={{ marginLeft: 4, color: '#20D987' }}>✓</span>}{isMe && <span style={{ marginLeft: 5, fontSize: 9, color: '#326B9C' }}>You</span>}</p>
           <p style={{ margin: '3px 0 0', fontSize: 10, lineHeight: 1.2, color: 'rgba(255,255,255,0.4)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? username : '—'}</p>
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
@@ -107,13 +107,13 @@ function AdPodium({ entriesByRank, prizeAt, contestPeriod }: { entriesByRank: Ma
       const entry = entriesByRank.get(rank);
       const name = entry?.firstName || entry?.username || `User ${rank}`;
       const isWinner = rank === 1;
-      return <div key={rank} style={{ minWidth: 0, height: isWinner ? 166 : rank === 2 ? 145 : 138, padding: '12px 6px 10px', borderRadius: 16, background: isWinner ? 'linear-gradient(180deg, rgba(94,72,18,0.75), rgba(48,36,12,0.92))' : '#15131F', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', boxSizing: 'border-box' }}>
-        <span className="angular-contest-icon" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', color: isWinner ? '#f5d77a' : 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.06)' }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</span>
+      return <div key={rank} style={{ minWidth: 0, height: isWinner ? 166 : rank === 2 ? 145 : 138, padding: '12px 6px 10px', borderRadius: 16, background: isWinner ? 'linear-gradient(180deg, rgba(94,72,18,0.75), rgba(48,36,12,0.92))' : '#1E2A36', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', boxSizing: 'border-box' }}>
+        <span className="angular-contest-icon" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', color: isWinner ? '#E9B64D' : 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.06)' }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</span>
         <div className="angular-contest-avatar" style={{ width: isWinner ? 52 : 44, height: isWinner ? 52 : 44, borderRadius: '50%', overflow: 'hidden', background: 'rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 14, fontWeight: 900 }}>
           {entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (entry ? name.slice(0, 2).toUpperCase() : '—')}
         </div>
         <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `$${Number(entry.weeklyEarningsUsd || 0).toFixed(4)} earned` : '—'}</div></div>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#f5d77a' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? prizeAt(rank) : '—'}</div>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#E9B64D' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? prizeAt(rank) : '—'}</div>
       </div>;
     })}
   </div>;
@@ -138,16 +138,16 @@ function WeeklyContestGuide() {
   ];
   return (
     <section aria-label="Weekly contest guide" style={{ marginTop: 12, color: '#fff' }}>
-      <div className="weekly-how-card" style={{ padding: '3px 12px', borderRadius: 20, background: '#15131F', color: '#fff' }}>
+      <div className="weekly-how-card" style={{ padding: '3px 12px', borderRadius: 20, background: '#1E2A36', color: '#fff' }}>
         <button type="button" aria-expanded={open} aria-controls="weekly-contest-how-details" onClick={() => setOpen((value) => !value)} style={{ width: '100%', minHeight: 58, display: 'flex', alignItems: 'center', gap: 11, padding: '8px 0', border: 0, background: 'transparent', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
-          <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #4936D5, #5B48E8)' }}><FileText size={19} /></span>
+          <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #25527C, #326B9C)' }}><FileText size={19} /></span>
           <span id="weekly-contest-how-title" style={{ flex: 1, fontSize: 15, lineHeight: 1.2, fontWeight: 950 }}>How it works</span>
           {open ? <ChevronUp size={19} color="rgba(255,255,255,.72)" /> : <ChevronDown size={19} color="rgba(255,255,255,.72)" />}
         </button>
         {open && <div id="weekly-contest-how-details" style={{ paddingBottom: 14, color: '#fff' }}>
           <div style={{ display: 'grid' }}>
             {steps.map(([title, description], index) => <article key={title} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 11, padding: '9px 0', borderBottom: index < steps.length - 1 ? '1px solid rgba(255,255,255,.10)' : 'none' }}>
-              <span style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, background: 'rgba(117,101,234,.20)', color: '#C6BCFF', fontSize: 14, fontWeight: 900 }}>{index + 1}</span>
+              <span style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, background: 'rgba(50,107,156,.20)', color: '#8FBEE8', fontSize: 14, fontWeight: 900 }}>{index + 1}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <h3 style={{ margin: 0, color: 'rgba(255,255,255,.94)', fontSize: 13, lineHeight: 1.2, fontWeight: 850 }}>{title}</h3>
                 <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 11, lineHeight: 1.4 }}>{description}</p>
@@ -155,7 +155,7 @@ function WeeklyContestGuide() {
             </article>)}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginTop: 14 }}>
-            {WEEKLY_PRIZES.map(({ place, amount }) => <div key={place} style={{ minHeight: 82, boxSizing: 'border-box', padding: '10px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, border: 0, borderRadius: 12, background: '#101015', textAlign: 'center' }}>
+            {WEEKLY_PRIZES.map(({ place, amount }) => <div key={place} style={{ minHeight: 82, boxSizing: 'border-box', padding: '10px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, border: 0, borderRadius: 12, background: '#17212C', textAlign: 'center' }}>
               <span style={{ color: 'rgba(255,255,255,.55)', fontSize: 12, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span>
               <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 21, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={21} color="#20D987" strokeWidth={2.6} />${amount}</strong>
             </div>)}
@@ -188,19 +188,19 @@ function MonthlyContestGuide() {
     ['Top 30 share $5.00', 'When the monthly timer ends, the 30 highest-earning eligible players share the $5.00 pool. Prizes are credited automatically.'],
   ];
   return <section aria-label="Monthly contest guide" style={{ marginTop: 12, color: '#fff' }}>
-    <div className="weekly-how-card" style={{ padding: '3px 12px', borderRadius: 20, background: '#15131F', color: '#fff' }}>
+    <div className="weekly-how-card" style={{ padding: '3px 12px', borderRadius: 20, background: '#1E2A36', color: '#fff' }}>
       <button type="button" aria-expanded={open} aria-controls="monthly-contest-how-details" onClick={() => setOpen((value) => !value)} style={{ width: '100%', minHeight: 58, display: 'flex', alignItems: 'center', gap: 11, padding: '8px 0', border: 0, background: 'transparent', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
-        <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #4936D5, #5B48E8)' }}><FileText size={19} /></span>
+        <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #25527C, #326B9C)' }}><FileText size={19} /></span>
         <span style={{ flex: 1, fontSize: 15, lineHeight: 1.2, fontWeight: 950 }}>How it works</span>
         {open ? <ChevronUp size={19} color="rgba(255,255,255,.72)" /> : <ChevronDown size={19} color="rgba(255,255,255,.72)" />}
       </button>
       {open && <div id="monthly-contest-how-details" style={{ paddingBottom: 14, color: '#fff' }}>
         <div style={{ display: 'grid' }}>{steps.map(([title, description], index) => <article key={title} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 11, padding: '9px 0', borderBottom: index < steps.length - 1 ? '1px solid rgba(255,255,255,.10)' : 'none' }}>
-          <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, background: 'rgba(117,101,234,.20)', color: '#C6BCFF', fontSize: 14, fontWeight: 900 }}>{index + 1}</span>
+          <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, background: 'rgba(50,107,156,.20)', color: '#8FBEE8', fontSize: 14, fontWeight: 900 }}>{index + 1}</span>
           <div style={{ flex: 1, minWidth: 0 }}><h3 style={{ margin: 0, color: 'rgba(255,255,255,.94)', fontSize: 13, lineHeight: 1.2, fontWeight: 850 }}>{title}</h3><p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 11, lineHeight: 1.4 }}>{description}</p></div>
         </article>)}</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 14 }}>
-          {MONTHLY_PRIZE_ROWS.map(({ place, amount }) => <div key={place} style={{ minHeight: 68, boxSizing: 'border-box', padding: '9px 5px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 12, background: '#101015', textAlign: 'center' }}>
+          {MONTHLY_PRIZE_ROWS.map(({ place, amount }) => <div key={place} style={{ minHeight: 68, boxSizing: 'border-box', padding: '9px 5px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 12, background: '#17212C', textAlign: 'center' }}>
             <span style={{ color: 'rgba(255,255,255,.55)', fontSize: 11, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span><strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 19, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={19} color="#20D987" strokeWidth={2.6} />${amount}</strong>
           </div>)}
         </div>
@@ -216,11 +216,11 @@ function MonthlyEligibilityCard({ progress }: { progress: NonNullable<AdContestD
   const required = Number((progress as any).earningsRequiredUsd || MONTHLY_AD_WATCH_MIN_EARNINGS_USD);
   const eligible = Boolean(progress.eligible);
   const requirements = [
-    { label: 'Telegram username', value: username ? `@${username}` : 'Not set', detail: 'Required to qualify for the monthly leaderboard', complete: !!username, Icon: AtSign, color: '#C6BCFF' },
+    { label: 'Telegram username', value: username ? `@${username}` : 'Not set', detail: 'Required to qualify for the monthly leaderboard', complete: !!username, Icon: AtSign, color: '#8FBEE8' },
     { label: 'Earned this month', value: `$${earned.toFixed(4)} / $${required.toFixed(4)}`, detail: 'Minimum earned during the current monthly contest', complete: earned >= required, Icon: CircleDollarSign, color: '#20D987' },
   ];
-  return <section aria-label="Monthly prize eligibility" style={{ marginTop: 10, padding: '13px 14px 5px', borderRadius: 20, background: '#15131F', color: '#fff' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}><span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #4936D5, #5B48E8)' }}><Trophy size={19} /></span><h2 style={{ flex: 1, margin: 0, color: '#fff', fontSize: 14, lineHeight: 1.2, fontWeight: 950 }}>Be eligible for the monthly prize</h2><span style={{ flexShrink: 0, padding: '5px 8px', borderRadius: 999, color: eligible ? '#20D987' : 'rgba(255,255,255,.58)', background: eligible ? 'rgba(32,217,135,.13)' : 'rgba(255,255,255,.07)', fontSize: 9, lineHeight: 1, fontWeight: 900 }}>{eligible ? 'ELIGIBLE' : 'IN PROGRESS'}</span></div>
+  return <section aria-label="Monthly prize eligibility" style={{ marginTop: 10, padding: '13px 14px 5px', borderRadius: 20, background: '#1E2A36', color: '#fff' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}><span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #25527C, #326B9C)' }}><Trophy size={19} /></span><h2 style={{ flex: 1, margin: 0, color: '#fff', fontSize: 14, lineHeight: 1.2, fontWeight: 950 }}>Be eligible for the monthly prize</h2><span style={{ flexShrink: 0, padding: '5px 8px', borderRadius: 999, color: eligible ? '#20D987' : 'rgba(255,255,255,.58)', background: eligible ? 'rgba(32,217,135,.13)' : 'rgba(255,255,255,.07)', fontSize: 9, lineHeight: 1, fontWeight: 900 }}>{eligible ? 'ELIGIBLE' : 'IN PROGRESS'}</span></div>
     <div style={{ display: 'grid' }}>{requirements.map(({ label, value, detail, complete, Icon, color }, index) => <article key={label} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: index < requirements.length - 1 ? '1px solid rgba(255,255,255,.10)' : 'none' }}><span aria-hidden="true" style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 11, color, background: 'rgba(255,255,255,.06)' }}><Icon size={18} strokeWidth={2.2} /></span><div style={{ flex: 1, minWidth: 0 }}><div style={{ color: 'rgba(255,255,255,.92)', fontSize: 12, lineHeight: 1.2, fontWeight: 850 }}>{label}</div><div style={{ marginTop: 3, color: complete ? '#fff' : 'rgba(255,255,255,.62)', fontSize: 11, lineHeight: 1.2, fontWeight: 750 }}>{value}</div><div style={{ marginTop: 3, color: 'rgba(255,255,255,.42)', fontSize: 9, lineHeight: 1.3 }}>{detail}</div></div>{complete ? <CheckCircle2 aria-label="Complete" size={19} color="#20D987" /> : <Circle aria-label="Incomplete" size={19} color="rgba(255,255,255,.28)" />}</article>)}</div>
   </section>;
 }
@@ -239,7 +239,7 @@ function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestDa
       detail: 'Required to receive a weekly prize',
       complete: !!username,
       Icon: AtSign,
-      color: '#C6BCFF',
+      color: '#8FBEE8',
     },
     {
       label: 'Earned this week',
@@ -255,14 +255,14 @@ function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestDa
       detail: `Each full day needs the daily bonus, 3 reward ads and all ${Number(progress.visitsRequired || 2)} site visits`,
       complete: qualifyingDays >= daysRequired,
       Icon: CalendarCheck2,
-      color: '#FFC928',
+      color: '#E9B64D',
     },
   ];
 
   return (
-    <section aria-label="Weekly prize eligibility" style={{ marginTop: 10, padding: '13px 14px 5px', borderRadius: 20, background: '#15131F', color: '#fff' }}>
+    <section aria-label="Weekly prize eligibility" style={{ marginTop: 10, padding: '13px 14px 5px', borderRadius: 20, background: '#1E2A36', color: '#fff' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}>
-        <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #4936D5, #5B48E8)' }}><Trophy size={19} /></span>
+        <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #25527C, #326B9C)' }}><Trophy size={19} /></span>
         <h2 style={{ flex: 1, margin: 0, color: '#fff', fontSize: 14, lineHeight: 1.2, fontWeight: 950 }}>Be eligible for the weekly prize</h2>
         <span style={{ flexShrink: 0, padding: '5px 8px', borderRadius: 999, color: eligible ? '#20D987' : 'rgba(255,255,255,.58)', background: eligible ? 'rgba(32,217,135,.13)' : 'rgba(255,255,255,.07)', fontSize: 9, lineHeight: 1, fontWeight: 900, letterSpacing: '.04em' }}>{eligible ? 'ELIGIBLE' : 'IN PROGRESS'}</span>
       </div>
@@ -313,7 +313,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
 
   return (
     <div id="ad-watch-contest" className="angular-contest" style={{ margin: '12px 16px 0', borderRadius: 20, scrollMarginTop: 'calc(var(--reset-timer-height, 28px) + 16px)', transition: 'box-shadow 250ms ease', boxShadow: highlighted ? '0 0 0 3px rgba(59,130,246,0.95), 0 0 26px rgba(37,99,235,0.55)' : 'none' }}>
-      <section className="angular-contest-panel" aria-label="Contest countdown and prize pool" style={{ padding: 11, borderRadius: 18, background: 'linear-gradient(135deg, #263fd0 0%, #5034dc 100%)', boxShadow: '0 10px 22px rgba(61,55,200,0.22)' }}>
+      <section className="angular-contest-panel" aria-label="Contest countdown and prize pool" style={{ padding: 11, borderRadius: 18, background: 'linear-gradient(135deg, #25527C 0%, #326B9C 100%)', boxShadow: '0 10px 22px rgba(61,55,200,0.22)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
           <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
             <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'grid', placeItems: 'center', color: '#fff' }}><Trophy size={19} strokeWidth={2.2} /></span>
@@ -329,12 +329,12 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
         <div style={{ color: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: 750, marginBottom: 2 }}>Prize pool</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 9 }}>
           <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)' }}><CircleDollarSign size={18} strokeWidth={2.4} /></span>
-          <strong style={{ color: '#FFC928', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `$${prizePool.toFixed(2)}`}</strong>
+          <strong style={{ color: '#E9B64D', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `$${prizePool.toFixed(2)}`}</strong>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           {[1, 2, 3].map((rank) => <div key={rank} style={{ minWidth: 0, padding: '6px 3px', borderRadius: 12, border: `1px solid ${rank === 2 ? 'rgba(255,255,255,0.72)' : 'rgba(255,200,40,0.92)'}`, background: 'rgba(255,255,255,0.1)', textAlign: 'center' }}>
             <div style={{ color: '#fff', fontSize: 10, fontWeight: 850 }}>{rank}{rank === 1 ? 'st' : rank === 2 ? 'nd' : 'rd'}</div>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#FFC928', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><CircleDollarSign size={14} color="#5eead4" />{prizeAt(rank)}</div>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#E9B64D', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><CircleDollarSign size={14} color="#55A8E8" />{prizeAt(rank)}</div>
           </div>)}
         </div>
 
@@ -342,7 +342,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
           : isError ? <div style={{ padding: '20px 6px 8px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Unable to load the ad watch contest. Tap refresh to try again.</div>
             : !data?.contestActive ? <div style={{ padding: '20px 6px 8px', textAlign: 'center' }}><LockKeyhole size={30} style={{ margin: '0 auto 8px', color: 'rgba(255,255,255,0.52)' }} /><p style={{ margin: '0 0 5px', color: 'rgba(255,255,255,0.65)', fontSize: 14, fontWeight: 800 }}>Contest Not Active</p><p style={{ margin: 0, color: 'rgba(255,255,255,0.35)', fontSize: 11 }}>{isWeekly ? 'The next weekly contest starts automatically.' : 'Admin will start the next Ad Watch Contest soon.'}</p></div>
               : <div className="angular-contest-stats" style={{ marginTop: 8, padding: 7, borderRadius: 10, background: 'rgba(255,255,255,0.045)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
-                {[['Your Rank', userRank ? rankLabel(userRank.rank) : '—'], ['Earned', `$${Number(data?.userEarningsUsd ?? userRank?.weeklyEarningsUsd ?? 0).toFixed(4)}`], ['Prize Pool', `$${prizePool.toFixed(2)}`]].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: label === 'Prize Pool' ? '#FFC928' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
+                {[['Your Rank', userRank ? rankLabel(userRank.rank) : '—'], ['Earned', `$${Number(data?.userEarningsUsd ?? userRank?.weeklyEarningsUsd ?? 0).toFixed(4)}`], ['Prize Pool', `$${prizePool.toFixed(2)}`]].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: label === 'Prize Pool' ? '#E9B64D' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
               </div>}
       </section>
 

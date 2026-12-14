@@ -39,7 +39,7 @@ export default function AdminUserEarnings({ userId }: { userId: string }) {
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-4 gap-1 rounded-xl bg-white/[0.04] p-1">
-        {categories.map((item) => <button key={item.id} type="button" onClick={() => setCategory(item.id)} className={`rounded-lg px-1 py-2 text-[11px] font-bold ${category === item.id ? 'bg-[#4936D5] text-white' : 'text-white/50'}`}>{item.label}</button>)}
+        {categories.map((item) => <button key={item.id} type="button" onClick={() => setCategory(item.id)} className={`rounded-lg px-1 py-2 text-[11px] font-bold ${category === item.id ? 'bg-[#25527C] text-white' : 'text-white/50'}`}>{item.label}</button>)}
       </div>
       {isLoading ? <p className="py-8 text-center text-sm text-muted-foreground">Loading earnings…</p>
         : isError ? <p className="py-8 text-center text-sm text-red-300">Could not load earning history.</p>

@@ -11,10 +11,10 @@ import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 function ContestLeaderboardIcon({ size = 26 }: { size?: number }) {
   return (
     <svg className="home-shortcut-svg home-shortcut-contest-icon" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ width: size, height: size }}>
-      <path d="m20 3.5 2.1 4.2 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L20 3.5Z" fill="#facc15" stroke="#fde68a" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M5 21.5h9v12H5z" fill="#0e7490" stroke="#67e8f9" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M15.5 17h9v16.5h-9z" fill="#6d28d9" stroke="#c4b5fd" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M26 24h9v9.5h-9z" fill="#be185d" stroke="#f9a8d4" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="m20 3.5 2.1 4.2 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L20 3.5Z" fill="#E9B64D" stroke="#fde68a" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M5 21.5h9v12H5z" fill="#25527C" stroke="#55A8E8" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M15.5 17h9v16.5h-9z" fill="#25527C" stroke="#8FBEE8" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M26 24h9v9.5h-9z" fill="#326B9C" stroke="#8FBEE8" strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M3.5 35h33" stroke="#e0e7ff" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
@@ -61,7 +61,7 @@ export default function Home() {
         <LiveWithdrawalsTicker />
 
         <section aria-label="Weekly contest" style={{ margin: '10px 0 16px' }}>
-          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open $0.5 USDT weekly contest ranking" style={{ boxSizing: 'border-box', width: '100%', minHeight: 46, padding: '5px 12px', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, background: 'linear-gradient(120deg, #075E54 0%, #0F766E 52%, #0D9488 100%)', color: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, boxShadow: '0 6px 16px rgba(4,72,65,0.28)' }}>
+          <button type="button" onClick={() => setLocation('/leaderboard')} aria-label="Open $0.5 USDT weekly contest ranking" style={{ boxSizing: 'border-box', width: '100%', minHeight: 46, padding: '5px 12px', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, background: 'linear-gradient(120deg, #25527C 0%, #326B9C 52%, #326B9C 100%)', color: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, boxShadow: '0 6px 16px rgba(37,82,124,0.28)' }}>
             <ContestLeaderboardIcon size={30} />
             <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, flex: 1 }}>
               <strong style={{ fontSize: 14, lineHeight: 1.1, fontWeight: 900, letterSpacing: '-0.01em' }}>$0.5 USDT Contest</strong>

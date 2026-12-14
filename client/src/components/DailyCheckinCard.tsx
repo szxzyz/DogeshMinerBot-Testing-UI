@@ -70,14 +70,14 @@ export default function DailyCheckinCard({ referenceStyle = false, grouped = fal
         display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 68,
         boxSizing: "border-box", padding: grouped ? "10px 0" : "8px 10px", border: "none", borderRadius: grouped ? 0 : 18,
         borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none",
-        background: grouped ? "transparent" : referenceStyle ? "#fff" : "#15131F", boxShadow: referenceStyle && !grouped ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "none", color: referenceStyle ? "#17203d" : "#fff", textAlign: "left",
+        background: grouped ? "transparent" : referenceStyle ? "#fff" : "#1E2A36", boxShadow: referenceStyle && !grouped ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "none", color: referenceStyle ? "#17203d" : "#fff", textAlign: "left",
       }}>
         <span aria-hidden="true" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
           <DailyCheckinIcon size={42} />
         </span>
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ color: referenceStyle ? "#17203d" : "#fff", fontSize: 13, lineHeight: 1, fontWeight: 800 }}>Daily Check-in Reward</span>
-          <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: referenceStyle ? "#4168e8" : "#FFC928" }}>
+          <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: referenceStyle ? "#326B9C" : "#E9B64D" }}>
             ${formatUserReward(DAILY_BONUS_USD)}
           </span>
         </span>
@@ -88,10 +88,10 @@ export default function DailyCheckinCard({ referenceStyle = false, grouped = fal
           aria-label={claimed ? "Daily Check-in Reward completed" : "Claim Daily Check-in Reward"}
           className="angular-cut-control active:scale-[0.98] transition-transform"
           style={{
-            background: claimed || claimMutation.isPending ? (referenceStyle ? "#e8edf7" : "rgba(255,255,255,0.08)") : "linear-gradient(90deg, #4168e8, #5277ee)",
-            color: claimed || claimMutation.isPending ? (referenceStyle ? "#7b86a1" : "rgba(255,255,255,0.55)") : "#fff",
+            background: claimed || claimMutation.isPending ? (referenceStyle ? "#e8edf7" : "rgba(255,255,255,0.08)") : "linear-gradient(90deg, #326B9C, #326B9C)",
+            color: claimed || claimMutation.isPending ? (referenceStyle ? "#9AA8B6" : "rgba(255,255,255,0.55)") : "#fff",
             border: "none", minWidth: 92, height: 38, borderRadius: 12, padding: "0 10px", fontSize: 12, fontWeight: 950,
-            flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed || claimMutation.isPending ? "none" : "0 5px 15px rgba(107,33,168,0.24)",
+            flexShrink: 0, letterSpacing: "0.02em", whiteSpace: "nowrap", boxShadow: claimed || claimMutation.isPending ? "none" : "0 5px 15px rgba(50,107,156,0.24)",
             display: "flex", alignItems: "center", justifyContent: "center", cursor: claimed || claimMutation.isPending ? "not-allowed" : "pointer",
           }}
         >
