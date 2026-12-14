@@ -1,4 +1,4 @@
-# Security Verification Report — CloverBounty / Ad2Cash
+# Security Verification Report — CloverBounty / AdzBux
 
 **Date:** 2026-12-13
 **Snapshot:** Git tree `ed185252f963e3a691df94bc44342546c0292feb`

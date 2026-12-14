@@ -65,7 +65,7 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
                 Under Maintenance
               </h1>
               <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', margin: 0, letterSpacing: '0.05em', textTransform: 'uppercase', fontWeight: 500 }}>
-                Ad2Cash · Back Soon
+                AdzBux · Back Soon
               </p>
             </div>
 

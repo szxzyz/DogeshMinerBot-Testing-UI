@@ -1,4 +1,4 @@
-# Security Fixes — CloverBounty / Ad2Cash
+# Security Fixes — CloverBounty / AdzBux
 
 **Scope:** `SECURITY_AUDIT.md` findings for Git tree `ed185252f963e3a691df94bc44342546c0292feb`.
 **Status:** All critical (C1–C5) fixes implemented and verified; dependency updates configured; documentation updated.

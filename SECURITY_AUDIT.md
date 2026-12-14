@@ -1,4 +1,4 @@
-# Security Audit — CloverBounty / Ad2Cash
+# Security Audit — CloverBounty / AdzBux
 
 **Repository:** `szxzyz/CloverBounty` (private)
 **Snapshot:** Git tree `ed185252f963e3a691df94bc44342546c0292feb` (381 tree entries / 360 blobs; 288 text/source files reviewed, images skipped)

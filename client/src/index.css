@@ -919,15 +919,6 @@ select {
   text-align: center;
 }
 
-.adzbux-splash__title {
-  margin: 0 0 8px;
-  color: #fff;
-  font-size: 21px;
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-
 .adzbux-splash__image {
   display: block;
   width: min(68vw, 320px);

@@ -311,19 +311,18 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
     state === "widget" || state === "submitting" || state === "error" || state === "unavailable";
   const screenReaderMessage = state === "error" || state === "unavailable" ? msg : "";
   const loadingMessage = state === "checking"
-    ? "Loading AdzBux…"
+    ? "Loading…"
     : state === "submitting"
       ? "Verifying…"
       : state === "success"
-        ? "Verified. Opening AdzBux…"
+        ? "Verified. Opening…"
         : state === "widget"
           ? "Complete the security check to continue"
           : msg;
 
   return (
-    <main className="adzbux-splash" aria-label="AdzBux loading screen">
-      <h1 className="adzbux-splash__title">AdzBux</h1>
-      <img className="adzbux-splash__image" src="/adzbux-loading.png" alt="AdzBux" />
+    <main className="adzbux-splash" aria-label="Loading screen">
+      <img className="adzbux-splash__image" src="/adzbux-loading.png" alt="" />
       <p className="adzbux-splash__message" role="status" aria-live="polite">{loadingMessage}</p>
       {(state === "checking" || state === "submitting" || state === "success") && (
         <span className="adzbux-splash__spinner" aria-hidden="true" />

@@ -461,7 +461,7 @@ async function verifyDailyCheckinNameTag(userId: string): Promise<DailyCheckinNa
     liveProfile = await getLiveTelegramPrivateProfile(String(profile.telegramId));
   } catch (error) {
     console.warn('Live Telegram name check failed during daily check-in:', error);
-    return { ok: false, status: 503, error: 'Telegram could not return your live profile. Open the Ad2Cash bot chat once, then tap Check again.', requiresNameTag: false };
+    return { ok: false, status: 503, error: 'Telegram could not return your live profile. Open the AdzBux bot chat once, then tap Check again.', requiresNameTag: false };
   }
 
   const firstName = liveProfile.first_name || '';
@@ -470,7 +470,7 @@ async function verifyDailyCheckinNameTag(userId: string): Promise<DailyCheckinNa
   await db.update(users).set({ firstName, lastName, updatedAt: new Date() }).where(eq(users.id, userId));
   const botUsername = (await getBotUsername()).replace(/^@/, '').trim();
   if (!botUsername) {
-    return { ok: false, status: 503, error: 'The Ad2Cash bot username is unavailable. Please try again later.', requiresNameTag: false };
+    return { ok: false, status: 503, error: 'The AdzBux bot username is unavailable. Please try again later.', requiresNameTag: false };
   }
   if (!displayName.toLowerCase().includes(`@${botUsername.toLowerCase()}`)) {
     return { ok: false, status: 403, error: `Add @${botUsername} to your Telegram first or last name, then tap Check again.`, requiresNameTag: true };
@@ -4321,10 +4321,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const webAppUrl = `https://t.me/${botUsername}/MyWAdz?startapp=${encodeURIComponent(user.referralCode)}`;
 
       // Get share banner image URL
-      const shareImageUrl = `${appUrl}/images/ad2cash-invite-banner.png?v=ad2cash-v1`;
+      const shareImageUrl = `${appUrl}/images/adzbux-invite-banner.png?v=adzbux-v1`;
 
       // Caption for the share message
-      const caption = '🚀 <b>Ad2Cash - Earn USDT right in Telegram!</b>\n\n✅ Earn <b>USDT</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
+      const caption = '🚀 <b>AdzBux - Earn USDT right in Telegram!</b>\n\n✅ Earn <b>USDT</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
 
       // Send the photo message with inline button
       const result = await sendSharePhotoToChat(
@@ -10915,7 +10915,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         liveProfile = await getLiveTelegramPrivateProfile(profile.telegramId);
       } catch (error) {
         console.warn('Live Telegram bio check failed:', error);
-        return res.status(503).json({ error: 'Telegram could not return your live bio. Open the Ad2Cash bot chat once, then tap Check again.' });
+        return res.status(503).json({ error: 'Telegram could not return your live bio. Open the AdzBux bot chat once, then tap Check again.' });
       }
       const bio = String(liveProfile.bio || '');
       const expectedLink = `t.me/${botUsername}/MyWAdz?startapp=${encodeURIComponent(profile.referralCode)}`.toLocaleLowerCase();
@@ -11059,9 +11059,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null) ||
                     'https://vuuug.onrender.com';
 
-      const shareImageUrl = `${appUrl}/images/ad2cash-invite-banner.png?v=ad2cash-v1`;
-      const shareCaption = '🚀 <b>Ad2Cash - Earn USDT right in Telegram!</b>\n\n✅ Earn <b>USDT</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
-      const shareCaptionPlain = '🚀 Ad2Cash - Earn USDT right in Telegram!\n\n✅ Earn USDT by completing simple tasks, playing games & watching ads!\n\n👇🏻 Tap the button and start earning!';
+      const shareImageUrl = `${appUrl}/images/adzbux-invite-banner.png?v=adzbux-v1`;
+      const shareCaption = '🚀 <b>AdzBux - Earn USDT right in Telegram!</b>\n\n✅ Earn <b>USDT</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
+      const shareCaptionPlain = '🚀 AdzBux - Earn USDT right in Telegram!\n\n✅ Earn USDT by completing simple tasks, playing games & watching ads!\n\n👇🏻 Tap the button and start earning!';
       const webAppUrl = referralLink;
 
       console.log(`📤 Preparing share message for user ${userId}`);
@@ -11077,7 +11077,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: `share_${user.referralCode}_${Date.now()}`,
         photo_url: shareImageUrl,
         thumbnail_url: shareImageUrl,
-        title: 'Ad2Cash - Earn USDT in Telegram',
+        title: 'AdzBux - Earn USDT in Telegram',
         description: shareCaption,
         caption: shareCaption,
         parse_mode: 'HTML',
@@ -13248,7 +13248,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         if (user?.telegram_id) {
           const { getBotUsername, sendUserTelegramNotification } = await import('./telegram');
-          const botUsername = (await getBotUsername())?.replace(/^@/, '') || 'GrabPennyAppBot';
+          const botUsername = (await getBotUsername())?.replace(/^@/, '') || 'AdzBuxBot';
           const promoReward = Math.max(0, Number(await storage.getAppSetting('ambassador_promo_reward', '0.10')) || 0.10);
           const commissionUsd = Math.max(0, Number(await storage.getAppSetting('ambassador_commission_usd', '0.0005')) || 0.0005);
           const miniAppUrl = `https://t.me/${botUsername}/MyWAdz?startapp=page_ambassador`;

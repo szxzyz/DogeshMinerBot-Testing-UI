@@ -18,7 +18,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
 import Mission from "@/pages/Mission";
-import Ad2Cash from "@/pages/Ad2Cash";
+import AdzBux from "@/pages/AdzBux";
 import Ambassador from "@/pages/Ambassador";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
@@ -37,7 +37,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/mission" component={Mission} />
-        <Route path="/ad2cash" component={Ad2Cash} />
+        <Route path="/ad2cash" component={AdzBux} />
         <Route path="/ambassador" component={Ambassador} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />

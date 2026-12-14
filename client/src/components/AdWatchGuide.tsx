@@ -1,7 +1,7 @@
 import { AlertTriangle, ArrowRight, Bot, Clock3, Play, ShieldCheck, UserRound, WalletCards, WifiOff } from 'lucide-react';
 
 const howSteps = [
-  { title: 'Open the video', detail: 'Tap “Watch”: the ad opens in the Ad2Cash app.', icon: Play },
+  { title: 'Open the video', detail: 'Tap “Watch”: the ad opens in the AdzBux app.', icon: Play },
   { title: 'Watch until the timer ends', detail: 'Watch for as long as shown above the button, following the ad timer.', icon: Clock3 },
   { title: 'Get your reward', detail: 'The view is counted and the reward goes to your balance. Start the next ad.', icon: WalletCards },
   { title: 'Come back too early?', detail: 'The view is not counted or paid.', icon: AlertTriangle },
