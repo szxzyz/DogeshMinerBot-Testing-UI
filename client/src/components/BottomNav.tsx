@@ -62,10 +62,14 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
     </button>;
   };
 
-  const visibleTabs = TABS.filter((tab) => tab.id !== 'game' || gameNavigationEnabled);
-  return <nav aria-label="Main navigation" style={{ position: "fixed", left: 0, right: 0, bottom: 0, width: "100%", height: "calc(64px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 0px))", boxSizing: "border-box", background: "var(--dashboard-earnings-card-bg)", borderTop: "1px solid var(--border)", borderRadius: "28px 28px 0 0", overflow: "hidden", transform: `translateY(${hidden ? "100%" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
-    <div style={{ width: "100%", maxWidth: 560, height: "100%", margin: "0 auto", boxSizing: "border-box", display: "flex", alignItems: "stretch" }}>
-      {visibleTabs.map(renderTab)}
+  const home = TABS[0];
+  const groupedTabs = TABS.slice(1).filter((tab) => tab.id !== 'game' || gameNavigationEnabled);
+  return <nav aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(380px, calc(100% - 16px))", height: 64, boxSizing: "border-box", display: "flex", alignItems: "stretch", gap: 8, zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
+    <div style={{ width: 72, flex: "0 0 72px", padding: 5, boxSizing: "border-box", display: "flex", borderRadius: 32, background: "var(--dashboard-earnings-card-bg)", boxShadow: "0 12px 30px rgba(0,0,0,0.52)", backdropFilter: "blur(18px) saturate(150%)", WebkitBackdropFilter: "blur(18px) saturate(150%)" }}>
+      {renderTab(home)}
+    </div>
+    <div style={{ flex: "1 1 auto", minWidth: 0, padding: 5, boxSizing: "border-box", display: "flex", borderRadius: 32, background: "var(--dashboard-earnings-card-bg)", boxShadow: "0 12px 30px rgba(0,0,0,0.52)", backdropFilter: "blur(18px) saturate(150%)", WebkitBackdropFilter: "blur(18px) saturate(150%)" }}>
+      {groupedTabs.map(renderTab)}
     </div>
   </nav>;
 }
