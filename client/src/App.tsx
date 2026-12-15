@@ -355,7 +355,16 @@ function App() {
   }
 
   if (isAuthenticating) {
-    return null;
+    // Keep the loading image visible until the app is actually ready.
+    // Returning null here left an empty (black) root between the
+    // Turnstile splash finishing and Telegram auth completing.
+    return (
+      <main className="adzbux-splash" aria-label="Loading screen">
+        <img className="adzbux-splash__image" src="/adzbux-loading.png" alt="" />
+        <p className="adzbux-splash__message" role="status" aria-live="polite">Loading…</p>
+        <span className="adzbux-splash__spinner" aria-hidden="true" />
+      </main>
+    );
   }
 
   if (isCountryBlocked) {

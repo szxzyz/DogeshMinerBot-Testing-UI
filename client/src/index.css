@@ -830,6 +830,22 @@ select {
 .section-group--daily .section-card--checkin {
   background: transparent !important;
 }
+
+/* Vertical connector through the quest icon column (icon center:
+   card padding-left 12px + half of the 44px icon box), spanning from the
+   first row's icon center to the last row's icon center. */
+.section-group--daily > .angular-page-card::after {
+  content: "";
+  position: absolute;
+  left: 33px;
+  top: 35px;
+  bottom: 35px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(85, 168, 232, 0.35);
+  z-index: -1;
+  pointer-events: none;
+}
 .home-shortcut-card--contest,
 .section-card--checkin { --section-accent: var(--neon-amber); --section-glow: rgba(255,201,40,0.14); --section-shadow: rgba(255,201,40,0.10); --section-border: rgba(255,201,40,0.20); }
 .home-shortcut-card--invite,
