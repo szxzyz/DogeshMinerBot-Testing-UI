@@ -205,7 +205,7 @@ export default function DailySiteVisits({ grouped = false }: { grouped?: boolean
           return (
             <article key={link.id} className="daily-quest-card" style={{ width: '100%', boxSizing: 'border-box', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.10)', borderRadius: 0, background: 'transparent' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div className="angular-cut-control" style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 10, background: 'linear-gradient(135deg, #25527C, #326B9C)', color: '#fff' }}><Link2 size={18} /></div>
+                <div style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 10, background: 'linear-gradient(135deg, #25527C, #326B9C)', color: '#fff' }}><Link2 size={18} /></div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ color: '#fff', fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>Visit site {index + 1}</div>
                   <div className="card-reward-amount" style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#E9B64D', marginTop: 5 }}>${formatUserReward(data?.rewardPerVisit ?? DAILY_SITE_VISIT_REWARD_USD)}</div>

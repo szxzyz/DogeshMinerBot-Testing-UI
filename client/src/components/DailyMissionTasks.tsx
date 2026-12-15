@@ -11,7 +11,7 @@ function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isComplete
   const label = isClaimed ? "DONE" : isBusy ? "..." : type === "invite" && isCompleted ? "CLAIM" : buttonLabel;
   return <article className="angular-page-card daily-quest-card" style={{ width: "100%", boxSizing: "border-box", padding: grouped ? "10px 0" : "11px 12px", background: grouped ? "transparent" : "#1E2A36", border: "none", borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none", borderRadius: grouped ? 0 : 18, boxShadow: "none" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <div className="angular-cut-control" style={{ width: 34, height: 34, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 10, background: "linear-gradient(135deg, #25527C, #326B9C)", color: "#fff" }}>
+      <div style={{ width: 34, height: 34, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 10, background: "linear-gradient(135deg, #25527C, #326B9C)", color: "#fff" }}>
         <Icon size={18} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -26,7 +26,7 @@ function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isComplete
 function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isCompleted, isClaimed, isBusy = false, onAction, onClaim, grouped = false }: any) {
   return <article className="angular-page-card daily-quest-card" style={{ width: "100%", boxSizing: "border-box", padding: grouped ? "10px 0" : "11px 12px", background: grouped ? "transparent" : "#1E2A36", border: "none", borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none", borderRadius: grouped ? 0 : 18, boxShadow: "none" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <div className="angular-cut-control" style={{ width: 34, height: 34, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 10, background: "linear-gradient(135deg, #25527C, #326B9C)", color: "#fff" }}><Gift size={18} aria-hidden="true" /></div>
+      <div style={{ width: 34, height: 34, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 10, background: "linear-gradient(135deg, #25527C, #326B9C)", color: "#fff" }}><Gift size={18} aria-hidden="true" /></div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
         {subtitle && <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>{subtitle}</div>}

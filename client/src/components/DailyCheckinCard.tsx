@@ -72,7 +72,7 @@ export default function DailyCheckinCard({ referenceStyle = false, grouped = fal
         borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none",
         background: grouped ? "transparent" : referenceStyle ? "#fff" : "#1E2A36", boxShadow: referenceStyle && !grouped ? "0 4px 12px rgba(45, 61, 105, 0.10)" : "none", color: referenceStyle ? "#17203d" : "#fff", textAlign: "left",
       }}>
-        <span aria-hidden="true" className="angular-cut-control" style={{ width: 34, height: 34, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 10, background: "linear-gradient(135deg, #25527C, #326B9C)", color: "#fff" }}>
+        <span aria-hidden="true" style={{ width: 34, height: 34, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 10, background: "linear-gradient(135deg, #25527C, #326B9C)", color: "#fff" }}>
           <CalendarCheck2 size={18} />
         </span>
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
