@@ -43,7 +43,7 @@ export default function StreakCard({ user }: StreakCardProps) {
       const rewardAmount = parseFloat(data.rewardEarned || '0');
       if (rewardAmount > 0) {
         const earnedGRAM = Math.round(rewardAmount);
-        showNotification(`You've claimed +${earnedGRAM} GRAM!`, "success");
+        showNotification(`You've claimed +${earnedGRAM}!`, "success");
       } else {
         showNotification("You've claimed your streak bonus!", "success");
       }

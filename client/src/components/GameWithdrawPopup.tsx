@@ -131,11 +131,11 @@ export default function GameWithdrawPopup({ open, onClose }: Props) {
 
           <section aria-label="Withdrawal details" style={{ display: 'grid', gap: 6, padding: '11px 12px', margin: '4px 0 10px', borderRadius: 16, background: 'rgba(0,0,0,0.22)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 11 }}><span style={{ color: 'rgba(255,255,255,0.62)' }}>Withdrawal fee</span><b>{feePercent}%</b></div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 11 }}><span style={{ color: 'rgba(255,255,255,0.62)' }}>Minimum</span><b>${minimumUsd.toFixed(4)} GRAM</b></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 11 }}><span style={{ color: 'rgba(255,255,255,0.62)' }}>Minimum</span><b>${minimumUsd.toFixed(4)}</b></div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 11 }}><span style={{ color: 'rgba(255,255,255,0.62)' }}>Processing time</span><b>up to 24 hours</b></div>
             <div style={{ height: 1, margin: '2px 0', background: 'rgba(255,255,255,0.1)' }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', fontSize: 13 }}><b>You will receive</b><b style={{ color: '#20D987', fontSize: 15, fontVariantNumeric: 'tabular-nums' }}>${requestedUsd > 0 ? netUsd.toFixed(4) : '0.0000'} GRAM</b></div>
-            {requestedUsd > 0 && <div style={{ color: 'rgba(255,255,255,0.42)', fontSize: 9, textAlign: 'right' }}>Requested: {requestedUsd.toFixed(4)} GRAM</div>}
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', fontSize: 13 }}><b>You will receive</b><b style={{ color: '#20D987', fontSize: 15, fontVariantNumeric: 'tabular-nums' }}>${requestedUsd > 0 ? netUsd.toFixed(4) : '0.0000'}</b></div>
+            {requestedUsd > 0 && <div style={{ color: 'rgba(255,255,255,0.42)', fontSize: 9, textAlign: 'right' }}>Requested: {requestedUsd.toFixed(4)}</div>}
           </section>
 
           {eligibilityLoading && <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.52)', fontSize: 10 }}>Checking withdrawal requirements…</p>}

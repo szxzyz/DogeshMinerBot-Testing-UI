@@ -44,7 +44,7 @@ export default function DailyCheckinCard({ referenceStyle = false, grouped = fal
     onSuccess: (data) => {
       setDismissed(true);
       setNameTagOpen(false);
-      showNotification(data.message || `${Number(data.reward ?? DAILY_BONUS_GRAM).toFixed(4)} GRAM claimed`, "success");
+      showNotification(data.message || `${Number(data.reward ?? DAILY_BONUS_GRAM).toFixed(4)} claimed`, "success");
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/daily-checkin/status"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });

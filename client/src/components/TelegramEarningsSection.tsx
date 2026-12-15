@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { Bot, Eye, Heart, Megaphone, MessageCircle, Play, Send, Users } from 'lucide-react';
-import AdWatchingSection from '@/components/AdWatchingSection';
+import { Bot, Eye, Heart, Megaphone, MessageCircle, Send, Users } from 'lucide-react';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 
-type TelegramTab = 'ads' | 'channels' | 'groups' | 'views' | 'bots' | 'reactions' | 'comments';
+type TelegramTab = 'channels' | 'groups' | 'views' | 'bots' | 'reactions' | 'comments';
 
-const TABS: { id: TelegramTab; label: string; Icon: typeof Play }[] = [
-  { id: 'ads', label: 'Ads', Icon: Play },
+const TABS: { id: TelegramTab; label: string; Icon: typeof Send }[] = [
   { id: 'channels', label: 'Channels', Icon: Megaphone },
   { id: 'groups', label: 'Groups', Icon: Users },
   { id: 'views', label: 'Views', Icon: Eye },
@@ -16,7 +14,7 @@ const TABS: { id: TelegramTab; label: string; Icon: typeof Play }[] = [
 ];
 
 export default function TelegramEarningsSection({ user }: { user: any }) {
-  const [activeTab, setActiveTab] = useState<TelegramTab>('ads');
+  const [activeTab, setActiveTab] = useState<TelegramTab>('channels');
 
   return (
     <div style={{ marginBottom: 18 }}>
@@ -40,7 +38,6 @@ export default function TelegramEarningsSection({ user }: { user: any }) {
         </div>
       </div>
 
-      {activeTab === 'ads' && <AdWatchingSection user={user} hideTitle />}
       {activeTab === 'channels' && <AdvertiserTaskFeed kind="social" taskType="channel" title="Channels" hideTitle />}
       {activeTab === 'groups' && <AdvertiserTaskFeed kind="social" taskType="group" title="Groups" hideTitle />}
       {activeTab === 'views' && <AdvertiserTaskFeed kind="social" taskType="view" title="Views" hideTitle />}

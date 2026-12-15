@@ -64,7 +64,7 @@ export default function HistoryDialog({ open, onOpenChange }: HistoryDialogProps
                 <div key={withdrawal.id} className="border border-white/10 rounded-lg p-3 space-y-2 bg-[#17212C]">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-white">
-                      ${Number(withdrawal.usdValue ?? withdrawal.amount ?? 0).toFixed(4)} GRAM
+                      ${Number(withdrawal.usdValue ?? withdrawal.amount ?? 0).toFixed(4)}
                     </span>
                     {getStatusBadge(withdrawal.status)}
                   </div>
