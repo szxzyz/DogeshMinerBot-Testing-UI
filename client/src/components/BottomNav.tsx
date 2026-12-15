@@ -63,7 +63,7 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   };
 
   const visibleTabs = TABS.filter((tab) => tab.id !== 'game' || gameNavigationEnabled);
-  return <nav aria-label="Main navigation" style={{ position: "fixed", left: 0, right: 0, bottom: 0, width: "100%", height: "calc(64px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 0px))", boxSizing: "border-box", background: "var(--dashboard-earnings-card-bg)", borderTop: "1px solid var(--border)", transform: `translateY(${hidden ? "100%" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
+  return <nav aria-label="Main navigation" style={{ position: "fixed", left: 0, right: 0, bottom: 0, width: "100%", height: "calc(64px + max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 0px))", boxSizing: "border-box", background: "var(--dashboard-earnings-card-bg)", borderTop: "1px solid var(--border)", borderRadius: "28px 28px 0 0", overflow: "hidden", transform: `translateY(${hidden ? "100%" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
     <div style={{ width: "100%", maxWidth: 560, height: "100%", margin: "0 auto", boxSizing: "border-box", display: "flex", alignItems: "stretch" }}>
       {visibleTabs.map(renderTab)}
     </div>
