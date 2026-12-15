@@ -50,7 +50,6 @@ export default function Mission() {
             Missions<br />
             <span style={{ background: 'linear-gradient(90deg,#326B9C,#55A8E8)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Earn rewards every day</span>
           </h1>
-          <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>Complete quests, play games, and explore social tasks.</p>
         </header>
 
         <PromoCodeInput />

@@ -107,7 +107,6 @@ export default function Affiliates() {
       <main className="friends-page max-w-md mx-auto min-h-full px-3 pt-2 pb-24 text-white">
         <header style={{ margin: '2px 4px 14px' }}>
           <h1 style={{ margin: 0, color: '#fff', fontSize: 'clamp(27px, 7vw, 34px)', lineHeight: 1.02, fontWeight: 950, letterSpacing: '-0.05em' }}>Friends earn —<br /><span style={{ background: 'linear-gradient(90deg,#326B9C,#55A8E8)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>you get a share</span></h1>
-          <p style={{ margin: '8px 0 0', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4 }}>A share of your friends’ income. Their own earnings don’t go down.</p>
         </header>
         <section className="friends-rules-section" aria-label="For each friend and referral earnings" style={{ marginBottom: 12, color: '#fff' }}>
             <h2 style={{ margin: '0 4px 9px', color: '#fff', fontSize: 15, lineHeight: 1.1, fontWeight: 950, letterSpacing: '0.04em' }}>FOR EACH FRIEND</h2>
