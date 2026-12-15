@@ -78,7 +78,7 @@ export default function BanScreen({ reason }: BanScreenProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-black via-[#0F1621] to-black">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-black">
       <div className="max-w-md w-full">
         <div className="bg-gradient-to-br from-red-950/20 to-black border border-red-900/30 rounded-2xl p-8 shadow-2xl">
           <div className="flex flex-col items-center text-center space-y-6">

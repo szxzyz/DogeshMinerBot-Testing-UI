@@ -5053,7 +5053,7 @@ function AmbassadorAdminSection() {
   return (
     <div className="space-y-3">
       {/* Sub-tabs */}
-      <div className="flex gap-1 bg-[#0F1621] rounded-xl p-1 border border-white/8">
+      <div className="flex gap-1 bg-[#000000] rounded-xl p-1 border border-white/8">
         {[
           { key: 'applications', label: 'Applications', badge: pendingApps.length > 0 ? pendingApps.length : null },
           { key: 'ambassadors', label: 'Ambassadors', badge: allAmbassadors.length > 0 ? allAmbassadors.length : null },
