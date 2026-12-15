@@ -20,6 +20,8 @@ export const MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM = [
   '0.05', '0.05', '0.05', '0.05', '0.05', '0.05', '0.05', '0.05', '0.05', '0.05',
 ] as const;
 export const MONTHLY_AD_WATCH_MIN_EARNINGS_GRAM = '0.5000';
+// Minimum weekly Ad Watch earnings to qualify for the weekly contest.
+export const WEEKLY_AD_WATCH_MIN_EARNINGS_GRAM = '0.0100';
 export const APP_COLORS = {
   primary: "#4aa8ff", // light blue
   background: "#000000", // pure black

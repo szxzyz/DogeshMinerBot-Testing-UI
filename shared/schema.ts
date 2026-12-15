@@ -363,6 +363,17 @@ export const dailyMissions = pgTable("daily_missions", {
   unique("daily_missions_user_type_date_unique").on(table.userId, table.missionType, table.resetDate),
 ]);
 
+export const starterTasks = pgTable("starter_tasks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  subtitle: text("subtitle").default(""),
+  link: text("link").default(""),
+  rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).notNull().default("0.001"),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
 
 export const starterTaskClaims = pgTable("starter_task_claims", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
