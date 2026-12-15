@@ -1,20 +1,20 @@
 import { useState } from 'react';
-import { Bot, Eye, Heart, Megaphone, MessageCircle, Send, Users } from 'lucide-react';
+import { Bot, Eye, Heart, LayoutGrid, Megaphone, Send, Users } from 'lucide-react';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 
-type TelegramTab = 'channels' | 'groups' | 'views' | 'bots' | 'reactions' | 'comments';
+type TelegramTab = 'all' | 'channels' | 'groups' | 'bots' | 'views' | 'reactions';
 
 const TABS: { id: TelegramTab; label: string; Icon: typeof Send }[] = [
+  { id: 'all', label: 'All', Icon: LayoutGrid },
   { id: 'channels', label: 'Channels', Icon: Megaphone },
   { id: 'groups', label: 'Groups', Icon: Users },
-  { id: 'views', label: 'Views', Icon: Eye },
   { id: 'bots', label: 'Bots', Icon: Bot },
+  { id: 'views', label: 'Views', Icon: Eye },
   { id: 'reactions', label: 'Reactions', Icon: Heart },
-  { id: 'comments', label: 'Comments', Icon: MessageCircle },
 ];
 
 export default function TelegramEarningsSection({ user }: { user: any }) {
-  const [activeTab, setActiveTab] = useState<TelegramTab>('channels');
+  const [activeTab, setActiveTab] = useState<TelegramTab>('all');
 
   return (
     <div style={{ marginBottom: 18 }}>
@@ -38,12 +38,12 @@ export default function TelegramEarningsSection({ user }: { user: any }) {
         </div>
       </div>
 
+      {activeTab === 'all' && <AdvertiserTaskFeed kind="all" title="All Tasks" hideTitle />}
       {activeTab === 'channels' && <AdvertiserTaskFeed kind="social" taskType="channel" title="Channels" hideTitle />}
       {activeTab === 'groups' && <AdvertiserTaskFeed kind="social" taskType="group" title="Groups" hideTitle />}
       {activeTab === 'views' && <AdvertiserTaskFeed kind="social" taskType="view" title="Views" hideTitle />}
       {activeTab === 'bots' && <AdvertiserTaskFeed kind="game" taskType="bot" title="Bots" hideTitle />}
       {activeTab === 'reactions' && <AdvertiserTaskFeed kind="social" taskType="reaction" title="Reactions" hideTitle />}
-      {activeTab === 'comments' && <AdvertiserTaskFeed kind="social" taskType="comment" title="Comments" hideTitle />}
     </div>
   );
 }

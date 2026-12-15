@@ -2508,6 +2508,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           source: 'ad_watch',
           description: adDescription,
         });
+        console.info('[AdReward] GRAM credited', { provider: normalizedAdType, amount: adRewardUsd, earningId: adWatchEarning.id });
 
         // Increment per-provider daily ads watched count (period-reset aware)
         if (normalizedAdType === 'adsgram') {

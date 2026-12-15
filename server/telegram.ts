@@ -1349,9 +1349,9 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
     : botAppUrl;
   const buttonRows: any[][] = [];
 
-  const newsUrl = 'https://t.me/SwagBux_channel';
-  const payoutsUrl = 'https://t.me/SwagBux_payment';
-  const supportUrl = 'https://t.me/szxzyz';
+  const newsUrl = 'https://t.me/AdzBux_channel';
+  const payoutsUrl = 'https://t.me/AdzBux_payment';
+  const supportUrl = 'http://t.me/BuxSupportBot';
 
   buttonRows.push([{ text: 'Open AdzBux', url: appUrl }]);
   buttonRows.push([
