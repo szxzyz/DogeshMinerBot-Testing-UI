@@ -998,6 +998,13 @@ select {
   --section-shadow: rgba(50,107,156,0.10);
   --section-border: rgba(50,107,156,0.20);
   background: #1E2A36 !important;
+  border-radius: 16px !important;
+}
+
+/* Balance dashboard cards share the ad-watch card corner radius (16px). */
+.balance-dashboard-card,
+.balance-dashboard-earnings {
+  border-radius: 16px !important;
 }
 
 .featured-tasks-section .angular-page-card:nth-child(even) {
