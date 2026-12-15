@@ -46,12 +46,40 @@ function getTitle(entry: HistoryEntry) {
   return entry.description?.trim() || 'Reward';
 }
 
-function formatAmount(value: string | number | null | undefined, currency: string | null | undefined, prefix = '') {
+function formatAmount(value: string | number | null | undefined, _currency: string | null | undefined, prefix = '') {
+  // Every earning and payout is GRAM-denominated now; legacy stored
+  // currency labels are never shown.
   const amount = Number(value);
   const amountText = formatUserReward(Number.isFinite(amount) ? Math.abs(amount) : 0);
-  const unit = String(currency || 'GRAM').toUpperCase();
-  if (unit === 'GRAM' || unit === 'GRAM' || !unit) return `${prefix}${amountText}`;
-  return `${prefix}${amountText} ${unit}`;
+  return `${prefix}${amountText} GRAM`;
+}
+
+type EarningCategory = { id: string; label: string; total: number };
+
+function summarizeEarnings(history: HistoryEntry[]): EarningCategory[] {
+  const categories: EarningCategory[] = [
+    { id: 'ads', label: 'Ads', total: 0 },
+    { id: 'tasks', label: 'Tasks', total: 0 },
+    { id: 'bonus', label: 'Daily bonus', total: 0 },
+    { id: 'ref', label: 'Referrals', total: 0 },
+    { id: 'contest', label: 'Contest', total: 0 },
+    { id: 'other', label: 'Other', total: 0 },
+  ];
+  const byId = new Map(categories.map((category) => [category.id, category]));
+  for (const entry of history) {
+    if (entry.kind !== 'earning') continue;
+    const amount = Number(entry.amount);
+    if (!Number.isFinite(amount) || amount <= 0) continue;
+    const source = String(entry.source || '').toLowerCase();
+    const id = source.includes('contest') || source.includes('event') || source.includes('giveaway') ? 'contest'
+      : source.includes('referral') || source.includes('friend') ? 'ref'
+        : source.includes('ad_watch') || source.includes('ad_reward') || source.includes('adsgram') || source.includes('mission_ad') ? 'ads'
+          : source.includes('daily') || source.includes('mystery') || source.includes('streak') || source.includes('bonus') || source.includes('checkin') ? 'bonus'
+            : source.includes('task') || source.includes('quest') || source.includes('starter') ? 'tasks'
+              : 'other';
+    byId.get(id)!.total += amount;
+  }
+  return categories.filter((category) => category.total > 0);
 }
 
 function formatDate(value: string | Date | null | undefined) {
@@ -91,6 +119,9 @@ export default function WithdrawHistorySection() {
     () => activeTab === 'all' ? history : history.filter((entry) => getCategory(entry) === activeTab),
     [activeTab, history],
   );
+  // Earnings tab shows one compact per-category total instead of the long list.
+  const earningSummary = useMemo(() => summarizeEarnings(history), [history]);
+  const earningTotal = useMemo(() => earningSummary.reduce((sum, category) => sum + category.total, 0), [earningSummary]);
 
   return (
     <section className="angular-page-card withdraw-history" aria-labelledby="withdraw-history-title" style={{ marginTop: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, background: 'var(--history-surface)', boxShadow: '0 8px 22px rgba(0,0,0,0.22)' }}>
@@ -111,7 +142,25 @@ export default function WithdrawHistorySection() {
       </div>
 
       <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-        {loading ? <p style={{ margin: 0, padding: '22px 12px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Loading history…</p>
+        {activeTab === 'earnings' ? (
+          <div style={{ padding: 12 }}>
+            {loading ? <p style={{ margin: 0, padding: '10px 0', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Loading history…</p>
+              : failed ? <p style={{ margin: 0, padding: '10px 0', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>History could not be loaded. Please try again.</p>
+                : earningSummary.length === 0 ? <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '14px 0', color: 'rgba(255,255,255,0.42)' }}><Sparkles size={19} /><p style={{ margin: 0, fontSize: 12 }}>No earnings yet</p></div>
+                  : <>
+                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+                      <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Total earned</span>
+                      <strong style={{ color: '#20D987', fontSize: 15, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>+{formatUserReward(earningTotal)} GRAM</strong>
+                    </div>
+                    {earningSummary.map((category) => (
+                      <div key={category.id} style={{ minHeight: 38, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+                        <span style={{ color: '#f5f5f7', fontSize: 12, fontWeight: 800 }}>{category.label}</span>
+                        <strong style={{ color: '#20D987', fontSize: 12, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>+{formatUserReward(category.total)} GRAM</strong>
+                      </div>
+                    ))}
+                  </>}
+          </div>
+        ) : loading ? <p style={{ margin: 0, padding: '22px 12px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Loading history…</p>
           : failed ? <p style={{ margin: 0, padding: '22px 12px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>History could not be loaded. Please try again.</p>
             : filteredHistory.length === 0 ? <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '24px 12px', color: 'rgba(255,255,255,0.42)' }}><Sparkles size={19} /><p style={{ margin: 0, fontSize: 12 }}>No {activeTab === 'all' ? '' : `${activeTab} `}history yet</p></div>
               : filteredHistory.map((entry) => {
@@ -122,7 +171,7 @@ export default function WithdrawHistorySection() {
                   : formatAmount(entry.amount, entry.currency, '+');
                 const status = isPayout ? payoutStatus(entry.status) : null;
                 const payoutId = isPayout && entry.withdrawalNumber != null ? ` #${entry.withdrawalNumber}` : '';
-                const payoutDescription = isPayout ? `${date.date} · ${String(entry.payoutCurrency || entry.method || 'GRAM').toUpperCase()}` : (entry.description || date.date);
+                const payoutDescription = isPayout ? `${date.date} · GRAM` : (entry.description || date.date);
                 const transactionUrl = isPayout ? getTransactionUrl(entry.transactionHash) : '';
                 return (
                   <article key={entry.id} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 9, padding: '9px 11px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>
