@@ -110,7 +110,7 @@ const Header = forwardRef<HTMLDivElement, HeaderProps>(
             <div className="angular-header-control" style={{ flex: '1 1 0%', minWidth: 0, maxWidth: 140, height: 36, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 8, padding: '6px 10px', background: 'rgba(255,255,255,0.04)', borderRadius: 11 }}>
               <span aria-hidden="true" style={{ color: '#20D987', fontSize: 20, fontWeight: 950 }}>$</span>
               <span style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#fff', fontSize: 14, fontWeight: 900, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
-                {gramBalance === null || !Number.isFinite(gramBalance) ? '—' : `${gramBalance.toFixed(4)}`}
+                {gramBalance === null || !Number.isFinite(gramBalance) ? '—' : `${gramBalance.toFixed(4)} GRAM`}
               </span>
             </div>
           </div>

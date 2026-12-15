@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
-import TelegramEarningsSection from '@/components/TelegramEarningsSection';
+import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 
 export default function Home() {
@@ -31,8 +31,10 @@ export default function Home() {
         </div>
         <LiveWithdrawalsTicker />
 
-        <section id="home-ad-watch" aria-label="Telegram earnings" style={{ scrollMarginTop: 12 }}>
-          <TelegramEarningsSection user={user} />
+        <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
+          <h2 style={{ margin: '0 0 8px', textAlign: 'left', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Viewing Ads</h2>
+          <p style={{ margin: '0 0 8px', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4, textAlign: 'left' }}>Get paid for watching short Ads on telegram</p>
+          <AdWatchingSection user={user} hideTitle />
         </section>
 
 

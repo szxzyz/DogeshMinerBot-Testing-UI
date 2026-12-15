@@ -1712,7 +1712,6 @@ export async function sendWeeklyReferralContest(chatId: string, messageId?: numb
           WHERE currency = 'GRAM' AND source NOT LIKE '%contest%' GROUP BY user_id
           HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM}::numeric
         ), activity_days AS (
-          SELECT user_id, day_key AS activity_day FROM daily_site_visits WHERE credited_at IS NOT NULL
           UNION SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
           UNION SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS activity_day
             FROM earnings WHERE currency = 'GRAM' AND source NOT LIKE '%contest%'
@@ -1924,7 +1923,6 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
               WHERE currency = 'GRAM' AND source NOT LIKE '%contest%' GROUP BY user_id
               HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM}::numeric
             ), activity_days AS (
-              SELECT user_id, day_key AS activity_day FROM daily_site_visits WHERE credited_at IS NOT NULL
               UNION SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
               UNION SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS activity_day
                 FROM earnings WHERE currency = 'GRAM' AND source NOT LIKE '%contest%'

@@ -21,8 +21,6 @@ interface AdContestData {
   userProgress?: {
     qualifyingDays: number;
     daysRequired: number;
-    visitsToday: number;
-    visitsRequired: number;
     adsToday: number;
     adsRequired: number;
     dailyBonusClaimedToday: boolean;
@@ -89,7 +87,7 @@ function AdParticipant({ rank, entry, prize, contestPeriod }: {
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <p style={{ margin: 0, fontSize: 9, color: 'rgba(255,255,255,0.35)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Earned</p>
-          <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{entry ? `${Number(entry.weeklyEarningsUsd || 0).toFixed(4)}` : '—'}</p>
+          <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{entry ? `${Number(entry.weeklyEarningsUsd || 0).toFixed(4)} GRAM` : '—'}</p>
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 12px 11px' }}>
@@ -112,7 +110,7 @@ function AdPodium({ entriesByRank, prizeAt, contestPeriod }: { entriesByRank: Ma
         <div className="angular-contest-avatar" style={{ width: isWinner ? 52 : 44, height: isWinner ? 52 : 44, borderRadius: '50%', overflow: 'hidden', background: 'rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 14, fontWeight: 900 }}>
           {entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (entry ? name.slice(0, 2).toUpperCase() : '—')}
         </div>
-        <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `${Number(entry.weeklyEarningsUsd || 0).toFixed(4)} earned` : '—'}</div></div>
+        <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `${Number(entry.weeklyEarningsUsd || 0).toFixed(4)} GRAM earned` : '—'}</div></div>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#E9B64D' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? prizeAt(rank) : '—'}</div>
       </div>;
     })}
@@ -204,7 +202,7 @@ function MonthlyContestGuide() {
             <span style={{ color: 'rgba(255,255,255,.55)', fontSize: 11, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span><strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 19, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={19} color="#20D987" strokeWidth={2.6} />${amount}</strong>
           </div>)}
         </div>
-        <p style={{ margin: '14px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 12, lineHeight: 1.4, textAlign: 'center' }}>All 30 eligible places share 5.00. Prizes are added to your balance automatically.</p>
+        <p style={{ margin: '14px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 12, lineHeight: 1.4, textAlign: 'center' }}>All 30 eligible places share 5.00 GRAM. Prizes are added to your balance automatically.</p>
       </div>}
     </div>
   </section>;
@@ -217,7 +215,7 @@ function MonthlyEligibilityCard({ progress }: { progress: NonNullable<AdContestD
   const eligible = Boolean(progress.eligible);
   const requirements = [
     { label: 'Telegram username', value: username ? `@${username}` : 'Not set', detail: 'Required to qualify for the monthly leaderboard', complete: !!username, Icon: AtSign, color: '#8FBEE8' },
-    { label: 'Earned this month', value: `${earned.toFixed(4)} / ${required.toFixed(4)}`, detail: 'Minimum earned during the current monthly contest', complete: earned >= required, Icon: CircleDollarSign, color: '#20D987' },
+    { label: 'Earned this month', value: `${earned.toFixed(4)} / ${required.toFixed(4)} GRAM`, detail: 'Minimum earned during the current monthly contest', complete: earned >= required, Icon: CircleDollarSign, color: '#20D987' },
   ];
   return <section aria-label="Monthly prize eligibility" style={{ marginTop: 10, padding: '13px 14px 5px', borderRadius: 20, background: '#1E2A36', color: '#fff' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}><span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #25527C, #326B9C)' }}><Trophy size={19} /></span><h2 style={{ flex: 1, margin: 0, color: '#fff', fontSize: 14, lineHeight: 1.2, fontWeight: 950 }}>Be eligible for the monthly prize</h2><span style={{ flexShrink: 0, padding: '5px 8px', borderRadius: 999, color: eligible ? '#20D987' : 'rgba(255,255,255,.58)', background: eligible ? 'rgba(32,217,135,.13)' : 'rgba(255,255,255,.07)', fontSize: 9, lineHeight: 1, fontWeight: 900 }}>{eligible ? 'ELIGIBLE' : 'IN PROGRESS'}</span></div>
@@ -243,7 +241,7 @@ function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestDa
     },
     {
       label: 'Earned this week',
-      value: `${earned.toFixed(4)} / ${earningsRequired.toFixed(4)}`,
+      value: `${earned.toFixed(4)} / ${earningsRequired.toFixed(4)} GRAM`,
       detail: 'Minimum earned from completed site visits',
       complete: earned >= earningsRequired,
       Icon: CircleDollarSign,
@@ -252,7 +250,7 @@ function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestDa
     {
       label: 'Full days (all daily tasks)',
       value: `${Math.min(qualifyingDays, daysRequired)} / ${daysRequired} days`,
-      detail: `Each full day needs the daily bonus, 3 reward ads and all ${Number(progress.visitsRequired || 2)} site visits`,
+      detail: 'Each full day needs the daily bonus and 3 reward ads',
       complete: qualifyingDays >= daysRequired,
       Icon: CalendarCheck2,
       color: '#E9B64D',
@@ -329,7 +327,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
         <div style={{ color: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: 750, marginBottom: 2 }}>Prize pool</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 9 }}>
           <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)' }}><CircleDollarSign size={18} strokeWidth={2.4} /></span>
-          <strong style={{ color: '#E9B64D', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `${prizePool.toFixed(2)}`}</strong>
+          <strong style={{ color: '#E9B64D', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `${prizePool.toFixed(2)} GRAM`}</strong>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           {[1, 2, 3].map((rank) => <div key={rank} style={{ minWidth: 0, padding: '6px 3px', borderRadius: 12, border: `1px solid ${rank === 2 ? 'rgba(255,255,255,0.72)' : 'rgba(255,200,40,0.92)'}`, background: 'rgba(255,255,255,0.1)', textAlign: 'center' }}>
@@ -342,7 +340,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
           : isError ? <div style={{ padding: '20px 6px 8px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Unable to load the ad watch contest. Tap refresh to try again.</div>
             : !data?.contestActive ? <div style={{ padding: '20px 6px 8px', textAlign: 'center' }}><LockKeyhole size={30} style={{ margin: '0 auto 8px', color: 'rgba(255,255,255,0.52)' }} /><p style={{ margin: '0 0 5px', color: 'rgba(255,255,255,0.65)', fontSize: 14, fontWeight: 800 }}>Contest Not Active</p><p style={{ margin: 0, color: 'rgba(255,255,255,0.35)', fontSize: 11 }}>{isWeekly ? 'The next weekly contest starts automatically.' : 'Admin will start the next Ad Watch Contest soon.'}</p></div>
               : <div className="angular-contest-stats" style={{ marginTop: 8, padding: 7, borderRadius: 10, background: 'rgba(255,255,255,0.045)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
-                {[['Your Rank', userRank ? rankLabel(userRank.rank) : '—'], ['Earned', `${Number(data?.userEarningsUsd ?? userRank?.weeklyEarningsUsd ?? 0).toFixed(4)}`], ['Prize Pool', `${prizePool.toFixed(2)}`]].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: label === 'Prize Pool' ? '#E9B64D' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
+                {[['Your Rank', userRank ? rankLabel(userRank.rank) : '—'], ['Earned', `${Number(data?.userEarningsUsd ?? userRank?.weeklyEarningsUsd ?? 0).toFixed(4)} GRAM`], ['Prize Pool', `${prizePool.toFixed(2)} GRAM`]].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: label === 'Prize Pool' ? '#E9B64D' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
               </div>}
       </section>
 
@@ -350,7 +348,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
       {isWeekly ? (data?.userProgress && <WeeklyEligibilityCard progress={data.userProgress} />) : (data?.userProgress && <MonthlyEligibilityCard progress={data.userProgress} />)}
       {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} contestPeriod={contestPeriod} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
         {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} contestPeriod={contestPeriod} />)}
-        {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>{isWeekly ? 'Complete daily quests to qualify for the weekly contest.' : 'Earn at least 0.5000 and add a Telegram username to qualify.'}</p>}
+        {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>{isWeekly ? 'Complete daily quests to qualify for the weekly contest.' : 'Earn at least 0.5000 GRAM and add a Telegram username to qualify.'}</p>}
       </div></>}
 
     </div>

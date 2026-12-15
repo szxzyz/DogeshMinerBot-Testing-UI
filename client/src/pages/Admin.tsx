@@ -781,7 +781,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
     { id: 'bans' as const, label: 'Bans' },
   ];
 
-  const formatUsd = (value: any) => `${Number.isFinite(Number(value)) ? Number(value || 0).toFixed(4) : '0.0000'}`;
+  const formatUsd = (value: any) => `${Number.isFinite(Number(value)) ? Number(value || 0).toFixed(4) : '0.0000'} GRAM`;
 
   return (
     <div className="space-y-3 max-h-[70vh] overflow-y-auto text-sm">
@@ -2059,7 +2059,7 @@ function PayoutLogsSection({ data }: { data: any }) {
                 </div>
                 <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
                   <div className="text-muted-foreground">GRAM Balance</div>
-                  <div className="font-bold text-[#20D987]">${parseFloat(analyticsData.gramBalance || '0').toFixed(4)}</div>
+                  <div className="font-bold text-[#20D987]">${parseFloat(analyticsData.gramBalance || '0').toFixed(4)} GRAM</div>
                 </div>
               </div>
               {analyticsData.banned && (

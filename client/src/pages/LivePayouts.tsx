@@ -42,7 +42,7 @@ function timeAgo(value?: string | null) {
   return `${months} month${months === 1 ? "" : "s"} ago`;
 }
 
-const money = (amount: number) => `${(Number.isFinite(amount) ? amount : 0).toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}`;
+const money = (amount: number) => `${(Number.isFinite(amount) ? amount : 0).toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 })} GRAM`;
 export default function LivePayouts() {
   const [activeTab, setActiveTab] = useState<PayoutTab>(getPayoutTab);
   const [hours, setHours] = useState<"all" | 12 | 48>(12);

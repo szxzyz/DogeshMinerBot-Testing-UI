@@ -30,7 +30,7 @@ const PERIODS: { key: Period; label: string }[] = [
 ];
 
 function formatGRAM(val: number): string {
-  return `${val.toFixed(4)}`;
+  return `${val.toFixed(4)} GRAM`;
 }
 function generateDateRange(period: Period): string[] {
   const days = period === "week" ? 7 : period === "2weeks" ? 14 : 31;

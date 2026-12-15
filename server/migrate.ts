@@ -373,25 +373,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
     `);
 
     await db.execute(sql`
-      CREATE TABLE IF NOT EXISTS daily_site_visits (
-        id SERIAL PRIMARY KEY,
-        user_id VARCHAR NOT NULL REFERENCES users(id),
-        visit_id VARCHAR NOT NULL,
-        day_key VARCHAR(10) NOT NULL,
-        started_at TIMESTAMP NOT NULL DEFAULT NOW(),
-        left_app_at TIMESTAMP,
-        returned_at TIMESTAMP,
-        completed_at TIMESTAMP,
-        credited_at TIMESTAMP,
-        created_at TIMESTAMP DEFAULT NOW(),
-        CONSTRAINT daily_site_visits_user_link_day_unique UNIQUE (user_id, visit_id, day_key)
-      )
-    `);
-    await db.execute(sql`ALTER TABLE daily_site_visits ADD COLUMN IF NOT EXISTS left_app_at TIMESTAMP`);
-    await db.execute(sql`ALTER TABLE daily_site_visits ADD COLUMN IF NOT EXISTS returned_at TIMESTAMP`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS daily_site_visits_user_day_idx ON daily_site_visits (user_id, day_key)`);
-
-    await db.execute(sql`
       CREATE TABLE IF NOT EXISTS ad_sessions (
         id VARCHAR PRIMARY KEY,
         user_id VARCHAR NOT NULL REFERENCES users(id),
