@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { NavigationFriendsIcon, NavigationGameIcon, NavigationHomeIcon, NavigationMissionIcon, NavigationRankIcon } from "@/components/TaskRewardIcons";
 
 const DIM = "#9AA8B6";
-const ACTIVE = "#FFFFFF";
+const ACTIVE = "#E9B64D";
 
 type TabKind = "home" | "rank" | "mission" | "game" | "friends";
 
@@ -56,7 +56,7 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const renderTab = (tab: typeof TABS[number]) => {
     const active = tab.id === "game" ? currentPath.startsWith("/game") : currentPath === tab.path;
     const color = active ? ACTIVE : DIM;
-    return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={tab.label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: 0, border: 0, borderRadius: 0, background: active ? "rgba(255,255,255,0.14)" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(255,255,255,0.3)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
+    return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={tab.label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: 0, border: 0, borderRadius: 0, background: "transparent", boxShadow: active ? "inset 0 2px 0 #E9B64D" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
       <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 28 }}><TabIcon kind={tab.kind} active={active} /></span>
       <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 750 : 550, color, lineHeight: 1, whiteSpace: "nowrap" }}>{tab.label}</span>
     </button>;
