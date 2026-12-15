@@ -322,7 +322,6 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
 
   return (
     <main className="adzbux-splash" aria-label="Loading screen">
-      <img className="adzbux-splash__image" src="/adzbux-loading.png" alt="" />
       <p className="adzbux-splash__message" role="status" aria-live="polite">{loadingMessage}</p>
       {(state === "checking" || state === "submitting" || state === "success") && (
         <span className="adzbux-splash__spinner" aria-hidden="true" />
