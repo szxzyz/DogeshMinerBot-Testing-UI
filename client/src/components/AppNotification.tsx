@@ -85,7 +85,7 @@ export default function AppNotification() {
       if (notifType === "success" && Number.isFinite(suppliedUsd) && suppliedUsd > 0 && !messageIncludesUsdAmount) {
         finalMessage = (
           <span className="inline-flex items-center gap-1 whitespace-nowrap">
-            <span>{msg}</span><span className="reward-amount-green">+${formatUserReward(suppliedUsd)}</span>
+            <span>{msg}</span><span className="reward-amount-green">+{formatUserReward(suppliedUsd)}</span>
           </span>
         );
       }

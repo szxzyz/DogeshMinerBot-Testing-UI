@@ -78,7 +78,7 @@ export default function DailyCheckinCard({ referenceStyle = false, grouped = fal
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ color: referenceStyle ? "#17203d" : "#fff", fontSize: 13, lineHeight: 1, fontWeight: 800 }}>Daily Check-in Reward</span>
           <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: referenceStyle ? "#326B9C" : "#E9B64D" }}>
-            ${formatUserReward(DAILY_BONUS_GRAM)}
+            {formatUserReward(DAILY_BONUS_GRAM)}
           </span>
         </span>
         <button

@@ -83,7 +83,7 @@ export default function DepositPopup({ open = true, onClose }: Props) {
       const data = await response.json();
       if (data.success) {
         setStatus('success');
-        setMessage(`Deposit successful! ${Number(data.creditedAmount ?? amt).toFixed(4)} TON credited${Number(data.bonusAmount) > 0 ? ` (includes ${Number(data.bonusAmount).toFixed(4)} TON bonus)` : ''}.`);
+        setMessage(`Deposit successful! ${Number(data.creditedAmount ?? amt).toFixed(4)} TON credited${Number(data.bonusAmount) > 0 ? ` (includes {Number(data.bonusAmount).toFixed(4)} TON bonus)` : ''}.`);
         queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
         queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
       } else if (data.pending) {

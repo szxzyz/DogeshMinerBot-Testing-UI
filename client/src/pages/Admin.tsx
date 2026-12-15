@@ -823,15 +823,15 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2">Balances</p>
             <div className="grid grid-cols-1 gap-2 text-center">
-              <div><p className="text-xs text-muted-foreground">GRAM Balance</p><p className="font-bold text-[#20D987]">${parseFloat(user.gramBalance || '0').toFixed(4)}</p></div>
+              <div><p className="text-xs text-muted-foreground">GRAM Balance</p><p className="font-bold text-[#20D987]">{parseFloat(user.gramBalance || '0').toFixed(4)}</p></div>
             </div>
           </div>
 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2">Earnings</p>
             <div className="grid grid-cols-2 gap-2">
-              <div><p className="text-xs text-muted-foreground">Total Earned</p><p className="font-bold text-[#20D987]">${parseFloat(analyticsData?.analytics?.totalEarned || '0').toFixed(4)} GRAM</p></div>
-              <div><p className="text-xs text-muted-foreground">Total Withdrawn</p><p className="font-bold text-[#E9B64D]">${parseFloat(analyticsData?.analytics?.totalWithdrawn || '0').toFixed(2)}</p></div>
+              <div><p className="text-xs text-muted-foreground">Total Earned</p><p className="font-bold text-[#20D987]">{parseFloat(analyticsData?.analytics?.totalEarned || '0').toFixed(4)} GRAM</p></div>
+              <div><p className="text-xs text-muted-foreground">Total Withdrawn</p><p className="font-bold text-[#E9B64D]">{parseFloat(analyticsData?.analytics?.totalWithdrawn || '0').toFixed(2)}</p></div>
             </div>
           </div>
 
@@ -860,7 +860,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               </div>
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Referral Income</p>
-                <p className="font-bold text-xl text-[#20D987]">${parseFloat(analyticsData?.analytics?.referralIncome || '0').toFixed(4)} GRAM</p>
+                <p className="font-bold text-xl text-[#20D987]">{parseFloat(analyticsData?.analytics?.referralIncome || '0').toFixed(4)} GRAM</p>
               </div>
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Referral Count</p>
@@ -872,8 +872,8 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2">GRAM Earned By Source</p>
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div><p className="text-xs text-muted-foreground">From Tasks</p><p className="font-bold text-[#326B9C]">${parseFloat(analyticsData?.analytics?.usdFromTasks || '0').toFixed(4)} GRAM</p></div>
-              <div><p className="text-xs text-muted-foreground">From Ads</p><p className="font-bold text-[#20D987]">${parseFloat(analyticsData?.analytics?.usdFromAds || '0').toFixed(4)} GRAM</p></div>
+              <div><p className="text-xs text-muted-foreground">From Tasks</p><p className="font-bold text-[#326B9C]">{parseFloat(analyticsData?.analytics?.usdFromTasks || '0').toFixed(4)} GRAM</p></div>
+              <div><p className="text-xs text-muted-foreground">From Ads</p><p className="font-bold text-[#20D987]">{parseFloat(analyticsData?.analytics?.usdFromAds || '0').toFixed(4)} GRAM</p></div>
             </div>
           </div>
 
@@ -881,7 +881,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
             <p className="text-xs text-muted-foreground mb-2">Promo Codes</p>
             <div className="grid grid-cols-2 gap-2 text-center">
               <div><p className="text-xs text-muted-foreground">Claimed</p><p className="font-bold">{analyticsData?.analytics?.promoCodesClaimed ?? 0}</p></div>
-              <div><p className="text-xs text-muted-foreground">GRAM From Promo Codes</p><p className="font-bold text-[#326B9C]">${parseFloat(analyticsData?.analytics?.usdFromPromoCodes || '0').toFixed(4)} GRAM</p></div>
+              <div><p className="text-xs text-muted-foreground">GRAM From Promo Codes</p><p className="font-bold text-[#326B9C]">{parseFloat(analyticsData?.analytics?.usdFromPromoCodes || '0').toFixed(4)} GRAM</p></div>
             </div>
           </div>
 
@@ -899,7 +899,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
                 <div><p className="text-xs text-muted-foreground">Promo Code</p><p className="font-bold text-[#326B9C] font-mono">{userAmbassador.ambassador.promoCodeName}</p></div>
                 <div><p className="text-xs text-muted-foreground">Status</p><p className={`font-bold text-xs ${userAmbassador.ambassador.status === 'active' ? 'text-[#20D987]' : 'text-[#E9B64D]'}`}>{userAmbassador.ambassador.status}</p></div>
                 <div><p className="text-xs text-muted-foreground">Total Claims</p><p className="font-bold">{userAmbassador.ambassador.totalClaims || 0}</p></div>
-                <div><p className="text-xs text-muted-foreground">Total Earnings</p><p className="font-bold text-[#20D987]">${parseFloat(userAmbassador.ambassador.totalEarningsUsd || '0').toFixed(4)}</p></div>
+                <div><p className="text-xs text-muted-foreground">Total Earnings</p><p className="font-bold text-[#20D987]">{parseFloat(userAmbassador.ambassador.totalEarningsUsd || '0').toFixed(4)}</p></div>
               </div>
               {userAmbassador.ambassador.channelTitle && (
                 <p className="text-xs text-muted-foreground">Channel: <span className="text-white">{userAmbassador.ambassador.channelTitle}</span>{userAmbassador.ambassador.channelUsername && <span className="text-[#25527C]"> @{userAmbassador.ambassador.channelUsername}</span>}</p>
@@ -992,7 +992,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
               <div className="bg-white/5 p-2 rounded">
                 <p className="text-xs text-muted-foreground">Total Earned</p>
                 <p className="font-bold text-lg text-[#20D987]">
-                  ${parseFloat(userReferrals?.summary?.totalIncome || '0').toFixed(4)} GRAM
+                  {parseFloat(userReferrals?.summary?.totalIncome || '0').toFixed(4)} GRAM
                 </p>
               </div>
               <div className="bg-white/5 p-2 rounded">
@@ -1203,7 +1203,7 @@ function UserProfileTabs({ user, onClose, onSelectUser }: { user: any; onClose: 
           <div className="bg-white/5 border border-white/10 p-3 rounded">
             <p className="text-xs text-muted-foreground mb-2 font-semibold">Current Balances</p>
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div><p className="text-xs text-muted-foreground">GRAM</p><p className="font-bold text-[#20D987]">${parseFloat(user.gramBalance || '0').toFixed(4)}</p></div>
+              <div><p className="text-xs text-muted-foreground">GRAM</p><p className="font-bold text-[#20D987]">{parseFloat(user.gramBalance || '0').toFixed(4)}</p></div>
             </div>
           </div>
 
@@ -1425,7 +1425,7 @@ function UserManagementSection({ usersData: _unused }: { usersData: any }) {
                         <div className="text-xs font-medium">{[user.firstName, user.lastName].filter(Boolean).join(' ') || 'User'}</div>
                       </TableCell>
                       <TableCell className="text-right py-2">
-                        <div className="text-xs font-semibold text-[#20D987]">${parseFloat(user.gramBalance || '0').toFixed(4)} GRAM</div>
+                        <div className="text-xs font-semibold text-[#20D987]">{parseFloat(user.gramBalance || '0').toFixed(4)} GRAM</div>
                       </TableCell>
                       <TableCell className="py-2 text-center">{user.friendsInvited || 0}</TableCell>
                       <TableCell className="py-2 text-center">{user.adsWatched || 0}</TableCell>
@@ -1936,7 +1936,7 @@ function PayoutLogsSection({ data }: { data: any }) {
             tab.key === 'rejected' ? 'from-red-500/20 to-red-500/10 border-red-500 text-red-400' :
             'from-[#25527C]/20 to-[#25527C]/10 border-[#25527C] text-[#25527C]';
           return (
-            <Button key={tab.key} size="sm" variant="outline" onClick={() => setStatusFilter(tab.key)} className={`text-xs h-7 ${isActive ? `bg-gradient-to-r ${activeColors}` : 'border-white/20 text-muted-foreground hover:border-white/40'}`}>
+            <Button key={tab.key} size="sm" variant="outline" onClick={() => setStatusFilter(tab.key)} className={`text-xs h-7 ${isActive ? `bg-gradient-to-r {activeColors}` : 'border-white/20 text-muted-foreground hover:border-white/40'}`}>
               {tab.label} ({tab.count})
             </Button>
           );
@@ -2059,7 +2059,7 @@ function PayoutLogsSection({ data }: { data: any }) {
                 </div>
                 <div className="bg-white/5 rounded-lg p-2 space-y-0.5">
                   <div className="text-muted-foreground">GRAM Balance</div>
-                  <div className="font-bold text-[#20D987]">${parseFloat(analyticsData.gramBalance || '0').toFixed(4)} GRAM</div>
+                  <div className="font-bold text-[#20D987]">{parseFloat(analyticsData.gramBalance || '0').toFixed(4)} GRAM</div>
                 </div>
               </div>
               {analyticsData.banned && (
@@ -2785,7 +2785,7 @@ function SettingsSection() {
             cat.id === 'bug' ? 'from-[#E9B64D]/20 to-[#E9B64D]/10 border-[#E9B64D] text-[#E9B64D]' :
             'from-[#25527C]/20 to-[#25527C]/10 border-[#326B9C] text-[#326B9C]';
           return (
-            <Button key={cat.id} size="sm" variant="outline" onClick={() => setActiveCategory(cat.id)} className={`text-xs h-7 ${isActive ? `bg-gradient-to-r ${catColors}` : 'border-white/20 text-muted-foreground hover:border-white/40'}`}>
+            <Button key={cat.id} size="sm" variant="outline" onClick={() => setActiveCategory(cat.id)} className={`text-xs h-7 ${isActive ? `bg-gradient-to-r {catColors}` : 'border-white/20 text-muted-foreground hover:border-white/40'}`}>
               <i className={`fas fa-${cat.icon} mr-1`}></i>{cat.label}
             </Button>
           );
@@ -2817,7 +2817,7 @@ function SettingsSection() {
                   <Input type="number" min="0" step="0.00001" placeholder="0.0005"
                     value={(settings as any).adsgramRewardPerAd}
                     onChange={(e) => setSettings({ ...settings, adsgramRewardPerAd: e.target.value } as any)} />
-                  <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.adsgramRewardPerAd ?? 0.0005).toFixed(5)} GRAM</p>
+                  <p className="text-xs text-muted-foreground">Current: {Number(settingsData?.adsgramRewardPerAd ?? 0.0005).toFixed(5)} GRAM</p>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
@@ -2858,7 +2858,7 @@ function SettingsSection() {
                   <Input type="number" min="0" step="0.00001" placeholder="0.0003"
                     value={(settings as any).monetagRewardPerAd}
                     onChange={(e) => setSettings({ ...settings, monetagRewardPerAd: e.target.value } as any)} />
-                  <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.monetagRewardPerAd ?? 0.0003).toFixed(5)} GRAM</p>
+                  <p className="text-xs text-muted-foreground">Current: {Number(settingsData?.monetagRewardPerAd ?? 0.0003).toFixed(5)} GRAM</p>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
@@ -2899,7 +2899,7 @@ function SettingsSection() {
                   <Input type="number" min="0" step="0.00001" placeholder="0.0003"
                     value={(settings as any).gigapubRewardPerAd}
                     onChange={(e) => setSettings({ ...settings, gigapubRewardPerAd: e.target.value } as any)} />
-                  <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.gigapubRewardPerAd ?? 0.0003).toFixed(5)} GRAM</p>
+                  <p className="text-xs text-muted-foreground">Current: {Number(settingsData?.gigapubRewardPerAd ?? 0.0003).toFixed(5)} GRAM</p>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
@@ -2940,7 +2940,7 @@ function SettingsSection() {
                   <Input type="number" min="0" step="0.00001" placeholder="0.0003"
                     value={(settings as any).usladsRewardPerAd}
                     onChange={(e) => setSettings({ ...settings, usladsRewardPerAd: e.target.value } as any)} />
-                  <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.usladsRewardPerAd ?? 0.0003).toFixed(5)} GRAM</p>
+                  <p className="text-xs text-muted-foreground">Current: {Number(settingsData?.usladsRewardPerAd ?? 0.0003).toFixed(5)} GRAM</p>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
@@ -3096,7 +3096,7 @@ function SettingsSection() {
                 step="0.0001"
               />
               <p className="text-xs text-muted-foreground">
-                Minimum withdrawal amount in GRAM. Current: ${settingsData?.minimumWithdrawalGRAM ?? 1.00} GRAM
+                Minimum withdrawal amount in GRAM. Current: {settingsData?.minimumWithdrawalGRAM ?? 1.00} GRAM
               </p>
             </div>
 
@@ -3296,7 +3296,7 @@ function SettingsSection() {
                 step="0.00001"
                 className="h-8"
               />
-              <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.taskRewardNoVerify ?? 0.001).toFixed(5)} GRAM</p>
+              <p className="text-xs text-muted-foreground">Current: {Number(settingsData?.taskRewardNoVerify ?? 0.001).toFixed(5)} GRAM</p>
             </div>
 
             <div className="space-y-2 p-3 border rounded-lg border-[#E9B64D]/20 bg-[#E9B64D]/5">
@@ -3313,7 +3313,7 @@ function SettingsSection() {
                 step="0.00001"
                 className="h-8"
               />
-              <p className="text-xs text-muted-foreground">Current: ${Number(settingsData?.taskRewardWithVerify ?? 0.005).toFixed(5)} GRAM · Requires channel join verification</p>
+              <p className="text-xs text-muted-foreground">Current: {Number(settingsData?.taskRewardWithVerify ?? 0.005).toFixed(5)} GRAM · Requires channel join verification</p>
             </div>
 
             <div className="space-y-2 p-3 border rounded-lg border-[#25527C]/20 bg-[#25527C]/5">
@@ -3341,7 +3341,7 @@ function SettingsSection() {
                 className="h-8"
               />
               <p className="text-xs text-muted-foreground">
-                Current: ${Number(settingsData?.partnerTaskReward ?? 0.002).toFixed(5)} GRAM · Admin-created verified tasks
+                Current: {Number(settingsData?.partnerTaskReward ?? 0.002).toFixed(5)} GRAM · Admin-created verified tasks
               </p>
             </div>
 
@@ -3939,7 +3939,7 @@ function TaskManagementSection() {
                 </div>
                 <div className="bg-[#1E2A36] rounded-lg p-2">
                   <p className="text-[#9AA8B6] mb-0.5">Amount</p>
-                  <p className="text-white">${parseFloat(task.totalCost).toFixed(2)}</p>
+                  <p className="text-white">{parseFloat(task.totalCost).toFixed(2)}</p>
                 </div>
                 <div className="bg-[#1E2A36] rounded-lg p-2">
                   <p className="text-[#9AA8B6] mb-0.5">Created</p>
@@ -4316,7 +4316,7 @@ function AdminManagementSection() {
                     onClick={() => handleRoleChange(r)}
                     className={`rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
                       form.role === r
-                        ? `${ROLE_COLORS[r]} border-current`
+                        ? `{ROLE_COLORS[r]} border-current`
                         : 'bg-[#1E2A36] border-white/10 text-[#9AA8B6] hover:border-white/20'
                     }`}
                   >
@@ -4859,11 +4859,11 @@ function AmbassadorClaimHistory({ ambassadorId, promoCodeName }: { ambassadorId:
               </div>
               <div className="bg-white/5 rounded-lg p-2 text-center">
                 <p className="text-[10px] text-[#9AA8B6] uppercase tracking-wide">Commission</p>
-                <p className="text-sm font-bold text-[#20D987] mt-0.5">${parseFloat(totals.totalEarningsUsd || '0').toLocaleString('en-US', { maximumFractionDigits: 4 })} GRAM</p>
+                <p className="text-sm font-bold text-[#20D987] mt-0.5">{parseFloat(totals.totalEarningsUsd || '0').toLocaleString('en-US', { maximumFractionDigits: 4 })} GRAM</p>
               </div>
               <div className="bg-white/5 rounded-lg p-2 text-center">
                 <p className="text-[10px] text-[#9AA8B6] uppercase tracking-wide">Rewarded</p>
-                <p className="text-sm font-bold text-[#25527C] mt-0.5">${(parseFloat(totals.totalRewardGiven || '0') / 100000).toLocaleString('en-US', { maximumFractionDigits: 4 })} <span className="text-[9px] text-[#9AA8B6]">GRAM</span></p>
+                <p className="text-sm font-bold text-[#25527C] mt-0.5">{(parseFloat(totals.totalRewardGiven || '0') / 100000).toLocaleString('en-US', { maximumFractionDigits: 4 })} <span className="text-[9px] text-[#9AA8B6]">GRAM</span></p>
               </div>
             </div>
           )}
@@ -4884,7 +4884,7 @@ function AmbassadorClaimHistory({ ambassadorId, promoCodeName }: { ambassadorId:
               </div>
               {history.map((entry: any) => {
                 const userName = entry.claimUserName
-                  ? `${entry.claimUserName}${entry.claimUserUsername ? ` @${entry.claimUserUsername}` : ''}`
+                  ? `${entry.claimUserName}${entry.claimUserUsername ? ` @{entry.claimUserUsername}` : ''}`
                   : entry.claimUserCode || entry.claimUserId?.slice(0, 8) || 'Unknown';
                 const reward = entry.userRewardAmount != null
                   ? `${(parseFloat(entry.userRewardAmount) / 100000).toLocaleString('en-US', { maximumFractionDigits: 4 })} GRAM`
@@ -5200,7 +5200,7 @@ function AmbassadorAdminSection() {
                 </div>
                 <div className="bg-[#17212C] px-4 py-2.5">
                   <p className="text-[10px] text-[#9AA8B6] uppercase tracking-wide">Earnings</p>
-                  <p className="text-sm font-bold text-[#20D987] mt-0.5">${parseFloat(amb.totalEarningsUsd || '0').toFixed(4)}</p>
+                  <p className="text-sm font-bold text-[#20D987] mt-0.5">{parseFloat(amb.totalEarningsUsd || '0').toFixed(4)}</p>
                 </div>
                 <div className="bg-[#17212C] px-4 py-2.5">
                   <p className="text-[10px] text-[#9AA8B6] uppercase tracking-wide">Channel</p>
@@ -5467,7 +5467,7 @@ function StarterTasksSection() {
     </div>
     <div className="bg-[#17212C] border border-white/10 rounded-xl divide-y divide-white/5">
       <div className="px-4 py-3 text-sm font-semibold text-white">Published starter tasks</div>
-      {isLoading ? <div className="p-4 text-xs text-[#9AA8B6]">Loading…</div> : (data?.tasks || []).length === 0 ? <div className="p-4 text-xs text-[#9AA8B6]">No starter tasks yet.</div> : (data?.tasks || []).map((task: any) => <div key={task.id} className="p-4 flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-white">{task.title}</p><p className="text-xs text-[#9AA8B6] mt-1">{task.subtitle || 'No subtitle'}</p>{editingId === task.id ? <div className="flex items-center gap-2 mt-2"><Input type="number" min="0" step="0.00001" value={editingReward} onChange={e => setEditingReward(e.target.value)} className="h-7 w-24 bg-[#1E2A36] border-white/10 text-white text-xs" /><Button size="sm" onClick={() => updateReward(task.id)} className="h-7 text-[10px] bg-[#25527C]">Save</Button><Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-[10px]">Cancel</Button></div> : <p className="text-xs text-[#326B9C] mt-2">${Number(task.rewardAmount).toFixed(5)} GRAM · <button type="button" onClick={() => { setEditingId(task.id); setEditingReward(Number(task.rewardAmount).toFixed(5)); }} className="underline">Edit reward</button> {task.link ? `· ${task.link}` : ''}</p>}</div><Button size="sm" variant="outline" onClick={() => remove(task.id)} className="h-7 text-[10px] border-red-500/30 text-red-400"><Trash2 size={12}/></Button></div>)}
+      {isLoading ? <div className="p-4 text-xs text-[#9AA8B6]">Loading…</div> : (data?.tasks || []).length === 0 ? <div className="p-4 text-xs text-[#9AA8B6]">No starter tasks yet.</div> : (data?.tasks || []).map((task: any) => <div key={task.id} className="p-4 flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-white">{task.title}</p><p className="text-xs text-[#9AA8B6] mt-1">{task.subtitle || 'No subtitle'}</p>{editingId === task.id ? <div className="flex items-center gap-2 mt-2"><Input type="number" min="0" step="0.00001" value={editingReward} onChange={e => setEditingReward(e.target.value)} className="h-7 w-24 bg-[#1E2A36] border-white/10 text-white text-xs" /><Button size="sm" onClick={() => updateReward(task.id)} className="h-7 text-[10px] bg-[#25527C]">Save</Button><Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-[10px]">Cancel</Button></div> : <p className="text-xs text-[#326B9C] mt-2">{Number(task.rewardAmount).toFixed(5)} GRAM · <button type="button" onClick={() => { setEditingId(task.id); setEditingReward(Number(task.rewardAmount).toFixed(5)); }} className="underline">Edit reward</button> {task.link ? `· ${task.link}` : ''}</p>}</div><Button size="sm" variant="outline" onClick={() => remove(task.id)} className="h-7 text-[10px] border-red-500/30 text-red-400"><Trash2 size={12}/></Button></div>)}
     </div>
   </div>;
 }

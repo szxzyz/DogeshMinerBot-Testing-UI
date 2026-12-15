@@ -737,7 +737,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                         <div className="px-3 py-2 grid grid-cols-3 gap-x-2 gap-y-1.5">
                           <div>
                             <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Reward</p>
-                            <p className="reward-amount-green text-xs font-bold mt-0.5 truncate">${rewardUsd.toLocaleString("en-US", { maximumFractionDigits: 4 })}</p>
+                            <p className="reward-amount-green text-xs font-bold mt-0.5 truncate">{rewardUsd.toLocaleString("en-US", { maximumFractionDigits: 4 })}</p>
                           </div>
                           <div>
                             <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Limit</p>
@@ -755,7 +755,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                           </div>
                           <div>
                             <p className="text-[#555] text-[9px] font-semibold uppercase tracking-wider truncate">Paid</p>
-                            <p className="reward-amount-green text-xs font-bold mt-0.5 truncate">${totalRewarded.toLocaleString("en-US", { maximumFractionDigits: 4 })}</p>
+                            <p className="reward-amount-green text-xs font-bold mt-0.5 truncate">{totalRewarded.toLocaleString("en-US", { maximumFractionDigits: 4 })}</p>
                           </div>
                           {pc.expiresAt && (
                             <div>
@@ -831,7 +831,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                           <div className="flex items-center gap-3 flex-shrink-0 ml-2">
                             <div className="text-right">
                               <p className="text-white text-xs font-semibold">{item.totalClaims} user{item.totalClaims !== 1 ? "s" : ""}</p>
-                              <p className="reward-amount-green text-[10px] font-bold">+${item.totalEarnings}</p>
+                              <p className="reward-amount-green text-[10px] font-bold">+{item.totalEarnings}</p>
                             </div>
                             <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                               item.status === "active"
@@ -850,7 +850,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                             <div className="py-2 border-b border-white/5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[10px]">
                               <div className="flex items-center justify-between">
                                 <span className="text-[#888]">{t("reward_per_claim")}</span>
-                                <span className="reward-amount-green font-semibold">${(parseFloat(item.rewardAmount || "0") / 100000).toLocaleString("en-US", { maximumFractionDigits: 4 })}</span>
+                                <span className="reward-amount-green font-semibold">{(parseFloat(item.rewardAmount || "0") / 100000).toLocaleString("en-US", { maximumFractionDigits: 4 })}</span>
                               </div>
                               <div className="flex items-center justify-between">
                                 <span className="text-[#888]">Max Claims</span>
@@ -868,7 +868,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                               </div>
                               <div className="flex items-center justify-between col-span-2">
                                 <span className="text-[#888]">Total Distributed</span>
-                                <span className="reward-amount-green font-semibold">${(parseFloat(item.totalRewardsDistributed || "0") / 100000).toLocaleString("en-US", { maximumFractionDigits: 4 })}</span>
+                                <span className="reward-amount-green font-semibold">{(parseFloat(item.totalRewardsDistributed || "0") / 100000).toLocaleString("en-US", { maximumFractionDigits: 4 })}</span>
                               </div>
                             </div>
                             {item.claims.length === 0 ? (
@@ -891,7 +891,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                                         {new Date(claim.claimedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
                                       </p>
                                       <p className="text-[#20D987] text-[10px] font-bold text-right">
-                                        ${(parseFloat(claim.rewardGranted || "0") / 100000).toLocaleString("en-US", { maximumFractionDigits: 4 })} GRAM
+                                        {(parseFloat(claim.rewardGranted || "0") / 100000).toLocaleString("en-US", { maximumFractionDigits: 4 })} GRAM
                                       </p>
                                     </div>
                                   ))}
