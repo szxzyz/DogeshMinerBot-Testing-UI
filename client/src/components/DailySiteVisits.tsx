@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Clock3, Link2, LoaderCircle } from 'lucide-react';
-import { DAILY_SITE_VISIT_LINKS, DAILY_SITE_VISIT_MIN_SECONDS, DAILY_SITE_VISIT_REWARD_USD } from '@shared/constants';
+import { DAILY_SITE_VISIT_LINKS, DAILY_SITE_VISIT_MIN_SECONDS, DAILY_SITE_VISIT_REWARD_GRAM } from '@shared/constants';
 import { apiRequest } from '@/lib/queryClient';
 import { showNotification } from '@/components/AppNotification';
 import { formatUserReward } from '@/lib/rewardFormat';
@@ -177,7 +177,7 @@ export default function DailySiteVisits({ grouped = false }: { grouped?: boolean
       queryClient.invalidateQueries({ queryKey: ['/api/daily-site-visits/status'] });
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       queryClient.invalidateQueries({ queryKey: ['/api/leaderboard/ad-watch-weekly'] });
-      showNotification(`Visit completed. $${Number(payload.reward).toFixed(4)} added to your balance.`, 'success', Number(payload.reward));
+      showNotification(`Visit completed. ${Number(payload.reward).toFixed(4)} added to your balance.`, 'success', Number(payload.reward));
     } catch (error: any) {
       if (error?.secondsRemaining) {
         showNotification(`Wait ${error.secondsRemaining} more seconds before claiming.`, 'error');
@@ -208,7 +208,7 @@ export default function DailySiteVisits({ grouped = false }: { grouped?: boolean
                 <div style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 10, background: 'linear-gradient(135deg, #25527C, #326B9C)', color: '#fff' }}><Link2 size={18} /></div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ color: '#fff', fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>Visit site {index + 1}</div>
-                  <div className="card-reward-amount" style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#E9B64D', marginTop: 5 }}>${formatUserReward(data?.rewardPerVisit ?? DAILY_SITE_VISIT_REWARD_USD)}</div>
+                  <div className="card-reward-amount" style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#E9B64D', marginTop: 5 }}>${formatUserReward(data?.rewardPerVisit ?? DAILY_SITE_VISIT_REWARD_GRAM)}</div>
                 </div>
                 <button type="button" onClick={() => ready ? void claimVisit(link.id) : void startVisit(link.id, link.url)} disabled={disabled || busy} style={{ minWidth: 92, height: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '0 10px', border: 0, borderRadius: 20, background: completed ? 'rgba(32,217,135,.15)' : ready ? 'linear-gradient(90deg, #11996B, #20B87B)' : active ? 'rgba(255,201,40,.14)' : disabled ? 'rgba(255,255,255,.08)' : 'linear-gradient(90deg, #25527C, #326B9C)', color: completed ? '#20D987' : ready ? '#fff' : active ? '#E9B64D' : disabled ? 'rgba(255,255,255,.38)' : '#fff', fontSize: 12, fontWeight: 850, cursor: disabled || busy ? 'default' : 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}>
                   {completed ? <><Check size={14} /> Completed</> : busy ? <><LoaderCircle size={14} /> {ready ? 'Claiming' : 'Opening'}</> : ready ? <><Check size={14} /> Claim</> : active ? <><Clock3 size={14} /> {countdown ? `${countdown}s left` : 'Waiting for return'}</> : <><Link2 size={14} /> Visit</>}
@@ -230,7 +230,7 @@ export default function DailySiteVisits({ grouped = false }: { grouped?: boolean
         </div>
         <strong style={{ flexShrink: 0, color: '#E9B64D', fontSize: 13 }}>{completedCount}/{DAILY_SITE_VISIT_LINKS.length}</strong>
       </div>
-      <p style={{ margin: '0 0 10px 45px', color: '#20D987', fontSize: 11, fontWeight: 800 }}>${DAILY_SITE_VISIT_REWARD_USD} per completed visit</p>
+      <p style={{ margin: '0 0 10px 45px', color: '#20D987', fontSize: 11, fontWeight: 800 }}>${DAILY_SITE_VISIT_REWARD_GRAM} per completed visit</p>
       <div style={{ display: 'grid', gap: 7 }}>
         {DAILY_SITE_VISIT_LINKS.map((link, index) => {
           const completed = completedIds.has(link.id);
@@ -241,7 +241,7 @@ export default function DailySiteVisits({ grouped = false }: { grouped?: boolean
           return <div key={link.id} style={{ minHeight: 42, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '5px 8px 5px 11px', borderRadius: 12, background: 'rgba(255,255,255,.045)' }}>
             <span style={{ color: 'rgba(255,255,255,.78)', fontSize: 12, fontWeight: 750 }}>Visit {index + 1}</span>
             <button type="button" onClick={() => ready ? void claimVisit(link.id) : void startVisit(link.id, link.url)} disabled={disabled || busy} style={{ minWidth: 112, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '0 10px', border: 0, borderRadius: 999, background: completed ? 'rgba(32,217,135,.15)' : ready ? 'linear-gradient(90deg, #11996B, #20B87B)' : active ? 'rgba(255,201,40,.14)' : disabled ? 'rgba(255,255,255,.08)' : 'linear-gradient(90deg, #25527C, #326B9C)', color: completed ? '#20D987' : ready ? '#fff' : active ? '#E9B64D' : disabled ? 'rgba(255,255,255,.38)' : '#fff', fontSize: 11, fontWeight: 850, cursor: disabled || busy ? 'default' : 'pointer' }}>
-              {completed ? <><Check size={14} /> Completed</> : busy ? <><LoaderCircle size={14} /> {ready ? 'Claiming' : 'Opening'}</> : ready ? <><Check size={14} /> Claim $0.0002</> : active ? <><Clock3 size={14} /> {countdown ? `${countdown}s left` : 'Waiting for return'}</> : <><Link2 size={14} /> Visit</>}
+              {completed ? <><Check size={14} /> Completed</> : busy ? <><LoaderCircle size={14} /> {ready ? 'Claiming' : 'Opening'}</> : ready ? <><Check size={14} /> Claim 0.0002</> : active ? <><Clock3 size={14} /> {countdown ? `${countdown}s left` : 'Waiting for return'}</> : <><Link2 size={14} /> Visit</>}
             </button>
           </div>;
         })}

@@ -179,7 +179,7 @@ export default function ArcadeGame() {
         queryClient.invalidateQueries({ queryKey: ["/api/earnings"] }),
         queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] }),
       ]);
-      showNotification("$0.001 USD added to your balance", "success");
+      showNotification("0.001 GRAM added to your balance", "success");
     } catch (e: any) { setError(e?.message || "Could not claim your reward."); }
     finally { setBusy(false); }
   };
@@ -206,7 +206,7 @@ export default function ArcadeGame() {
         queryClient.invalidateQueries({ queryKey: ["/api/earnings"] }),
         queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] }),
       ]);
-      showNotification("Bonus added — total game reward $0.002 USD", "success");
+      showNotification("Bonus added — total game reward 0.002 GRAM", "success");
     } catch (e: any) {
       if (adSessionId && !providerCompleted) await cancelRegisteredAdSession(adSessionId);
       cancelAdSession();
@@ -224,7 +224,7 @@ export default function ArcadeGame() {
     <header className="arcade-play-hero"><span className="arcade-play-icon"><Icon size={27} strokeWidth={2.1} /></span><div><h1>{info.title}</h1><p>{info.subtitle}</p></div></header>
     <section className="arcade-play-card" aria-label={`${info.title} game`}>
       {run && !completed && <>
-        <div className="arcade-play-top"><span className="arcade-round-tag"><Sparkles size={13} /> ROUND REWARD <b>$0.001</b></span><span className={`arcade-timer${secondsLeft <= 10 ? " is-low" : ""}`} aria-live="off"><Clock3 size={14} />{timeLabel}</span></div>
+        <div className="arcade-play-top"><span className="arcade-round-tag"><Sparkles size={13} /> ROUND REWARD <b>0.001</b></span><span className={`arcade-timer${secondsLeft <= 10 ? " is-low" : ""}`} aria-live="off"><Clock3 size={14} />{timeLabel}</span></div>
         <div className="arcade-progress" aria-label={`${secondsLeft} seconds remaining`}><i style={{ width: `${secondsLeft / 60 * 100}%` }} /></div>
         <div className="arcade-game-area">
           {gameId === "flip-sense" && <>
@@ -244,10 +244,10 @@ export default function ArcadeGame() {
           </>}
         </div>
       </>}
-      {!run && <div className="arcade-start-panel"><span className="arcade-start-badge"><Icon size={35} /></span><h2>Ready for a 1-minute round?</h2><p>Solve the challenge before the timer ends. Complete a valid round to claim $0.001 USD. You have {daily?.remaining ?? 5} of 5 daily rounds left.</p><button type="button" className="arcade-main-button" onClick={() => void startRound()} disabled={starting || (daily?.remaining ?? 5) <= 0}>{starting ? <LoaderCircle size={16} className="animate-spin" /> : <Play size={16} fill="currentColor" />} {starting ? "Starting…" : (daily?.remaining ?? 5) <= 0 ? "Daily limit reached" : "Start round"}</button></div>}
-      {completed && <div className="arcade-result"><span className="arcade-result-icon"><Check size={27} /></span><h2>Round complete!</h2><p>Claim $0.001 USD now, or optionally watch a rewarded ad to double this game reward.</p><div className="arcade-result-actions">
-        {claimed ? <div className="arcade-claimed-badge"><Check size={15} /> {doubled ? "$0.002 claimed" : "$0.001 claimed"}</div> : <button type="button" className="arcade-main-button" onClick={() => void claimBase()} disabled={busy}>{busy ? <LoaderCircle size={16} className="animate-spin" /> : <Check size={16} />} Claim $0.001</button>}
-        {claimed && !doubled && <button type="button" className="arcade-double-button" onClick={() => void claimDouble()} disabled={busy}><Tv size={15} /> {busy ? "Verifying ad…" : "Watch ad · Make it $0.002"}<ChevronRight size={15} /></button>}
+      {!run && <div className="arcade-start-panel"><span className="arcade-start-badge"><Icon size={35} /></span><h2>Ready for a 1-minute round?</h2><p>Solve the challenge before the timer ends. Complete a valid round to claim 0.001 GRAM. You have {daily?.remaining ?? 5} of 5 daily rounds left.</p><button type="button" className="arcade-main-button" onClick={() => void startRound()} disabled={starting || (daily?.remaining ?? 5) <= 0}>{starting ? <LoaderCircle size={16} className="animate-spin" /> : <Play size={16} fill="currentColor" />} {starting ? "Starting…" : (daily?.remaining ?? 5) <= 0 ? "Daily limit reached" : "Start round"}</button></div>}
+      {completed && <div className="arcade-result"><span className="arcade-result-icon"><Check size={27} /></span><h2>Round complete!</h2><p>Claim 0.001 GRAM now, or optionally watch a rewarded ad to double this game reward.</p><div className="arcade-result-actions">
+        {claimed ? <div className="arcade-claimed-badge"><Check size={15} /> {doubled ? "0.002 claimed" : "0.001 claimed"}</div> : <button type="button" className="arcade-main-button" onClick={() => void claimBase()} disabled={busy}>{busy ? <LoaderCircle size={16} className="animate-spin" /> : <Check size={16} />} Claim 0.001</button>}
+        {claimed && !doubled && <button type="button" className="arcade-double-button" onClick={() => void claimDouble()} disabled={busy}><Tv size={15} /> {busy ? "Verifying ad…" : "Watch ad · Make it 0.002"}<ChevronRight size={15} /></button>}
         <button type="button" className="arcade-double-button" onClick={() => setLocation("/game")}><RotateCcw size={14} /> Back to games</button>
       </div></div>}
       {!run && daily?.remaining === 0 && <p className="arcade-error">You’ve used all 5 game rounds for today. Come back after the daily reset.</p>}

@@ -78,7 +78,7 @@ export default function WatchInstructionPopup({ onContinue }: WatchInstructionPo
         </svg>
       ),
       title: "Reward Credited",
-      desc: "USD will be added to your wallet automatically.",
+      desc: "GRAM will be added to your wallet automatically.",
     },
   ];
 

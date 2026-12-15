@@ -65,10 +65,10 @@ export default function TaskSection() {
     }
   }, [taskStatus]);
 
-  const streakRewardUSD = appSettings?.streakReward || 100;
-  const shareTaskRewardUSD = appSettings?.shareTaskReward || 100;
-  const channelTaskRewardUSD = appSettings?.channelTaskReward || 1000;
-  const communityTaskRewardUSD = appSettings?.communityTaskReward || 1000;
+  const streakRewardGRAM = appSettings?.streakReward || 100;
+  const shareTaskRewardGRAM = appSettings?.shareTaskReward || 100;
+  const channelTaskRewardGRAM = appSettings?.channelTaskReward || 1000;
+  const communityTaskRewardGRAM = appSettings?.communityTaskReward || 1000;
 
   const claimStreakMutation = useMutation({
     mutationFn: async () => {
@@ -92,10 +92,10 @@ export default function TaskSection() {
       setStreakCompleted(true);
       const rewardAmount = parseFloat(data.rewardEarned || '0');
       if (rewardAmount > 0) {
-        const rewardUSD = Math.round(rewardAmount);
+        const rewardGRAM = Math.round(rewardAmount);
         const message = data.isBonusDay
-          ? `5-day streak bonus! +${rewardUSD.toLocaleString()} USD`
-          : `Streak claimed! +${rewardUSD.toLocaleString()} USD`;
+          ? `5-day streak bonus! +${rewardGRAM.toLocaleString()} GRAM`
+          : `Streak claimed! +${rewardGRAM.toLocaleString()} GRAM`;
         showNotification(message, 'success');
       } else {
         showNotification("Streak claimed!", 'success');
@@ -125,8 +125,8 @@ export default function TaskSection() {
       queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/tasks/daily/status'] });
       setShareStep('completed');
-      const rewardAmount = Number(data.reward ?? shareTaskRewardUSD);
-      showNotification(`+${rewardAmount.toLocaleString()} USD earned!`, 'success');
+      const rewardAmount = Number(data.reward ?? shareTaskRewardGRAM);
+      showNotification(`+${rewardAmount.toLocaleString()} GRAM earned!`, 'success');
     },
     onError: (error: any) => {
       showNotification(error.message || 'Failed to complete task', 'error');
@@ -150,8 +150,8 @@ export default function TaskSection() {
       queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/tasks/daily/status'] });
       setChannelStep('completed');
-      const rewardAmount = Number(data.reward ?? channelTaskRewardUSD);
-      showNotification(`+${rewardAmount.toLocaleString()} USD earned!`, 'success');
+      const rewardAmount = Number(data.reward ?? channelTaskRewardGRAM);
+      showNotification(`+${rewardAmount.toLocaleString()} GRAM earned!`, 'success');
     },
     onError: (error: any) => {
       showNotification(error.message || 'Failed to complete task', 'error');
@@ -175,8 +175,8 @@ export default function TaskSection() {
       queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/tasks/daily/status'] });
       setCommunityStep('completed');
-      const rewardAmount = Number(data.reward ?? communityTaskRewardUSD);
-      showNotification(`+${rewardAmount.toLocaleString()} USD earned!`, 'success');
+      const rewardAmount = Number(data.reward ?? communityTaskRewardGRAM);
+      showNotification(`+${rewardAmount.toLocaleString()} GRAM earned!`, 'success');
     },
     onError: (error: any) => {
       showNotification(error.message || 'Failed to complete task', 'error');
@@ -202,7 +202,7 @@ export default function TaskSection() {
       return;
     }
 
-    const shareText = `Earn USD in Telegram!`;
+    const shareText = `Earn GRAM in Telegram!`;
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(shareText)}`;
 
     if (window.Telegram?.WebApp?.openTelegramLink) {
@@ -404,7 +404,7 @@ export default function TaskSection() {
                     <h3 className="text-white font-semibold text-sm truncate">Claim Streak</h3>
                     <div className="flex items-center gap-1">
                       <Zap className="w-3 h-3 text-[#E9B64D]" />
-                      <p className="text-xs font-bold text-[#E9B64D]">+{streakRewardUSD.toLocaleString()} USD</p>
+                      <p className="text-xs font-bold text-[#E9B64D]">+{streakRewardGRAM.toLocaleString()} GRAM</p>
                     </div>
                   </div>
                 </div>
@@ -436,7 +436,7 @@ export default function TaskSection() {
             <ShareFriendsIcon size={24} />,
             'bg-gradient-to-br from-[#25527C] to-rose-500',
             'Share with Friends',
-            `+${shareTaskRewardUSD.toLocaleString()} USD`,
+            `+${shareTaskRewardGRAM.toLocaleString()} GRAM`,
             'text-[#326B9C]',
             shareStep,
             shareCountdown,
@@ -449,7 +449,7 @@ export default function TaskSection() {
             <UpdatesIcon size={24} />,
             'bg-gradient-to-br from-[#25527C] to-[#326B9C]',
             'Check for Updates',
-            `+${channelTaskRewardUSD.toLocaleString()} USD`,
+            `+${channelTaskRewardGRAM.toLocaleString()} GRAM`,
             'text-[#326B9C]',
             channelStep,
             channelCountdown,
@@ -462,7 +462,7 @@ export default function TaskSection() {
             <Users className="w-5 h-5" />,
             'bg-gradient-to-br from-[#25527C] to-[#25527C]',
             'Join community',
-            `+${communityTaskRewardUSD.toLocaleString()} USD`,
+            `+${communityTaskRewardGRAM.toLocaleString()} GRAM`,
             'text-[#326B9C]',
             communityStep,
             communityCountdown,

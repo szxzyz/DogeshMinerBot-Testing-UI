@@ -245,8 +245,8 @@ export async function ensureDatabaseSchema(): Promise<void> {
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         code VARCHAR UNIQUE NOT NULL,
         reward_amount DECIMAL(30, 10) NOT NULL,
-        reward_type VARCHAR DEFAULT 'USD' NOT NULL,
-        reward_currency VARCHAR DEFAULT 'USDT',
+        reward_type VARCHAR DEFAULT 'GRAM' NOT NULL,
+        reward_currency VARCHAR DEFAULT 'GRAM',
         usage_limit INTEGER,
         usage_count INTEGER DEFAULT 0,
         per_user_limit INTEGER DEFAULT 1,
@@ -617,8 +617,8 @@ export async function ensureDatabaseSchema(): Promise<void> {
     `);
     await db.execute(sql`
       INSERT INTO admin_settings (setting_key, setting_value, description) VALUES
-        ('referral_bio_reward_usd', '0.005', 'USD reward for putting the referral link in Telegram bio'),
-        ('ads_10_reward_usd', '0.001', 'USD reward for watching 10 video ads')
+        ('referral_bio_reward_usd', '0.005', 'GRAM reward for putting the referral link in Telegram bio'),
+        ('ads_10_reward_usd', '0.001', 'GRAM reward for watching 10 video ads')
       ON CONFLICT (setting_key) DO NOTHING
     `);
 
@@ -627,23 +627,23 @@ export async function ensureDatabaseSchema(): Promise<void> {
       INSERT INTO admin_settings (setting_key, setting_value, description)
       VALUES
         ('l1_commission_percent', '5', 'Direct referral commission percentage'),
-        ('referral_reward_join_usd', '0.005', 'USD reward when a referred friend joins'),
-        ('referral_reward_active_usd', '0.02', 'USD reward when a referred friend becomes active'),
+        ('referral_reward_join_usd', '0.005', 'GRAM reward when a referred friend joins'),
+        ('referral_reward_active_usd', '0.02', 'GRAM reward when a referred friend becomes active'),
         ('referral_ads_required', '15', 'AdsGram rewarded ads required to activate a referral'),
         ('daily_ad_limit', '510', 'Maximum number of ads a user can watch per day'),
         ('hourly_ad_limit', '63', 'Maximum number of ads a user can watch per hour'),
-        ('task_reward_no_verify_usd', '0.001', 'USD reward per social/game task without verification'),
-        ('task_reward_with_verify_usd', '0.005', 'USD reward per social/game task with verification'),
-        ('partner_task_reward_usd', '0.002', 'USD reward per partner task completion'),
-        ('reward_per_ad_usd', '0.00003', 'USD reward per ad watched'),
+        ('task_reward_no_verify_usd', '0.001', 'GRAM reward per social/game task without verification'),
+        ('task_reward_with_verify_usd', '0.005', 'GRAM reward per social/game task with verification'),
+        ('partner_task_reward_usd', '0.002', 'GRAM reward per partner task completion'),
+        ('reward_per_ad_usd', '0.00003', 'GRAM reward per ad watched'),
         ('adsgram_ad_limit', '40', 'Default daily AdsGram ad limit'),
-        ('adsgram_reward_per_ad_usd', '0.0005', 'Default AdsGram USD reward per ad'),
+        ('adsgram_reward_per_ad_usd', '0.0005', 'Default AdsGram GRAM reward per ad'),
         ('monetag_ad_limit', '30', 'Default daily Monetag ad limit'),
-        ('monetag_reward_per_ad_usd', '0.0003', 'Default Monetag USD reward per ad'),
+        ('monetag_reward_per_ad_usd', '0.0003', 'Default Monetag GRAM reward per ad'),
         ('gigapub_ad_limit', '30', 'Default daily Gigapub ad limit'),
-        ('gigapub_reward_per_ad_usd', '0.0003', 'Default Gigapub USD reward per ad'),
+        ('gigapub_reward_per_ad_usd', '0.0003', 'Default Gigapub GRAM reward per ad'),
         ('uslads_ad_limit', '20', 'Default daily USL ad limit'),
-        ('uslads_reward_per_ad_usd', '0.0003', 'Default USL USD reward per ad')
+        ('uslads_reward_per_ad_usd', '0.0003', 'Default USL GRAM reward per ad')
       ON CONFLICT (setting_key) DO NOTHING
     `);
     console.log('✅ [MIGRATION] Admin settings defaults ensured');
@@ -686,7 +686,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
           ALTER TABLE users ADD COLUMN IF NOT EXISTS suspicion_score INTEGER DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS platform VARCHAR(20);
           ALTER TABLE users ADD COLUMN IF NOT EXISTS monetag_ads_watched_today INTEGER DEFAULT 0;
-          ALTER TABLE promo_codes ALTER COLUMN reward_type SET DEFAULT 'USD';
+          ALTER TABLE promo_codes ALTER COLUMN reward_type SET DEFAULT 'GRAM';
           ALTER TABLE users ADD COLUMN IF NOT EXISTS gigapub_ads_watched_today INTEGER DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS uslads_ads_watched_today INTEGER DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS welcome_message_sent BOOLEAN DEFAULT false;
@@ -732,7 +732,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
 	      }
 	      
       await db.execute(sql`
-        ALTER TABLE earnings ADD COLUMN IF NOT EXISTS currency VARCHAR(12) DEFAULT 'USD';
+        ALTER TABLE earnings ADD COLUMN IF NOT EXISTS currency VARCHAR(12) DEFAULT 'GRAM';
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS level INTEGER NOT NULL DEFAULT 1;
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS first_ad_completed BOOLEAN NOT NULL DEFAULT false;
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS first_ad_bonus DECIMAL(30, 10) DEFAULT '0.01';
@@ -741,7 +741,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS first_ad_bonus_paid_at TIMESTAMP;
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS first_ad_bonus_error TEXT;
         ALTER TABLE referrals ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS payout_currency VARCHAR(12) DEFAULT 'USDT';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS payout_currency VARCHAR(12) DEFAULT 'GRAM';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS payout_wallet_address TEXT;
         ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS usd_value DECIMAL(30, 10);
         ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS payout_currency VARCHAR(12);
@@ -762,9 +762,9 @@ export async function ensureDatabaseSchema(): Promise<void> {
         BEGIN
           ALTER TABLE users ALTER COLUMN usd_balance TYPE DECIMAL(30, 10);
           ALTER TABLE users ALTER COLUMN ton_balance TYPE DECIMAL(30, 10);
-          ALTER TABLE users ALTER COLUMN payout_currency SET DEFAULT 'USDT';
-          ALTER TABLE earnings ALTER COLUMN currency SET DEFAULT 'USD';
-          ALTER TABLE promo_codes ALTER COLUMN reward_type SET DEFAULT 'USD';
+          ALTER TABLE users ALTER COLUMN payout_currency SET DEFAULT 'GRAM';
+          ALTER TABLE earnings ALTER COLUMN currency SET DEFAULT 'GRAM';
+          ALTER TABLE promo_codes ALTER COLUMN reward_type SET DEFAULT 'GRAM';
           ALTER TABLE users ALTER COLUMN total_earned TYPE DECIMAL(30, 10);
           ALTER TABLE users ALTER COLUMN total_earnings TYPE DECIMAL(30, 10);
         END $$
@@ -833,11 +833,11 @@ export async function ensureDatabaseSchema(): Promise<void> {
 
     // Promo codes: reward_type and reward_currency columns
     try {
-      await db.execute(sql`ALTER TABLE promo_codes ADD COLUMN IF NOT EXISTS reward_type VARCHAR DEFAULT 'USD' NOT NULL`);
+      await db.execute(sql`ALTER TABLE promo_codes ADD COLUMN IF NOT EXISTS reward_type VARCHAR DEFAULT 'GRAM' NOT NULL`);
     } catch (e) { console.log('reward_type column check failed:', e); }
     
     try {
-      await db.execute(sql`ALTER TABLE promo_codes ADD COLUMN IF NOT EXISTS reward_currency VARCHAR DEFAULT 'USDT'`);
+      await db.execute(sql`ALTER TABLE promo_codes ADD COLUMN IF NOT EXISTS reward_currency VARCHAR DEFAULT 'GRAM'`);
     } catch (e) { console.log('reward_currency column check failed:', e); }
 
 
@@ -1032,7 +1032,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
     }
 
     // NOTE: Legacy currency columns/tables are not created on a fresh
-    // database. USD balances (usd_balance / user_balances) and TON deposit
+    // database. GRAM balances (usd_balance / user_balances) and TON deposit
     // balances (ton_balance) are the only balance columns.
 
     console.log('✅ [MIGRATION] Anti-fraud tables and columns ready');

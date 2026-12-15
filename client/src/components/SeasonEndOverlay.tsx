@@ -80,7 +80,7 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
               <div style={{ height: 1, background: 'rgba(255,255,255,0.06)' }} />
               <Row icon="⏱️" title="How long?" text="Estimated 24–48 hours. Your balance and account are fully safe." />
               <div style={{ height: 1, background: 'rgba(255,255,255,0.06)' }} />
-              <Row icon="🔒" title="Your earnings?" text="All USD earnings, Stars, and referrals are preserved. Nothing is lost." />
+              <Row icon="🔒" title="Your earnings?" text="All GRAM earnings, Stars, and referrals are preserved. Nothing is lost." />
             </div>
 
             <div style={{

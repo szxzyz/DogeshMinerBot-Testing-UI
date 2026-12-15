@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Award, AtSign, CalendarCheck2, CheckCircle2, ChevronDown, ChevronUp, Circle, CircleDollarSign, FileText, LockKeyhole, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { MONTHLY_AD_WATCH_MIN_EARNINGS_USD, MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD, WEEKLY_AD_WATCH_MIN_EARNINGS_USD, WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD } from '@shared/constants';
+import { MONTHLY_AD_WATCH_MIN_EARNINGS_GRAM, MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM, WEEKLY_AD_WATCH_MIN_EARNINGS_GRAM, WEEKLY_AD_WATCH_PRIZE_AMOUNTS_GRAM } from '@shared/constants';
 
 interface AdEntry {
   username: string | null;
@@ -89,7 +89,7 @@ function AdParticipant({ rank, entry, prize, contestPeriod }: {
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <p style={{ margin: 0, fontSize: 9, color: 'rgba(255,255,255,0.35)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Earned</p>
-          <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{entry ? `$${Number(entry.weeklyEarningsUsd || 0).toFixed(4)}` : '—'}</p>
+          <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{entry ? `${Number(entry.weeklyEarningsUsd || 0).toFixed(4)}` : '—'}</p>
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 12px 11px' }}>
@@ -112,7 +112,7 @@ function AdPodium({ entriesByRank, prizeAt, contestPeriod }: { entriesByRank: Ma
         <div className="angular-contest-avatar" style={{ width: isWinner ? 52 : 44, height: isWinner ? 52 : 44, borderRadius: '50%', overflow: 'hidden', background: 'rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 14, fontWeight: 900 }}>
           {entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (entry ? name.slice(0, 2).toUpperCase() : '—')}
         </div>
-        <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `$${Number(entry.weeklyEarningsUsd || 0).toFixed(4)} earned` : '—'}</div></div>
+        <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `${Number(entry.weeklyEarningsUsd || 0).toFixed(4)} earned` : '—'}</div></div>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#E9B64D' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? prizeAt(rank) : '—'}</div>
       </div>;
     })}
@@ -120,21 +120,21 @@ function AdPodium({ entriesByRank, prizeAt, contestPeriod }: { entriesByRank: Ma
 }
 
 const WEEKLY_PRIZES = [
-  { place: '1', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[0] },
-  { place: '2', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[1] },
-  { place: '3', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[2] },
-  { place: '4', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[3] },
-  { place: '5', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[4] },
-  { place: '6–7', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[5] },
-  { place: '8–10', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_USD[7] },
+  { place: '1', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[0] },
+  { place: '2', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[1] },
+  { place: '3', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[2] },
+  { place: '4', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[3] },
+  { place: '5', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[4] },
+  { place: '6–7', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[5] },
+  { place: '8–10', amount: WEEKLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[7] },
 ];
 
 function WeeklyContestGuide() {
   const [open, setOpen] = useState(false);
   const steps = [
     ['Complete your daily quests', 'Every day, claim the daily bonus, watch 3 reward ads and visit all 2 sites. That makes one full day.'],
-    ['Earn and stay eligible', 'Finish 5 full days this week, set a Telegram username and earn at least $0.0100. The more you earn, the higher your place.'],
-    ['Top 10 share the pool', 'When the timer ends, $0.50 is split among the top 10 eligible players. 1st place gets $0.20.'],
+    ['Earn and stay eligible', 'Finish 5 full days this week, set a Telegram username and earn at least 0.0100. The more you earn, the higher your place.'],
+    ['Top 10 share the pool', 'When the timer ends, 0.50 is split among the top 10 eligible players. 1st place gets 0.20.'],
   ];
   return (
     <section aria-label="Weekly contest guide" style={{ marginTop: 12, color: '#fff' }}>
@@ -168,24 +168,24 @@ function WeeklyContestGuide() {
 }
 
 const MONTHLY_PRIZE_ROWS = [
-  { place: '1', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[0] },
-  { place: '2', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[1] },
-  { place: '3', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[2] },
-  { place: '4', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[3] },
-  { place: '5', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[4] },
-  { place: '6', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[5] },
-  { place: '7', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[6] },
-  { place: '8–10', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[7] },
-  { place: '11–20', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[10] },
-  { place: '21–30', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_USD[20] },
+  { place: '1', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[0] },
+  { place: '2', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[1] },
+  { place: '3', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[2] },
+  { place: '4', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[3] },
+  { place: '5', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[4] },
+  { place: '6', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[5] },
+  { place: '7', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[6] },
+  { place: '8–10', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[7] },
+  { place: '11–20', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[10] },
+  { place: '21–30', amount: MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM[20] },
 ];
 
 function MonthlyContestGuide() {
   const [open, setOpen] = useState(false);
   const steps = [
-    ['Earn during the monthly contest', 'Complete earning activities while the monthly timer is running. Eligible USD earnings during this period determine your position.'],
-    ['Meet the eligibility rules', 'Set a Telegram username and earn at least $0.5000 during this contest period to qualify for the leaderboard and prizes.'],
-    ['Top 30 share $5.00', 'When the monthly timer ends, the 30 highest-earning eligible players share the $5.00 pool. Prizes are credited automatically.'],
+    ['Earn during the monthly contest', 'Complete earning activities while the monthly timer is running. Eligible GRAM earnings during this period determine your position.'],
+    ['Meet the eligibility rules', 'Set a Telegram username and earn at least 0.5000 during this contest period to qualify for the leaderboard and prizes.'],
+    ['Top 30 share 5.00', 'When the monthly timer ends, the 30 highest-earning eligible players share the 5.00 pool. Prizes are credited automatically.'],
   ];
   return <section aria-label="Monthly contest guide" style={{ marginTop: 12, color: '#fff' }}>
     <div className="weekly-how-card" style={{ padding: '3px 12px', borderRadius: 20, background: '#1E2A36', color: '#fff' }}>
@@ -204,7 +204,7 @@ function MonthlyContestGuide() {
             <span style={{ color: 'rgba(255,255,255,.55)', fontSize: 11, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span><strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 19, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={19} color="#20D987" strokeWidth={2.6} />${amount}</strong>
           </div>)}
         </div>
-        <p style={{ margin: '14px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 12, lineHeight: 1.4, textAlign: 'center' }}>All 30 eligible places share $5.00. Prizes are added to your balance automatically.</p>
+        <p style={{ margin: '14px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 12, lineHeight: 1.4, textAlign: 'center' }}>All 30 eligible places share 5.00. Prizes are added to your balance automatically.</p>
       </div>}
     </div>
   </section>;
@@ -213,11 +213,11 @@ function MonthlyContestGuide() {
 function MonthlyEligibilityCard({ progress }: { progress: NonNullable<AdContestData['userProgress']> }) {
   const username = String((progress as any).telegramUsername || '').trim().replace(/^@/, '');
   const earned = Number((progress as any).monthlyEarningsUsd || 0);
-  const required = Number((progress as any).earningsRequiredUsd || MONTHLY_AD_WATCH_MIN_EARNINGS_USD);
+  const required = Number((progress as any).earningsRequiredUsd || MONTHLY_AD_WATCH_MIN_EARNINGS_GRAM);
   const eligible = Boolean(progress.eligible);
   const requirements = [
     { label: 'Telegram username', value: username ? `@${username}` : 'Not set', detail: 'Required to qualify for the monthly leaderboard', complete: !!username, Icon: AtSign, color: '#8FBEE8' },
-    { label: 'Earned this month', value: `$${earned.toFixed(4)} / $${required.toFixed(4)}`, detail: 'Minimum earned during the current monthly contest', complete: earned >= required, Icon: CircleDollarSign, color: '#20D987' },
+    { label: 'Earned this month', value: `${earned.toFixed(4)} / ${required.toFixed(4)}`, detail: 'Minimum earned during the current monthly contest', complete: earned >= required, Icon: CircleDollarSign, color: '#20D987' },
   ];
   return <section aria-label="Monthly prize eligibility" style={{ marginTop: 10, padding: '13px 14px 5px', borderRadius: 20, background: '#1E2A36', color: '#fff' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}><span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #25527C, #326B9C)' }}><Trophy size={19} /></span><h2 style={{ flex: 1, margin: 0, color: '#fff', fontSize: 14, lineHeight: 1.2, fontWeight: 950 }}>Be eligible for the monthly prize</h2><span style={{ flexShrink: 0, padding: '5px 8px', borderRadius: 999, color: eligible ? '#20D987' : 'rgba(255,255,255,.58)', background: eligible ? 'rgba(32,217,135,.13)' : 'rgba(255,255,255,.07)', fontSize: 9, lineHeight: 1, fontWeight: 900 }}>{eligible ? 'ELIGIBLE' : 'IN PROGRESS'}</span></div>
@@ -228,7 +228,7 @@ function MonthlyEligibilityCard({ progress }: { progress: NonNullable<AdContestD
 function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestData['userProgress']> }) {
   const username = String(progress.telegramUsername || '').trim().replace(/^@/, '');
   const earned = Number(progress.weeklyEarningsUsd || 0);
-  const earningsRequired = Number(progress.earningsRequiredUsd || WEEKLY_AD_WATCH_MIN_EARNINGS_USD);
+  const earningsRequired = Number(progress.earningsRequiredUsd || WEEKLY_AD_WATCH_MIN_EARNINGS_GRAM);
   const qualifyingDays = Number(progress.qualifyingDays || 0);
   const daysRequired = Number(progress.daysRequired || 5);
   const eligible = Boolean(progress.eligible);
@@ -243,7 +243,7 @@ function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestDa
     },
     {
       label: 'Earned this week',
-      value: `$${earned.toFixed(4)} / $${earningsRequired.toFixed(4)}`,
+      value: `${earned.toFixed(4)} / ${earningsRequired.toFixed(4)}`,
       detail: 'Minimum earned from completed site visits',
       complete: earned >= earningsRequired,
       Icon: CircleDollarSign,
@@ -321,7 +321,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 9 }}>
-          <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>Contest Ends In</div><div style={{ color: 'rgba(255,255,255,0.68)', fontSize: 9, fontWeight: 700, marginTop: 3 }}>{isWeekly ? 'Top 10 eligible players share $0.50' : 'Top 30 eligible players share $5.00'}</div></div>
+          <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>Contest Ends In</div><div style={{ color: 'rgba(255,255,255,0.68)', fontSize: 9, fontWeight: 700, marginTop: 3 }}>{isWeekly ? 'Top 10 eligible players share 0.50' : 'Top 30 eligible players share 5.00'}</div></div>
           <div className="angular-contest-timer" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 3, flex: '0 0 58%' }}>
             {[['DAYS', countdown.d], ['HRS', countdown.h], ['MIN', countdown.m], ['SEC', countdown.s]].map(([label, value]) => <div key={String(label)} className="angular-contest-timer-cell" style={{ minWidth: 0, padding: '5px 2px', borderRadius: 8, background: 'rgba(255,255,255,0.2)', textAlign: 'center' }}><div style={{ color: '#fff', fontSize: 12, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{String(value).padStart(2, '0')}</div><div style={{ color: 'rgba(255,255,255,0.72)', fontSize: 6, fontWeight: 800, marginTop: 3 }}>{label}</div></div>)}
           </div>
@@ -329,7 +329,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
         <div style={{ color: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: 750, marginBottom: 2 }}>Prize pool</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 9 }}>
           <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)' }}><CircleDollarSign size={18} strokeWidth={2.4} /></span>
-          <strong style={{ color: '#E9B64D', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `$${prizePool.toFixed(2)}`}</strong>
+          <strong style={{ color: '#E9B64D', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `${prizePool.toFixed(2)}`}</strong>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           {[1, 2, 3].map((rank) => <div key={rank} style={{ minWidth: 0, padding: '6px 3px', borderRadius: 12, border: `1px solid ${rank === 2 ? 'rgba(255,255,255,0.72)' : 'rgba(255,200,40,0.92)'}`, background: 'rgba(255,255,255,0.1)', textAlign: 'center' }}>
@@ -342,7 +342,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
           : isError ? <div style={{ padding: '20px 6px 8px', textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Unable to load the ad watch contest. Tap refresh to try again.</div>
             : !data?.contestActive ? <div style={{ padding: '20px 6px 8px', textAlign: 'center' }}><LockKeyhole size={30} style={{ margin: '0 auto 8px', color: 'rgba(255,255,255,0.52)' }} /><p style={{ margin: '0 0 5px', color: 'rgba(255,255,255,0.65)', fontSize: 14, fontWeight: 800 }}>Contest Not Active</p><p style={{ margin: 0, color: 'rgba(255,255,255,0.35)', fontSize: 11 }}>{isWeekly ? 'The next weekly contest starts automatically.' : 'Admin will start the next Ad Watch Contest soon.'}</p></div>
               : <div className="angular-contest-stats" style={{ marginTop: 8, padding: 7, borderRadius: 10, background: 'rgba(255,255,255,0.045)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
-                {[['Your Rank', userRank ? rankLabel(userRank.rank) : '—'], ['Earned', `$${Number(data?.userEarningsUsd ?? userRank?.weeklyEarningsUsd ?? 0).toFixed(4)}`], ['Prize Pool', `$${prizePool.toFixed(2)}`]].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: label === 'Prize Pool' ? '#E9B64D' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
+                {[['Your Rank', userRank ? rankLabel(userRank.rank) : '—'], ['Earned', `${Number(data?.userEarningsUsd ?? userRank?.weeklyEarningsUsd ?? 0).toFixed(4)}`], ['Prize Pool', `${prizePool.toFixed(2)}`]].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: label === 'Prize Pool' ? '#E9B64D' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
               </div>}
       </section>
 
@@ -350,7 +350,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
       {isWeekly ? (data?.userProgress && <WeeklyEligibilityCard progress={data.userProgress} />) : (data?.userProgress && <MonthlyEligibilityCard progress={data.userProgress} />)}
       {showPlayerList && <><AdPodium entriesByRank={entriesByRank} prizeAt={prizeAt} contestPeriod={contestPeriod} /><div aria-label="Ad watch contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
         {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <AdParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} contestPeriod={contestPeriod} />)}
-        {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>{isWeekly ? 'Complete daily quests to qualify for the weekly contest.' : 'Earn at least $0.5000 and add a Telegram username to qualify.'}</p>}
+        {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>{isWeekly ? 'Complete daily quests to qualify for the weekly contest.' : 'Earn at least 0.5000 and add a Telegram username to qualify.'}</p>}
       </div></>}
 
     </div>

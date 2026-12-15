@@ -38,11 +38,11 @@ function getConfiguredAdPotential(settings: AppSettings): number | null {
   return total;
 }
 
-function formatUSD(value: number): string {
+function formatGRAM(value: number): string {
   if (!Number.isFinite(value)) return "—";
   const rounded = value.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
   const decimalPlaces = rounded.split(".")[1]?.length ?? 0;
-  return `$${value.toFixed(Math.max(4, decimalPlaces))}`;
+  return `${value.toFixed(Math.max(4, decimalPlaces))}`;
 }
 
 export default function DailyEarningsSummary({ inviteCommissionPercent }: DailyEarningsSummaryProps) {
@@ -68,7 +68,7 @@ export default function DailyEarningsSummary({ inviteCommissionPercent }: DailyE
 
   const adPotential = settings ? getConfiguredAdPotential(settings) : null;
   const todayEarnings = stats?.todayEarnings == null ? null : Number(stats.todayEarnings);
-  const adTarget = settingsLoading || settingsError || adPotential === null ? "—" : formatUSD(adPotential);
+  const adTarget = settingsLoading || settingsError || adPotential === null ? "—" : formatGRAM(adPotential);
 
   return (
     <section aria-label="Complete all tasks earning summary" className="angular-page-card home-card-surface" style={{ marginBottom: 16, padding: "13px 14px", background: "#1E2A36", color: "#FFFFFF", "--section-accent": "#25527C", "--section-glow": "rgba(37,82,124,0.08)", "--section-shadow": "rgba(37,82,124,0.06)", "--section-border": "rgba(50,107,156,0.20)" } as React.CSSProperties}>
@@ -89,7 +89,7 @@ export default function DailyEarningsSummary({ inviteCommissionPercent }: DailyE
 
       <div style={{ display: "grid", gap: 0 }}>
         {[
-          ["🎁", "Daily Bonus", "Daily check-in", "$0.0050", "#E9B64D"],
+          ["🎁", "Daily Bonus", "Daily check-in", "0.0050", "#E9B64D"],
           ["▶️", "Reward ads", "Uses current ad settings", adTarget, "#326B9C"],
           ["📋", "Sponsored tasks", "Game / social rewards vary", "Variable", "#9AA8B6"],
           ["🔗", "Daily visits", "Rules not configured yet", "—", "#9AA8B6"],
@@ -109,7 +109,7 @@ export default function DailyEarningsSummary({ inviteCommissionPercent }: DailyE
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 9, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,.07)" }}>
         <span style={{ color: "#9AA8B6", fontSize: 10, fontWeight: 700 }}>Earned today</span>
-        <strong style={{ color: "#20D987", fontSize: 14, lineHeight: 1.1, fontWeight: 900 }}>{statsLoading ? "…" : statsError || todayEarnings === null || !Number.isFinite(todayEarnings) ? "—" : formatUSD(todayEarnings)}</strong>
+        <strong style={{ color: "#20D987", fontSize: 14, lineHeight: 1.1, fontWeight: 900 }}>{statsLoading ? "…" : statsError || todayEarnings === null || !Number.isFinite(todayEarnings) ? "—" : formatGRAM(todayEarnings)}</strong>
       </div>
       {inviteCommissionPercent !== null && <p style={{ margin: "6px 0 0", color: "#9AA8B6", fontSize: 9, lineHeight: 1.3 }}>Referrals add {inviteCommissionPercent}% extra.</p>}
     </section>

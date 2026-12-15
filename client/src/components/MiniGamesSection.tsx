@@ -34,6 +34,6 @@ export default function MiniGamesSection() {
         <ChevronRight className="arcade-game-arrow" size={18} />
       </button>)}
     </div>
-    <p className="arcade-rules-strip">Complete a round for <b>$0.001</b> · Optional verified ad doubles it to <b>$0.002</b></p>
+    <p className="arcade-rules-strip">Complete a round for <b>0.001</b> · Optional verified ad doubles it to <b>0.002</b></p>
   </section>;
 }

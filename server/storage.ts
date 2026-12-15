@@ -424,7 +424,7 @@ export class DatabaseStorage implements IStorage {
       .values(transaction)
       .returning();
     
-    console.log(`📊 Transaction recorded: ${transaction.type} of $${transaction.amount} for user ${transaction.userId} - ${transaction.source}`);
+    console.log(`📊 Transaction recorded: ${transaction.type} of ${transaction.amount} for user ${transaction.userId} - ${transaction.source}`);
     return newTransaction;
   }
 
@@ -444,7 +444,7 @@ export class DatabaseStorage implements IStorage {
             amount: earning.amount,
             source: earning.source,
             description: earning.description,
-            currency: 'USD',
+            currency: 'GRAM',
           })
           .returning();
 
@@ -458,13 +458,13 @@ export class DatabaseStorage implements IStorage {
           metadata: { earningId: newEarning.id },
         });
 
-        // USD-only mode: all new earnings credit the USD wallet. The old token
+        // GRAM-only mode: all new earnings credit the GRAM wallet. The old token
         // ledgers are intentionally left untouched after the one-time reset.
         if (parseFloat(earning.amount) !== 0) {
           await tx
             .update(users)
             .set({
-              usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${earning.amount}`,
+              gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${earning.amount}`,
               totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${earning.amount}`,
               totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${earning.amount}`,
               updatedAt: new Date(),
@@ -518,7 +518,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(earnings.userId, userId),
-          eq(earnings.currency, 'USD'),
+          eq(earnings.currency, 'GRAM'),
           gte(earnings.createdAt, today),
           sql`${earnings.source} <> 'withdrawal'`
         )
@@ -532,7 +532,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(earnings.userId, userId),
-          eq(earnings.currency, 'USD'),
+          eq(earnings.currency, 'GRAM'),
           gte(earnings.createdAt, weekAgo),
           sql`${earnings.source} <> 'withdrawal'`
         )
@@ -546,7 +546,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(earnings.userId, userId),
-          eq(earnings.currency, 'USD'),
+          eq(earnings.currency, 'GRAM'),
           gte(earnings.createdAt, monthAgo),
           sql`${earnings.source} <> 'withdrawal'`
         )
@@ -560,7 +560,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(earnings.userId, userId),
-          eq(earnings.currency, 'USD'),
+          eq(earnings.currency, 'GRAM'),
           sql`${earnings.source} <> 'withdrawal'`
         )
       );
@@ -639,7 +639,7 @@ export class DatabaseStorage implements IStorage {
       userId,
       amount: rewardEarned,
       source: 'bonus_claim',
-      description: `Bonus claim - earned $${rewardEarned} USD`,
+      description: `Bonus claim - earned ${rewardEarned} GRAM`,
     });
 
     return { newStreak: updated.currentStreak ?? 0, rewardEarned, isBonusDay: false };
@@ -834,7 +834,7 @@ export class DatabaseStorage implements IStorage {
     
     if (!referrer.referralCode) throw new Error('Referrer does not have a referral code');
     const joinExplicit = await this.getAppSetting('referral_reward_join_usd', '');
-    const joinRewardUSD = Math.max(0, joinExplicit !== '' ? Number(joinExplicit) || 0 : 0.005);
+    const joinRewardGRAM = Math.max(0, joinExplicit !== '' ? Number(joinExplicit) || 0 : 0.005);
 
     // Serialize referral creation per referee so simultaneous requests cannot
     // create duplicate relationships or award the on-join GEM more than once.
@@ -870,16 +870,16 @@ export class DatabaseStorage implements IStorage {
         .set({ referredBy: referrer.referralCode, updatedAt: new Date() })
         .where(eq(users.id, referredId));
 
-      if (joinRewardUSD > 0) {
+      if (joinRewardGRAM > 0) {
         await tx.update(users).set({
-          pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${joinRewardUSD}`,
+          pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${joinRewardGRAM}`,
           updatedAt: new Date(),
         }).where(eq(users.id, referrerId));
       }
       return createdReferral;
     });
 
-    console.log(`✅ Referral relationship created (pending): ${referrerId} referred ${referredId}; join reward=$${joinRewardUSD} USD`);
+    console.log(`✅ Referral relationship created (pending): ${referrerId} referred ${referredId}; join reward=${joinRewardGRAM} GRAM`);
 
     // Immediate activation: if the referee has already watched enough ads, activate right now.
     // This handles the race condition where a referral is created after the friend's first ad.
@@ -980,7 +980,7 @@ export class DatabaseStorage implements IStorage {
       if (qualifyingAdsWatched < referralAdsRequired) return activatedReferrerIds;
 
       const explicitReward = await this.getAppSetting('referral_reward_active_usd', '');
-      const referralRewardUSD = Math.max(0, explicitReward !== '' ? Number(explicitReward) || 0 : 0.002);
+      const referralRewardGRAM = Math.max(0, explicitReward !== '' ? Number(explicitReward) || 0 : 0.002);
 
       // Activate each pending referral — use atomic conditional update to prevent race-condition
       // double-payments. Its temporary GEM queue is written with the status change.
@@ -990,15 +990,15 @@ export class DatabaseStorage implements IStorage {
             .update(referrals)
             .set({
               status: 'completed',
-              usdRewardAmount: referralRewardUSD.toFixed(8)
+              usdRewardAmount: referralRewardGRAM.toFixed(8)
             })
             .where(and(eq(referrals.id, referral.id), eq(referrals.status, 'pending')))
             .returning({ id: referrals.id });
           if (atomicUpdate.length === 0) return false;
 
-          if (referralRewardUSD > 0) {
+          if (referralRewardGRAM > 0) {
             await tx.update(users).set({
-              pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${referralRewardUSD}`,
+              pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${referralRewardGRAM}`,
               updatedAt: new Date(),
             }).where(eq(users.id, referral.referrerId));
           }
@@ -1019,21 +1019,21 @@ export class DatabaseStorage implements IStorage {
         const referrer = await this.getUser(referral.referrerId);
         const referee = await this.getUser(userId);
 
-        if (referralRewardUSD > 0 && referrer?.telegram_id && referee) {
+        if (referralRewardGRAM > 0 && referrer?.telegram_id && referee) {
           const refereeName = referee.firstName || referee.username || 'A friend';
           try {
             const { sendReferralRewardNotification } = await import('./telegram');
             await sendReferralRewardNotification(
               referrer.telegram_id,
               refereeName,
-              referralRewardUSD.toFixed(8)
+              referralRewardGRAM.toFixed(8)
             );
           } catch (notifyErr) {
             console.warn('⚠️ Referral notification failed (non-critical):', notifyErr);
           }
         }
 
-        console.log(`✅ Referral bonus activated: USD=${referralRewardUSD} → referrer ${referral.referrerId}`);
+        console.log(`✅ Referral bonus activated: GRAM=${referralRewardGRAM} → referrer ${referral.referrerId}`);
       }
     } catch (error) {
       console.error('❌ Error activating referral bonus:', error);
@@ -1065,7 +1065,7 @@ export class DatabaseStorage implements IStorage {
           amount,
           source: 'referral',
           description: 'Referral reward credited automatically',
-          currency: 'USD',
+          currency: 'GRAM',
         }).returning({ id: earnings.id });
 
         await tx.insert(transactions).values({
@@ -1083,7 +1083,7 @@ export class DatabaseStorage implements IStorage {
           .set({
             pendingReferralBonus: '0',
             totalClaimedReferralBonus: sql`COALESCE(${users.totalClaimedReferralBonus}, 0) + ${amount}`,
-            usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${amount}`,
+            gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${amount}`,
             totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${amount}`,
             totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${amount}`,
             updatedAt: now,
@@ -1094,7 +1094,7 @@ export class DatabaseStorage implements IStorage {
       });
 
       if (Number(creditedAmount) > 0) {
-        console.log(`✅ Referral rewards automatically credited: $${creditedAmount} USD for user ${userId}`);
+        console.log(`✅ Referral rewards automatically credited: ${creditedAmount} GRAM for user ${userId}`);
       }
       return creditedAmount;
     } catch (error) {
@@ -1432,14 +1432,14 @@ export class DatabaseStorage implements IStorage {
         })
         .where(eq(promoCodes.id, promoCode.id));
 
-      const rawRewardCurrency = promoCode.rewardCurrency || 'USD';
+      const rawRewardCurrency = promoCode.rewardCurrency || 'GRAM';
       const rewardCurrencyLabel = /^(?:gem|gems|gold)$/i.test(String(rawRewardCurrency)) ? 'Gold' : rawRewardCurrency;
       return {
         success: true,
         message: `Promo code redeemed! You earned ${promoCode.rewardAmount} ${rewardCurrencyLabel}`,
         reward: promoCode.rewardAmount,
-        rewardType: promoCode.rewardType || 'USD',
-        rewardCurrency: promoCode.rewardCurrency || 'USD',
+        rewardType: promoCode.rewardType || 'GRAM',
+        rewardCurrency: promoCode.rewardCurrency || 'GRAM',
         promoCodeId: promoCode.id,
         usageId: usageRow.id,
       };
@@ -1540,7 +1540,7 @@ export class DatabaseStorage implements IStorage {
           amount: commissionAmount,
           source: 'referral_commission',
           description,
-          currency: 'USD',
+          currency: 'GRAM',
         }).returning({ id: earnings.id });
 
         await tx.insert(transactions).values({
@@ -1559,7 +1559,7 @@ export class DatabaseStorage implements IStorage {
 
         const now = new Date();
         await tx.update(users).set({
-          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${commissionAmount}`,
+          gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${commissionAmount}`,
           totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${commissionAmount}`,
           totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${commissionAmount}`,
           updatedAt: now,
@@ -1624,7 +1624,7 @@ export class DatabaseStorage implements IStorage {
       // Super admin has unlimited balance - skip balance check
       const superAdminId = (process.env.TELEGRAM_ADMIN_ID || process.env.SUPER_ADMIN_ID || '').trim();
       const isAdmin = !!superAdminId && user.telegram_id === superAdminId;
-      const userBalance = parseFloat(user.usdBalance || '0');
+      const userBalance = parseFloat(user.gramBalance || '0');
       
       if (!isAdmin && userBalance < requestedAmount) {
         return { success: false, message: 'Insufficient balance' };
@@ -1688,17 +1688,17 @@ export class DatabaseStorage implements IStorage {
       .select({ count: sql<number>`count(*)` })
       .from(referrals);
 
-    // Total earnings (positive USD amounts only — legacy-currency rows excluded)
+    // Total earnings (positive GRAM amounts only — legacy-currency rows excluded)
     const [totalEarningsResult] = await db
       .select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), '0')` })
       .from(earnings)
-      .where(and(sql`${earnings.amount} > 0`, eq(earnings.currency, 'USD')));
+      .where(and(sql`${earnings.amount} > 0`, eq(earnings.currency, 'GRAM')));
 
     // Total referral earnings
     const [totalReferralEarningsResult] = await db
       .select({ total: sql<string>`COALESCE(SUM(${earnings.amount}), '0')` })
       .from(earnings)
-      .where(and(sql`${earnings.source} IN ('referral_commission', 'referral')`, eq(earnings.currency, 'USD')));
+      .where(and(sql`${earnings.source} IN ('referral_commission', 'referral')`, eq(earnings.currency, 'GRAM')));
 
     // Total payouts (negative amounts)
     const [totalPayoutsResult] = await db
@@ -1780,8 +1780,8 @@ export class DatabaseStorage implements IStorage {
 
       let updatedWithdrawal: any;
 
-      if (withdrawal.payoutCurrency === 'USD') {
-        // USD requests reserve their balance at submission time in the current
+      if (withdrawal.payoutCurrency === 'GRAM') {
+        // GRAM requests reserve their balance at submission time in the current
         // flow. Finalize the audit rows and status atomically so a retry cannot
         // leave the request pending after a partial approval.
         updatedWithdrawal = await db.transaction(async (tx) => {
@@ -1792,25 +1792,25 @@ export class DatabaseStorage implements IStorage {
           const lockedNetAmount = Number(lockedDetails?.netAmount ?? locked.usdValue ?? locked.amount);
           const lockedTotal = Number(lockedDetails?.totalDeducted ?? locked.amount);
           if (!Number.isFinite(lockedNetAmount) || lockedNetAmount <= 0 || !Number.isFinite(lockedTotal) || lockedTotal <= 0) {
-            throw new Error('Invalid USD withdrawal amount');
+            throw new Error('Invalid GRAM withdrawal amount');
           }
 
           if (!locked.deducted) {
-            const [lockedUser] = await tx.select({ usdBalance: users.usdBalance }).from(users).where(eq(users.id, locked.userId)).for('update');
-            const currentBalance = Number(lockedUser?.usdBalance || 0);
-            if (!lockedUser || currentBalance < lockedTotal) throw new Error('Insufficient USD balance to approve this withdrawal');
-            await tx.update(users).set({ usdBalance: sql`${users.usdBalance} - ${lockedTotal}`, updatedAt: new Date() }).where(eq(users.id, locked.userId));
+            const [lockedUser] = await tx.select({ gramBalance: users.gramBalance }).from(users).where(eq(users.id, locked.userId)).for('update');
+            const currentBalance = Number(lockedUser?.gramBalance || 0);
+            if (!lockedUser || currentBalance < lockedTotal) throw new Error('Insufficient GRAM balance to approve this withdrawal');
+            await tx.update(users).set({ gramBalance: sql`${users.gramBalance} - ${lockedTotal}`, updatedAt: new Date() }).where(eq(users.id, locked.userId));
           }
 
-          const description = `Withdrawal approved: ${lockedNetAmount} USD via ${locked.method}`;
-          await tx.insert(earnings).values({ userId: locked.userId, amount: `-${lockedNetAmount}`, source: 'withdrawal', description, currency: 'USD' });
+          const description = `Withdrawal approved: ${lockedNetAmount} GRAM via ${locked.method}`;
+          await tx.insert(earnings).values({ userId: locked.userId, amount: `-${lockedNetAmount}`, source: 'withdrawal', description, currency: 'GRAM' });
           await tx.insert(transactions).values({
             userId: locked.userId,
             amount: `-${lockedNetAmount}`,
             type: 'deduction',
             source: 'withdrawal',
             description,
-            metadata: { withdrawalId, currency: 'USD', method: locked.method },
+            metadata: { withdrawalId, currency: 'GRAM', method: locked.method },
           });
           const updateData: any = { status: 'Approved', deducted: true, updatedAt: new Date() };
           if (transactionHash) updateData.transactionHash = transactionHash;
@@ -1820,33 +1820,33 @@ export class DatabaseStorage implements IStorage {
           return updated;
         });
       } else {
-        // ── Legacy USD withdrawal: deduct from user.usdBalance ─────────────────
-        const currency = 'USD';
-        const userBalance = parseFloat(user.usdBalance || '0');
+        // ── Legacy GRAM withdrawal: deduct from user.gramBalance ─────────────────
+        const currency = 'GRAM';
+        const userBalance = parseFloat(user.gramBalance || '0');
 
         // The `deducted` flag on the withdrawal row is the actual, explicit record
         // of whether this specific withdrawal already had its balance taken out.
         if (withdrawal.deducted) {
           console.log(`⚠️ Withdrawal ${withdrawalId} already flagged as deducted — approving without deducting again.`);
         } else if (userBalance >= totalToDeduct) {
-          // Deduct USD balance now on approval
-          console.log(`💰 Deducting USD balance now for approved withdrawal`);
-          console.log(`💰 Net amount: $${withdrawalAmount}, Total to deduct (with fee): $${totalToDeduct}`);
-          console.log(`💰 Previous USD balance: ${userBalance}, New balance: ${(userBalance - totalToDeduct).toFixed(10)}`);
+          // Deduct GRAM balance now on approval
+          console.log(`💰 Deducting GRAM balance now for approved withdrawal`);
+          console.log(`💰 Net amount: ${withdrawalAmount}, Total to deduct (with fee): ${totalToDeduct}`);
+          console.log(`💰 Previous GRAM balance: ${userBalance}, New balance: ${(userBalance - totalToDeduct).toFixed(10)}`);
 
           const newUsdBalance = (userBalance - totalToDeduct).toFixed(10);
-          await db.update(users).set({ usdBalance: newUsdBalance, updatedAt: new Date() }).where(eq(users.id, withdrawal.userId));
-          console.log(`✅ USD balance deducted: ${userBalance} → ${newUsdBalance}`);
+          await db.update(users).set({ gramBalance: newUsdBalance, updatedAt: new Date() }).where(eq(users.id, withdrawal.userId));
+          console.log(`✅ GRAM balance deducted: ${userBalance} → ${newUsdBalance}`);
         } else {
           return {
             success: false,
-            message: `Cannot approve: user's balance ($${userBalance.toFixed(2)}) is less than this withdrawal's total ($${totalToDeduct.toFixed(2)}) and it isn't flagged as already-deducted. This likely means a duplicate or stale withdrawal request — please investigate before approving.`,
+            message: `Cannot approve: user's balance (${userBalance.toFixed(2)}) is less than this withdrawal's total (${totalToDeduct.toFixed(2)}) and it isn't flagged as already-deducted. This likely means a duplicate or stale withdrawal request — please investigate before approving.`,
           };
         }
 
         // Record withdrawal in earnings history for proper stats tracking
         const paymentSystemName = withdrawal.method;
-        const description = `Withdrawal approved: ${withdrawal.amount} USD via ${paymentSystemName}`;
+        const description = `Withdrawal approved: ${withdrawal.amount} GRAM via ${paymentSystemName}`;
         await db.insert(earnings).values({
           userId: withdrawal.userId,
           amount: `-${withdrawalAmount.toString()}`,
@@ -1869,7 +1869,7 @@ export class DatabaseStorage implements IStorage {
         [updatedWithdrawal] = await db.update(withdrawals).set(updateData).where(eq(withdrawals.id, withdrawalId)).returning();
       }
 
-      console.log(`✅ USD withdrawal #${withdrawalId} approved; admin must pay externally ✅`);
+      console.log(`✅ GRAM withdrawal #${withdrawalId} approved; admin must pay externally ✅`);
 
       return { success: true, message: 'Withdrawal approved and processed', withdrawal: updatedWithdrawal };
     } catch (error) {
@@ -1896,7 +1896,7 @@ export class DatabaseStorage implements IStorage {
         return { success: false, message: 'User not found' };
       }
 
-      if (withdrawal.payoutCurrency === 'USD') {
+      if (withdrawal.payoutCurrency === 'GRAM') {
         const result = await db.transaction(async (tx) => {
           const [locked] = await tx.select().from(withdrawals).where(eq(withdrawals.id, withdrawalId)).for('update');
           if (!locked) return { error: 'Withdrawal not found' as const };
@@ -1904,8 +1904,8 @@ export class DatabaseStorage implements IStorage {
           let refunded = Boolean(locked.refunded);
           if (locked.deducted && !refunded) {
             const refundAmount = Number((locked.details as any)?.totalDeducted ?? locked.usdValue ?? locked.amount);
-            if (!Number.isFinite(refundAmount) || refundAmount <= 0) return { error: 'Invalid USD refund amount' as const };
-            await tx.update(users).set({ usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${refundAmount}`, updatedAt: new Date() }).where(eq(users.id, locked.userId));
+            if (!Number.isFinite(refundAmount) || refundAmount <= 0) return { error: 'Invalid GRAM refund amount' as const };
+            await tx.update(users).set({ gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${refundAmount}`, updatedAt: new Date() }).where(eq(users.id, locked.userId));
             refunded = true;
           }
           const [updated] = await tx.update(withdrawals).set({
@@ -1916,7 +1916,7 @@ export class DatabaseStorage implements IStorage {
           return { withdrawal: updated };
         });
         if (!result.withdrawal) return { success: false, message: result.error };
-        return { success: true, message: result.withdrawal.refunded ? 'Withdrawal rejected and USD refunded' : 'Withdrawal rejected', withdrawal: result.withdrawal };
+        return { success: true, message: result.withdrawal.refunded ? 'Withdrawal rejected and GRAM refunded' : 'Withdrawal rejected', withdrawal: result.withdrawal };
       }
 
       const withdrawalAmount = parseFloat(withdrawal.amount);
@@ -1924,25 +1924,25 @@ export class DatabaseStorage implements IStorage {
       const totalToRefund = withdrawalDetails?.totalDeducted
         ? parseFloat(withdrawalDetails.totalDeducted) 
         : withdrawalAmount;
-      const currentUsdBalance = parseFloat(user.usdBalance || '0');
+      const currentUsdBalance = parseFloat(user.gramBalance || '0');
       
       // Check if this is a LEGACY withdrawal (balance was already deducted at request time)
       // Legacy withdrawals have insufficient balance because it was already taken
       // We detect this by checking if the user's balance is lower than expected
-      // For legacy withdrawals, we need to REFUND the USD balance ONLY
+      // For legacy withdrawals, we need to REFUND the GRAM balance ONLY
       if (currentUsdBalance < totalToRefund) {
-        // LEGACY withdrawal - refund the USD balance that was already deducted
-        console.log(`⚠️ Legacy withdrawal detected - refunding USD balance that was deducted at request time`);
+        // LEGACY withdrawal - refund the GRAM balance that was already deducted
+        console.log(`⚠️ Legacy withdrawal detected - refunding GRAM balance that was deducted at request time`);
         const newUsdBalance = (currentUsdBalance + totalToRefund).toFixed(10);
         
         await db
           .update(users)
           .set({
-            usdBalance: newUsdBalance,
+            gramBalance: newUsdBalance,
             updatedAt: new Date()
           })
           .where(eq(users.id, withdrawal.userId));
-        console.log(`💰 USD balance refunded: ${currentUsdBalance} → ${newUsdBalance}`);
+        console.log(`💰 GRAM balance refunded: ${currentUsdBalance} → ${newUsdBalance}`);
       } else {
         // NEW withdrawal - balance was never deducted, nothing to refund
         console.log(`❌ Withdrawal #${withdrawalId} rejected - no refund needed (balance was never deducted)`);
@@ -2129,7 +2129,7 @@ export class DatabaseStorage implements IStorage {
       const existingAdmin = await this.getUserByTelegramId(adminTelegramId);
       if (existingAdmin) {
         // Update balance if it's less than max
-        if (parseFloat(existingAdmin.usdBalance || '0') < parseFloat(maxBalance)) {
+        if (parseFloat(existingAdmin.gramBalance || '0') < parseFloat(maxBalance)) {
           // Also update user_balances table
           await db.insert(userBalances).values({
             userId: existingAdmin.id,
@@ -2382,13 +2382,13 @@ export class DatabaseStorage implements IStorage {
           amount: rewardAmount,
           source: 'daily_task_completion',
           description: `Daily task completed: ${promotion[0].title}`,
-          currency: 'USD',
+          currency: 'GRAM',
         }).returning();
 
-        // Credit USD balance atomically (same balance update addEarning performs)
+        // Credit GRAM balance atomically (same balance update addEarning performs)
         await tx.update(users)
           .set({
-            usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${rewardAmount}`,
+            gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${rewardAmount}`,
             totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${rewardAmount}`,
             totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${rewardAmount}`,
             updatedAt: new Date(),
@@ -2792,7 +2792,7 @@ export class DatabaseStorage implements IStorage {
         amount: rewardAmount,
         source: isDailyTask ? 'daily_task_completion' : 'task_completion',
         description: `Task completed: ${promo.title}`,
-        currency: 'USD',
+        currency: 'GRAM',
       }).returning();
 
       if (!isDailyTask) {
@@ -2802,7 +2802,7 @@ export class DatabaseStorage implements IStorage {
       // Credit the user balance atomically
       await tx.update(users)
         .set({
-          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${rewardAmount}`,
+          gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${rewardAmount}`,
           totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${rewardAmount}`,
           totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${rewardAmount}`,
           updatedAt: new Date(),
@@ -2819,7 +2819,7 @@ export class DatabaseStorage implements IStorage {
         metadata: { promotionId, taskType: promo.type },
       });
 
-      const updatedBalance = await tx.select({ usdBalance: users.usdBalance }).from(users).where(eq(users.id, userId)).limit(1);
+      const updatedBalance = await tx.select({ gramBalance: users.gramBalance }).from(users).where(eq(users.id, userId)).limit(1);
 
       console.log(`📊 TASK_CLAIM_LOG: UserID=${userId}, TaskID=${promotionId}, AmountRewarded=${rewardAmount}, Status=SUCCESS, Title="${promo.title}"`);
 
@@ -2835,7 +2835,7 @@ export class DatabaseStorage implements IStorage {
         success: true,
         message: 'Task claimed successfully!',
         rewardAmount,
-        newBalance: updatedBalance[0]?.usdBalance || '0',
+        newBalance: updatedBalance[0]?.gramBalance || '0',
       };
     });
   }
@@ -2894,7 +2894,7 @@ export class DatabaseStorage implements IStorage {
 
       await tx.update(users)
         .set({
-          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${commissionAmount}`,
+          gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${commissionAmount}`,
           totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${commissionAmount}`,
           totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${commissionAmount}`,
           updatedAt: new Date(),
@@ -3438,13 +3438,13 @@ export class DatabaseStorage implements IStorage {
           amount: task.rewardAmount,
           source: 'task_completion',
           description: `Task ${taskLevel} completed: Watch ${task.required} ads`,
-          currency: 'USD',
+          currency: 'GRAM',
         }).returning();
 
-        // Credit USD balance atomically inside the transaction.
+        // Credit GRAM balance atomically inside the transaction.
         await tx.update(users)
           .set({
-            usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${task.rewardAmount}`,
+            gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${task.rewardAmount}`,
             totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${task.rewardAmount}`,
             totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${task.rewardAmount}`,
             updatedAt: new Date(),
@@ -3755,19 +3755,19 @@ export class DatabaseStorage implements IStorage {
         return { success: false, message: "You have already completed this task" };
       }
 
-      // Task payout from admin USD settings only.
+      // Task payout from admin GRAM settings only.
       const readUsdReward = async (key: string, fallback: number) => {
         const explicit = await db.select().from(adminSettings).where(eq(adminSettings.settingKey, key)).limit(1);
         const raw = Number(explicit[0]?.settingValue ?? '');
         return explicit.length && Number.isFinite(raw) && raw >= 0 ? raw : fallback;
       };
-      let rewardUSD: number;
+      let rewardGRAM: number;
       if (task.taskType === 'partner') {
-        rewardUSD = await readUsdReward('partner_task_reward_usd', 0.002);
+        rewardGRAM = await readUsdReward('partner_task_reward_usd', 0.002);
       } else if (task.verificationRequired) {
-        rewardUSD = await readUsdReward('task_reward_with_verify_usd', 0.005);
+        rewardGRAM = await readUsdReward('task_reward_with_verify_usd', 0.005);
       } else {
-        rewardUSD = await readUsdReward('task_reward_no_verify_usd', 0.001);
+        rewardGRAM = await readUsdReward('task_reward_no_verify_usd', 0.001);
       }
 
       // FIX: previously "check if already clicked" and "check click limit" were
@@ -3818,7 +3818,7 @@ export class DatabaseStorage implements IStorage {
         await tx.insert(taskClicks).values({
           taskId,
           publisherId,
-          rewardAmount: rewardUSD.toFixed(8),
+          rewardAmount: rewardGRAM.toFixed(8),
         });
 
         return { success: true as const, currentClicks: lockedTask.currentClicks, isCompleted: false };
@@ -3852,17 +3852,17 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Add USD balance to user
-  async addUSDBalance(userId: string, amount: string, source: string, description: string): Promise<void> {
+  // Add GRAM balance to user
+  async addGRAMBalance(userId: string, amount: string, source: string, description: string): Promise<void> {
     try {
       const amountNum = parseFloat(amount);
       if (isNaN(amountNum) || amountNum <= 0) {
         throw new Error('Invalid amount');
       }
 
-      // Get current USD balance
+      // Get current GRAM balance
       const [user] = await db
-        .select({ usdBalance: users.usdBalance })
+        .select({ gramBalance: users.gramBalance })
         .from(users)
         .where(eq(users.id, userId));
 
@@ -3870,14 +3870,14 @@ export class DatabaseStorage implements IStorage {
         throw new Error('User not found');
       }
 
-      const currentUsdBalance = parseFloat(user.usdBalance || '0');
+      const currentUsdBalance = parseFloat(user.gramBalance || '0');
       const newUsdBalance = (currentUsdBalance + amountNum).toFixed(10);
 
-      // Update user's USD balance
+      // Update user's GRAM balance
       await db
         .update(users)
         .set({
-          usdBalance: newUsdBalance,
+          gramBalance: newUsdBalance,
           updatedAt: new Date()
         })
         .where(eq(users.id, userId));
@@ -3889,12 +3889,12 @@ export class DatabaseStorage implements IStorage {
         type: 'credit',
         source: source,
         description: description,
-        metadata: { rewardType: 'USD' }
+        metadata: { rewardType: 'GRAM' }
       });
 
-      console.log(`✅ Added $${amountNum} USD to user ${userId}. New balance: $${newUsdBalance}`);
+      console.log(`✅ Added ${amountNum} GRAM to user ${userId}. New balance: ${newUsdBalance}`);
     } catch (error) {
-      console.error(`Error adding USD balance:`, error);
+      console.error(`Error adding GRAM balance:`, error);
       throw error;
     }
   }
@@ -3949,7 +3949,7 @@ export class DatabaseStorage implements IStorage {
           // Create as pending and run the normal activation path so rewards are
           // granted consistently if this friend already meets the current threshold.
           const joinExplicit = await this.getAppSetting('referral_reward_join_usd', '');
-          const joinRewardUSD = Math.max(0, joinExplicit !== '' ? Number(joinExplicit) || 0 : 0.005);
+          const joinRewardGRAM = Math.max(0, joinExplicit !== '' ? Number(joinExplicit) || 0 : 0.005);
           await db.transaction(async (tx) => {
             await tx.insert(referrals).values({
               referrerId: referrer.id,
@@ -3957,14 +3957,14 @@ export class DatabaseStorage implements IStorage {
               usdRewardAmount: '0',
               status: 'pending',
             });
-            if (joinRewardUSD > 0) {
+            if (joinRewardGRAM > 0) {
               await tx.update(users).set({
-                pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${joinRewardUSD}`,
+                pendingReferralBonus: sql`COALESCE(${users.pendingReferralBonus}, 0) + ${joinRewardGRAM}`,
                 updatedAt: new Date(),
               }).where(eq(users.id, referrer.id));
             }
           });
-          if (joinRewardUSD > 0) await this.creditPendingReferralBonus(referrer.id);
+          if (joinRewardGRAM > 0) await this.creditPendingReferralBonus(referrer.id);
           await this.checkAndActivateReferralBonus(u.userId);
           stats.referralsCreated++;
           stats.usersLinked++;
@@ -4066,21 +4066,21 @@ export class DatabaseStorage implements IStorage {
           .where(eq(users.id, userId));
 
         console.log(`💰 Deducted ${amountNum} TON from user ${userId}. New balance: ${newBalance}`);
-      } else if (currency === 'USD') {
-        // Deduct from USD balance
+      } else if (currency === 'GRAM') {
+        // Deduct from GRAM balance
         const [user] = await db
-          .select({ usdBalance: users.usdBalance })
+          .select({ gramBalance: users.gramBalance })
           .from(users)
           .where(eq(users.id, userId));
 
         if (!user) {
-          console.error('User not found for USD balance deduction');
+          console.error('User not found for GRAM balance deduction');
           return false;
         }
 
-        const currentBalance = parseFloat(user.usdBalance || '0');
+        const currentBalance = parseFloat(user.gramBalance || '0');
         if (currentBalance < amountNum) {
-          console.error(`Insufficient USD balance: ${currentBalance} < ${amountNum}`);
+          console.error(`Insufficient GRAM balance: ${currentBalance} < ${amountNum}`);
           return false;
         }
 
@@ -4089,12 +4089,12 @@ export class DatabaseStorage implements IStorage {
         await db
           .update(users)
           .set({
-            usdBalance: newBalance,
+            gramBalance: newBalance,
             updatedAt: new Date()
           })
           .where(eq(users.id, userId));
 
-        console.log(`💰 Deducted $${amountNum} USD from user ${userId}. New balance: $${newBalance}`);
+        console.log(`💰 Deducted ${amountNum} GRAM from user ${userId}. New balance: ${newBalance}`);
       } else {
         console.error(`Unsupported currency for balance deduction: ${currency}`);
         return false;

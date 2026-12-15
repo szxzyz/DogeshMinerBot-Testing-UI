@@ -276,7 +276,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         code VARCHAR UNIQUE NOT NULL,
         reward_amount DECIMAL(12, 2) NOT NULL,
-        reward_currency VARCHAR DEFAULT 'USDT',
+        reward_currency VARCHAR DEFAULT 'GRAM',
         usage_limit INTEGER,
         usage_count INTEGER DEFAULT 0,
         per_user_limit INTEGER DEFAULT 1,

@@ -79,7 +79,7 @@ export default function CreatePanel({ open, onClose, onFlowChange }: Props) {
   });
   const tonBalance   = parseFloat(authUser?.tonBalance || "0");
   const tonFormatted = tonBalance >= 1000 ? (tonBalance / 1000).toFixed(1) + "k" : tonBalance.toFixed(2);
-  const usdBalance   = parseFloat(authUser?.usdBalance || "0");
+  const gramBalance   = parseFloat(authUser?.gramBalance || "0");
 
   const isVerif     = category === "channel";
   const selectedPackages = category === "bot" ? BOT_PACKAGES : PACKAGES;

@@ -5,7 +5,7 @@ import ProfileMissionPopup from "@/components/ProfileMissionPopup";
 import { formatUserReward } from "@/lib/rewardFormat";
 import { CalendarCheck2 } from "lucide-react";
 
-const DAILY_BONUS_USD = 0.005;
+const DAILY_BONUS_GRAM = 0.005;
 
 type ClaimError = Error & { requiresNameTag?: boolean };
 
@@ -44,7 +44,7 @@ export default function DailyCheckinCard({ referenceStyle = false, grouped = fal
     onSuccess: (data) => {
       setDismissed(true);
       setNameTagOpen(false);
-      showNotification(data.message || `$${Number(data.reward ?? DAILY_BONUS_USD).toFixed(4)} USD claimed`, "success");
+      showNotification(data.message || `${Number(data.reward ?? DAILY_BONUS_GRAM).toFixed(4)} GRAM claimed`, "success");
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/daily-checkin/status"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
@@ -78,7 +78,7 @@ export default function DailyCheckinCard({ referenceStyle = false, grouped = fal
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ color: referenceStyle ? "#17203d" : "#fff", fontSize: 13, lineHeight: 1, fontWeight: 800 }}>Daily Check-in Reward</span>
           <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: referenceStyle ? "#326B9C" : "#E9B64D" }}>
-            ${formatUserReward(DAILY_BONUS_USD)}
+            ${formatUserReward(DAILY_BONUS_GRAM)}
           </span>
         </span>
         <button

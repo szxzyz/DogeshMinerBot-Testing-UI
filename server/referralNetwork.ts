@@ -29,7 +29,7 @@ export interface ReferralNode {
   underReview: boolean;
   rewardsFrozen: boolean;
   suspicionScore: number;
-  usdBalance: string;
+  gramBalance: string;
   totalEarned: string;
   referralCount: number;
   deviceId: string | null;
@@ -112,7 +112,7 @@ export async function buildReferralTree(
     underReview: u.under_review ?? false,
     rewardsFrozen: u.rewards_frozen ?? false,
     suspicionScore: u.suspicion_score ?? 0,
-    usdBalance: u.usd_balance ?? '0',
+    gramBalance: u.usd_balance ?? '0',
     totalEarned: u.total_earned ?? '0',
     referralCount: parseInt(u.referral_count ?? '0'),
     deviceId: u.device_id,
@@ -488,7 +488,7 @@ export async function removeReferralEarnings(
 
     if (totalReferralEarnings > 0) {
       // Legacy balance column has been removed: no balance deduction is
-      // performed here (legacy amounts are not redirected into USD).
+      // performed here (legacy amounts are not redirected into GRAM).
       // Only the cumulative total_earned counter is adjusted; the
       // referral earning records are voided below.
       await pool.query(

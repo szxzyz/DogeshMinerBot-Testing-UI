@@ -7,7 +7,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { CommissionIcon, CopyActionIcon, FriendActiveIcon, FriendJoinIcon, InviteFriendsIcon } from '@/components/TaskRewardIcons';
 
 const FRIENDS_CARD_BACKGROUND = 'var(--giveaway-card-surface)';
-const formatReward = (value: number) => `$${Math.max(0, value).toFixed(4)}`;
+const formatReward = (value: number) => `${Math.max(0, value).toFixed(4)}`;
 type FriendStatus = 'active' | 'pending';
 type FriendTab = 'all' | 'working';
 interface ReferralFriend {
@@ -66,8 +66,8 @@ export default function Affiliates() {
   });
   const { data: referralStats } = useQuery<any>({ queryKey: ['/api/referrals/stats'], retry: false });
   const commissionPercent = Math.max(0, Number(appSettings?.l1CommissionPercent ?? 5) || 0);
-  const joinRewardUsd = Math.max(0, Number(appSettings?.referralJoinRewardUSD ?? 0.0005) || 0);
-  const activeRewardUsd = Math.max(0, Number(appSettings?.referralActiveRewardUSD ?? 0.002) || 0);
+  const joinRewardUsd = Math.max(0, Number(appSettings?.referralJoinRewardGRAM ?? 0.0005) || 0);
+  const activeRewardUsd = Math.max(0, Number(appSettings?.referralActiveRewardGRAM ?? 0.002) || 0);
   const referralAdsRequired = Math.max(0, Number(appSettings?.referralAdsRequired ?? 15) || 0);
   const referralLink = user?.referralCode ? `https://t.me/${botInfo?.username || ''}/MyWAdz?startapp=${encodeURIComponent(user.referralCode)}` : '';
   const friends = referralData?.referrals || [];

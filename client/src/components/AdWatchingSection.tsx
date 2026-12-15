@@ -62,13 +62,13 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
       return postWithAdVerification("/api/ads/watch", payload);
     },
     onSuccess: (data: any) => {
-      const rewardUsd = Number(data?.rewardUSD ?? 0);
+      const rewardUsd = Number(data?.rewardGRAM ?? 0);
       const adType = currentAdTypeRef.current;
 
       queryClient.setQueryData(["/api/auth/user"], (old: any) => {
         if (!old) return old;
         const updates: any = {
-          usdBalance: data?.newUsdBalance !== undefined ? String(data.newUsdBalance) : old.usdBalance,
+          gramBalance: data?.newUsdBalance !== undefined ? String(data.newUsdBalance) : old.gramBalance,
         };
         if      (adType === "adsgram") updates.adsWatchedToday = data?.adType === "adsgram" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.adsWatchedToday || 0) + 1;
         else if (adType === "monetag") updates.monetagAdsWatchedToday = data?.adType === "monetag" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.monetagAdsWatchedToday || 0) + 1;
@@ -366,7 +366,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                   >
                     {isLoading ? (
                       <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.35)", borderTopColor: "#fff", animation: "spin 0.8s linear infinite" }} aria-label="Loading" />
-                    ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "GET USD"}
+                    ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "GET GRAM"}
                   </button>
                 </div>
               </div>

@@ -39,7 +39,7 @@ export const users = pgTable("users", {
   lastName: text("last_name"),
   profileImageUrl: text("profile_image_url"),
   personalCode: text("personal_code"),
-  usdBalance: decimal("usd_balance", { precision: 30, scale: 10 }).default("0"), // USD with high precision to prevent overflow
+  gramBalance: decimal("usd_balance", { precision: 30, scale: 10 }).default("0"), // GRAM with high precision to prevent overflow
   tonBalance: decimal("ton_balance", { precision: 30, scale: 10 }).default("0"), // TON deposits / task-creation fees only
   totalEarnings: decimal("total_earnings", { precision: 30, scale: 10 }),
   totalEarned: decimal("total_earned", { precision: 30, scale: 10 }).default("0"),
@@ -105,7 +105,7 @@ export const users = pgTable("users", {
   // Wallet details
   usdtWalletAddress: text("usdt_wallet_address"),
   telegramUsername: text("telegram_username_wallet"),
-  payoutCurrency: varchar("payout_currency", { length: 12 }).default("USDT"),
+  payoutCurrency: varchar("payout_currency", { length: 12 }).default("GRAM"),
   payoutWalletAddress: text("payout_wallet_address"),
   walletUpdatedAt: timestamp("wallet_updated_at"),
   pendingReferralBonus: decimal("pending_referral_bonus", { precision: 30, scale: 10 }).default("0"),
@@ -148,7 +148,7 @@ export const earnings = pgTable("earnings", {
   amount: decimal("amount", { precision: 30, scale: 10 }).notNull(),
   source: varchar("source").notNull(),
   description: text("description"),
-  currency: varchar("currency", { length: 12 }).default('USD'),
+  currency: varchar("currency", { length: 12 }).default('GRAM'),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -211,8 +211,8 @@ export const promoCodes = pgTable("promo_codes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   code: varchar("code").notNull().unique(),
   rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).notNull(),
-  rewardType: varchar("reward_type").default('USD').notNull(), // USD only; legacy types retired
-  rewardCurrency: varchar("reward_currency").default('USDT'),
+  rewardType: varchar("reward_type").default('GRAM').notNull(), // GRAM only; legacy types retired
+  rewardCurrency: varchar("reward_currency").default('GRAM'),
   usageLimit: integer("usage_limit"),
   usageCount: integer("usage_count").default(0),
   perUserLimit: integer("per_user_limit").default(1),
@@ -307,7 +307,7 @@ export const taskClicks = pgTable("task_clicks", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   taskId: varchar("task_id").references(() => advertiserTasks.id, { onDelete: 'cascade' }).notNull(),
   publisherId: varchar("publisher_id").references(() => users.id).notNull(),
-  rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).default("0.0001750").notNull(), // USD rewarded
+  rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).default("0.0001750").notNull(), // GRAM rewarded
   clickedAt: timestamp("clicked_at").defaultNow(),
   claimedAt: timestamp("claimed_at"),
 }, (table) => [

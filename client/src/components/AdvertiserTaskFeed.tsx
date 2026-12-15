@@ -15,7 +15,7 @@ interface UnifiedTask {
   taskType: string;
   title: string;
   link: string | null;
-  rewardUSD?: number;
+  rewardGRAM?: number;
   rewardType: string;
   isAdminTask: boolean;
   isAdvertiserTask?: boolean;
@@ -83,7 +83,7 @@ function TaskCard({
   lightMode?: boolean;
 }) {
   const isBot = task.taskType === "bot";
-  const reward = task.rewardUSD ?? 0;
+  const reward = task.rewardGRAM ?? 0;
   const currentClicks = Math.max(0, task.currentClicks ?? 0);
   const totalClicks = Math.max(0, task.totalClicksRequired ?? 0);
   const limitReached = totalClicks > 0 && currentClicks >= totalClicks;
@@ -166,7 +166,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       queryClient.invalidateQueries({ queryKey: ["/api/advertiser-tasks/completions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/tasks/home/unified"] });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      const reward = Number(data?.rewardUSD ?? (data?.currency === "USD" ? data?.reward ?? data?.amount : undefined)
+      const reward = Number(data?.rewardGRAM ?? (data?.currency === "GRAM" ? data?.reward ?? data?.amount : undefined)
         ?? data?.reward ?? data?.amount ?? variables.reward ?? 0);
       showNotification("Task claimed", "success", reward > 0 ? reward : undefined);
       setClaimedTaskIds((previous) => new Set(previous).add(variables.taskId));
@@ -275,7 +275,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   const handleDirectClaim = (taskId: string) => {
     if (!directClaimReady || directTaskId !== taskId || clickTaskMutation.isPending) return;
     const task = tasks.find((item) => item.id === taskId);
-    const reward = Number(task?.rewardUSD ?? 0);
+    const reward = Number(task?.rewardGRAM ?? 0);
     setDirectClaimReady(false);
     setDirectCooling(true);
     clickTaskMutation.mutate({ taskId, reward });
@@ -330,9 +330,9 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
       {kind === "partner" && <AdvertiserTaskSheet
         open={!!activeTask}
         task={activeTask as any}
-        reward={activeTask?.rewardUSD ?? 0}
+        reward={activeTask?.rewardGRAM ?? 0}
         onClose={() => setActiveTask(null)}
-        onClaim={(id) => clickTaskMutation.mutate({ taskId: id, reward: Number(activeTask?.rewardUSD ?? 0) })}
+        onClaim={(id) => clickTaskMutation.mutate({ taskId: id, reward: Number(activeTask?.rewardGRAM ?? 0) })}
         claiming={clickTaskMutation.isPending}
       />}
     </section>

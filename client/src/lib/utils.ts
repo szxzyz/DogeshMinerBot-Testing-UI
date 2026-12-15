@@ -6,25 +6,25 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Format USD currency values.
- * Examples: 0.0003 → "$0.0003 USD", 12.5 → "$12.50 USD"
+ * Format GRAM currency values.
+ * Examples: 0.0003 → "0.0003 GRAM", 12.5 → "12.50 GRAM"
  */
 export function formatCurrency(value: string | number, includeSymbol: boolean = true): string {
   const numValue = parseFloat(typeof value === 'string' ? value : value.toString());
 
   if (isNaN(numValue) || !isFinite(numValue)) {
-    return includeSymbol ? '$0.00 USD' : '0';
+    return includeSymbol ? '0.00 GRAM' : '0';
   }
 
   const formatted = numValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 8 });
-  return includeSymbol ? `$${formatted} USD` : formatted;
+  return includeSymbol ? `${formatted} GRAM` : formatted;
 }
 
 /**
  * Shorten wallet address for display
  * Examples:
  * - UQCW9LwFkPRsL...PvJ (TON addresses)
- * - 0x1234...5678 (USDT addresses)
+ * - 0x1234...5678 (GRAM addresses)
  */
 export function shortenAddress(address: string, startChars: number = 13, endChars: number = 3): string {
   if (!address || typeof address !== 'string') {

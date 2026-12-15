@@ -39,8 +39,8 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
   const [, setLocation] = useLocation();
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
-  const balance = Math.max(0, Number(user?.usdBalance ?? user?.earningBalance ?? 0) || 0);
-  const withdrawalMinimum = Math.max(0, Number(appSettings?.minimumWithdrawalUSD ?? 0.1) || 0.1);
+  const balance = Math.max(0, Number(user?.gramBalance ?? user?.earningBalance ?? 0) || 0);
+  const withdrawalMinimum = Math.max(0, Number(appSettings?.minimumWithdrawalGRAM ?? 0.1) || 0.1);
   const progress = withdrawalMinimum > 0 ? Math.min(100, (balance / withdrawalMinimum) * 100) : 0;
 
   return (

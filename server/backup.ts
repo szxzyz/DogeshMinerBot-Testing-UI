@@ -217,7 +217,7 @@ export async function restoreBackup(
       const placeholders = columns
         .map((c, i) => {
           const dtype = colTypes.get(c);
-          return dtype === 'jsonb' || dtype === 'json' ? `$${i + 1}::${dtype}` : `$${i + 1}`;
+          return dtype === 'jsonb' || dtype === 'json' ? `${i + 1}::${dtype}` : `${i + 1}`;
         })
         .join(', ');
       const insertSql = `INSERT INTO "${table}" (${colList}) VALUES (${placeholders})`;

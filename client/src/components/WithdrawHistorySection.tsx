@@ -49,8 +49,8 @@ function getTitle(entry: HistoryEntry) {
 function formatAmount(value: string | number | null | undefined, currency: string | null | undefined, prefix = '') {
   const amount = Number(value);
   const amountText = formatUserReward(Number.isFinite(amount) ? Math.abs(amount) : 0);
-  const unit = String(currency || 'USD').toUpperCase();
-  if (unit === 'USD' || unit === 'USDT' || !unit) return `${prefix}$${amountText}`;
+  const unit = String(currency || 'GRAM').toUpperCase();
+  if (unit === 'GRAM' || unit === 'GRAM' || !unit) return `${prefix}${amountText}`;
   return `${prefix}${amountText} ${unit}`;
 }
 
@@ -118,11 +118,11 @@ export default function WithdrawHistorySection() {
                 const date = formatDate(entry.createdAt);
                 const isPayout = entry.kind === 'payout';
                 const amount = isPayout
-                  ? formatAmount(entry.usdValue ?? entry.amount, entry.usdValue != null ? 'USD' : (entry.payoutCurrency || entry.method || 'USD'), '−')
+                  ? formatAmount(entry.usdValue ?? entry.amount, entry.usdValue != null ? 'GRAM' : (entry.payoutCurrency || entry.method || 'GRAM'), '−')
                   : formatAmount(entry.amount, entry.currency, '+');
                 const status = isPayout ? payoutStatus(entry.status) : null;
                 const payoutId = isPayout && entry.withdrawalNumber != null ? ` #${entry.withdrawalNumber}` : '';
-                const payoutDescription = isPayout ? `${date.date} · ${String(entry.payoutCurrency || entry.method || 'USD').toUpperCase()}` : (entry.description || date.date);
+                const payoutDescription = isPayout ? `${date.date} · ${String(entry.payoutCurrency || entry.method || 'GRAM').toUpperCase()}` : (entry.description || date.date);
                 const transactionUrl = isPayout ? getTransactionUrl(entry.transactionHash) : '';
                 return (
                   <article key={entry.id} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 9, padding: '9px 11px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>

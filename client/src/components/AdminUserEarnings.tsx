@@ -17,7 +17,7 @@ const categories: Array<{ id: Category; label: string }> = [
 ];
 const missionSources = new Set(['mission_ad', 'task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'task_claim', 'gigapub_short_link', 'mission_daily_checkin', 'mission_share_story', 'mission_share_referral', 'mission_check_for_updates', 'mission_name_tag', 'mission_referral_bio']);
 
-function currencyName() { return 'USD'; }
+function currencyName() { return 'GRAM'; }
 
 export default function AdminUserEarnings({ userId }: { userId: string }) {
   const [category, setCategory] = useState<Category>('all');
@@ -29,7 +29,7 @@ export default function AdminUserEarnings({ userId }: { userId: string }) {
     staleTime: 30000,
   });
   const rows = (data?.earnings || []).filter((earning) => {
-    if (String(earning.currency || '').toUpperCase() !== 'USD') return false;
+    if (String(earning.currency || '').toUpperCase() !== 'GRAM') return false;
     if (category === 'all') return true;
     if (category === 'ads') return earning.source === 'ad_watch';
     if (category === 'friends') return earning.source === 'referral' || earning.source === 'referral_commission' || earning.source === 'referral_contest';

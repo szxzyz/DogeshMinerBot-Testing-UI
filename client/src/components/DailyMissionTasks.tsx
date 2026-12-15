@@ -60,7 +60,7 @@ export default function DailyMissionTasks({ grouped = false }: { grouped?: boole
       return data;
     },
     onSuccess: (data, variables) => {
-      const reward = Number(data?.rewardUSD ?? data?.usdReward ?? data?.reward ?? data?.amount);
+      const reward = Number(data?.rewardGRAM ?? data?.usdReward ?? data?.reward ?? data?.amount);
       showNotification(data?.message || "Task claimed", "success", reward > 0 ? reward : undefined);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
@@ -165,7 +165,7 @@ export function StarterTasksSection({ hideTitle = false, grouped = false }: { hi
       return data;
     },
     onSuccess: data => {
-      const rewardUsd = Number(data?.rewardUSD ?? data?.usdReward ?? (data?.currency === "USD" ? data?.reward ?? data?.amount : NaN));
+      const rewardUsd = Number(data?.rewardGRAM ?? data?.usdReward ?? (data?.currency === "GRAM" ? data?.reward ?? data?.amount : NaN));
       const reward = Number.isFinite(rewardUsd) ? rewardUsd : undefined;
       showNotification(data?.message || "Task claimed", "success", reward && reward > 0 ? reward : undefined);
       queryClient.invalidateQueries({ queryKey: ["/api/starter-tasks"] });
