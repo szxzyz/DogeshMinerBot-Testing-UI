@@ -42,7 +42,7 @@ function formatGRAM(value: number): string {
   if (!Number.isFinite(value)) return "—";
   const rounded = value.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
   const decimalPlaces = rounded.split(".")[1]?.length ?? 0;
-  return `${value.toFixed(Math.max(4, decimalPlaces))}`;
+  return `${value.toFixed(Math.max(4, decimalPlaces))} GRAM`;
 }
 
 export default function DailyEarningsSummary({ inviteCommissionPercent }: DailyEarningsSummaryProps) {

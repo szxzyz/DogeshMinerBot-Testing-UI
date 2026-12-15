@@ -51,10 +51,10 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
           <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#FFFFFF', fontSize: 11, fontWeight: 750 }}><BalanceFireIcon size={18} />1 day in a row</span>
         </div>
 
-        <div style={{ fontSize: 'clamp(34px, 10vw, 44px)', lineHeight: 1, fontWeight: 950, letterSpacing: '-0.065em', fontVariantNumeric: 'tabular-nums', marginBottom: 6 }}>{formatUserReward(balance)}</div>
+        <div style={{ fontSize: 'clamp(34px, 10vw, 44px)', lineHeight: 1, fontWeight: 950, letterSpacing: '-0.065em', fontVariantNumeric: 'tabular-nums', marginBottom: 6 }}>{formatUserReward(balance)} GRAM</div>
         <div style={{ height: 7, overflow: 'hidden', background: 'rgba(0,0,0,0.2)', marginBottom: 5, borderRadius: 999 }}><div style={{ width: `${progress}%`, height: '100%', background: '#E9B64D', boxShadow: 'none', borderRadius: 999 }} /></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 8, color: '#9AA8B6', fontSize: 11, lineHeight: 1.3, fontWeight: 600 }}>
-          <span>You can withdraw from <strong style={{ color: '#fff' }}>{formatUserReward(withdrawalMinimum)}</strong></span>
+          <span>You can withdraw from <strong style={{ color: '#fff' }}>{formatUserReward(withdrawalMinimum)} GRAM</strong></span>
           <span style={{ whiteSpace: 'nowrap' }}><strong style={{ color: '#fff' }}>{formatUserReward(Math.max(0, withdrawalMinimum - balance))}</strong> to go</span>
         </div>
 

@@ -441,7 +441,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                   { label: t("todays_claims"), value: stats?.todayClaims ?? 0, color: "#326B9C" },
                   { label: t("total_promo_claims"), value: stats?.lifetimeClaims ?? 0, color: "#fff" },
                   { label: "Active Codes", value: dashboard?.activePromos?.length ?? 0, color: "#fff" },
-                  { label: "Total Commission", value: `${Math.max(0, totalEarnings).toLocaleString("en-US", { maximumFractionDigits: 4 })}`, color: "#20D987" },
+                  { label: "Total Commission", value: `${Math.max(0, totalEarnings).toLocaleString("en-US", { maximumFractionDigits: 4 })} GRAM`, color: "#20D987" },
                 ].map((stat, i) => (
                   <div key={i} className="rounded-[16px] p-3" style={{ background: SECTION_BG, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
                     <p className="text-[#666] text-[10px] font-semibold uppercase tracking-wider mb-1">{stat.label}</p>
@@ -891,7 +891,7 @@ export default function Ambassador({ embedded = false }: { embedded?: boolean; [
                                         {new Date(claim.claimedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
                                       </p>
                                       <p className="text-[#20D987] text-[10px] font-bold text-right">
-                                        ${(parseFloat(claim.rewardGranted || "0") / 100000).toLocaleString("en-US", { maximumFractionDigits: 4 })}
+                                        ${(parseFloat(claim.rewardGranted || "0") / 100000).toLocaleString("en-US", { maximumFractionDigits: 4 })} GRAM
                                       </p>
                                     </div>
                                   ))}

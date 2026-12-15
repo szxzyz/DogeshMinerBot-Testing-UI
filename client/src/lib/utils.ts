@@ -7,17 +7,17 @@ export function cn(...inputs: ClassValue[]) {
 
 /**
  * Format GRAM currency values.
- * Examples: 0.0003 → "0.0003", 12.5 → "12.50"
+ * Examples: 0.0003 → "0.0003 GRAM", 12.5 → "12.50 GRAM"
  */
 export function formatCurrency(value: string | number, includeSymbol: boolean = true): string {
   const numValue = parseFloat(typeof value === 'string' ? value : value.toString());
 
   if (isNaN(numValue) || !isFinite(numValue)) {
-    return includeSymbol ? '0.00' : '0';
+    return includeSymbol ? '0.00 GRAM' : '0';
   }
 
   const formatted = numValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 8 });
-  return includeSymbol ? `${formatted}` : formatted;
+  return includeSymbol ? `${formatted} GRAM` : formatted;
 }
 
 /**

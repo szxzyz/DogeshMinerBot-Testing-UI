@@ -2652,7 +2652,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
               if (credited) {
                 await storage.creditPendingReferralBonus(l1Referrer.id);
-                console.log(`💰 Direct referral commission: ${l1CommissionUsd} (${commissionPercent}%) → ${l1Referrer.id}`);
+                console.log(`💰 Direct referral commission: ${l1CommissionUsd} GRAM (${commissionPercent}%) → ${l1Referrer.id}`);
                 try {
                   const l1Updated = await storage.getUser(l1Referrer.id);
                   sendRealtimeUpdate(l1Referrer.id, {
@@ -3914,7 +3914,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           id: task.id,
           level: task.taskLevel,
           title: `Watch ${task.required} ads`,
-          description: `Watch ${task.required} ads to earn ${parseFloat(task.rewardAmount).toFixed(5)}`,
+          description: `Watch ${task.required} ads to earn ${parseFloat(task.rewardAmount).toFixed(5)} GRAM`,
           required: task.required,
           progress: task.progress,
           completed: task.completed,
@@ -6524,7 +6524,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return { already: false };
       });
       if (result.already) return res.status(400).json({ error: 'Starter task already claimed' });
-      res.json({ success: true, reward: Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount), currency: 'GRAM', message: `You earned ${(Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount)).toFixed(4)}!` });
+      res.json({ success: true, reward: Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount), currency: 'GRAM', message: `You earned ${(Number(task.rewardAmount) > 1 ? Number(task.rewardAmount) / 100000 : Number(task.rewardAmount)).toFixed(4)} GRAM!` });
     } catch (error) { console.error('Starter task claim error:', error); res.status(500).json({ error: 'Failed to claim starter task' }); }
   });
 
@@ -7011,7 +7011,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ].includes(taskType);
 
       if (isDailyTask) {
-        console.log(`💰 Using dynamic reward amount: ${rewardAmount}`);
+        console.log(`💰 Using dynamic reward amount: ${rewardAmount} GRAM`);
       } else {
         console.log(`💰 Using dynamic reward amount: ${rewardAmount}`);
       }
@@ -7639,10 +7639,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         WHERE id = ${taskId}
       `);
 
-      console.log(`✅ Task reward claimed: ${taskId} by ${userId} - Reward: ${rewardUsd}`);
+      console.log(`✅ Task reward claimed: ${taskId} by ${userId} - Reward: ${rewardUsd} GRAM`);
       res.json({
         success: true,
-        message: `Reward claimed! +${Number(rewardUsd).toFixed(4)}`,
+        message: `Reward claimed! +${Number(rewardUsd).toFixed(4)} GRAM`,
         reward: Number(rewardUsd),
         currency: 'GRAM',
       });
@@ -9032,7 +9032,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             withdrawalDetails.withdrawalPackage = packageUsdAmount;
           }
           withdrawalDetails.usdtWalletAddress = walletAddress;
-        console.log(`📝 Creating withdrawal request for ${withdrawalAmount.toFixed(2)} via ${method} (balance will be deducted on approval)`);
+        console.log(`📝 Creating withdrawal request for ${withdrawalAmount.toFixed(2)} GRAM via ${method} (balance will be deducted on approval)`);
 
         // Store the fee percentage from admin settings for consistent display
         const feePercentForDetails = feePercentGRAM;
@@ -9056,7 +9056,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // NOTE: Balance is NOT deducted here - it will be deducted ONLY when admin approves the withdrawal
         // This prevents "insufficient balance" errors during approval when balance was already deducted at request time
-        console.log(`📋 Withdrawal request created for ${usdToDeduct.toFixed(2)} (balance will be deducted on admin approval)`);
+        console.log(`📋 Withdrawal request created for ${usdToDeduct.toFixed(2)} GRAM (balance will be deducted on admin approval)`);
 
         return {
           withdrawal,
@@ -9365,7 +9365,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             type: 'withdrawal_approved',
             amount: result.withdrawal.amount,
             method: result.withdrawal.method,
-            message: `Your withdrawal of ${approvedUsdtAmount.toFixed(3)} was approved and processed`
+            message: `Your withdrawal of ${approvedUsdtAmount.toFixed(3)} GRAM was approved and processed`
           });
 
           // Also send a balance_update so the frontend refreshes balance AND stars correctly
@@ -9434,7 +9434,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             type: 'withdrawal_rejected',
             amount: result.withdrawal.amount,
             method: result.withdrawal.method,
-            message: `Your withdrawal of ${rejectedUsdtAmount.toFixed(3)} has been rejected`
+            message: `Your withdrawal of ${rejectedUsdtAmount.toFixed(3)} GRAM has been rejected`
           });
 
           // Broadcast to all admins for instant UI update
@@ -9974,7 +9974,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await storage.addEarning({ userId, amount: rewardAmount, source: 'promo_code', description: `Redeemed promo code: ${cleanCode}` });
         await storage.confirmPromoCodeUsage(promoCodeId, userId, rewardAmount);
         await creditAmbassadorCommission(cleanCode, promoCodeId, userId);
-        return res.json({ success: true, message: `${Number(rewardAmount).toFixed(4)} added to your balance!`, reward: rewardAmount, rewardType: 'GRAM' });
+        return res.json({ success: true, message: `${Number(rewardAmount).toFixed(4)} GRAM added to your balance!`, reward: rewardAmount, rewardType: 'GRAM' });
       }
     } catch (error) {
       console.error("Error redeeming promo code:", error);
@@ -10056,7 +10056,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const { sendTelegramMessage } = await import('./telegram');
           await sendTelegramMessage(
             `🎉 Your promo code <b>${code}</b> was just claimed!\n` +
-            `💰 You earned <b>${Number(commissionUsd).toFixed(4)}</b>\n` +
+            `💰 You earned <b>${Number(commissionUsd).toFixed(4)} GRAM</b>\n` +
             `📊 Total claims: <b>${(ambassador.totalClaims || 0) + 1}</b>`,
             { parse_mode: 'HTML', chat_id: ambUser.telegram_id }
           );
@@ -10338,7 +10338,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       await storage.addEarning({ userId, amount: rewardGRAM.toFixed(8), source: 'mission_share_story', description: 'Share Story Mission Reward' });
 
-      res.json({ success: true, reward: rewardGRAM, rewardGRAM, currency: 'GRAM', message: `You earned ${rewardGRAM.toFixed(4)}!` });
+      res.json({ success: true, reward: rewardGRAM, rewardGRAM, currency: 'GRAM', message: `You earned ${rewardGRAM.toFixed(4)} GRAM!` });
     } catch (error) {
       console.error('❌ Error claiming share story reward:', error);
       res.status(500).json({ error: 'Failed to claim reward' });
@@ -10498,7 +10498,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         newBalance: claim.gramBalance || '0',
         dayIndex,
         isFullReward,
-        message: `You earned ${Number(reward).toFixed(4)}!`,
+        message: `You earned ${Number(reward).toFixed(4)} GRAM!`,
       });
     } catch (error) {
       console.error('❌ Error claiming daily check-in reward:', error);
@@ -10568,7 +10568,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (!claimed) return res.status(400).json({ error: 'Already checked in today.' });
-      return res.json({ success: true, reward: rewardGRAM, rewardGRAM, currency: 'GRAM', message: `You earned ${rewardGRAM.toFixed(4)}!` });
+      return res.json({ success: true, reward: rewardGRAM, rewardGRAM, currency: 'GRAM', message: `You earned ${rewardGRAM.toFixed(4)} GRAM!` });
     } catch (error) {
       console.error('Error claiming official-channel check-in reward:', error);
       return res.status(500).json({ error: 'Failed to claim check-in reward' });
@@ -10634,7 +10634,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         reward: rewardGRAM,
         rewardGRAM,
         currency: 'GRAM',
-        message: `You earned ${rewardGRAM.toFixed(4)}!`,
+        message: `You earned ${rewardGRAM.toFixed(4)} GRAM!`,
       });
     } catch (error) {
       console.error('❌ Error claiming check for updates reward:', error);
@@ -10678,7 +10678,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       if (!claimed) return res.status(400).json({ error: 'Already claimed today' });
 
-      res.json({ success: true, reward: rewardGRAM, rewardGRAM, currency: 'GRAM', message: `You earned ${rewardGRAM.toFixed(4)}!` });
+      res.json({ success: true, reward: rewardGRAM, rewardGRAM, currency: 'GRAM', message: `You earned ${rewardGRAM.toFixed(4)} GRAM!` });
     } catch (error) {
       console.error('❌ Error claiming share referral reward:', error);
       res.status(500).json({ error: 'Failed to claim reward' });
@@ -10734,7 +10734,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       if (result.already) return res.status(400).json({ error: 'Already claimed today' });
       if (!result.eligible) return res.status(400).json({ error: 'Invite a friend today and wait until they become active before claiming.' });
-      return res.json({ success: true, reward, rewardGRAM: reward, currency: 'GRAM', message: `You earned ${reward.toFixed(4)}!` });
+      return res.json({ success: true, reward, rewardGRAM: reward, currency: 'GRAM', message: `You earned ${reward.toFixed(4)} GRAM!` });
     } catch (error) {
       console.error('Invite-friend daily quest claim error:', error);
       return res.status(500).json({ error: 'Failed to claim invite reward' });
@@ -10802,7 +10802,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return true;
       });
       if (!claimed) return res.status(400).json({ error: 'Your link-in-bio reward is already claimed today.' });
-      return res.json({ success: true, reward, rewardGRAM: reward, currency: 'GRAM', message: `You earned ${reward.toFixed(4)}!` });
+      return res.json({ success: true, reward, rewardGRAM: reward, currency: 'GRAM', message: `You earned ${reward.toFixed(4)} GRAM!` });
     } catch (error) { console.error('Referral bio claim error:', error); return res.status(500).json({ error: 'Failed to claim reward' }); }
   });
 
@@ -10861,7 +10861,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       await storage.addEarning({ userId, amount: rewardGRAM.toFixed(8), source: `mission_${goalType}`, description: `Ads Goal (${requiredAds} ads) Mission Reward` });
 
-      res.json({ success: true, reward: rewardGRAM, rewardGRAM, currency: 'GRAM', message: `You earned ${rewardGRAM.toFixed(4)}!` });
+      res.json({ success: true, reward: rewardGRAM, rewardGRAM, currency: 'GRAM', message: `You earned ${rewardGRAM.toFixed(4)} GRAM!` });
     } catch (error) {
       console.error('❌ Error claiming ads goal reward:', error);
       res.status(500).json({ error: 'Failed to claim reward' });
@@ -13093,7 +13093,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             `You're now a <b>${botUsername}</b> Ambassador!\n\n` +
             `Your promo code prefix: <b>${promoCodeName}</b>\n\n` +
             `Your first promo post will go out shortly. After that, a new post will be published automatically every <b>12 hours</b> (2 posts per day).\n\n` +
-            `Every time someone claims your code, they receive <b>${promoReward.toLocaleString('en-US', { maximumFractionDigits: 4 })}</b> and you earn <b>${commissionUsd.toLocaleString('en-US', { maximumFractionDigits: 4 })}</b>!\n\n` +
+            `Every time someone claims your code, they receive <b>${promoReward.toLocaleString('en-US', { maximumFractionDigits: 4 })} GRAM</b> and you earn <b>${commissionUsd.toLocaleString('en-US', { maximumFractionDigits: 4 })} GRAM</b>!\n\n` +
             `Open the app to view your Ambassador Dashboard.`,
             { inline_keyboard: [[{ text: 'Open Ambassador Dashboard', web_app: { url: miniAppUrl } }]] },
             'HTML'
@@ -13584,7 +13584,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (ambassador) {
         const user = await storage.getUser(ambassador.userId);
         if (user?.telegram_id) {
-          const rewardUsdDisplay = `${Math.max(0, Number(rewardAmount) || 0).toLocaleString('en-US', { maximumFractionDigits: 4 })}`;
+          const rewardUsdDisplay = `${Math.max(0, Number(rewardAmount) || 0).toLocaleString('en-US', { maximumFractionDigits: 4 })} GRAM`;
           const { sendTelegramMessage } = await import('./telegram');
           await sendTelegramMessage(
             `🎯 <b>Your Daily Promo Code is Ready!</b>\n\n` +
@@ -13593,7 +13593,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             `👥 Max Claims: <b>${maxClaims}</b>\n` +
             `⏰ Valid for ${expiryHours} hours\n\n` +
             `Share this code with your followers!\n` +
-            `You earn <b>${commissionUsd.toLocaleString('en-US', { maximumFractionDigits: 4 })}</b> for every successful claim.\n\n` +
+            `You earn <b>${commissionUsd.toLocaleString('en-US', { maximumFractionDigits: 4 })} GRAM</b> for every successful claim.\n\n` +
             `Post it in your channel now! 🚀`,
             { parse_mode: 'HTML', chat_id: user.telegram_id }
           ).catch(() => {});

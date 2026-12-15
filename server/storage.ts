@@ -639,7 +639,7 @@ export class DatabaseStorage implements IStorage {
       userId,
       amount: rewardEarned,
       source: 'bonus_claim',
-      description: `Bonus claim - earned ${rewardEarned}`,
+      description: `Bonus claim - earned ${rewardEarned} GRAM`,
     });
 
     return { newStreak: updated.currentStreak ?? 0, rewardEarned, isBonusDay: false };
@@ -879,7 +879,7 @@ export class DatabaseStorage implements IStorage {
       return createdReferral;
     });
 
-    console.log(`✅ Referral relationship created (pending): ${referrerId} referred ${referredId}; join reward=${joinRewardGRAM}`);
+    console.log(`✅ Referral relationship created (pending): ${referrerId} referred ${referredId}; join reward=${joinRewardGRAM} GRAM`);
 
     // Immediate activation: if the referee has already watched enough ads, activate right now.
     // This handles the race condition where a referral is created after the friend's first ad.
@@ -1094,7 +1094,7 @@ export class DatabaseStorage implements IStorage {
       });
 
       if (Number(creditedAmount) > 0) {
-        console.log(`✅ Referral rewards automatically credited: ${creditedAmount} for user ${userId}`);
+        console.log(`✅ Referral rewards automatically credited: ${creditedAmount} GRAM for user ${userId}`);
       }
       return creditedAmount;
     } catch (error) {
@@ -1802,7 +1802,7 @@ export class DatabaseStorage implements IStorage {
             await tx.update(users).set({ gramBalance: sql`${users.gramBalance} - ${lockedTotal}`, updatedAt: new Date() }).where(eq(users.id, locked.userId));
           }
 
-          const description = `Withdrawal approved: ${lockedNetAmount} via ${locked.method}`;
+          const description = `Withdrawal approved: ${lockedNetAmount} GRAM via ${locked.method}`;
           await tx.insert(earnings).values({ userId: locked.userId, amount: `-${lockedNetAmount}`, source: 'withdrawal', description, currency: 'GRAM' });
           await tx.insert(transactions).values({
             userId: locked.userId,
@@ -1846,7 +1846,7 @@ export class DatabaseStorage implements IStorage {
 
         // Record withdrawal in earnings history for proper stats tracking
         const paymentSystemName = withdrawal.method;
-        const description = `Withdrawal approved: ${withdrawal.amount} via ${paymentSystemName}`;
+        const description = `Withdrawal approved: ${withdrawal.amount} GRAM via ${paymentSystemName}`;
         await db.insert(earnings).values({
           userId: withdrawal.userId,
           amount: `-${withdrawalAmount.toString()}`,
@@ -3892,7 +3892,7 @@ export class DatabaseStorage implements IStorage {
         metadata: { rewardType: 'GRAM' }
       });
 
-      console.log(`✅ Added ${amountNum} to user ${userId}. New balance: ${newUsdBalance}`);
+      console.log(`✅ Added ${amountNum} GRAM to user ${userId}. New balance: ${newUsdBalance}`);
     } catch (error) {
       console.error(`Error adding GRAM balance:`, error);
       throw error;
@@ -4094,7 +4094,7 @@ export class DatabaseStorage implements IStorage {
           })
           .where(eq(users.id, userId));
 
-        console.log(`💰 Deducted ${amountNum} from user ${userId}. New balance: ${newBalance}`);
+        console.log(`💰 Deducted ${amountNum} GRAM from user ${userId}. New balance: ${newBalance}`);
       } else {
         console.error(`Unsupported currency for balance deduction: ${currency}`);
         return false;

@@ -94,8 +94,8 @@ export default function TaskSection() {
       if (rewardAmount > 0) {
         const rewardGRAM = Math.round(rewardAmount);
         const message = data.isBonusDay
-          ? `5-day streak bonus! +${rewardGRAM.toLocaleString()}`
-          : `Streak claimed! +${rewardGRAM.toLocaleString()}`;
+          ? `5-day streak bonus! +${rewardGRAM.toLocaleString()} GRAM`
+          : `Streak claimed! +${rewardGRAM.toLocaleString()} GRAM`;
         showNotification(message, 'success');
       } else {
         showNotification("Streak claimed!", 'success');
@@ -126,7 +126,7 @@ export default function TaskSection() {
       queryClient.invalidateQueries({ queryKey: ['/api/tasks/daily/status'] });
       setShareStep('completed');
       const rewardAmount = Number(data.reward ?? shareTaskRewardGRAM);
-      showNotification(`+${rewardAmount.toLocaleString()} earned!`, 'success');
+      showNotification(`+${rewardAmount.toLocaleString()} GRAM earned!`, 'success');
     },
     onError: (error: any) => {
       showNotification(error.message || 'Failed to complete task', 'error');
@@ -151,7 +151,7 @@ export default function TaskSection() {
       queryClient.invalidateQueries({ queryKey: ['/api/tasks/daily/status'] });
       setChannelStep('completed');
       const rewardAmount = Number(data.reward ?? channelTaskRewardGRAM);
-      showNotification(`+${rewardAmount.toLocaleString()} earned!`, 'success');
+      showNotification(`+${rewardAmount.toLocaleString()} GRAM earned!`, 'success');
     },
     onError: (error: any) => {
       showNotification(error.message || 'Failed to complete task', 'error');
@@ -176,7 +176,7 @@ export default function TaskSection() {
       queryClient.invalidateQueries({ queryKey: ['/api/tasks/daily/status'] });
       setCommunityStep('completed');
       const rewardAmount = Number(data.reward ?? communityTaskRewardGRAM);
-      showNotification(`+${rewardAmount.toLocaleString()} earned!`, 'success');
+      showNotification(`+${rewardAmount.toLocaleString()} GRAM earned!`, 'success');
     },
     onError: (error: any) => {
       showNotification(error.message || 'Failed to complete task', 'error');
@@ -404,7 +404,7 @@ export default function TaskSection() {
                     <h3 className="text-white font-semibold text-sm truncate">Claim Streak</h3>
                     <div className="flex items-center gap-1">
                       <Zap className="w-3 h-3 text-[#E9B64D]" />
-                      <p className="text-xs font-bold text-[#E9B64D]">+{streakRewardGRAM.toLocaleString()}</p>
+                      <p className="text-xs font-bold text-[#E9B64D]">+{streakRewardGRAM.toLocaleString()} GRAM</p>
                     </div>
                   </div>
                 </div>
@@ -436,7 +436,7 @@ export default function TaskSection() {
             <ShareFriendsIcon size={24} />,
             'bg-gradient-to-br from-[#25527C] to-rose-500',
             'Share with Friends',
-            `+${shareTaskRewardGRAM.toLocaleString()}`,
+            `+${shareTaskRewardGRAM.toLocaleString()} GRAM`,
             'text-[#326B9C]',
             shareStep,
             shareCountdown,
@@ -449,7 +449,7 @@ export default function TaskSection() {
             <UpdatesIcon size={24} />,
             'bg-gradient-to-br from-[#25527C] to-[#326B9C]',
             'Check for Updates',
-            `+${channelTaskRewardGRAM.toLocaleString()}`,
+            `+${channelTaskRewardGRAM.toLocaleString()} GRAM`,
             'text-[#326B9C]',
             channelStep,
             channelCountdown,
@@ -462,7 +462,7 @@ export default function TaskSection() {
             <Users className="w-5 h-5" />,
             'bg-gradient-to-br from-[#25527C] to-[#25527C]',
             'Join community',
-            `+${communityTaskRewardGRAM.toLocaleString()}`,
+            `+${communityTaskRewardGRAM.toLocaleString()} GRAM`,
             'text-[#326B9C]',
             communityStep,
             communityCountdown,

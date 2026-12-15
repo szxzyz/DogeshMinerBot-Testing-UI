@@ -811,9 +811,9 @@ export async function sendWithdrawalRequestToGroup(withdrawalData: {
 💳 Username: ${formatTelegramUsername(withdrawalData.userTelegramUsername)}
 🌐 Address:
 <code>${escapeHtml(withdrawalData.walletAddress)}</code>
-💵 User value (after fee): <code>${Number(withdrawalData.usdAmount ?? withdrawalData.amount).toFixed(6)}</code>
+💵 User value (after fee): <code>${Number(withdrawalData.usdAmount ?? withdrawalData.amount).toFixed(6)} GRAM</code>
 🪙 Payment: <b>Manual GRAM payout by admin after approval</b>
-🛂 Fee: <code>${withdrawalData.fee.toFixed(4)} (${withdrawalData.feePercent}%)</code>
+🛂 Fee: <code>${withdrawalData.fee.toFixed(4)} GRAM (${withdrawalData.feePercent}%)</code>
 📅 Date: ${currentDate}
 🤖 Bot: @${botUsername}`;
 
@@ -864,8 +864,8 @@ export async function sendWithdrawalRequestToAdmins(withdrawalData: Parameters<t
     `🆔 User ID: <code>${withdrawalData.userTelegramId}</code>\n` +
     `💳 Username: ${formatTelegramUsername(withdrawalData.userTelegramUsername)}\n` +
     `🌐 Wallet: <code>${escapeHtml(withdrawalData.walletAddress)}</code>\n` +
-    `💵 User value (after fee): <code>${Number(withdrawalData.usdAmount ?? withdrawalData.amount).toFixed(6)}</code>\n` +
-    `🛂 Fee: <code>${withdrawalData.fee.toFixed(4)} (${withdrawalData.feePercent}%)</code>\n` +
+    `💵 User value (after fee): <code>${Number(withdrawalData.usdAmount ?? withdrawalData.amount).toFixed(6)} GRAM</code>\n` +
+    `🛂 Fee: <code>${withdrawalData.fee.toFixed(4)} GRAM (${withdrawalData.feePercent}%)</code>\n` +
     `📅 Date: ${currentDate}`;
   const replyMarkup = { inline_keyboard: [[
     { text: '✅ Approve', callback_data: `withdraw_paid_${withdrawalData.withdrawalId}` },
@@ -913,7 +913,7 @@ export async function sendWithdrawalSubmittedNotification(
     const safeId = escapeHtml(data.withdrawalId);
 
     const usdtVal = typeof data.amount === 'number' ? data.amount : parseFloat(String(data.amount));
-    const amountDisplay = `${usdtVal.toFixed(2)}`;
+    const amountDisplay = `${usdtVal.toFixed(2)} GRAM`;
 
     const message = `<tg-emoji emoji-id="5445355530111437729">📤</tg-emoji> <b>Withdrawal Request Submitted</b>
 
@@ -974,7 +974,7 @@ export async function sendWithdrawalApprovedNotification(withdrawal: any, target
       ? `🎉 <b>GRAM Withdrawal Success!</b>
 
 📛 <b>${userTelegramUsername} (${escapeHtml(String(userTelegramId || 'N/A'))})</b>
-💵 <b>Amount:</b> <code>${netUsdAmount.toFixed(6)}</code>
+💵 <b>Amount:</b> <code>${netUsdAmount.toFixed(6)} GRAM</code>
 🌐 <b>Wallet:</b> <code>${escapeHtml(walletAddress)}</code>
 🧾 <b>Payment reference:</b> <a href="${escapeHtml(transactionUrl)}">${escapeHtml(transactionHash)}</a>
 🕐 <b>Time:</b> ${currentDate}
@@ -1287,7 +1287,7 @@ function buildAmbassadorPromoPayload(
 
   const lines: string[] = [
     `👤 <b>First ${maxClaims} Active Users Only!</b>`,
-    `🎁 <b>Reward: ${escHtml(rewardUsd)}</b>`,
+    `🎁 <b>Reward: ${escHtml(rewardUsd)} GRAM</b>`,
     '',
     `🎟 <b>Claim Code 1:</b> <code>${escHtml(code1)}</code>`,
     `🎟 <b>Claim Code 2:</b> <code>${escHtml(code2)}</code>`,
@@ -2147,7 +2147,7 @@ export async function handleTelegramMessage(update: any): Promise<boolean> {
 
           if (!amount || isNaN(Number(amount))) {
             await sendUserTelegramNotification(chatId,
-              '❌ Wrong format.\n\nUsage:\n<code>/promo 0.10</code> — auto code, 0.10\n<code>/promo SAVE10 0.10</code> — custom code, 0.10',
+              '❌ Wrong format.\n\nUsage:\n<code>/promo 0.10</code> — auto code, 0.10 GRAM\n<code>/promo SAVE10 0.10</code> — custom code, 0.10 GRAM',
             );
             return true;
           }
@@ -2479,7 +2479,7 @@ Share your unique referral link and earn GRAM when your friends join:
 💳 Username: ${userTelegramUsername}
 🌐 Address:
 <code>${escapeHtml(walletAddress)}</code>
-💵 User value (after fee): <code>${netAmount.toFixed(6)}</code>
+💵 User value (after fee): <code>${netAmount.toFixed(6)} GRAM</code>
 🛂 Fee: ${feeAmount.toFixed(5)} (${feePercent}%)
 📅 Date: ${createdAt}
 🤖 Bot: @${await getBotUsername()}`;
@@ -2808,7 +2808,7 @@ Share your unique referral link and earn GRAM when your friends join:
                 : undefined;
               await sendUserTelegramNotification(
                 rejectedUser.telegram_id,
-                `❌ Your withdrawal request of <b>${rejectedAmount}</b> has been rejected.\n\nYour balance has been refunded. Please contact support if you have any questions.`,
+                `❌ Your withdrawal request of <b>${rejectedAmount} GRAM</b> has been rejected.\n\nYour balance has been refunded. Please contact support if you have any questions.`,
                 supportKeyboard
               );
             }
@@ -3040,7 +3040,7 @@ Share your unique referral link and earn GRAM when your friends join:
           const botLink = `https://t.me/${botUsername}/MyWAdz`;
           const referralLink = user?.referralCode ? `${botLink}?startapp=${encodeURIComponent(user.referralCode)}` : botLink;
           const shareAmount = Number.isFinite(netUsdtAmount) ? netUsdtAmount.toFixed(2) : '0.00';
-          const shareText = `🤑 My withdrawal of ${shareAmount} has just been successfully completed! 💰\n\nJoin AdzBux using my referral link and start earning together! 🚀`;
+          const shareText = `🤑 My withdrawal of ${shareAmount} GRAM has just been successfully completed! 💰\n\nJoin AdzBux using my referral link and start earning together! 🚀`;
           const shareUrl = `https://t.me/share/url?text=${encodeURIComponent(`${shareText}\n\n${referralLink}`)}`;
           const successKeyboard = {
             inline_keyboard: [
@@ -3051,7 +3051,7 @@ Share your unique referral link and earn GRAM when your friends join:
 
           const groupPostSent = await sendWithdrawalApprovedNotification(withdrawal, hashState.groupChatId);
           if (userTelegramId) {
-            const successAmountText = `💵 <b>Amount:</b> ${netUsdtAmount.toFixed(6)}`;
+            const successAmountText = `💵 <b>Amount:</b> ${netUsdtAmount.toFixed(6)} GRAM`;
             await sendUserTelegramNotification(
               userTelegramId,
               `🎉 <b>Withdrawal successful!</b>\n\n${successAmountText}\n🧾 <b>Payment reference:</b> <a href="https://tonviewer.com/transaction/${encodeURIComponent(transactionHash)}">${escapeHtml(transactionHash)}</a>\n\n📅 <b>Date:</b> ${currentDate}`,
