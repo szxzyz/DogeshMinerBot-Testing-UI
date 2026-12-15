@@ -188,9 +188,14 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   });
 
   const tasks = (data?.tasks || []).filter((task) => {
+    // Legacy task_type aliases: 'social' rows are channel tasks, 'game' rows are bot tasks.
     const matchesFilter = kind === "all"
-      ? task.taskType === "bot" || task.taskType === "channel"
-      : task.taskType === taskType;
+      ? ["bot", "channel", "game", "social"].includes(task.taskType)
+      : taskType === "channel"
+        ? task.taskType === "channel" || task.taskType === "social"
+        : taskType === "bot"
+          ? task.taskType === "bot" || task.taskType === "game"
+          : task.taskType === taskType;
     return matchesFilter && !claimedTaskIds.has(task.id);
   });
 

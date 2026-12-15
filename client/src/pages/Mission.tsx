@@ -68,7 +68,7 @@ export default function Mission() {
           <div role="tablist" aria-label="Task category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 10, background: '#17212C', borderRadius: 16 }}>
             {(['all', 'game', 'social'] as const).map((tab) => {
               const selected = activeTaskTab === tab;
-              const label = tab === 'all' ? 'All' : tab === 'game' ? 'Game' : 'Social';
+              const label = tab === 'all' ? 'All' : tab === 'game' ? 'Bots' : 'Channels';
               return <button key={tab} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTaskTab(tab)} className="angular-cut-control" style={{ flex: 1, minHeight: 38, padding: '0 8px', border: 0, borderRadius: 12, background: selected ? 'linear-gradient(90deg, #25527C, #326B9C)' : '#1E2A36', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}>{label}</button>;
             })}
           </div>
