@@ -1,22 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
 import AutumnEventCard from '@/components/AutumnEventCard';
 import Layout from '@/components/Layout';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
-import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import CreatePanel from '@/components/CreatePanel';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import DailySiteVisits from '@/components/DailySiteVisits';
 import { useAdmin } from '@/hooks/useAdmin';
 
-type TaskTab = 'all' | 'game' | 'social';
 
 export default function Mission() {
   const [location, setLocation] = useLocation();
-  const [activeTaskTab, setActiveTaskTab] = useState<TaskTab>('all');
   const [createTaskOpen, setCreateTaskOpen] = useState(false);
   const { isAdmin } = useAdmin();
   const { data: appSettings } = useQuery<any>({
@@ -31,9 +27,6 @@ export default function Mission() {
     if (section === 'ad-watch') {
       setLocation('/?section=ad-watch');
       return;
-    }
-    if (section === 'game-tasks' || section === 'social-tasks' || section === 'all-tasks') {
-      setActiveTaskTab(section === 'game-tasks' ? 'game' : section === 'social-tasks' ? 'social' : 'all');
     }
     if (params.get('create') === '1') {
       setCreateTaskOpen(true);
@@ -65,24 +58,6 @@ export default function Mission() {
           </div>
         </section>
 
-        <section id="mission-tasks" aria-label="Game and social tasks" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
-          <h2 style={{ margin: '0 0 9px 4px', color: '#fff', fontSize: 17, fontWeight: 900 }}>Game &amp; social tasks</h2>
-          <div role="tablist" aria-label="Task category" style={{ display: 'flex', gap: 6, padding: 4, marginBottom: 10, background: '#17212C', borderRadius: 16 }}>
-            {(['all', 'game', 'social'] as const).map((tab) => {
-              const selected = activeTaskTab === tab;
-              const label = tab === 'all' ? 'All' : tab === 'game' ? 'Bots' : 'Channels';
-              return <button key={tab} type="button" role="tab" aria-selected={selected} onClick={() => setActiveTaskTab(tab)} className="angular-cut-control" style={{ flex: 1, minHeight: 38, padding: '0 8px', border: 0, borderRadius: 12, background: selected ? 'linear-gradient(90deg, #25527C, #326B9C)' : '#1E2A36', color: selected ? '#fff' : 'rgba(255,255,255,0.68)', fontSize: 13, fontWeight: 850, cursor: 'pointer' }}>{label}</button>;
-            })}
-          </div>
-          {isAdmin && (
-            <button type="button" aria-label="Add your task" onClick={() => setCreateTaskOpen(true)} className="angular-cut-control mission-add-task-button" style={{ width: '100%', minHeight: 42, marginBottom: 10, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', background: 'linear-gradient(90deg, #326B9C, #25527C)', border: 0, fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', cursor: 'pointer' }}>
-              <Plus size={16} strokeWidth={3} aria-hidden="true" />ADD YOUR TASK
-            </button>
-          )}
-          {activeTaskTab === 'all' && <AdvertiserTaskFeed kind="all" title="All Tasks" hideTitle />}
-          {activeTaskTab === 'game' && <AdvertiserTaskFeed kind="game" title="Game Tasks" hideTitle />}
-          {activeTaskTab === 'social' && <AdvertiserTaskFeed kind="social" title="Social Tasks" taskType="channel" hideTitle />}
-        </section>
 
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         {isAdmin && <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />}
