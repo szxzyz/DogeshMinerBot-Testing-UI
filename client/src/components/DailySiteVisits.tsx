@@ -4,6 +4,7 @@ import { Check, Clock3, Link2, LoaderCircle } from 'lucide-react';
 import { DAILY_SITE_VISIT_LINKS, DAILY_SITE_VISIT_MIN_SECONDS, DAILY_SITE_VISIT_REWARD_USD } from '@shared/constants';
 import { apiRequest } from '@/lib/queryClient';
 import { showNotification } from '@/components/AppNotification';
+import { formatUserReward } from '@/lib/rewardFormat';
 
 interface VisitStatus {
   dayKey: string;
@@ -19,7 +20,7 @@ interface ActiveVisit {
   verifying?: boolean;
 }
 
-export default function DailySiteVisits() {
+export default function DailySiteVisits({ grouped = false }: { grouped?: boolean } = {}) {
   const queryClient = useQueryClient();
   const activeVisitRef = useRef<ActiveVisit | null>(null);
   const verifyingReturnRef = useRef(false);
@@ -191,6 +192,34 @@ export default function DailySiteVisits() {
       setBusyVisitId(null);
     }
   };
+
+  if (grouped) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        {DAILY_SITE_VISIT_LINKS.map((link, index) => {
+          const completed = completedIds.has(link.id);
+          const ready = readyIds.has(link.id);
+          const active = activeVisitId === link.id;
+          const busy = busyVisitId === link.id;
+          const disabled = completed || (!ready && (!!activeVisitId || !!busyVisitId)) || (ready && !!busyVisitId);
+          return (
+            <article key={link.id} className="daily-quest-card" style={{ width: '100%', boxSizing: 'border-box', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.10)', borderRadius: 0, background: 'transparent' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div className="angular-cut-control" style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 15, background: 'linear-gradient(145deg, #25527C, #326B9C)', color: '#fff', boxShadow: '0 5px 12px rgba(37,99,235,0.24)' }}><Link2 size={23} /></div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ color: '#fff', fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>Visit site {index + 1}</div>
+                  <div className="card-reward-amount" style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#E9B64D', marginTop: 5 }}>${formatUserReward(data?.rewardPerVisit ?? DAILY_SITE_VISIT_REWARD_USD)}</div>
+                </div>
+                <button type="button" onClick={() => ready ? void claimVisit(link.id) : void startVisit(link.id, link.url)} disabled={disabled || busy} style={{ minWidth: 92, height: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '0 10px', border: 0, borderRadius: 20, background: completed ? 'rgba(32,217,135,.15)' : ready ? 'linear-gradient(90deg, #11996B, #20B87B)' : active ? 'rgba(255,201,40,.14)' : disabled ? 'rgba(255,255,255,.08)' : 'linear-gradient(90deg, #25527C, #326B9C)', color: completed ? '#20D987' : ready ? '#fff' : active ? '#E9B64D' : disabled ? 'rgba(255,255,255,.38)' : '#fff', fontSize: 12, fontWeight: 850, cursor: disabled || busy ? 'default' : 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}>
+                  {completed ? <><Check size={14} /> Completed</> : busy ? <><LoaderCircle size={14} /> {ready ? 'Claiming' : 'Opening'}</> : ready ? <><Check size={14} /> Claim</> : active ? <><Clock3 size={14} /> {countdown ? `${countdown}s left` : 'Waiting for return'}</> : <><Link2 size={14} /> Visit</>}
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <section className="angular-page-card daily-site-visits" aria-label="Daily site visits" style={{ marginBottom: 18, padding: 14, border: 0, borderRadius: 18, background: '#1E2A36', boxShadow: 'none' }}>

@@ -5,7 +5,6 @@ import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import TelegramEarningsSection from '@/components/TelegramEarningsSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
-import DailySiteVisits from '@/components/DailySiteVisits';
 
 export default function Home() {
   const [location, setLocation] = useLocation();
@@ -36,8 +35,6 @@ export default function Home() {
           <TelegramEarningsSection user={user} />
         </section>
 
-
-        <DailySiteVisits />
 
         <button type="button" onClick={() => setLocation('/leaderboard')} className="angular-page-card home-card-surface" style={{ width: '100%', minHeight: 52, padding: '0 14px', border: 0, color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}>
           View ranks

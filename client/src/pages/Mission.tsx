@@ -9,6 +9,7 @@ import DailyCheckinCard from '@/components/DailyCheckinCard';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import CreatePanel from '@/components/CreatePanel';
 import PromoCodeInput from '@/components/PromoCodeInput';
+import DailySiteVisits from '@/components/DailySiteVisits';
 import { useAdmin } from '@/hooks/useAdmin';
 
 type TaskTab = 'all' | 'game' | 'social';
@@ -54,12 +55,13 @@ export default function Mission() {
 
         <PromoCodeInput />
 
-        <section id="daily-quests" className="section-group--daily" aria-label="Daily quests" style={{ marginBottom: 20, scrollMarginTop: 12 }}>
+        <section id="daily-quests" className="section-group--daily" aria-label="Daily quests" style={{ marginTop: 16, marginBottom: 20, scrollMarginTop: 12 }}>
           <h2 style={{ margin: '0 4px 9px', color: '#fff', fontSize: 15, lineHeight: 1.1, fontWeight: 950, letterSpacing: '0.04em' }}>DAILY QUESTS</h2>
           <div className="angular-page-card" style={{ marginBottom: 11, padding: '3px 12px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
             <DailyCheckinCard grouped />
             <DailyMissionTasks grouped />
             <StarterTasksSection hideTitle grouped />
+            <DailySiteVisits grouped />
           </div>
         </section>
 
