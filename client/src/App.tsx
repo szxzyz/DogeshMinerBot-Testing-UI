@@ -114,6 +114,35 @@ function AppContent() {
     retry: 2,
   });
 
+  // Use React Query so app-settings is deduplicated with every other component
+  // fetching the same key, and the 10 s interval is replaced by a 30 s refetch
+  // that doesn't cause top-level re-renders unless the data actually changes.
+  const { data: appSettingsData } = useQuery<any>({
+    queryKey: ['/api/app-settings'],
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+  });
+
+  useEffect(() => {
+    if (appSettingsData === undefined) return;
+    if (appSettingsData?.seasonBroadcastActive) {
+      setSeasonLockActive(true);
+      setShowSeasonEnd(true);
+    } else {
+      setSeasonLockActive(false);
+      localStorage.removeItem("season_end_seen");
+    }
+  }, [appSettingsData?.seasonBroadcastActive]);
+
+  const handleCloseSeasonEnd = () => {
+    if (!seasonLockActive) {
+      localStorage.setItem("season_end_seen", "true");
+      setShowSeasonEnd(false);
+    }
+  };
+
+  const shouldShowSeasonEnd = showSeasonEnd && !isAdmin;
+
   if (membershipLoading) {
     return (
       <main className="swagbux-splash" aria-label="Loading screen">
@@ -146,34 +175,6 @@ function AppContent() {
     return <MembershipGate membership={membership} onVerified={() => { void refetchMembership(); }} />;
   }
 
-  // Use React Query so app-settings is deduplicated with every other component
-  // fetching the same key, and the 10 s interval is replaced by a 30 s refetch
-  // that doesn't cause top-level re-renders unless the data actually changes.
-  const { data: appSettingsData } = useQuery<any>({
-    queryKey: ['/api/app-settings'],
-    staleTime: 15_000,
-    refetchInterval: 30_000,
-  });
-
-  useEffect(() => {
-    if (appSettingsData === undefined) return;
-    if (appSettingsData?.seasonBroadcastActive) {
-      setSeasonLockActive(true);
-      setShowSeasonEnd(true);
-    } else {
-      setSeasonLockActive(false);
-      localStorage.removeItem("season_end_seen");
-    }
-  }, [appSettingsData?.seasonBroadcastActive]);
-
-  const handleCloseSeasonEnd = () => {
-    if (!seasonLockActive) {
-      localStorage.setItem("season_end_seen", "true");
-      setShowSeasonEnd(false);
-    }
-  };
-
-  const shouldShowSeasonEnd = showSeasonEnd && !isAdmin;
 
   return (
     <SeasonEndContext.Provider value={{ showSeasonEnd: shouldShowSeasonEnd }}>
