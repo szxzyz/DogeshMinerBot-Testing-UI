@@ -954,9 +954,13 @@ export async function sendWithdrawalApprovedNotification(withdrawal: any, target
 
     const user = await storage.getUser(withdrawal.userId);
     
-    const withdrawalDetails = withdrawal.details as any;
+    // `details` is jsonb (object) normally, but tolerate a JSON string so an
+    // amount can never silently fall back to 0.
+    const rawDetails = withdrawal.details;
+    const withdrawalDetails = typeof rawDetails === 'string'
+      ? (() => { try { return JSON.parse(rawDetails); } catch { return null; } })()
+      : rawDetails;
     const walletAddress = withdrawal.walletAddress || withdrawalDetails?.paymentDetails || withdrawalDetails?.walletAddress || 'N/A';
-    const tonAmount = Number(withdrawal.cryptoAmount || withdrawalDetails?.tonAmount || 0);
     const transactionHash = withdrawal.transactionHash || 'N/A';
     
     const userTelegramId = user?.telegram_id || '';
@@ -966,28 +970,31 @@ export async function sendWithdrawalApprovedNotification(withdrawal: any, target
     const botUsername = await getBotUsername();
     const botLink = `https://t.me/${botUsername}/MyWAdz`;
     const transactionUrl = `https://tonviewer.com/transaction/${encodeURIComponent(transactionHash)}`;
-    const isUsdWithdrawal = String(withdrawal.payoutCurrency || withdrawal.method).toUpperCase() === 'GRAM';
-    const netUsdAmount = Number(withdrawalDetails?.netAmount ?? withdrawal.usdValue ?? withdrawal.amount ?? 0);
-    const rawFeePercent = Number(withdrawalDetails?.feePercent ?? 0);
-    const feePercent = Number.isFinite(rawFeePercent) ? Math.max(0, Math.min(100, rawFeePercent)) : 0;
-    const groupMessage = isUsdWithdrawal
-      ? `🎉 <b>GRAM Withdrawal Success!</b>
+    // All payouts are GRAM now. Older rows may carry legacy currency/method
+    // labels or lack details.netAmount, so resolve the amount from every
+    // available field instead of showing 0.000000.
+    const payoutAmount = (() => {
+      const candidates = [
+        withdrawalDetails?.netAmount,
+        withdrawal.usdValue,
+        withdrawalDetails?.totalDeducted,
+        withdrawal.amount,
+      ];
+      for (const candidate of candidates) {
+        const value = Number(candidate);
+        if (Number.isFinite(value) && value > 0) return value;
+      }
+      return 0;
+    })();
+    const payoutAmountText = payoutAmount.toFixed(6);
+    const groupMessage = `🎉 <b>GRAM Withdrawal Success!</b>
 
 📛 <b>${userTelegramUsername} (${escapeHtml(String(userTelegramId || 'N/A'))})</b>
-💵 <b>Amount:</b> <code>${netUsdAmount.toFixed(6)} GRAM</code>
+💵 <b>Amount:</b> <code>${payoutAmountText} GRAM</code>
 🌐 <b>Wallet:</b> <code>${escapeHtml(walletAddress)}</code>
 🧾 <b>Payment reference:</b> <a href="${escapeHtml(transactionUrl)}">${escapeHtml(transactionHash)}</a>
 🕐 <b>Time:</b> ${currentDate}
-✅ GRAM payout approved`
-      : `🎉 <b>New Withdrawal Success!</b>
-
-📛 <b>${userTelegramUsername} (${escapeHtml(String(userTelegramId || 'N/A'))})</b>
-💵 <b>Amount:</b> <code>${tonAmount.toFixed(6)} TON</code>
-🏦 <b>To:</b> <code>${escapeHtml(walletAddress)}</code>
-
-🕐 <b>Time:</b> ${currentDate}
-
-✅ Paid on-chain · <a href="${escapeHtml(transactionUrl)}">view transaction</a>`;
+✅ GRAM payout approved`;
 
     const replyMarkup = {
       inline_keyboard: [
@@ -3031,15 +3038,24 @@ Share your unique referral link and earn GRAM when your friends join:
           pendingWithdrawalHashes.delete(chatId);
           const withdrawal = result.withdrawal;
           const user = await storage.getUser(withdrawal.userId);
-          const details = withdrawal.details as any;
-          const netUsdtAmount = Number(details?.netAmount ?? withdrawal.usdValue ?? withdrawal.amount ?? 0);
+          const rawDetails = withdrawal.details;
+          const details = typeof rawDetails === 'string'
+            ? (() => { try { return JSON.parse(rawDetails); } catch { return null; } })()
+            : rawDetails;
+          const netUsdtAmount = (() => {
+            for (const candidate of [details?.netAmount, withdrawal.usdValue, details?.totalDeducted, withdrawal.amount]) {
+              const value = Number(candidate);
+              if (Number.isFinite(value) && value > 0) return value;
+            }
+            return 0;
+          })();
           const userName = user?.firstName || user?.username || 'Unknown';
           const userTelegramId = String(user?.telegram_id || '');
           const currentDate = new Date().toUTCString();
           const botUsername = await getBotUsername();
           const botLink = `https://t.me/${botUsername}/MyWAdz`;
           const referralLink = user?.referralCode ? `${botLink}?startapp=${encodeURIComponent(user.referralCode)}` : botLink;
-          const shareAmount = Number.isFinite(netUsdtAmount) ? netUsdtAmount.toFixed(2) : '0.00';
+          const shareAmount = Number.isFinite(netUsdtAmount) ? netUsdtAmount.toFixed(4) : '0.0000';
           const shareText = `🤑 My withdrawal of ${shareAmount} GRAM has just been successfully completed! 💰\n\nJoin SwagBux using my referral link and start earning together! 🚀`;
           const shareUrl = `https://t.me/share/url?text=${encodeURIComponent(`${shareText}\n\n${referralLink}`)}`;
           const successKeyboard = {
