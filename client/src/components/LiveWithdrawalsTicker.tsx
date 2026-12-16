@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 type PublicPayout = { name?: string; amountUsd?: number; paidAt?: string; paymentNumber?: string };
@@ -14,8 +15,16 @@ export default function LiveWithdrawalsTicker() {
     retry: false,
     staleTime: 20_000,
     refetchInterval: 30_000,
+    // Hold the previous strip while refetching: replacing it mid-animation
+    // changes the track width and makes the scroll visibly jump.
+    placeholderData: (previous) => previous,
   });
-  const payouts = (data?.payouts ?? []).slice(0, 5);
+  const payouts = useMemo(
+    () => (data?.payouts ?? []).slice(0, 5)
+      .map((payout, index) => ({ ...payout, key: String(payout.paymentNumber ?? payout.paidAt ?? index) }))
+      .filter((payout, index, list) => list.findIndex((entry) => entry.key === payout.key) === index),
+    [data],
+  );
   if (!payouts.length) return null;
 
   return <section className="live-withdrawals-ticker" aria-label="Latest live withdrawals">
@@ -23,8 +32,8 @@ export default function LiveWithdrawalsTicker() {
     <div className="live-withdrawals-window" aria-live="polite">
       <div className="live-withdrawals-track">
         {[0, 1].map((copy) => <div className="live-withdrawals-group" key={copy} aria-hidden={copy === 1 ? 'true' : undefined}>
-          {payouts.map((payout, index) => <span className="live-withdrawal-item" key={`${copy}-${payout.paymentNumber ?? payout.paidAt ?? index}`}>
-            <span>{payout.name || 'User'}</span> withdrew <strong>${(Number(payout.amountUsd) || 0).toFixed(4)}</strong>
+          {payouts.map((payout) => <span className="live-withdrawal-item" key={`${copy}-${payout.key}`}>
+            <span>{payout.name || 'User'}</span> withdrew <strong>+{(Number(payout.amountUsd) || 0).toFixed(4)} GRAM</strong>
             <i aria-hidden="true" />
           </span>)}
         </div>)}

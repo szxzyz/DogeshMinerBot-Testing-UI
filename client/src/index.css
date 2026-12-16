@@ -3,55 +3,55 @@
 @tailwind utilities;
 
 :root {
-  --history-surface: #101015;
-  --app-section-surface: #101015;
-  --app-inner-surface: #15131F;
-  --background: #08080C;
-  --foreground: #FFFFFF;
+  --history-surface: #17212C;
+  --app-section-surface: #17212C;
+  --app-inner-surface: #1E2A36;
+  --background: #000000;
+  --foreground: #F2F5F8;
   --card: var(--app-inner-surface);
   --giveaway-card-surface: var(--app-section-surface);
-  --card-foreground: #FFFFFF;
-  --popover: #101015;
-  --popover-foreground: #FFFFFF;
-  --primary: #4936D5;
+  --card-foreground: #F2F5F8;
+  --popover: #1E2A36;
+  --popover-foreground: #F2F5F8;
+  --primary: #25527C;
   --primary-foreground: #FFFFFF;
-  --button-primary-shade: #5B48E8;
-  --button-primary-shadow: rgba(73, 54, 213, 0.18);
-  --secondary: #101015;
-  --secondary-foreground: #A9A5B8;
+  --button-primary-shade: #326B9C;
+  --button-primary-shadow: rgba(37,82,124, 0.18);
+  --secondary: #17212C;
+  --secondary-foreground: #9AA8B6;
   --muted: var(--app-inner-surface);
-  --muted-foreground: #A9A5B8;
-  --accent: #4936D5;
+  --muted-foreground: #9AA8B6;
+  --accent: #326B9C;
   --accent-foreground: #FFFFFF;
   --destructive: #ef4444;
   --destructive-foreground: #FFFFFF;
-  --border: #302A42;
+  --border: #26374A;
   --input: var(--app-inner-surface);
-  --ring: #4936D5;
-  --chart-1: #4936D5;
-  --chart-2: #4936D5;
-  --chart-3: #20D987;
-  --chart-4: #4936D5;
-  --chart-5: #4936D5;
-  --sidebar: #101015;
-  --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #4936D5;
+  --ring: #55A8E8;
+  --chart-1: #326B9C;
+  --chart-2: #55A8E8;
+  --chart-3: #E9B64D;
+  --chart-4: #25527C;
+  --chart-5: #9AA8B6;
+  --sidebar: #17212C;
+  --sidebar-foreground: #F2F5F8;
+  --sidebar-primary: #25527C;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #101015;
-  --sidebar-accent-foreground: #A9A5B8;
-  --sidebar-border: #302A42;
-  --sidebar-ring: #4936D5;
+  --sidebar-accent: #17212C;
+  --sidebar-accent-foreground: #9AA8B6;
+  --sidebar-border: #26374A;
+  --sidebar-ring: #55A8E8;
   --font-sans: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --font-serif: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --font-mono: "Roboto Mono", monospace;
   --radius: 20px;
-  --dashboard-earnings-card-bg: #101015;
-  --neon-cyan: #7565EA;
-  --neon-blue: #7565EA;
-  --neon-violet: #7565EA;
-  --neon-magenta: #7565EA;
-  --neon-teal: #4936D5;
-  --neon-amber: #FFC928;
+  --dashboard-earnings-card-bg: #17212C;
+  --neon-cyan: #326B9C;
+  --neon-blue: #326B9C;
+  --neon-violet: #326B9C;
+  --neon-magenta: #326B9C;
+  --neon-teal: #25527C;
+  --neon-amber: #E9B64D;
 }
 
 @layer base {
@@ -62,13 +62,13 @@
   html {
     overflow: hidden;
     height: 100dvh; /* Dynamic viewport height */
-    background: #08080C;
+    background: #000000;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply font-sans antialiased text-foreground;
-    background: #08080C;
+    background: #000000;
     font-family: Inter, ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-weight: 400;
     overflow: hidden;
@@ -90,7 +90,7 @@
   input, textarea, select {
     font-family: Inter, ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background-color: var(--app-inner-surface) !important;
-    border: 1px solid #302A42 !important;
+    border: 1px solid #26374A !important;
     outline: none !important;
     color: #FFFFFF !important;
     border-radius: 12px !important;
@@ -107,7 +107,7 @@
   }
 
   input::placeholder, textarea::placeholder {
-    color: #777386 !important;
+    color: #9AA8B6 !important;
   }
 
   /* ── ANTI-LEAK PROTECTION ────────────────────────────────────────────
@@ -131,8 +131,8 @@
   }
 
   input:focus, textarea:focus, select:focus {
-    border: 1px solid #4936D5 !important;
-    box-shadow: 0 0 0 3px rgba(73, 54, 213, 0.16) !important;
+    border: 1px solid #25527C !important;
+    box-shadow: 0 0 0 3px rgba(37,82,124, 0.16) !important;
     outline: none !important;
   }
 
@@ -167,7 +167,7 @@
 }
 
 .app-theme-background {
-  background: #08080C;
+  background: #000000;
 }
 
 .snowfall-layer {
@@ -201,20 +201,20 @@
 
 /* Minimal Dark Theme Card Styling */
 .minimal-card {
-  background: #15131F;
+  background: #1E2A36;
   border-radius: 26px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255,255,255,0.1);
   border: 1px solid rgba(255,255,255,0.14) !important;
 }
 
 .minimal-card-inner {
-  background: #101015;
+  background: #17212C;
   border-radius: 20px;
 }
 
 /* Task Box Styling (like reference image) */
 .task-box {
-  background: #15131F;
+  background: #1E2A36;
   border-radius: 24px;
   padding: 16px;
   margin-bottom: 12px;
@@ -223,7 +223,7 @@
 
 /* Primary Button Styling */
 .btn-primary {
-  background: #4936D5;
+  background: #25527C;
   color: #FFFFFF;
   border: none;
   border-radius: 12px;
@@ -233,9 +233,9 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #5B48E8;
+  background: #326B9C;
   transform: translateY(-1px);
-  box-shadow: 0 6px 17px rgba(73, 54, 213, 0.20);
+  box-shadow: 0 6px 17px rgba(37,82,124, 0.20);
 }
 
 @keyframes featured-task-slide-in {
@@ -252,15 +252,15 @@
 }
 
 .btn-primary:disabled {
-  background: #302A42;
-  color: #777386;
+  background: #26374A;
+  color: #9AA8B6;
   cursor: not-allowed;
 }
 
 /* Secondary/Inactive Button */
 .btn-secondary {
-  background: #101015;
-  color: #A9A5B8;
+  background: #17212C;
+  color: #9AA8B6;
   border: none;
   border-radius: 12px;
   font-weight: 500;
@@ -268,54 +268,54 @@
 
 /* Recolor enabled buttons that still use the old bright-blue primary palette. */
 :where(button, [role="button"]):is(
-  [style*="#4936D5"],
-  [style*="#5B48E8"],
+  [style*="#25527C"],
+  [style*="#326B9C"],
   [style*="rgb(22, 140, 255)"],
   [style*="rgb(40, 120, 223)"],
-  [class*="bg-[#4936D5]"],
-  [class*="from-[#4936D5]"],
-  [class*="bg-[#4936D5]"]
+  [class*="bg-[#25527C]"],
+  [class*="from-[#25527C]"],
+  [class*="bg-[#25527C]"]
 ):not(:disabled):not([aria-label*="payouts"]) {
-  background: #4936D5 !important;
+  background: #25527C !important;
   box-shadow: 0 4px 14px var(--button-primary-shadow) !important;
 }
 
 :where(button, [role="button"]):is(
-  [class*="bg-[#4936D5]"],
-  [class*="from-[#4936D5]"],
-  [class*="bg-[#4936D5]"]
+  [class*="bg-[#25527C]"],
+  [class*="from-[#25527C]"],
+  [class*="bg-[#25527C]"]
 ):disabled {
   background: rgba(255, 255, 255, 0.14) !important;
   box-shadow: none !important;
 }
 
-:where(button, [role="button"])[class*="text-[#4936D5]"] {
+:where(button, [role="button"])[class*="text-[#25527C]"] {
   color: var(--primary) !important;
   text-shadow: 0 0 8px rgba(144, 146, 218, 0.28);
 }
 
-:where(button, [role="button"])[class*="border-[#4936D5]"] {
-  border-color: rgba(117, 101, 234, 0.40) !important;
+:where(button, [role="button"])[class*="border-[#25527C]"] {
+  border-color: rgba(50,107,156, 0.40) !important;
 }
 
-:where(button, [role="button"])[class*="hover:bg-[#4936D5]"]:hover:not(:disabled) {
-  background-color: rgba(73, 54, 213, 0.12) !important;
-  box-shadow: 0 4px 12px rgba(73, 54, 213, 0.16) !important;
+:where(button, [role="button"])[class*="hover:bg-[#25527C]"]:hover:not(:disabled) {
+  background-color: rgba(37,82,124, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(37,82,124, 0.16) !important;
 }
 
 /* Badge Styling */
 .reward-badge {
-  background: rgba(73, 54, 213, 0.15);
-  border: 1px solid rgba(117, 101, 234, 0.28);
+  background: rgba(37,82,124, 0.15);
+  border: 1px solid rgba(50,107,156, 0.28);
   border-radius: 8px;
   padding: 4px 12px;
-  color: #4936D5;
+  color: #25527C;
   font-weight: 600;
   font-size: 14px;
 }
 
 .frosted-glass, .neon-glow-border, .neon-glow-border-strong {
-  background: #15131F !important;
+  background: #1E2A36 !important;
   border: 1px solid rgba(255,255,255,0.13) !important;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.08) !important;
 }
@@ -695,7 +695,7 @@
   overflow: hidden;
   padding: 3px;
   background: rgba(13,13,26,0.72);
-  border: 1px solid rgba(216,180,254,0.28);
+  border: 1px solid rgba(85,168,232,0.28);
   border-radius: 16px;
   box-sizing: border-box;
 }
@@ -795,15 +795,15 @@ select {
 
 .angular-page-card,
 .minimal-card {
-  border: 1px solid var(--section-border, rgba(117,101,234,0.18)) !important;
-  box-shadow: 0 10px 26px rgba(0,0,0,0.28), 0 0 22px var(--section-shadow, rgba(73,54,213,0.05)) !important;
+  border: 1px solid var(--section-border, rgba(50,107,156,0.18)) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.28), 0 0 22px var(--section-shadow, rgba(37,82,124,0.05)) !important;
 }
 
 .home-shortcut-card {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--section-border, rgba(117,101,234,0.18)) !important;
-  box-shadow: 0 8px 18px rgba(0,0,0,0.28), 0 0 18px var(--section-shadow, rgba(73,54,213,0.05));
+  border: 1px solid var(--section-border, rgba(50,107,156,0.18)) !important;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.28), 0 0 18px var(--section-shadow, rgba(37,82,124,0.05));
 }
 
 .home-shortcut-card::after {
@@ -816,40 +816,52 @@ select {
 }
 
 .home-shortcut-card--spin,
-.section-card--promo { --section-accent: var(--neon-magenta); --section-glow: rgba(73,54,213,0.16); --section-shadow: rgba(73,54,213,0.12); --section-border: rgba(73,54,213,0.22); }
+.section-card--promo { --section-accent: var(--neon-magenta); --section-glow: rgba(37,82,124,0.16); --section-shadow: rgba(37,82,124,0.12); --section-border: rgba(37,82,124,0.22); }
 .home-shortcut-card--ambassador,
-.section-group--daily { --section-accent: var(--neon-teal); --section-glow: rgba(73,54,213,0.15); --section-shadow: rgba(73,54,213,0.10); --section-border: rgba(73,54,213,0.20); }
+.section-group--daily { --section-accent: var(--neon-teal); --section-glow: rgba(37,82,124,0.15); --section-shadow: rgba(37,82,124,0.10); --section-border: rgba(37,82,124,0.20); }
+
+/* Daily Quests shares the For Each Friend single-card structure: one flat
+   surface with transparent divider rows (no per-row inner boxes). */
+.section-group--daily > .angular-page-card {
+  background: #1E2A36 !important;
+}
+
+.section-group--daily .daily-quest-card,
+.section-group--daily .section-card--checkin {
+  background: transparent !important;
+}
+
 .home-shortcut-card--contest,
 .section-card--checkin { --section-accent: var(--neon-amber); --section-glow: rgba(255,201,40,0.14); --section-shadow: rgba(255,201,40,0.10); --section-border: rgba(255,201,40,0.20); }
 .home-shortcut-card--invite,
-.section-group--missions { --section-accent: var(--neon-violet); --section-glow: rgba(117,101,234,0.16); --section-shadow: rgba(117,101,234,0.12); --section-border: rgba(117,101,234,0.22); }
+.section-group--missions { --section-accent: var(--neon-violet); --section-glow: rgba(50,107,156,0.16); --section-shadow: rgba(50,107,156,0.12); --section-border: rgba(50,107,156,0.22); }
 
 .home-shortcut-card--spin,
 .home-shortcut-card--ambassador,
 .home-shortcut-card--contest,
 .home-shortcut-card--invite {
-  background: color-mix(in srgb, var(--section-accent) 8%, #101015) !important;
+  background: color-mix(in srgb, var(--section-accent) 8%, #17212C) !important;
 }
 
 .balance-dashboard-card {
   --section-accent: var(--neon-cyan);
-  --section-glow: rgba(73,54,213,0.10);
-  --section-shadow: rgba(73,54,213,0.08);
-  --section-border: rgba(117,101,234,0.22);
-  background: linear-gradient(135deg, #4936D5, #5B48E8) !important;
+  --section-glow: rgba(37,82,124,0.10);
+  --section-shadow: rgba(37,82,124,0.08);
+  --section-border: rgba(50,107,156,0.22);
+  background: linear-gradient(135deg, #25527C, #326B9C) !important;
 }
 
 .balance-dashboard-earnings {
   --section-accent: var(--neon-violet);
-  --section-glow: rgba(117,101,234,0.16);
-  --section-shadow: rgba(117,101,234,0.12);
-  --section-border: rgba(117,101,234,0.22);
-  background: #15131F !important;
+  --section-glow: rgba(50,107,156,0.16);
+  --section-shadow: rgba(50,107,156,0.12);
+  --section-border: rgba(50,107,156,0.22);
+  background: #1E2A36 !important;
 }
 
 .section-card--checkin,
 .section-card--promo {
-  background: #15131F !important;
+  background: #1E2A36 !important;
   box-shadow: none !important;
 }
 
@@ -863,31 +875,31 @@ select {
 
 .daily-quest-card,
 .ad-watch-empty-state {
-  background: #15131F !important;
+  background: #1E2A36 !important;
   box-shadow: none !important;
 }
 
 .section-group--missions > div[role="tablist"] {
-  border: 1px solid rgba(117,101,234,0.18);
-  background: #101015 !important;
+  border: 1px solid rgba(50,107,156,0.18);
+  background: #17212C !important;
   box-shadow: 0 8px 20px rgba(0,0,0,0.2);
 }
 
 .mission-page .mission-add-task-button {
-  background: #4936D5 !important;
-  box-shadow: 0 8px 20px rgba(73,54,213,0.16) !important;
+  background: #25527C !important;
+  box-shadow: 0 8px 20px rgba(37,82,124,0.16) !important;
 }
 
 /* Balance dashboard uses a restrained premium purple gradient; secondary earnings surfaces stay dark. */
 .balance-dashboard-card {
   color: #FFFFFF !important;
-  --section-accent: #4936D5;
-  --section-glow: rgba(73,54,213,0.10);
-  --section-shadow: rgba(73,54,213,0.12);
-  --section-border: rgba(117,101,234,0.24);
-  background: linear-gradient(135deg, #4936D5, #5B48E8) !important;
+  --section-accent: #25527C;
+  --section-glow: rgba(37,82,124,0.10);
+  --section-shadow: rgba(37,82,124,0.12);
+  --section-border: rgba(50,107,156,0.24);
+  background: linear-gradient(135deg, #25527C, #326B9C) !important;
 }
-.balance-dashboard-earnings { background: #15131F !important; }
+.balance-dashboard-earnings { background: #1E2A36 !important; }
 
 .balance-dashboard-card > div:last-of-type > button:first-child {
   border: 0 !important;
@@ -903,7 +915,7 @@ select {
   box-shadow: none !important;
 }
 
-.adzbux-splash {
+.swagbux-splash {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
@@ -914,65 +926,48 @@ select {
   box-sizing: border-box;
   padding: 22px 16px;
   overflow-y: auto;
-  background: #000;
+  background: #000000;
   color: #fff;
   text-align: center;
 }
 
-.adzbux-splash__title {
-  margin: 0 0 8px;
-  color: #fff;
-  font-size: 21px;
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-
-.adzbux-splash__image {
-  display: block;
-  width: min(68vw, 320px);
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: contain;
-}
-
-.adzbux-splash__message {
+.swagbux-splash__message {
   margin: 8px 0 0;
   color: rgba(255, 255, 255, 0.76);
   font-size: 13px;
   line-height: 1.5;
 }
 
-.adzbux-splash__spinner {
+.swagbux-splash__spinner {
   width: 20px;
   height: 20px;
   margin-top: 14px;
   border: 2px solid rgba(255, 255, 255, 0.2);
   border-top-color: #fff;
   border-radius: 50%;
-  animation: adzbux-splash-spin 0.8s linear infinite;
+  animation: swagbux-splash-spin 0.8s linear infinite;
 }
 
-.adzbux-splash__widget {
+.swagbux-splash__widget {
   min-height: 65px;
   margin-top: 14px;
   line-height: 0;
 }
 
-.adzbux-splash__retry {
+.swagbux-splash__retry {
   min-height: 42px;
   margin-top: 16px;
   padding: 0 20px;
   border: 0;
   border-radius: 10px;
-  background: #4936d5;
+  background: #25527C;
   color: #fff;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
 }
 
-@keyframes adzbux-splash-spin {
+@keyframes swagbux-splash-spin {
   to { transform: rotate(360deg); }
 }
 
@@ -984,18 +979,25 @@ select {
 /* Featured task cards use a consistent dark surface and purple accent. */
 .featured-tasks-section .angular-page-card {
   --section-accent: var(--neon-violet);
-  --section-glow: rgba(117,101,234,0.15);
-  --section-shadow: rgba(117,101,234,0.10);
-  --section-border: rgba(117,101,234,0.20);
-  background: #15131F !important;
+  --section-glow: rgba(50,107,156,0.15);
+  --section-shadow: rgba(50,107,156,0.10);
+  --section-border: rgba(50,107,156,0.20);
+  background: #1E2A36 !important;
+  border-radius: 16px !important;
+}
+
+/* Balance dashboard cards share the ad-watch card corner radius (16px). */
+.balance-dashboard-card,
+.balance-dashboard-earnings {
+  border-radius: 16px !important;
 }
 
 .featured-tasks-section .angular-page-card:nth-child(even) {
   --section-accent: var(--primary);
-  --section-glow: rgba(73,54,213,0.10);
-  --section-shadow: rgba(73,54,213,0.08);
-  --section-border: rgba(117,101,234,0.20);
-  background: #15131F !important;
+  --section-glow: rgba(37,82,124,0.10);
+  --section-shadow: rgba(37,82,124,0.08);
+  --section-border: rgba(50,107,156,0.20);
+  background: #1E2A36 !important;
 }
 
 /* Ad-watch providers share the charcoal surface, restrained purple accents, and primary action color. */
@@ -1004,15 +1006,15 @@ select {
 .ad-watch-card--gigapub,
 .ad-watch-card--uslads {
   --section-accent: var(--primary);
-  --section-glow: rgba(73,54,213,0.10);
-  --section-border: rgba(117,101,234,0.22);
-  background: #15131F !important;
+  --section-glow: rgba(37,82,124,0.10);
+  --section-border: rgba(50,107,156,0.22);
+  background: #1E2A36 !important;
 }
 
 .ad-watch-card .ad-watch-action:not(:disabled) {
-  background: #4936D5 !important;
+  background: #25527C !important;
   color: #FFFFFF !important;
-  box-shadow: 0 5px 14px rgba(73,54,213,0.16) !important;
+  box-shadow: 0 5px 14px rgba(37,82,124,0.16) !important;
 }
 
 .ad-watch-card .reward-amount,
@@ -1026,48 +1028,48 @@ select {
 .friends-page .friends-rules-section > .angular-page-card,
 .friends-page .friends-card {
   --section-accent: var(--primary);
-  --section-glow: rgba(73,54,213,0.10);
-  --section-shadow: rgba(73,54,213,0.08);
-  --section-border: rgba(117,101,234,0.20);
-  background: #15131F !important;
+  --section-glow: rgba(37,82,124,0.10);
+  --section-shadow: rgba(37,82,124,0.08);
+  --section-border: rgba(50,107,156,0.20);
+  background: #1E2A36 !important;
 }
 
 .friends-page .friends-rules-section > div[style*="grid-template-columns"] > .angular-page-card:first-child {
   --section-accent: var(--primary);
-  background: #15131F !important;
+  background: #1E2A36 !important;
 }
 
 .friends-page .friends-rules-section > div[style*="grid-template-columns"] > .angular-page-card:last-child {
   --section-accent: var(--neon-amber);
-  background: #15131F !important;
+  background: #1E2A36 !important;
 }
 
 .friends-tablist {
-  border: 1px solid rgba(117,101,234,0.20) !important;
-  background: #101015 !important;
+  border: 1px solid rgba(50,107,156,0.20) !important;
+  background: #17212C !important;
 }
 
 .friends-tablist [role="tab"][aria-selected="true"] {
-  background: #4936D5 !important;
-  box-shadow: 0 5px 14px rgba(73,54,213,0.16);
+  background: #25527C !important;
+  box-shadow: 0 5px 14px rgba(37,82,124,0.16);
 }
 
 .friends-invite-button {
-  background: #4936D5 !important;
-  box-shadow: 0 6px 16px rgba(73,54,213,0.16) !important;
+  background: #25527C !important;
+  box-shadow: 0 6px 16px rgba(37,82,124,0.16) !important;
 }
 
 .friends-copy-button {
-  border-color: rgba(117,101,234,0.32) !important;
-  background: rgba(117,101,234,0.12) !important;
-  color: #A9A5B8 !important;
+  border-color: rgba(50,107,156,0.32) !important;
+  background: rgba(50,107,156,0.12) !important;
+  color: #9AA8B6 !important;
 }
 
 /* Mission create sheet uses the shared dark surface and subtle purple border. */
 .mission-create-panel {
-  background: #15131F !important;
-  border-color: rgba(117,101,234,0.24) !important;
-  box-shadow: 0 -18px 60px rgba(73,54,213,0.10), 0 -8px 28px rgba(0,0,0,0.55) !important;
+  background: #1E2A36 !important;
+  border-color: rgba(50,107,156,0.24) !important;
+  box-shadow: 0 -18px 60px rgba(37,82,124,0.10), 0 -8px 28px rgba(0,0,0,0.55) !important;
 }
 
 
@@ -1078,14 +1080,14 @@ select {
 }
 
 #root .balance-dashboard-card {
-  background: linear-gradient(135deg, #4936D5, #5B48E8) !important;
+  background: linear-gradient(135deg, #25527C, #326B9C) !important;
   box-shadow: none !important;
 }
 
 
 /* Ad-watch cards use the shared charcoal surface and purple watch action. */
 #root .ad-watch-card {
-  background: #15131F !important;
+  background: #1E2A36 !important;
   border: 0 !important;
   box-shadow: none !important;
 }
@@ -1095,7 +1097,7 @@ select {
 }
 
 #root .ad-watch-card .ad-watch-action:not(:disabled) {
-  background: linear-gradient(90deg, #4936D5, #5B48E8) !important;
+  background: linear-gradient(90deg, #25527C, #326B9C) !important;
   box-shadow: none !important;
 }
 
@@ -1113,8 +1115,8 @@ select {
 
 
 /* Theme utility color refinements */
-:where(button, [role="button"])[class*="bg-[#FFC928]"] {
-  color: #101015 !important;
+:where(button, [role="button"])[class*="bg-[#E9B64D]"] {
+  color: #17212C !important;
 }
 
 
@@ -1149,13 +1151,13 @@ select {
 .mission-summary-card { padding: 15px; }
 .mission-summary-card__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .mission-summary-card h1 { margin: 0; font-size: 18px; line-height: 1.15; font-weight: 900; letter-spacing: -.02em; }
-.mission-summary-card__heading p { margin: 6px 0 0; color: #7b86a1; font-size: 11px; line-height: 1.35; }
+.mission-summary-card__heading p { margin: 6px 0 0; color: #9AA8B6; font-size: 11px; line-height: 1.35; }
 .mission-summary-card__daily-total { flex: 0 0 auto; text-align: right; }
 .mission-summary-card__daily-total strong { display: block; color: #385fe5; font-size: 16px; line-height: 1; }
 .mission-summary-card__daily-total span { color: #8993a9; font-size: 10px; }
 .mission-summary-card__progress-track { height: 7px; margin: 14px 0 7px; overflow: hidden; border-radius: 999px; background: #edf0f6; }
 .mission-summary-card__progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5a7ced, #86a0ff); }
-.mission-summary-card__totals { display: flex; justify-content: space-between; color: #7b86a1; font-size: 10px; }
+.mission-summary-card__totals { display: flex; justify-content: space-between; color: #9AA8B6; font-size: 10px; }
 .mission-summary-card__totals strong { color: #59657e; font-weight: 750; }
 .mission-summary-list { margin: 12px -4px 0; }
 .mission-summary-row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 45px; padding: 7px 4px; border-top: 1px solid #edf0f5; background: transparent; color: #17203d; text-align: left; }
@@ -1181,7 +1183,7 @@ select {
 .mission-sponsored-intro { margin: 0 2px 9px; color: #7c87a0; font-size: 11px; line-height: 1.35; }
 .mission-task-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; padding: 4px; border-radius: 11px; background: #f0f3f8; }
 .mission-task-tabs button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 31px; border: 0; border-radius: 8px; background: transparent; color: #8791a8; font-size: 11px; font-weight: 800; }
-.mission-task-tabs button[aria-selected="true"] { background: #fff; color: #4168e8; box-shadow: 0 2px 7px rgba(52, 75, 132, .10); }
+.mission-task-tabs button[aria-selected="true"] { background: #fff; color: #326B9C; box-shadow: 0 2px 7px rgba(52, 75, 132, .10); }
 .mission-visits-placeholder__content { display: flex; align-items: center; gap: 10px; padding: 4px 2px; color: #9aa3b6; }
 .mission-visits-placeholder__content strong { display: block; color: #6c7893; font-size: 12px; }
 .mission-visits-placeholder__content p { margin: 3px 0 0; font-size: 10px; line-height: 1.35; }
@@ -1199,7 +1201,7 @@ select {
 
 /* Keep ad-watch cards aligned with swag-bux instead of legacy purple overrides above. */
 #root .ad-watch-card {
-  background: linear-gradient(145deg, #1a1c20 0%, #121317 100%) !important;
+  background: linear-gradient(145deg, #1E2A36 0%, #17212C 100%) !important;
   border: 0 !important;
   border-radius: 16px !important;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25) !important;
@@ -1210,7 +1212,7 @@ select {
 }
 
 #root .ad-watch-card button:not(:disabled) {
-  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  background: linear-gradient(135deg, #25527C, #326B9C) !important;
   color: #fff !important;
   box-shadow: none !important;
 }

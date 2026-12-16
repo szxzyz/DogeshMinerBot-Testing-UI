@@ -78,7 +78,7 @@ export default function BanScreen({ reason }: BanScreenProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-black via-[#0a0a0a] to-black">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-black">
       <div className="max-w-md w-full">
         <div className="bg-gradient-to-br from-red-950/20 to-black border border-red-900/30 rounded-2xl p-8 shadow-2xl">
           <div className="flex flex-col items-center text-center space-y-6">
@@ -96,13 +96,13 @@ export default function BanScreen({ reason }: BanScreenProps) {
                   <p className="text-xs font-semibold text-red-400/70 mb-1">
                     {t('ban_details')}
                   </p>
-                  <p className="text-xs text-[#A9A5B8]">
+                  <p className="text-xs text-[#9AA8B6]">
                     {reason}
                   </p>
                 </div>
               )}
 
-              <p className="text-[#A9A5B8] text-sm mt-4">
+              <p className="text-[#9AA8B6] text-sm mt-4">
                 {t('all_features_disabled')}{' '}
                 <button onClick={handleContactSupport} className="text-red-500 hover:text-red-400 font-semibold underline underline-offset-4 transition-colors">
                   {t('support_team')}
@@ -111,7 +111,7 @@ export default function BanScreen({ reason }: BanScreenProps) {
             </div>
 
             {unbanSuccess && (
-              <div className="w-full p-3 bg-[#4936D5]/30 border border-[#4936D5]/30 rounded-lg">
+              <div className="w-full p-3 bg-[#25527C]/30 border border-[#25527C]/30 rounded-lg">
                 <p className="text-[#20D987] text-sm font-semibold">
                   {t('unbanned_successfully')}
                 </p>
@@ -128,7 +128,7 @@ export default function BanScreen({ reason }: BanScreenProps) {
               <button
                 onClick={handleSelfUnban}
                 disabled={isUnbanning}
-                className="w-full py-3 px-6 bg-gradient-to-r from-[#4936D5] to-[#4936D5] hover:from-[#4936D5] hover:to-[#4936D5] text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 px-6 bg-gradient-to-r from-[#25527C] to-[#25527C] hover:from-[#25527C] hover:to-[#25527C] text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isUnbanning ? (
                   <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>

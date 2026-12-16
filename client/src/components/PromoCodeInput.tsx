@@ -135,7 +135,7 @@ export default function PromoCodeInput() {
   const isLoading  = busy || redeemPromoMutation.isPending;
 
   return (
-    <div className="angular-page-card section-card--promo" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 18, background: "#15131F", boxShadow: "none" }}>
+    <div className="angular-page-card section-card--promo" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 18, background: "#1E2A36", boxShadow: "none" }}>
       {inlineError && <p role="alert" style={{ margin: "0 0 2px", fontSize: 11, fontWeight: 700, color: "#f87171" }}>{inlineError}</p>}
 
       <form onSubmit={(event) => { event.preventDefault(); if (!isDisabled) handleSubmit(); }} style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -151,12 +151,12 @@ export default function PromoCodeInput() {
           autoCorrect="off"
           autoCapitalize="characters"
           spellCheck={false}
-          style={{ flex: 1, minWidth: 0, height: 40, padding: "0 14px", border: 0, borderRadius: 20, outline: "none", background: "#2B2B2B", color: "#fff", fontSize: 14, fontWeight: 700, letterSpacing: "0.02em" }}
+          style={{ flex: 1, minWidth: 0, height: 40, padding: "0 14px", border: 0, borderRadius: 20, outline: "none", background: "#1E2A36", color: "#fff", fontSize: 14, fontWeight: 700, letterSpacing: "0.02em" }}
         />
         <button
           type="submit"
           disabled={isDisabled}
-          style={{ width: 76, height: 38, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: isDisabled ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #4936D5, #5B48E8)", color: isDisabled ? "rgba(255,255,255,0.3)" : "#fff", fontSize: 12, fontWeight: 800, letterSpacing: "0.03em", cursor: isDisabled ? "not-allowed" : "pointer", boxShadow: isDisabled ? "none" : "0 2px 12px rgba(61,21,128,0.4)" }}
+          style={{ width: 76, height: 38, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: isDisabled ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #25527C, #326B9C)", color: isDisabled ? "rgba(255,255,255,0.3)" : "#fff", fontSize: 12, fontWeight: 800, letterSpacing: "0.03em", cursor: isDisabled ? "not-allowed" : "pointer", boxShadow: isDisabled ? "none" : "0 2px 12px rgba(37,82,124,0.4)" }}
           className={`angular-cut-control ${isDisabled ? "" : "active:scale-95 transition-transform"}`}
         >
           {isLoading ? <span style={{ width: 12, height: 12, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.2)", borderTopColor: "#fff", display: "inline-block", animation: "spin 0.7s linear infinite" }} /> : "APPLY"}
@@ -178,7 +178,7 @@ export default function PromoCodeInput() {
           }
         }}
       >
-        <DialogContent className="sm:max-w-sm border-white/10 bg-[#121317] text-white">
+        <DialogContent className="sm:max-w-sm border-white/10 bg-[#17212C] text-white">
           <DialogHeader>
             <DialogTitle>Join {channelRequired?.channelName || "the channel"}</DialogTitle>
             <DialogDescription className="text-white/65">
@@ -200,7 +200,7 @@ export default function PromoCodeInput() {
               type="button"
               onClick={handleRetryAfterJoin}
               disabled={isLoading || redeemPromoMutation.isPending}
-              className="h-11 rounded-xl bg-[#4936D5] text-sm font-bold text-white disabled:opacity-50"
+              className="h-11 rounded-xl bg-[#25527C] text-sm font-bold text-white disabled:opacity-50"
             >
               {isLoading ? "Checking membership…" : "Verify & Claim"}
             </button>

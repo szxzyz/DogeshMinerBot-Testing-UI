@@ -15,6 +15,15 @@ export async function postWithAdVerification<T = any>(path: string, payload: unk
     const response = await apiRequest("POST", path, payload);
     const data = await response.json().catch(() => ({}));
 
+    // A completed ad must not be lost because the previous reward started a
+    // short per-user cooldown: wait it out (bounded) and retry the same claim.
+    if (response.status === 429 && data?.errorType === "cooldown" && attempt + 1 < POSTBACK_RETRY_COUNT) {
+      const waitMs = Math.min(20_000, Math.max(1_000, Number(data?.secsLeft || 0) * 1000 + 250));
+      console.warn("[AdClaim] reward cooldown active, retrying", { waitMs });
+      await new Promise((resolve) => window.setTimeout(resolve, waitMs));
+      continue;
+    }
+
     if (response.status === 202 && data?.pending === true && data?.errorType === "provider_verification_pending") {
       if (attempt + 1 < POSTBACK_RETRY_COUNT) {
         await new Promise((resolve) => window.setTimeout(resolve, POSTBACK_RETRY_DELAY_MS));

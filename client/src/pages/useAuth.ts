@@ -235,10 +235,10 @@ const savePersistentUserData = async (userData: any): Promise<void> => {
     localStorage.setItem(USER_SESSION_KEY, 'active');
     
     // Store critical earnings data separately (extra protection)
-    if (userData.balance !== undefined || userData.usdBalance !== undefined || userData.totalEarned !== undefined) {
+    if (userData.balance !== undefined || userData.gramBalance !== undefined || userData.totalEarned !== undefined) {
       const earningsData = {
         balance: userData.balance,
-        usdBalance: userData.usdBalance,
+        gramBalance: userData.gramBalance,
         totalEarned: userData.totalEarned,
         adsWatched: userData.adsWatched,
         friendsInvited: userData.friendsInvited,
@@ -423,7 +423,7 @@ export function useAuth() {
       console.log('✅ User authenticated successfully:', userData.username || userData.id);
       // NOTE: Do NOT call setQueryData here.
       // The /api/auth/telegram endpoint returns raw SQL snake_case keys (usd_balance, ton_balance, etc.)
-      // but the client expects camelCase (usdBalance, tonBalance, etc.).
+      // but the client expects camelCase (gramBalance, tonBalance, etc.).
       // Setting cache directly with snake_case data causes all balance fields to read as undefined → shows $0.
       // The GET /api/auth/user (via Drizzle ORM) always returns correct camelCase and is already in flight.
       // Just cache locally for offline use and let the GET query update the React Query cache.

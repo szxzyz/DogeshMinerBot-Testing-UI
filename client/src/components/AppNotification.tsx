@@ -25,7 +25,7 @@ const MIN_NOTIFICATION_DURATION = 3000; // Keep notifications readable for at le
 
 function renderRewardAmounts(message: string | React.ReactNode): React.ReactNode {
   if (typeof message !== "string") return message;
-  const pattern = /(?:\+\s*)?(?:\$\s*)?\d[\d,]*(?:\.\d+)?\s*(?:USD|Gold|Gems?|SWAG|TON)\b/gi;
+  const pattern = /(?:\+\s*)?(?:\$\s*)?\d[\d,]*(?:\.\d+)?\s*(?:GRAM|TON)\b/gi;
   const parts: React.ReactNode[] = [];
   let cursor = 0;
   let match: RegExpExecArray | null;
@@ -41,11 +41,15 @@ function renderRewardAmounts(message: string | React.ReactNode): React.ReactNode
 
 function showNextNotification() {
   if (notificationQueue.length === 0 || isDisplaying) return;
-  // Root cause of Issue 3: when the Telegram mini-app is backgrounded (user
-  // watching an ad), the notification timer fires and the toast appears and
-  // disappears while the screen is off. On return the user sees nothing.
-  // Fix: defer display until the document is visible again.
-  if (document.hidden) return;
+  // When the Telegram mini-app is backgrounded (user watching an ad) the
+  // toast would appear and disappear while the screen is off, so defer until
+  // visible again. Re-check with a timer as well, because some WebViews keep
+  // reporting document.hidden even though the app is in front and a missed
+  // visibilitychange event would otherwise drop the notification forever.
+  if (document.hidden) {
+    setTimeout(showNextNotification, 500);
+    return;
+  }
 
   isDisplaying = true;
   const notification = notificationQueue.shift()!;
@@ -81,22 +85,11 @@ export default function AppNotification() {
       const { message: msg, type: notifType, amount, duration } = event.detail;
       let finalMessage = msg;
       const suppliedUsd = amount !== undefined ? Number(amount) : NaN;
-      const messageIncludesUsdAmount = typeof msg === "string" && /\$\s*\d[\d,]*(?:\.\d+)?\s*USD\b/i.test(msg);
-      const isRewardMessage = typeof msg === "string" && /\b(earned|claimed|reward|bonus|received)\b/i.test(msg);
-      const legacyGoldReward = isRewardMessage && typeof msg === "string"
-        ? msg.match(/(?:\+\s*)?(\d[\d,]*(?:\.\d+)?)\s*(?:gold|gems?)\b/i)
-        : null;
-
-      if (notifType === "success" && legacyGoldReward && typeof msg === "string") {
-        const legacyUnits = Number(legacyGoldReward[1].replace(/,/g, ""));
-        if (Number.isFinite(legacyUnits)) {
-          const usdEquivalent = Number.isFinite(suppliedUsd) && suppliedUsd > 0 ? suppliedUsd : legacyUnits / 100_000;
-          finalMessage = msg.replace(legacyGoldReward[0], `$${formatUserReward(usdEquivalent)} USD`);
-        }
-      } else if (notifType === "success" && Number.isFinite(suppliedUsd) && suppliedUsd > 0 && !messageIncludesUsdAmount) {
+      const messageIncludesUsdAmount = typeof msg === "string" && /\$\s*\d[\d,]*(?:\.\d+)?\s*GRAM\b/i.test(msg);
+      if (notifType === "success" && Number.isFinite(suppliedUsd) && suppliedUsd > 0 && !messageIncludesUsdAmount) {
         finalMessage = (
           <span className="inline-flex items-center gap-1 whitespace-nowrap">
-            <span>{msg}</span><span className="reward-amount-green">+${formatUserReward(suppliedUsd)} USD</span>
+            <span>{msg}</span><span className="reward-amount-green">+{formatUserReward(suppliedUsd)}</span>
           </span>
         );
       }
@@ -135,6 +128,9 @@ export default function AppNotification() {
 
     window.addEventListener('appNotification', handleNotification as EventListener);
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    // Drain anything queued before this effect ran (e.g. a notification fired
+    // during initial render) instead of leaving it stuck in the queue.
+    showNextNotification();
     
     return () => {
       window.removeEventListener('appNotification', handleNotification as EventListener);
@@ -142,6 +138,9 @@ export default function AppNotification() {
       _setMessage = null;
       _setType = null;
       _setIsVisible = null;
+      // Never leave the queue permanently locked if this view remounts while a
+      // toast was mid-display.
+      isDisplaying = false;
     };
   }, []);
 
@@ -162,7 +161,7 @@ export default function AppNotification() {
 
   const getIconStyle = () => ({
     backgroundColor: type === "success" ? "rgba(244, 206, 72, 0.20)" : type === "error" || type === "destructive" ? "rgba(248, 113, 113, 0.20)" : "rgba(96, 165, 250, 0.20)",
-    color: type === "success" ? "#FFC928" : type === "error" || type === "destructive" ? "#f87171" : "#7565EA",
+    color: type === "success" ? "#E9B64D" : type === "error" || type === "destructive" ? "#f87171" : "#326B9C",
     border: "1px solid rgba(255,255,255,0.08)",
     fontSize: 16,
     fontWeight: 900,
@@ -172,7 +171,7 @@ export default function AppNotification() {
     <div 
       className="angular-page-card fixed left-1/2 z-[99999] px-4 py-3 text-white font-semibold text-sm flex items-center gap-3 w-[min(92vw,420px)] max-w-[92vw]"
       style={{
-        backgroundColor: '#15131F',
+        backgroundColor: '#1E2A36',
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 92px)',
         transform: 'translateX(-50%)',
         pointerEvents: 'auto',

@@ -8,6 +8,20 @@ import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
 import { ensureDatabaseSchema } from "./migrate";
 import { countryBlockingMiddleware } from "./countryBlocking";
+import {
+  adminRateLimit,
+  depositVerifyRateLimit,
+  internalApiRateLimit,
+  promoRedeemRateLimit,
+  referralSearchRateLimit,
+  webhookSetupRateLimit,
+} from "./securityMiddleware";
+import {
+  buildAllowedOrigins,
+  evaluateCsrfRequest,
+  getRequestOrigin,
+  isCsrfExemptPath,
+} from "./securityUtils";
 
 // ─── PROXY SETUP (for Telegram API access on restricted networks) ───────────
 const TELEGRAM_PROXY = process.env.TELEGRAM_PROXY_URL || process.env.HTTPS_PROXY || '';
@@ -41,41 +55,34 @@ const app = express();
 // Compress every response (API JSON + static assets) — was previously
 // unset, so every payload went over the wire uncompressed.
 app.use(compression());
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+
+// Baseline security headers. The Mini App is embedded in Telegram, so frame
+// denial is intentionally not set; everything else is safe for the bundled
+// React app and its fixed ad/Telegram integrations.
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-XSS-Protection', '0');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+app.use(express.json({ limit: '2mb' }));
+// Telegram Mini App clients send JSON. Keep urlencoded parsing for a few
+// legacy form flows, but CSRF middleware below requires browser provenance or
+// an un-forgeable header for every mutating request.
+app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 
 // Country blocking middleware — must be early to block requests before any other processing
 app.use(countryBlockingMiddleware);
 
-// Emergency referral fix endpoint - SECURED for production
-app.post('/api/emergency-fix-referrals', async (req: any, res) => {
-  try {
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(403).json({
-        success: false,
-        message: 'Emergency endpoint disabled in production for security'
-      });
-    }
-    console.log('🚨 EMERGENCY: Running referral data repair...');
-    const { storage } = await import('./storage');
-    await storage.fixExistingReferralData();
-    await storage.ensureAllUsersHaveReferralCodes();
-    console.log('✅ Emergency referral repair completed successfully!');
-    res.json({ success: true, message: 'Emergency referral data repair completed successfully!' });
-  } catch (error) {
-    console.error('❌ Error in emergency referral repair:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Emergency repair failed',
-      error: error instanceof Error ? error.message : String(error)
-    });
-  }
-});
-
-// Test endpoint
-app.get('/api/test-direct', (req: any, res) => {
-  res.json({ status: 'Direct API route working!', timestamp: new Date().toISOString() });
-});
+// NOTE: the emergency referral repair route is registered in routes.ts behind
+// authenticateAdmin. Do not add an unauthenticated duplicate here: Express
+// matches the first registration, which would silently bypass admin auth.
 
 // Dynamic TON Connect manifest. The manifest `url` must be the real HTTPS web
 // app origin; a t.me Mini App deep link is not a valid TON Connect app URL.
@@ -110,56 +117,41 @@ app.get('/tonconnect-manifest.json', async (req, res) => {
 
   res.json({
     url: appOrigin,
-    name: "Ad2Cash",
-    iconUrl: `${appOrigin}/ad2cash-logo.png`,
+    name: "SwagBux",
+    iconUrl: `${appOrigin}/swagbux-logo.png`,
     termsOfUseUrl: `${appOrigin}/terms`,
     privacyPolicyUrl: `${appOrigin}/privacy`
   });
 });
 
-// Webhook status endpoint
-app.get('/api/telegram/webhook/status', async (req: any, res) => {
+// Webhook status endpoint. Public monitoring only needs booleans; the raw
+// Telegram payload includes the webhook URL and last error text, which aid
+// reconnaissance and can echo configuration details.
+app.get('/api/telegram/webhook/status', async (_req: any, res) => {
   try {
     const { checkBotStatus, getWebhookInfo } = await import('./telegram');
-    const botStatus = await checkBotStatus();
-    const webhookInfo = await getWebhookInfo();
-    res.json({ bot: botStatus, webhook: webhookInfo, timestamp: new Date().toISOString() });
-  } catch (error) {
-    res.status(500).json({
-      error: 'Failed to check webhook status',
-      message: error instanceof Error ? error.message : String(error)
+    const [botStatus, webhookInfo] = await Promise.all([checkBotStatus(), getWebhookInfo()]);
+    res.json({
+      bot: { ok: Boolean(botStatus?.ok) },
+      webhook: { configured: Boolean(webhookInfo?.url) },
+      timestamp: new Date().toISOString(),
     });
+  } catch {
+    res.status(503).json({ error: 'Unable to check webhook status' });
   }
 });
 
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
-
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    try {
-      capturedJsonResponse = bodyJson;
-    } catch {
-      // Ignore JSON capture errors
-    }
-    return originalResJson.apply(this, [bodyJson, ...args]);
-  };
 
   res.on("finish", () => {
     try {
       const duration = Date.now() - start;
       if (path.startsWith("/api")) {
-        let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-        if (capturedJsonResponse) {
-          const responseStr = JSON.stringify(capturedJsonResponse);
-          logLine += ` :: ${responseStr}`;
-        }
-        if (logLine.length > 80) {
-          logLine = logLine.slice(0, 79) + "…";
-        }
-        log(logLine);
+        // Never log request/response bodies: they can contain session tokens,
+        // wallet addresses, Telegram updates and PII.
+        log(`${req.method} ${path} ${res.statusCode} in ${duration}ms`);
       }
     } catch {
       // Ignore logging errors
@@ -171,6 +163,44 @@ app.use((req, res, next) => {
 
 (async () => {
   await setupAuth(app);
+
+  // ── CSRF protection for cookie-authenticated mutations ──────────────────
+  app.use((req, res, next) => {
+    if (!req.path.startsWith("/api/") || isCsrfExemptPath(req.path)) return next();
+
+    const decision = evaluateCsrfRequest({
+      method: req.method,
+      origin: req.get("origin"),
+      referer: req.get("referer"),
+      requestOrigin: getRequestOrigin(req),
+      allowedOrigins: buildAllowedOrigins(req),
+      hasTelegramHeader: typeof req.headers["x-telegram-data"] === "string",
+      hasJsonContentType: String(req.headers["content-type"] || "")
+        .toLowerCase()
+        .startsWith("application/json"),
+      csrfToken: req.get("x-csrf-token"),
+      sessionCsrfToken: req.session?.csrfToken,
+    });
+
+    if (decision === "allow") return next();
+
+    console.warn(`🚫 [SECURITY] csrf_${decision} ${req.method} ${req.path} ip=${req.ip}`);
+    return res.status(403).json({
+      success: false,
+      message: "Request blocked by CSRF protection. Reopen the app and try again.",
+      errorType: "csrf_rejected",
+      error_code: "CSRF_REJECTED",
+    });
+  });
+
+  // Per-route limits for sensitive surfaces that previously had none.
+  app.use("/api/admin", adminRateLimit);
+  app.use("/api/internal", internalApiRateLimit);
+  app.use("/api/telegram/setup-webhook", webhookSetupRateLimit);
+  app.use("/api/ton/deposit/verify", depositVerifyRateLimit);
+  app.use("/api/promo-codes/redeem", promoRedeemRateLimit);
+  app.use("/api/referrals/search", referralSearchRateLimit);
+
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -315,13 +345,6 @@ app.use((req, res, next) => {
       console.error('❌ Error starting TON deposit poller:', error);
     }
 
-    // Channel penalty poller — checks membership every 5 minutes
-    try {
-      const { startChannelPenaltyPoller } = await import('./telegram');
-      startChannelPenaltyPoller();
-    } catch (error) {
-      console.error('❌ Error starting channel penalty poller:', error);
-    }
 
     // Automatic task reminder — notifies users with unfinished tasks once per day
     try {

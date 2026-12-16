@@ -65,10 +65,10 @@ export default function TaskSection() {
     }
   }, [taskStatus]);
 
-  const streakRewardUSD = appSettings?.streakReward || 100;
-  const shareTaskRewardUSD = appSettings?.shareTaskReward || 100;
-  const channelTaskRewardUSD = appSettings?.channelTaskReward || 1000;
-  const communityTaskRewardUSD = appSettings?.communityTaskReward || 1000;
+  const streakRewardGRAM = appSettings?.streakReward || 100;
+  const shareTaskRewardGRAM = appSettings?.shareTaskReward || 100;
+  const channelTaskRewardGRAM = appSettings?.channelTaskReward || 1000;
+  const communityTaskRewardGRAM = appSettings?.communityTaskReward || 1000;
 
   const claimStreakMutation = useMutation({
     mutationFn: async () => {
@@ -92,10 +92,10 @@ export default function TaskSection() {
       setStreakCompleted(true);
       const rewardAmount = parseFloat(data.rewardEarned || '0');
       if (rewardAmount > 0) {
-        const rewardUSD = Math.round(rewardAmount);
+        const rewardGRAM = Math.round(rewardAmount);
         const message = data.isBonusDay
-          ? `5-day streak bonus! +${rewardUSD.toLocaleString()} USD`
-          : `Streak claimed! +${rewardUSD.toLocaleString()} USD`;
+          ? `5-day streak bonus! +${rewardGRAM.toLocaleString()} GRAM`
+          : `Streak claimed! +${rewardGRAM.toLocaleString()} GRAM`;
         showNotification(message, 'success');
       } else {
         showNotification("Streak claimed!", 'success');
@@ -125,8 +125,8 @@ export default function TaskSection() {
       queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/tasks/daily/status'] });
       setShareStep('completed');
-      const rewardAmount = Number(data.reward ?? shareTaskRewardUSD);
-      showNotification(`+${rewardAmount.toLocaleString()} USD earned!`, 'success');
+      const rewardAmount = Number(data.reward ?? shareTaskRewardGRAM);
+      showNotification(`+${rewardAmount.toLocaleString()} GRAM earned!`, 'success');
     },
     onError: (error: any) => {
       showNotification(error.message || 'Failed to complete task', 'error');
@@ -150,8 +150,8 @@ export default function TaskSection() {
       queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/tasks/daily/status'] });
       setChannelStep('completed');
-      const rewardAmount = Number(data.reward ?? channelTaskRewardUSD);
-      showNotification(`+${rewardAmount.toLocaleString()} USD earned!`, 'success');
+      const rewardAmount = Number(data.reward ?? channelTaskRewardGRAM);
+      showNotification(`+${rewardAmount.toLocaleString()} GRAM earned!`, 'success');
     },
     onError: (error: any) => {
       showNotification(error.message || 'Failed to complete task', 'error');
@@ -175,8 +175,8 @@ export default function TaskSection() {
       queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/tasks/daily/status'] });
       setCommunityStep('completed');
-      const rewardAmount = Number(data.reward ?? communityTaskRewardUSD);
-      showNotification(`+${rewardAmount.toLocaleString()} USD earned!`, 'success');
+      const rewardAmount = Number(data.reward ?? communityTaskRewardGRAM);
+      showNotification(`+${rewardAmount.toLocaleString()} GRAM earned!`, 'success');
     },
     onError: (error: any) => {
       showNotification(error.message || 'Failed to complete task', 'error');
@@ -202,7 +202,7 @@ export default function TaskSection() {
       return;
     }
 
-    const shareText = `Earn USD in Telegram!`;
+    const shareText = `Earn GRAM in Telegram!`;
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(shareText)}`;
 
     if (window.Telegram?.WebApp?.openTelegramLink) {
@@ -329,15 +329,15 @@ export default function TaskSection() {
 
     const getButtonClass = () => {
       if (isCompleted) {
-        return 'bg-gradient-to-r from-[#4936D5] to-[#4936D5]';
+        return 'bg-gradient-to-r from-[#25527C] to-[#25527C]';
       }
       if (step === 'countdown') {
-        return 'bg-gradient-to-r from-[#15131F] to-[#15131F]';
+        return 'bg-gradient-to-r from-[#1E2A36] to-[#1E2A36]';
       }
       if (step === 'ready') {
-        return 'bg-gradient-to-r from-[#4936D5] to-[#4936D5] hover:from-[#4936D5] hover:to-[#4936D5]';
+        return 'bg-gradient-to-r from-[#25527C] to-[#25527C] hover:from-[#25527C] hover:to-[#25527C]';
       }
-      return 'bg-gradient-to-r from-[#4936D5] to-[#5B48E8] hover:from-[#1268c7] hover:to-[#1f5fae]';
+      return 'bg-gradient-to-r from-[#25527C] to-[#326B9C] hover:from-[#326B9C] hover:to-[#25527C]';
     };
 
     const handleClick = () => {
@@ -350,7 +350,7 @@ export default function TaskSection() {
     };
 
     return (
-      <Card className="minimal-card mb-3 hover:bg-[#15131F]/50 transition-all">
+      <Card className="minimal-card mb-3 hover:bg-[#1E2A36]/50 transition-all">
         <CardContent className="p-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -393,18 +393,18 @@ export default function TaskSection() {
         </TabsList>
 
         <TabsContent value="main" className="space-y-0">
-          <Card className="minimal-card mb-3 hover:bg-[#15131F]/50 transition-all">
+          <Card className="minimal-card mb-3 hover:bg-[#1E2A36]/50 transition-all">
             <CardContent className="p-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FFC928] to-red-500 flex items-center justify-center flex-shrink-0 shadow-lg">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E9B64D] to-red-500 flex items-center justify-center flex-shrink-0 shadow-lg">
                     <span className="text-white"><Flame className="w-5 h-5" /></span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-white font-semibold text-sm truncate">Claim Streak</h3>
                     <div className="flex items-center gap-1">
-                      <Zap className="w-3 h-3 text-[#FFC928]" />
-                      <p className="text-xs font-bold text-[#FFC928]">+{streakRewardUSD.toLocaleString()} USD</p>
+                      <Zap className="w-3 h-3 text-[#E9B64D]" />
+                      <p className="text-xs font-bold text-[#E9B64D]">+{streakRewardGRAM.toLocaleString()} GRAM</p>
                     </div>
                   </div>
                 </div>
@@ -413,8 +413,8 @@ export default function TaskSection() {
                   disabled={streakCompleted || claimStreakMutation.isPending}
                   className={`h-9 px-4 text-xs flex-shrink-0 min-w-[75px] font-semibold rounded-[18px] border-0 shadow-md ${
                     streakCompleted
-                      ? 'bg-gradient-to-r from-[#4936D5] to-[#4936D5]'
-                      : 'bg-gradient-to-r from-[#4936D5] to-[#5B48E8] hover:from-[#1268c7] hover:to-[#1f5fae]'
+                      ? 'bg-gradient-to-r from-[#25527C] to-[#25527C]'
+                      : 'bg-gradient-to-r from-[#25527C] to-[#326B9C] hover:from-[#326B9C] hover:to-[#25527C]'
                   } text-white`}
                 >
                   {streakCompleted ? (
@@ -434,10 +434,10 @@ export default function TaskSection() {
 
           {renderTask(
             <ShareFriendsIcon size={24} />,
-            'bg-gradient-to-br from-[#4936D5] to-rose-500',
+            'bg-gradient-to-br from-[#25527C] to-rose-500',
             'Share with Friends',
-            `+${shareTaskRewardUSD.toLocaleString()} USD`,
-            'text-[#7565EA]',
+            `+${shareTaskRewardGRAM.toLocaleString()} GRAM`,
+            'text-[#326B9C]',
             shareStep,
             shareCountdown,
             handleShareTask,
@@ -447,10 +447,10 @@ export default function TaskSection() {
 
           {renderTask(
             <UpdatesIcon size={24} />,
-            'bg-gradient-to-br from-[#4936D5] to-[#5B48E8]',
+            'bg-gradient-to-br from-[#25527C] to-[#326B9C]',
             'Check for Updates',
-            `+${channelTaskRewardUSD.toLocaleString()} USD`,
-            'text-[#7565EA]',
+            `+${channelTaskRewardGRAM.toLocaleString()} GRAM`,
+            'text-[#326B9C]',
             channelStep,
             channelCountdown,
             handleChannelTask,
@@ -460,10 +460,10 @@ export default function TaskSection() {
 
           {renderTask(
             <Users className="w-5 h-5" />,
-            'bg-gradient-to-br from-[#4936D5] to-[#4936D5]',
+            'bg-gradient-to-br from-[#25527C] to-[#25527C]',
             'Join community',
-            `+${communityTaskRewardUSD.toLocaleString()} USD`,
-            'text-[#7565EA]',
+            `+${communityTaskRewardGRAM.toLocaleString()} GRAM`,
+            'text-[#326B9C]',
             communityStep,
             communityCountdown,
             handleCommunityTask,

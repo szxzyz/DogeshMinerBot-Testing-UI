@@ -6,8 +6,8 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 
-const BLUE_ACCENT = "#4936D5";
-const APP_BLUE = "#5B48E8";
+const BLUE_ACCENT = "#25527C";
+const APP_BLUE = "#326B9C";
 
 /** Returns true only for public t.me/username links the avatar proxy can resolve. */
 function hasTelegramAvatar(link: string | null | undefined): boolean {
@@ -452,7 +452,7 @@ export default function AdvertiserTaskSheet({
                       {isChannel ? "Follow on Telegram" : task.title}
                     </h2>
                     {startedAt && (
-                      <p style={{ color: "#7565EA", fontSize: "12px", fontWeight: 700, marginTop: "4px" }}>
+                      <p style={{ color: "#326B9C", fontSize: "12px", fontWeight: 700, marginTop: "4px" }}>
                         In progress
                       </p>
                     )}
@@ -460,7 +460,7 @@ export default function AdvertiserTaskSheet({
                       {taskHandle || (isBot ? t("looking_for_referrals") : t("looking_for_subscribers"))}
                     </p>
                     <div style={{ display: "grid", gap: 4, marginTop: 10, color: TEXT_DIM, fontSize: 12 }}>
-                      <div><span style={{ color: TEXT_FAINT }}>Reward</span><strong className="reward-amount-green" style={{ marginLeft: 8 }}>+{reward.toLocaleString()} USD</strong></div>
+                      <div><span style={{ color: TEXT_FAINT }}>Reward</span><strong className="reward-amount-green" style={{ marginLeft: 8 }}>+{reward.toLocaleString()}</strong></div>
                       <div><span style={{ color: TEXT_FAINT }}>Account</span><strong style={{ color: TEXT, marginLeft: 8 }}>{accountName}</strong></div>
                       {placesLeft !== null && <div><span style={{ color: TEXT_FAINT }}>Places left</span><strong style={{ color: TEXT, marginLeft: 8 }}>{placesLeft.toLocaleString()}</strong></div>}
                       {startedAt && <div><span style={{ color: TEXT_FAINT }}>Started</span><strong style={{ color: TEXT, marginLeft: 8 }}>Today · {startedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong></div>}

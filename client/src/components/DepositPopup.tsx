@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Loader2, Wallet, XCircle } from 'lucide-react';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
+import { beginCell } from '@ton/core';
 import { apiRequest } from '@/lib/queryClient';
 import { TonIcon } from '@/components/TonIcon';
 
@@ -49,10 +50,27 @@ export default function DepositPopup({ open = true, onClose }: Props) {
     try {
       setStatus('sending');
       setMessage('');
+      const intentResponse = await fetch('/api/ton/deposit/intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ amount: amt }),
+      });
+      const intent = await intentResponse.json();
+      if (!intentResponse.ok || !intent?.depositId || !intent?.memo) {
+        throw new Error(intent?.message || 'Could not create a deposit request.');
+      }
+
       const nanotons = BigInt(Math.round(amt * 1_000_000_000));
-      const result = await tonConnectUI.sendTransaction({
+      const payload = beginCell()
+        .storeUint(0, 32)
+        .storeStringTail(intent.memo)
+        .endCell()
+        .toBoc()
+        .toString('base64');
+      await tonConnectUI.sendTransaction({
         validUntil: Math.floor(Date.now() / 1000) + 600,
-        messages: [{ address: TREASURY, amount: nanotons.toString() }],
+        messages: [{ address: TREASURY, amount: nanotons.toString(), payload }],
       });
 
       setStatus('verifying');
@@ -60,12 +78,12 @@ export default function DepositPopup({ open = true, onClose }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ boc: result.boc, amount: amt }),
+        body: JSON.stringify({ depositId: intent.depositId }),
       });
       const data = await response.json();
       if (data.success) {
         setStatus('success');
-        setMessage(`Deposit successful! ${Number(data.creditedAmount ?? amt).toFixed(4)} TON credited${Number(data.bonusAmount) > 0 ? ` (includes ${Number(data.bonusAmount).toFixed(4)} TON bonus)` : ''}.`);
+        setMessage(`Deposit successful! ${Number(data.creditedAmount ?? amt).toFixed(4)} TON credited${Number(data.bonusAmount) > 0 ? ` (includes {Number(data.bonusAmount).toFixed(4)} TON bonus)` : ''}.`);
         queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
         queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
       } else if (data.pending) {
@@ -121,8 +139,8 @@ export default function DepositPopup({ open = true, onClose }: Props) {
                 </div>
               </header>
 
-              {bonusPercent > 0 && <div className="angular-cut-control" style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 14, background: 'rgba(244,200,93,0.1)', color: '#FFC928', fontSize: 12, fontWeight: 850, textAlign: 'center' }}>Deposit bonus +{bonusPercent}% · bonus is added after verification</div>}
-              <section aria-label="Deposit amount" className="angular-cut-control" style={{ padding: '12px 13px', marginBottom: 10, background: 'linear-gradient(145deg, rgba(107,33,168,0.18), rgba(255,255,255,0.045) 72%)', border: '1px solid rgba(216,180,254,0.24)' }}>
+              {bonusPercent > 0 && <div className="angular-cut-control" style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 14, background: 'rgba(244,200,93,0.1)', color: '#E9B64D', fontSize: 12, fontWeight: 850, textAlign: 'center' }}>Deposit bonus +{bonusPercent}% · bonus is added after verification</div>}
+              <section aria-label="Deposit amount" className="angular-cut-control" style={{ padding: '12px 13px', marginBottom: 10, background: 'linear-gradient(145deg, rgba(50,107,156,0.18), rgba(255,255,255,0.045) 72%)', border: '1px solid rgba(85,168,232,0.24)' }}>
                 <label htmlFor="deposit-ton-amount" style={{ display: 'block', textAlign: 'center', color: 'rgba(255,255,255,0.55)', fontSize: 11, fontWeight: 900, letterSpacing: '0.1em' }}>AMOUNT, TON</label>
                 <input
                   id="deposit-ton-amount"
@@ -136,17 +154,17 @@ export default function DepositPopup({ open = true, onClose }: Props) {
                   placeholder="Enter TON amount"
                   onChange={event => { setAmount(event.target.value); setStatus('idle'); setMessage(''); }}
                   disabled={busy || status === 'success'}
-                  style={{ display: 'block', width: '100%', height: 42, boxSizing: 'border-box', border: '1px solid rgba(216,180,254,0.18)', outline: 0, background: '#2B2B2B', color: '#fff', fontSize: 14, fontWeight: 700, textAlign: 'center', fontVariantNumeric: 'tabular-nums', clipPath: 'polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)' }}
+                  style={{ display: 'block', width: '100%', height: 42, boxSizing: 'border-box', border: '1px solid rgba(85,168,232,0.18)', outline: 0, background: '#1E2A36', color: '#fff', fontSize: 14, fontWeight: 700, textAlign: 'center', fontVariantNumeric: 'tabular-nums', clipPath: 'polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)' }}
                 />
-                <div role="group" aria-label="Quick deposit amount" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', padding: 3, gap: 3, marginTop: 8, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(216,180,254,0.28)' }}>
+                <div role="group" aria-label="Quick deposit amount" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', padding: 3, gap: 3, marginTop: 8, background: 'rgba(13,13,26,0.72)', border: '1px solid rgba(85,168,232,0.28)' }}>
                   {AMOUNT_PRESETS.map(preset => {
                     const selected = Number(amount) === preset;
-                    return <button key={preset} className="angular-cut-control" type="button" aria-pressed={selected} disabled={busy || status === 'success'} onClick={() => { setAmount(String(preset)); setStatus('idle'); setMessage(''); }} style={{ minHeight: 36, padding: '0 4px', border: selected ? '1px solid rgba(216,180,254,0.38)' : 0, background: selected ? 'linear-gradient(90deg, #4936D5, #5B48E8)' : 'transparent', color: selected ? '#fff' : 'rgba(216,180,254,0.8)', fontSize: 13, fontWeight: 850 }}>{preset} TON</button>;
+                    return <button key={preset} className="angular-cut-control" type="button" aria-pressed={selected} disabled={busy || status === 'success'} onClick={() => { setAmount(String(preset)); setStatus('idle'); setMessage(''); }} style={{ minHeight: 36, padding: '0 4px', border: selected ? '1px solid rgba(85,168,232,0.38)' : 0, background: selected ? 'linear-gradient(90deg, #25527C, #326B9C)' : 'transparent', color: selected ? '#fff' : 'rgba(85,168,232,0.8)', fontSize: 13, fontWeight: 850 }}>{preset} TON</button>;
                   })}
                 </div>
               </section>
 
-              {busy && <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#d8b4fe', fontSize: 12, fontWeight: 700, margin: '0 0 8px' }}><Loader2 size={15} style={{ animation: 'deposit-spin 1s linear infinite' }} />{status === 'sending' ? 'Opening wallet…' : 'Verifying on blockchain…'}</div>}
+              {busy && <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#8FBEE8', fontSize: 12, fontWeight: 700, margin: '0 0 8px' }}><Loader2 size={15} style={{ animation: 'deposit-spin 1s linear infinite' }} />{status === 'sending' ? 'Opening wallet…' : 'Verifying on blockchain…'}</div>}
               {status === 'success' && <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 8px', color: '#20D987', fontSize: 12, fontWeight: 700 }}><CheckCircle2 size={17} style={{ color: '#4ade80' }} />{message}</div>}
               {status === 'error' && <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, margin: '0 0 8px', color: '#f87171', fontSize: 12, lineHeight: 1.4 }}><XCircle size={17} style={{ flexShrink: 0 }} />{message}</div>}
 

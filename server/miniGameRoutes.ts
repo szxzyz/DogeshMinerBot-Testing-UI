@@ -210,12 +210,12 @@ export function registerMiniGameRoutes(app: Express) {
         if (run.claimed_at) return { error: "already_claimed" as const };
         await tx.execute(sql`UPDATE mini_game_runs SET claimed_at = NOW() WHERE id = ${sessionId} AND claimed_at IS NULL`);
         await tx.update(users).set({
-          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${BASE_REWARD}::numeric`,
+          gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${BASE_REWARD}::numeric`,
           totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${BASE_REWARD}::numeric`,
           totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${BASE_REWARD}::numeric`, updatedAt: new Date(),
         }).where(eq(users.id, userId));
         const description = `Mini-game reward: ${run.game_id}`;
-        await tx.insert(earnings).values({ userId, amount: BASE_REWARD, source: "mini_game", description, currency: "USD" });
+        await tx.insert(earnings).values({ userId, amount: BASE_REWARD, source: "mini_game", description, currency: "GRAM" });
         await tx.insert(transactions).values({ userId, amount: BASE_REWARD, type: "addition", source: "mini_game", description, metadata: { sessionId, gameId: run.game_id } });
         return { success: true, rewardUsd: BASE_REWARD };
       });
@@ -248,12 +248,12 @@ export function registerMiniGameRoutes(app: Express) {
         await tx.update(adSessions).set({ status: "used", usedAt: new Date() }).where(and(eq(adSessions.id, adSessionId), eq(adSessions.status, "pending")));
         await tx.execute(sql`UPDATE mini_game_runs SET double_claimed_at = NOW() WHERE id = ${sessionId} AND double_claimed_at IS NULL`);
         await tx.update(users).set({
-          usdBalance: sql`COALESCE(${users.usdBalance}, 0) + ${BASE_REWARD}::numeric`,
+          gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${BASE_REWARD}::numeric`,
           totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${BASE_REWARD}::numeric`,
           totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${BASE_REWARD}::numeric`, updatedAt: new Date(),
         }).where(eq(users.id, userId));
         const description = `Mini-game 2x ad bonus: ${run.game_id}`;
-        await tx.insert(earnings).values({ userId, amount: BASE_REWARD, source: "mini_game_ad_bonus", description, currency: "USD" });
+        await tx.insert(earnings).values({ userId, amount: BASE_REWARD, source: "mini_game_ad_bonus", description, currency: "GRAM" });
         await tx.insert(transactions).values({ userId, amount: BASE_REWARD, type: "addition", source: "mini_game_ad_bonus", description, metadata: { sessionId, adSessionId, gameId: run.game_id } });
         return { success: true, bonusUsd: BASE_REWARD, totalRewardUsd: "0.002" };
       });

@@ -1,5 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
-import { queryClient } from "./lib/queryClient";
+import { queryClient, apiRequest } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
@@ -10,6 +10,7 @@ import Layout from "@/components/Layout";
 import BanScreen from "@/components/BanScreen";
 import CountryBlockedScreen from "@/components/CountryBlockedScreen";
 import SeasonEndOverlay from "@/components/SeasonEndOverlay";
+import MembershipGate, { type MembershipState } from "@/components/MembershipGate";
 import { SeasonEndContext } from "@/lib/SeasonEndContext";
 import { useAdmin } from "@/hooks/useAdmin";
 
@@ -18,7 +19,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
 import Mission from "@/pages/Mission";
-import Ad2Cash from "@/pages/Ad2Cash";
+import SwagBux from "@/pages/SwagBux";
 import Ambassador from "@/pages/Ambassador";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
@@ -37,13 +38,12 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/mission" component={Mission} />
-        <Route path="/ad2cash" component={Ad2Cash} />
+        <Route path="/ad2cash" component={SwagBux} />
         <Route path="/ambassador" component={Ambassador} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/game/:slug" component={ArcadeGame} />
         <Route path="/game" component={Arcade} />
-        <Route path="/spin" component={LegacySpinRedirect} />
         <Route path="/ad-surfing" component={LegacyAdsRedirect} />
         <Route path="/ads" component={LegacyAdsRedirect} />
         <Route path="/admin" component={Admin} />
@@ -55,16 +55,6 @@ function Router() {
       </Switch>
     </Suspense>
   );
-}
-
-function LegacySpinRedirect() {
-  const [, setLocation] = useLocation();
-
-  useEffect(() => {
-    setLocation("/");
-  }, [setLocation]);
-
-  return null;
 }
 
 function LegacyTaskRedirect() {
@@ -112,6 +102,18 @@ function AppContent() {
   const { isAdmin } = useAdmin();
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
 
+  // Mandatory channel + payment-group membership. The server verifies it with
+  // the Telegram Bot API; this query only renders the result. It lives inside
+  // AppContent because QueryClientProvider wraps this component (not App).
+  const { data: membership, isLoading: membershipLoading, isError: membershipError, refetch: refetchMembership } = useQuery<MembershipState>({
+    queryKey: ['/api/membership/status'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/membership/status');
+      return response.json();
+    },
+    retry: 2,
+  });
+
   // Use React Query so app-settings is deduplicated with every other component
   // fetching the same key, and the 10 s interval is replaced by a 30 s refetch
   // that doesn't cause top-level re-renders unless the data actually changes.
@@ -140,6 +142,39 @@ function AppContent() {
   };
 
   const shouldShowSeasonEnd = showSeasonEnd && !isAdmin;
+
+  if (membershipLoading) {
+    return (
+      <main className="swagbux-splash" aria-label="Loading screen">
+        <p className="swagbux-splash__message" role="status" aria-live="polite">Loading…</p>
+        <span className="swagbux-splash__spinner" aria-hidden="true" />
+      </main>
+    );
+  }
+
+  // When verification is unavailable, still show the join screen (with an
+  // error notice) instead of a bare retry splash: the user can join the chats
+  // and re-check, and access is never granted without a successful check.
+  if (membershipError || membership?.verification === 'unavailable') {
+    const fallbackMembership: MembershipState = membership ?? {
+      required: true,
+      verification: 'unavailable',
+      channel: { joined: false, link: 'https://t.me/SwagBux_channel', name: 'Channel' },
+      group: { joined: false, link: 'https://t.me/SwagBux_payment', name: 'Payment group' },
+    };
+    return (
+      <MembershipGate
+        membership={fallbackMembership}
+        initialError="Membership verification is temporarily unavailable. Join the chats and tap Check Membership again. If it keeps failing, the bot must be an admin in both the channel and the payment group."
+        onVerified={() => { void refetchMembership(); }}
+      />
+    );
+  }
+
+  if (membership?.required && !(membership.channel?.joined && membership.group?.joined)) {
+    return <MembershipGate membership={membership} onVerified={() => { void refetchMembership(); }} />;
+  }
+
 
   return (
     <SeasonEndContext.Provider value={{ showSeasonEnd: shouldShowSeasonEnd }}>
@@ -366,7 +401,15 @@ function App() {
   }
 
   if (isAuthenticating) {
-    return null;
+    // Keep the loading image visible until the app is actually ready.
+    // Returning null here left an empty (black) root between the
+    // Turnstile splash finishing and Telegram auth completing.
+    return (
+      <main className="swagbux-splash" aria-label="Loading screen">
+        <p className="swagbux-splash__message" role="status" aria-live="polite">Loading…</p>
+        <span className="swagbux-splash__spinner" aria-hidden="true" />
+      </main>
+    );
   }
 
   if (isCountryBlocked) {

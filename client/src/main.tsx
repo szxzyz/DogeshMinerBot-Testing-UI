@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { Buffer } from "buffer";
 import "./index.css";
-import "./ad2cash-ticker.css";
+import "./swagbux-ticker.css";
 import TurnstileGate from "./components/TurnstileGate";
 
 const browserGlobal = globalThis as typeof globalThis & { Buffer?: typeof Buffer };
@@ -16,8 +16,8 @@ const isTelegram = typeof tg?.initData === "string" && tg.initData.trim().length
 if (!isTelegram && process.env.NODE_ENV === "production") {
   document.body.innerHTML = `
     <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; box-sizing: border-box; background: #000; color: #fff; font-family: 'Roboto Mono', monospace; text-align: center; padding: 24px;">
-      <h1 style="font-size: 24px; margin-bottom: 10px;">Ad2Cash is available in Telegram</h1>
-      <p style="font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.72);">Open the Ad2Cash Mini App from Telegram to continue.</p>
+      <h1 style="font-size: 24px; margin-bottom: 10px;">SwagBux is available in Telegram</h1>
+      <p style="font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.72);">Open the SwagBux Mini App from Telegram to continue.</p>
     </div>
   `;
 } else {
