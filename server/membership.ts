@@ -117,10 +117,30 @@ export async function getMembershipSnapshot(userId: string, options: { force?: b
     return { ...cached.snapshot, required };
   }
 
+  // Resolve a public @username from the configured t.me link, used only as
+  // a fallback when the numeric chat id is unreachable (wrong id, bot not yet
+  // aware of the chat, etc.). This never weakens the check itself.
+  const usernameFromLink = (link: string): string | null => {
+    try {
+      const slug = new URL(link).pathname.replace(/^\/+/, '').split('/')[0];
+      return slug ? `@${slug}` : null;
+    } catch {
+      return null;
+    }
+  };
+  const checkDestination = async (destination: { id: string; link: string; name: string }): Promise<ChatMembership> => {
+    const primary = await getChatMembership(destination.id, userId);
+    if (primary.status !== 'error') return primary;
+    const username = usernameFromLink(destination.link);
+    if (!username) return primary;
+    console.warn(`[membership] ${destination.name}: id ${destination.id} failed (${primary.detail}); retrying via ${username}`);
+    return getChatMembership(username, userId);
+  };
+
   // Both destinations are checked independently.
   const [channel, group] = await Promise.all([
-    getChatMembership(CHANNEL.id, userId),
-    getChatMembership(GROUP.id, userId),
+    checkDestination(CHANNEL),
+    checkDestination(GROUP),
   ]);
   const failed = [channel, group].some((result) => result.status === 'error');
   const snapshot: MembershipSnapshot = {

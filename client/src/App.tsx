@@ -123,18 +123,22 @@ function AppContent() {
     );
   }
 
-  if (membershipError) {
+  // When verification is unavailable, still show the join screen (with an
+  // error notice) instead of a bare retry splash: the user can join the chats
+  // and re-check, and access is never granted without a successful check.
+  if (membershipError || membership?.verification === 'unavailable') {
+    const fallbackMembership: MembershipState = membership ?? {
+      required: true,
+      verification: 'unavailable',
+      channel: { joined: false, link: 'https://t.me/SwagBux_channel', name: 'Channel' },
+      group: { joined: false, link: 'https://t.me/SwagBux_payment', name: 'Payment group' },
+    };
     return (
-      <main className="swagbux-splash" aria-label="Membership verification">
-        <p className="swagbux-splash__message" role="alert">Membership could not be verified.</p>
-        <button
-          type="button"
-          onClick={() => void refetchMembership()}
-          style={{ marginTop: 12, minHeight: 40, padding: '0 18px', border: 0, borderRadius: 999, background: 'linear-gradient(90deg, #25527C, #326B9C)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}
-        >
-          Retry
-        </button>
-      </main>
+      <MembershipGate
+        membership={fallbackMembership}
+        initialError="Membership verification is temporarily unavailable. Join the chats and tap Check Membership again."
+        onVerified={() => { void refetchMembership(); }}
+      />
     );
   }
 

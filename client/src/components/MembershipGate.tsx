@@ -11,13 +11,12 @@ export interface MembershipState {
   completed?: boolean;
 }
 
+// Join links are real anchors (see the Join button below): Telegram opens
+// t.me links natively and browsers open a new tab, so no fragile JS bridge is
+// involved. This helper is only the last-resort fallback for button clicks.
 function openTelegramLink(url: string) {
   const tg = (window as any).Telegram?.WebApp;
   try {
-    if (tg?.openTelegramLink && /^https?:\/\/t\.me\//i.test(url)) {
-      tg.openTelegramLink(url);
-      return;
-    }
     if (tg?.openLink) {
       tg.openLink(url);
       return;
@@ -28,9 +27,9 @@ function openTelegramLink(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
-export default function MembershipGate({ membership, onVerified }: { membership: MembershipState; onVerified: () => void }) {
+export default function MembershipGate({ membership, onVerified, initialError = '' }: { membership: MembershipState; onVerified: () => void; initialError?: string }) {
   const [checking, setChecking] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialError);
   const [latest, setLatest] = useState<MembershipState>(membership);
 
   // Never let an unexpected API shape crash the app: missing destinations
@@ -103,9 +102,24 @@ export default function MembershipGate({ membership, onVerified }: { membership:
               <span style={{ display: 'block', marginTop: 2, fontSize: 10, color: data.joined ? '#20D987' : '#9AA8B6' }}>{data.joined ? 'Joined' : 'Not joined yet'}</span>
             </span>
             {!data.joined && (
-              <button type="button" onClick={() => openTelegramLink(data.link)} className="angular-cut-control" style={{ flexShrink: 0, minHeight: 32, padding: '0 12px', border: 0, borderRadius: 999, background: 'linear-gradient(90deg, #25527C, #326B9C)', color: '#fff', fontSize: 12, fontWeight: 850, display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}>
+              // A real anchor always opens: Telegram handles t.me links
+              // natively inside the Mini App, browsers open a new tab.
+              <a
+                href={data.link}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(event) => {
+                  // Let Telegram's WebView handle the navigation; only fall
+                  // back to the JS bridge if the anchor is not handled.
+                  if (!(window as any).Telegram?.WebApp) return;
+                  event.preventDefault();
+                  openTelegramLink(data.link);
+                }}
+                className="angular-cut-control"
+                style={{ flexShrink: 0, minHeight: 32, padding: '0 12px', border: 0, borderRadius: 999, background: 'linear-gradient(90deg, #25527C, #326B9C)', color: '#fff', fontSize: 12, fontWeight: 850, display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer', textDecoration: 'none' }}
+              >
                 Join <ExternalLink size={12} />
-              </button>
+              </a>
             )}
           </div>
         ))}
