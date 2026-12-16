@@ -136,7 +136,7 @@ function AppContent() {
     return (
       <MembershipGate
         membership={fallbackMembership}
-        initialError="Membership verification is temporarily unavailable. Join the chats and tap Check Membership again."
+        initialError="Membership verification is temporarily unavailable. Join the chats and tap Check Membership again. If it keeps failing, the bot must be an admin in both the channel and the payment group."
         onVerified={() => { void refetchMembership(); }}
       />
     );

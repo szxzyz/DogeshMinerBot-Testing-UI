@@ -129,12 +129,20 @@ export async function getMembershipSnapshot(userId: string, options: { force?: b
     }
   };
   const checkDestination = async (destination: { id: string; link: string; name: string }): Promise<ChatMembership> => {
-    const primary = await getChatMembership(destination.id, userId);
-    if (primary.status !== 'error') return primary;
+    // The numeric id and the public @username can resolve to different chats
+    // if the id is wrong or stale. Query both and accept membership from
+    // either; only report an error when both lookups fail.
     const username = usernameFromLink(destination.link);
-    if (!username) return primary;
-    console.warn(`[membership] ${destination.name}: id ${destination.id} failed (${primary.detail}); retrying via ${username}`);
-    return getChatMembership(username, userId);
+    const [byId, byName] = await Promise.all([
+      getChatMembership(destination.id, userId),
+      username ? getChatMembership(username, userId) : Promise.resolve({ status: 'not_member' as const, detail: 'no username' }),
+    ]);
+    if (byId.status === 'member' || byName.status === 'member') return { status: 'member' };
+    if (byId.status === 'error' && byName.status === 'error') return { status: 'error', detail: `id: ${byId.detail}; username: ${byName.detail}` };
+    if (byId.status === 'error' || byName.status === 'error') {
+      console.warn(`[membership] ${destination.name}: one lookup failed (id=${byId.status}/${byId.detail ?? ''} username=${byName.status}/${byName.detail ?? ''}) but the other resolved`);
+    }
+    return { status: 'not_member' };
   };
 
   // Both destinations are checked independently.
