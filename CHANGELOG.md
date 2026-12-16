@@ -1,5 +1,11 @@
 # Changelog
 
+## UI Migration from tone-bucket
+
+### Phase 1 — Repository setup (2026-12-16)
+- Created `szxzyz/DogeshMinerBot` from `szxzyz/cloverbounty` branch `PR-GIGA` (base commit `f5a34e0`), preserving the complete Git history of that branch.
+- Working branch: `feat/ui-migration`. Nothing was pushed to `main`; both source repositories were left untouched.
+
 ## Unreleased (PR-GIGA)
 
 ### Added
