@@ -2522,10 +2522,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const col = providerColumnMap[normalizedAdType] || 'gigapub_ads_watched_today';
           // If this is a new reset period, start counter at 1; otherwise increment
           const newProviderCount = isNewAdPeriod ? 1 : (currentTypeWatched + 1);
+          // Only this provider's own counter is touched. ads_watched /
+          // ads_watched_today belong to AdsGram and are updated exclusively by
+          // storage.incrementAdsWatched, so another network can never inflate
+          // the AdsGram watch count.
           await db.execute(sql`
             UPDATE users SET
               ${sql.raw(col)} = ${newProviderCount},
-              ads_watched     = COALESCE(ads_watched, 0) + 1,
               last_ad_date    = NOW(),
               updated_at      = NOW()
             WHERE id = ${userId}
@@ -4316,7 +4319,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const shareImageUrl = `${appUrl}/images/adzbux-invite-banner.png?v=adzbux-v1`;
 
       // Caption for the share message
-      const caption = '🚀 <b>AdzBux - Earn GRAM right in Telegram!</b>\n\n✅ Earn <b>GRAM</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
+      const caption = '🚀 <b>AdzBux - Earn GRAM right in Telegram!</b>\n\n✅ Earn <b>GRAM</b> by completing simple tasks &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
 
       // Send the photo message with inline button
       const result = await sendSharePhotoToChat(
@@ -10906,8 +10909,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     'https://vuuug.onrender.com';
 
       const shareImageUrl = `${appUrl}/images/adzbux-invite-banner.png?v=adzbux-v1`;
-      const shareCaption = '🚀 <b>AdzBux - Earn GRAM right in Telegram!</b>\n\n✅ Earn <b>GRAM</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
-      const shareCaptionPlain = '🚀 AdzBux - Earn GRAM right in Telegram!\n\n✅ Earn GRAM by completing simple tasks, playing games & watching ads!\n\n👇🏻 Tap the button and start earning!';
+      const shareCaption = '🚀 <b>AdzBux - Earn GRAM right in Telegram!</b>\n\n✅ Earn <b>GRAM</b> by completing simple tasks &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
+      const shareCaptionPlain = '🚀 AdzBux - Earn GRAM right in Telegram!\n\n✅ Earn GRAM by completing simple tasks & watching ads!\n\n👇🏻 Tap the button and start earning!';
       const webAppUrl = referralLink;
 
       console.log(`📤 Preparing share message for user ${userId}`);

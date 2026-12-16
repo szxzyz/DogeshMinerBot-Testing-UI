@@ -252,7 +252,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
   };
 
   const getCardWatched = (adType: string): number => {
-    if (adType === "adsgram") return user?.adsWatchedToday || user?.adsWatched || 0;
+    if (adType === "adsgram") return user?.adsWatchedToday ?? 0;
     if (adType === "monetag") return user?.monetagAdsWatchedToday || 0;
     if (adType === "gigapub") return user?.gigapubAdsWatchedToday || 0;
     if (adType === "uslads")  return user?.usladsAdsWatchedToday  || 0;

@@ -41,11 +41,15 @@ function renderRewardAmounts(message: string | React.ReactNode): React.ReactNode
 
 function showNextNotification() {
   if (notificationQueue.length === 0 || isDisplaying) return;
-  // Root cause of Issue 3: when the Telegram mini-app is backgrounded (user
-  // watching an ad), the notification timer fires and the toast appears and
-  // disappears while the screen is off. On return the user sees nothing.
-  // Fix: defer display until the document is visible again.
-  if (document.hidden) return;
+  // When the Telegram mini-app is backgrounded (user watching an ad) the
+  // toast would appear and disappear while the screen is off, so defer until
+  // visible again. Re-check with a timer as well, because some WebViews keep
+  // reporting document.hidden even though the app is in front and a missed
+  // visibilitychange event would otherwise drop the notification forever.
+  if (document.hidden) {
+    setTimeout(showNextNotification, 500);
+    return;
+  }
 
   isDisplaying = true;
   const notification = notificationQueue.shift()!;
@@ -124,6 +128,9 @@ export default function AppNotification() {
 
     window.addEventListener('appNotification', handleNotification as EventListener);
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    // Drain anything queued before this effect ran (e.g. a notification fired
+    // during initial render) instead of leaving it stuck in the queue.
+    showNextNotification();
     
     return () => {
       window.removeEventListener('appNotification', handleNotification as EventListener);
@@ -131,6 +138,9 @@ export default function AppNotification() {
       _setMessage = null;
       _setType = null;
       _setIsVisible = null;
+      // Never leave the queue permanently locked if this view remounts while a
+      // toast was mid-display.
+      isDisplaying = false;
     };
   }, []);
 

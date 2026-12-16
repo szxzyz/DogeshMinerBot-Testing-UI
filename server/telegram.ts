@@ -1542,7 +1542,7 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
 
     // Get the share banner image URL - use public URL
     const shareImageUrl = `${appUrl}/images/adzbux-invite-banner.png?v=adzbux-v1`;
-    const shareCaption = '🚀 <b>AdzBux - Earn GRAM right in Telegram!</b>\n\n✅ Earn <b>GRAM</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
+    const shareCaption = '🚀 <b>AdzBux - Earn GRAM right in Telegram!</b>\n\n✅ Earn <b>GRAM</b> by completing simple tasks &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
     
     console.log(`📷 Share image URL: ${shareImageUrl}`);
     console.log(`🔗 Referral Link: ${referralLink}`);
