@@ -7,16 +7,8 @@ import { db } from './db';
 import { earnings, withdrawals } from '../shared/schema';
 import { eq, sql, and } from 'drizzle-orm';
 import { config } from './config';
-import { getSessionSecret } from './auth';
-import { getTelegramWebhookSecret } from './securityUtils';
-import {
-  DEPOSIT_INTENT_TTL_MS,
-  depositMemo,
-  fetchDepositTransactions,
-  isDepositIntentBoc,
-  matchDepositTransaction,
-} from './tonDepositUtils';
-import { MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM, REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS, REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM, REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS } from '../shared/constants';
+import { GEMS_PER_USD } from './tonPriceService';
+import { MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD, REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS, REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD, REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS } from '../shared/constants';
 // The centralized env config (server/config.ts) is also used at line ~665
 // for the withdrawal group chat id fallback.
 
@@ -158,8 +150,8 @@ const pendingBroadcasts = new Map<string, { timestamp: number }>();
 // Buffer for media-group (album) broadcast messages
 const mediaGroupBuffers = new Map<string, { messages: any[]; timer: any; adminChatId: string }>();
 
-// Utility function to format GRAM amounts
-function formatGRAM(value: string | number): string {
+// Utility function to format USD amounts
+function formatUSD(value: string | number): string {
   const num = parseFloat(String(value));
   return num.toFixed(2);
 }
@@ -619,7 +611,7 @@ export async function sendTaskCompletionNotification(userId: string, rewardAmoun
     const user = await storage.getUser(userId);
     if (user?.telegram_id) {
       await sendTelegramMessage(
-        `✅ Task completed! You earned <b>${rewardAmount}</b> GRAM`,
+        `✅ Task completed! You earned <b>${rewardAmount}</b> Gems`,
         { parse_mode: 'HTML', chat_id: user.telegram_id }
       );
     }
@@ -804,6 +796,10 @@ export async function sendWithdrawalRequestToGroup(withdrawalData: {
     const botUsername = await getBotUsername();
     const currentDate = new Date().toUTCString();
 
+    const axnLine = withdrawalData.axnAmount
+      ? `💎 GEM: <code>${Math.round(withdrawalData.axnAmount).toLocaleString()} GEM</code>\n`
+      : '';
+
     const text = `💰 <b>Withdrawal Request</b>
 
 🗣 User: <a href="tg://user?id=${withdrawalData.userTelegramId}">${escapeHtml(withdrawalData.userName)}</a>
@@ -811,9 +807,11 @@ export async function sendWithdrawalRequestToGroup(withdrawalData: {
 💳 Username: ${formatTelegramUsername(withdrawalData.userTelegramUsername)}
 🌐 Address:
 <code>${escapeHtml(withdrawalData.walletAddress)}</code>
-💵 User value (after fee): <code>${Number(withdrawalData.usdAmount ?? withdrawalData.amount).toFixed(6)} GRAM</code>
-🪙 Payment: <b>Manual GRAM payout by admin after approval</b>
-🛂 Fee: <code>${withdrawalData.fee.toFixed(4)} GRAM (${withdrawalData.feePercent}%)</code>
+${axnLine}💵 User value (after fee): <code>${Number(withdrawalData.usdAmount ?? withdrawalData.amount).toFixed(6)} USDT</code>
+💸 TON to send: <code>${Number(withdrawalData.tonAmount || 0).toFixed(6)} TON</code>
+📈 Live TON price at request: <code>${Number(withdrawalData.tonPrice || 0).toFixed(4)} USDT</code>
+🪙 Payment: <b>Manual TON payment by admin after approval</b>
+🛂 Fee: <code>${withdrawalData.fee.toFixed(4)} USDT (${withdrawalData.feePercent}%)</code>
 📅 Date: ${currentDate}
 🤖 Bot: @${botUsername}`;
 
@@ -864,8 +862,8 @@ export async function sendWithdrawalRequestToAdmins(withdrawalData: Parameters<t
     `🆔 User ID: <code>${withdrawalData.userTelegramId}</code>\n` +
     `💳 Username: ${formatTelegramUsername(withdrawalData.userTelegramUsername)}\n` +
     `🌐 Wallet: <code>${escapeHtml(withdrawalData.walletAddress)}</code>\n` +
-    `💵 User value (after fee): <code>${Number(withdrawalData.usdAmount ?? withdrawalData.amount).toFixed(6)} GRAM</code>\n` +
-    `🛂 Fee: <code>${withdrawalData.fee.toFixed(4)} GRAM (${withdrawalData.feePercent}%)</code>\n` +
+    `💵 User value (after fee): <code>${Number(withdrawalData.usdAmount ?? withdrawalData.amount).toFixed(6)} USDT</code>\n` +
+    `🛂 Fee: <code>${withdrawalData.fee.toFixed(4)} USDT (${withdrawalData.feePercent}%)</code>\n` +
     `📅 Date: ${currentDate}`;
   const replyMarkup = { inline_keyboard: [[
     { text: '✅ Approve', callback_data: `withdraw_paid_${withdrawalData.withdrawalId}` },
@@ -912,8 +910,14 @@ export async function sendWithdrawalSubmittedNotification(
     const safeAddress = escapeHtml(data.walletAddress || 'N/A');
     const safeId = escapeHtml(data.withdrawalId);
 
+    const axnAmtDm = (data as any).axnAmount ? parseFloat((data as any).axnAmount) : null;
     const usdtVal = typeof data.amount === 'number' ? data.amount : parseFloat(String(data.amount));
-    const amountDisplay = `${usdtVal.toFixed(2)} GRAM`;
+    const price = data.tonPrice || 5.5;
+    const tonVal = axnAmtDm !== null ? (axnAmtDm / 100_000) / price : usdtVal / price;
+    
+    const amountDisplay = axnAmtDm !== null && Number.isFinite(axnAmtDm)
+      ? `${Math.round(axnAmtDm).toLocaleString()} GEM (${usdtVal.toFixed(2)} USDT / ${tonVal.toFixed(4)} TON)`
+      : `${usdtVal.toFixed(2)} USDT (~${tonVal.toFixed(4)} TON)`;
 
     const message = `<tg-emoji emoji-id="5445355530111437729">📤</tg-emoji> <b>Withdrawal Request Submitted</b>
 
@@ -954,13 +958,10 @@ export async function sendWithdrawalApprovedNotification(withdrawal: any, target
 
     const user = await storage.getUser(withdrawal.userId);
     
-    // `details` is jsonb (object) normally, but tolerate a JSON string so an
-    // amount can never silently fall back to 0.
-    const rawDetails = withdrawal.details;
-    const withdrawalDetails = typeof rawDetails === 'string'
-      ? (() => { try { return JSON.parse(rawDetails); } catch { return null; } })()
-      : rawDetails;
+    const withdrawalDetails = withdrawal.details as any;
     const walletAddress = withdrawal.walletAddress || withdrawalDetails?.paymentDetails || withdrawalDetails?.walletAddress || 'N/A';
+    const goldAmount = Number(withdrawal.goldAmount || withdrawalDetails?.axnAmount || 0);
+    const tonAmount = Number(withdrawal.cryptoAmount || withdrawalDetails?.tonAmount || 0);
     const transactionHash = withdrawal.transactionHash || 'N/A';
     
     const userTelegramId = user?.telegram_id || '';
@@ -970,36 +971,37 @@ export async function sendWithdrawalApprovedNotification(withdrawal: any, target
     const botUsername = await getBotUsername();
     const botLink = `https://t.me/${botUsername}/MyWAdz`;
     const transactionUrl = `https://tonviewer.com/transaction/${encodeURIComponent(transactionHash)}`;
-    // All payouts are GRAM now. Older rows may carry legacy currency/method
-    // labels or lack details.netAmount, so resolve the amount from every
-    // available field instead of showing 0.000000.
-    const payoutAmount = (() => {
-      const candidates = [
-        withdrawalDetails?.netAmount,
-        withdrawal.usdValue,
-        withdrawalDetails?.totalDeducted,
-        withdrawal.amount,
-      ];
-      for (const candidate of candidates) {
-        const value = Number(candidate);
-        if (Number.isFinite(value) && value > 0) return value;
-      }
-      return 0;
-    })();
-    const payoutAmountText = payoutAmount.toFixed(6);
-    const groupMessage = `🎉 <b>GRAM Withdrawal Success!</b>
+    const isUsdWithdrawal = String(withdrawal.payoutCurrency || withdrawal.method).toUpperCase() === 'USD';
+    const netUsdAmount = Number(withdrawalDetails?.netAmount ?? withdrawal.usdValue ?? withdrawal.amount ?? 0);
+    const rawFeePercent = Number(withdrawalDetails?.feePercent ?? 0);
+    const feePercent = Number.isFinite(rawFeePercent) ? Math.max(0, Math.min(100, rawFeePercent)) : 0;
+    const netGemAmount = Math.max(0, Math.round(goldAmount * (1 - feePercent / 100)));
+    const groupMessage = isUsdWithdrawal
+      ? `🎉 <b>USD Withdrawal Success!</b>
 
 📛 <b>${userTelegramUsername} (${escapeHtml(String(userTelegramId || 'N/A'))})</b>
-💵 <b>Amount:</b> <code>${payoutAmountText} GRAM</code>
+💵 <b>Amount:</b> <code>${netUsdAmount.toFixed(6)} USDT</code>
 🌐 <b>Wallet:</b> <code>${escapeHtml(walletAddress)}</code>
 🧾 <b>Payment reference:</b> <a href="${escapeHtml(transactionUrl)}">${escapeHtml(transactionHash)}</a>
 🕐 <b>Time:</b> ${currentDate}
-✅ GRAM payout approved`;
+✅ USD payout approved`
+      : `🎉 <b>New Withdrawal Success!</b>
+
+📛 <b>${userTelegramUsername} (${escapeHtml(String(userTelegramId || 'N/A'))})</b>
+💵 <b>Amount:</b> <code>${tonAmount.toFixed(6)} TON</code>
+📦 <b>Send (after fee):</b> <code>${netGemAmount.toLocaleString()} GEM</code>
+🏦 <b>To:</b> <code>${escapeHtml(walletAddress)}</code>
+
+🕐 <b>Time:</b> ${currentDate}
+
+✅ Paid on-chain · <a href="${escapeHtml(transactionUrl)}">view transaction</a>`;
 
     const replyMarkup = {
       inline_keyboard: [
         [{ text: '💸 Start Earning', url: botLink }],
-        [[{ text: '🆘 support', url: 'http://t.me/BuxSupportBot' }]],
+        ...(config.support.link && /^https?:\/\//i.test(config.support.link)
+          ? [[{ text: '🆘 support', url: config.support.link }]]
+          : []),
       ]
     };
 
@@ -1042,7 +1044,7 @@ export async function sendReferralRewardNotification(
 
   try {
     const safeName = escapeHtml(referredUserName);
-    const formattedReward = `${Number(rewardAmount).toLocaleString()}`;
+    const formattedReward = `${Number(rewardAmount).toLocaleString()} GEM`;
     const emoji = '💰';
     
     const message = `🎉 <b>Referral Friend Active!</b>
@@ -1059,6 +1061,20 @@ Keep inviting more friends to earn more!`;
     console.error('❌ Error sending referral reward notification:', error);
     return false;
   }
+}
+
+// DEPRECATED: Referral commission notification removed to prevent spam
+// Only the activation reward notification is sent (sendReferralRewardNotification).
+// This function is kept for backwards compatibility but does nothing
+export async function sendReferralCommissionNotification(
+  referrerTelegramId: string,
+  referredUserName: string,
+  commissionAmount: string
+): Promise<boolean> {
+  // Commission notifications disabled to prevent spam on every ad watch
+  // Only referral activation notifications are sent via sendReferralRewardNotification.
+  console.log(`📭 Commission notification skipped (disabled) for ${referrerTelegramId}`);
+  return true;
 }
 
 export async function sendSharePhotoToChat(
@@ -1283,21 +1299,23 @@ function buildAmbassadorPromoPayload(
   maxClaims: number = 100,
 ): { html: string; inlineKeyboard: any } {
   const s = AMB_PROMO_STRINGS[(lang as AmbPromoLang)] ?? AMB_PROMO_STRINGS.en;
+  const rewardInt = parseInt(rewardAmount || '10000');
+  const rewardPow = rewardInt.toLocaleString('en-US');
   const rewardUsd = new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'GRAM',
+    currency: 'USD',
     minimumFractionDigits: 2,
     maximumFractionDigits: 8,
-  }).format(Math.max(0, Number(rewardAmount) || 0));
+  }).format(rewardInt / GEMS_PER_USD);
 
   const lines: string[] = [
     `👤 <b>First ${maxClaims} Active Users Only!</b>`,
-    `🎁 <b>Reward: ${escHtml(rewardUsd)} GRAM</b>`,
+    `🎁 <b>Reward: ${escHtml(rewardPow)} Gems | ${escHtml(rewardUsd)} USD</b>`,
     '',
     `🎟 <b>Claim Code 1:</b> <code>${escHtml(code1)}</code>`,
     `🎟 <b>Claim Code 2:</b> <code>${escHtml(code2)}</code>`,
     '',
-    `🔥 <b>Redeem your code and claim your FREE ${escHtml(rewardUsd)} before all rewards are claimed!</b>`,
+    `🔥 <b>Redeem your code and claim your FREE ${escHtml(rewardPow)} Gems before all rewards are claimed!</b>`,
   ];
 
   const html = lines.join('\n');
@@ -1328,7 +1346,7 @@ function buildCustomEmojiMessage(parts: Array<{ text: string; emojiId?: string }
 
 export async function formatWelcomeMessage(userId: string, referralCode?: string, displayName = 'there'): Promise<{ message: string; entities: any[]; inlineKeyboard: any }> {
   const safeDisplayName = displayName.trim() || 'there';
-  const greeting = `👋 Hey ${safeDisplayName}, welcome to SwagBux!`;
+  const greeting = `👋 Hey ${safeDisplayName}, welcome to Ad2Cash!`;
   const message = `${greeting}
 
 💸 Get rewarded for completing tasks, viewing ads, and referring friends.
@@ -1338,7 +1356,7 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
   const brandPrefix = `${namePrefix}${safeDisplayName}, welcome to `;
   const entities = [
     { type: 'bold', offset: utf16Len(namePrefix), length: utf16Len(safeDisplayName) },
-    { type: 'bold', offset: utf16Len(brandPrefix), length: utf16Len('SwagBux') },
+    { type: 'bold', offset: utf16Len(brandPrefix), length: utf16Len('Ad2Cash') },
   ];
 
   const botUsername = await getBotUsername();
@@ -1356,9 +1374,9 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
 
   const newsUrl = 'https://t.me/SwagBux_channel';
   const payoutsUrl = 'https://t.me/SwagBux_payment';
-  const supportUrl = 'http://t.me/BuxSupportBot';
+  const supportUrl = 'https://t.me/szxzyz';
 
-  buttonRows.push([{ text: 'Open SwagBux', url: appUrl }]);
+  buttonRows.push([{ text: 'Open Ad2Cash', url: appUrl }]);
   buttonRows.push([
     { text: '📣 News', url: newsUrl },
     { text: '💸 Payouts', url: payoutsUrl },
@@ -1546,8 +1564,8 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
     }
 
     // Get the share banner image URL - use public URL
-    const shareImageUrl = `${appUrl}/images/swagbux-invite-banner.png?v=swagbux-v1`;
-    const shareCaption = '🚀 <b>SwagBux - Earn GRAM right in Telegram!</b>\n\n✅ Earn <b>GRAM</b> by completing simple tasks &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
+    const shareImageUrl = `${appUrl}/images/ad2cash-invite-banner.png?v=ad2cash-v1`;
+    const shareCaption = '🚀 <b>Ad2Cash - Earn USDT right in Telegram!</b>\n\n✅ Earn <b>USDT</b> by completing simple tasks, playing games &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
     
     console.log(`📷 Share image URL: ${shareImageUrl}`);
     console.log(`🔗 Referral Link: ${referralLink}`);
@@ -1559,7 +1577,7 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
         id: `share_${user.referralCode}_${Date.now()}`,
         photo_url: shareImageUrl,
         thumbnail_url: shareImageUrl,
-        title: '🚀 SwagBux - Earn GRAM in Telegram',
+        title: '🚀 Ad2Cash - Earn USDT in Telegram',
         description: shareCaption,
         caption: shareCaption,
         parse_mode: 'HTML',
@@ -1579,7 +1597,7 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
         type: 'article',
         id: `article_${user.referralCode}_${Date.now()}`,
         title: '💸 Share with friends',
-        description: 'Join SwagBux and start earning with me.',
+        description: 'Join Ad2Cash and start earning with me.',
         thumbnail_url: shareImageUrl,
         input_message_content: {
           message_text: shareCaption,
@@ -1710,16 +1728,17 @@ export async function sendWeeklyReferralContest(chatId: string, messageId?: numb
     if (!enabled) {
       text = `🏆 <b>Monthly Referral Contest</b>\n\n⛔ Contest is not active at this time.`;
     } else {
-      const topN = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM.length;
+      const topN = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.length;
       const result = await dbConn.execute(sqlFn`
         WITH friend_earnings AS (
           SELECT user_id, SUM(amount)::numeric AS total_earned_usd FROM earnings
-          WHERE currency = 'GRAM' AND source NOT LIKE '%contest%' GROUP BY user_id
-          HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM}::numeric
+          WHERE currency = 'USD' AND source NOT LIKE '%contest%' GROUP BY user_id
+          HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD}::numeric
         ), activity_days AS (
-          SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
+          SELECT user_id, day_key AS activity_day FROM daily_site_visits WHERE credited_at IS NOT NULL
+          UNION SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
           UNION SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS activity_day
-            FROM earnings WHERE currency = 'GRAM' AND source NOT LIKE '%contest%'
+            FROM earnings WHERE currency = 'USD' AND source NOT LIKE '%contest%'
         ), activity_counts AS (
           SELECT user_id, COUNT(DISTINCT activity_day)::int AS active_days FROM activity_days GROUP BY user_id
         ), qualified_friends AS (
@@ -1746,7 +1765,7 @@ export async function sendWeeklyReferralContest(chatId: string, messageId?: numb
       const rows = result.rows as any[];
       const caller = await storage.getUserByTelegramId(chatId);
       const callerRow = rows.find((row) => String(row.id) === String(caller?.id));
-      const prizes = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM.map((amount) => `${amount}`);
+      const prizes = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
       const lines = [
         `🏆 <b>Monthly Referral Contest</b>`,
         `${escapeHtml(monthLabel)}`,
@@ -1755,11 +1774,11 @@ export async function sendWeeklyReferralContest(chatId: string, messageId?: numb
       for (let i = 0; i < topN; i++) {
         const row = rows[i];
         const name = row ? escapeHtml(row.username ? `@${String(row.username).replace(/^@/, '')}` : (row.first_name || `User ${i + 1}`)) : '—';
-        const commission = row ? `${Number(row.commission_earnings_usd || 0).toFixed(4)}` : '—';
+        const commission = row ? `$${Number(row.commission_earnings_usd || 0).toFixed(4)}` : '—';
         const friends = row ? Number(row.qualifying_active_friends || 0) : '—';
         lines.push(`${positionEmoji(i + 1)} ${name} │ ${commission} │ ${friends} │ ${prizes[i]}`);
       }
-      lines.push(`\nEligibility: ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS}+ friends with a username, ${Number(REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM).toFixed(2)}+ earned and ${REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS}+ active days.`);
+      lines.push(`\nEligibility: ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS}+ friends with a username, $${Number(REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD).toFixed(2)}+ earned and ${REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS}+ active days.`);
       if (!callerRow) lines.push(`\n📌 You need ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS}+ qualifying active friends to appear on the leaderboard.`);
       lines.push(`\n🕐 ${nowStr}`);
       text = lines.join('\n');
@@ -1917,20 +1936,21 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
       const endExclusive = Number.isFinite(parsedEnd.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(referralEndDate)
         ? new Date(parsedEnd.getTime() + 24 * 60 * 60 * 1000) : parsedEnd;
       if (nowDate >= endExclusive) {
-        const topN = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM.length;
-        const prizes = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM.map((amount) => `${amount}`);
+        const topN = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.length;
+        const prizes = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.map((amount) => `$${amount}`);
         const settlementKey = `monthly_referral_rewards_settled_${periodToken}`;
         const { rows, awardsCredited } = await dbConn.transaction(async (tx) => {
           await tx.execute(sqlFn`SELECT pg_advisory_xact_lock(hashtext(${settlementKey}))`);
           const topQuery = await tx.execute(sqlFn`
             WITH friend_earnings AS (
               SELECT user_id, SUM(amount)::numeric AS total_earned_usd FROM earnings
-              WHERE currency = 'GRAM' AND source NOT LIKE '%contest%' GROUP BY user_id
-              HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM}::numeric
+              WHERE currency = 'USD' AND source NOT LIKE '%contest%' GROUP BY user_id
+              HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD}::numeric
             ), activity_days AS (
-              SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
+              SELECT user_id, day_key AS activity_day FROM daily_site_visits WHERE credited_at IS NOT NULL
+              UNION SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
               UNION SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS activity_day
-                FROM earnings WHERE currency = 'GRAM' AND source NOT LIKE '%contest%'
+                FROM earnings WHERE currency = 'USD' AND source NOT LIKE '%contest%'
             ), activity_counts AS (
               SELECT user_id, COUNT(DISTINCT activity_day)::int AS active_days FROM activity_days GROUP BY user_id
             ), qualified_friends AS (
@@ -1961,11 +1981,11 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
           const awards: any[] = [];
           for (let index = 0; index < rankedRows.length; index++) {
             const row = rankedRows[index];
-            const amount = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[index];
+            const amount = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[index];
             if (!amount) continue;
             const userId = String(row.id);
             const creditedUser = await tx.update(usersTable).set({
-              gramBalance: sqlFn`COALESCE(${usersTable.gramBalance}, 0) + ${amount}::numeric`,
+              usdBalance: sqlFn`COALESCE(${usersTable.usdBalance}, 0) + ${amount}::numeric`,
               totalEarned: sqlFn`COALESCE(${usersTable.totalEarned}, 0) + ${amount}::numeric`,
               totalEarnings: sqlFn`COALESCE(${usersTable.totalEarnings}, 0) + ${amount}::numeric`,
               updatedAt: new Date(),
@@ -1973,10 +1993,10 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
             if (!creditedUser.length) continue;
             const description = `Monthly Referral Contest — Rank ${index + 1} reward`;
             const source = `monthly_referral_contest_${periodToken}_rank_${index + 1}`;
-            await tx.insert(earningsTable).values({ userId, amount, source: 'referral_contest', description, currency: 'GRAM' });
+            await tx.insert(earningsTable).values({ userId, amount, source: 'referral_contest', description, currency: 'USD' });
             await tx.insert(transactionsTable).values({
               userId, amount, type: 'addition', source, description,
-              metadata: { rank: index + 1, referralCommissionUsd: String(row.commission_earnings_usd || '0'), qualifyingActiveFriends: Number(row.qualifying_active_friends) || 0, contestStartDate: referralStartDate || null, contestEndDate: referralEndDate, currency: 'GRAM', autoCredited: true },
+              metadata: { rank: index + 1, referralCommissionUsd: String(row.commission_earnings_usd || '0'), qualifyingActiveFriends: Number(row.qualifying_active_friends) || 0, contestStartDate: referralStartDate || null, contestEndDate: referralEndDate, currency: 'USD', autoCredited: true },
             });
             awards.push({ userId, rank: index + 1, amount });
           }
@@ -1993,12 +2013,12 @@ export async function checkAndSendContestSnapshots(): Promise<void> {
           `📅 Period: ${referralStartDate ? new Date(referralStartDate).toDateString() : '—'} → ${new Date(endExclusive.getTime() - 1).toDateString()}`,
           `🏷 Contest: ${escapeHtml(referralMonthLabel)}`,
           `<code>Rank │ Invite bonus earned │ Active friends │ Prize</code>`,
-          `✅ GRAM prizes are automatically credited to winners' GRAM balances.`,
+          `✅ USD prizes are automatically credited to winners' USD balances.`,
         ];
         for (let i = 0; i < rows.length; i++) {
           const row = rows[i];
           const name = escapeHtml(row.username ? `@${String(row.username).replace(/^@/, '')}` : (row.first_name || `User ${i + 1}`));
-          lines.push(`${positionEmoji(i + 1)} ${name} │ ${Number(row.commission_earnings_usd || 0).toFixed(4)} │ ${Number(row.qualifying_active_friends) || 0} │ ${escapeHtml(prizes[i])}`);
+          lines.push(`${positionEmoji(i + 1)} ${name} │ $${Number(row.commission_earnings_usd || 0).toFixed(4)} │ ${Number(row.qualifying_active_friends) || 0} │ ${escapeHtml(prizes[i])}`);
         }
         if (!rows.length) lines.push('No eligible participants this month.');
         lines.push(`🕐 Snapshot taken: ${nowDate.toUTCString()}`);
@@ -2117,9 +2137,10 @@ export async function handleTelegramMessage(update: any): Promise<boolean> {
         // Handle /start command — handled in main message section below (after upsertTelegramUser)
         // Do NOT short-circuit here so we can check first-time vs returning user status
 
-        // Handle /promo command (admin only) — GRAM rewards only
-        // Usage: /promo AMOUNT_GRAM  →  auto-generate code
-        //        /promo CODE AMOUNT_GRAM  →  custom code
+        // Handle /promo command (admin only)
+        // Usage: /promo AMOUNT  →  auto-generate code
+        //        /promo CODE AMOUNT  →  custom code
+        //        /promo CODE AMOUNT TYPE  →  custom code + type (SWAG/TON/USD/BUG)
         if (text.startsWith('/promo')) {
           const adminCheck = await isAdminAsync(telegramId);
           if (!adminCheck) {
@@ -2129,7 +2150,7 @@ export async function handleTelegramMessage(update: any): Promise<boolean> {
           const parts = text.trim().split(/\s+/).slice(1); // remove "/promo"
           let code: string | null = null;
           let amount: string | null = null;
-          let type = 'GRAM';
+          let type = 'GEMS';
 
           if (parts.length === 1) {
             // /promo AMOUNT
@@ -2152,13 +2173,13 @@ export async function handleTelegramMessage(update: any): Promise<boolean> {
 
           if (!amount || isNaN(Number(amount))) {
             await sendUserTelegramNotification(chatId,
-              '❌ Wrong format.\n\nUsage:\n<code>/promo 0.10</code> — auto code, 0.10 GRAM\n<code>/promo SAVE10 0.10</code> — custom code, 0.10 GRAM',
+              '❌ Wrong format.\n\nUsage:\n<code>/promo 5000</code> — auto code, 5000 Gems\n<code>/promo SAVE10 5000</code> — custom code\n<code>/promo SAVE10 5000 GEMS</code> — with type (GEMS/TON/USD/BUG)',
             );
             return true;
           }
 
-          // GRAM is the only promo reward currency; any legacy type is coerced to GRAM.
-          type = 'GRAM';
+          const validTypes = ['GEMS', 'TON', 'USD', 'BUG'];
+          if (!validTypes.includes(type)) type = 'GEMS';
 
           const finalCode = code || ('PROMO' + Math.random().toString(36).substring(2, 9).toUpperCase());
 
@@ -2206,13 +2227,13 @@ export async function handleTelegramMessage(update: any): Promise<boolean> {
             
             const inviteMessage = `👫🏼 <b>Invite Your Friends!</b>
 
-Share your unique referral link and earn GRAM when your friends join:
+Share your unique referral link and earn GEM when your friends join:
 
 🔗 <code>${referralLink}</code>
 
 📋 Just tap the link above to copy it, then share it with your friends!
 
-💰 You'll earn bonus GRAM rewards for every friend who joins using your link.`;
+💰 You'll earn bonus Gems for every friend who joins using your link.`;
 
             await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
               method: 'POST',
@@ -2251,7 +2272,7 @@ Share your unique referral link and earn GRAM when your friends join:
         try {
           const stats = await storage.getAppStats();
           
-          const statsMessage = `📊 Application Stats\n\n👥 Total Registered Users: ${stats.totalUsers.toLocaleString()}\n👤 Active Users Today: ${stats.activeUsersToday}\n🔗 Total Friends Invited: ${stats.totalInvites.toLocaleString()}\n\n💰 Total Earnings (All Users): ${parseFloat(stats.totalEarnings).toFixed(2)}\n💎 Total Referral Earnings: ${parseFloat(stats.totalReferralEarnings).toFixed(2)}\n🏦 Total Payouts: ${parseFloat(stats.totalPayouts).toFixed(2)}\n\n🚀 Growth (Last 24h): +${stats.newUsersLast24h} new users`;
+          const statsMessage = `📊 Application Stats\n\n👥 Total Registered Users: ${stats.totalUsers.toLocaleString()}\n👤 Active Users Today: ${stats.activeUsersToday}\n🔗 Total Friends Invited: ${stats.totalInvites.toLocaleString()}\n\n💰 Total Earnings (All Users): $${parseFloat(stats.totalEarnings).toFixed(2)}\n💎 Total Referral Earnings: $${parseFloat(stats.totalReferralEarnings).toFixed(2)}\n🏦 Total Payouts: $${parseFloat(stats.totalPayouts).toFixed(2)}\n\n🚀 Growth (Last 24h): +${stats.newUsersLast24h} new users`;
           
           const refreshButton = {
             inline_keyboard: [[
@@ -2294,9 +2315,9 @@ Share your unique referral link and earn GRAM when your friends join:
           const totalAdsSum = await db.select({ total: sql<number>`COALESCE(SUM(${users.adsWatched}), 0)` }).from(users);
           const todayAdsSum = await db.select({ total: sql<number>`COALESCE(SUM(${users.adsWatchedToday}), 0)` }).from(users);
           const yesterdayAdsQuery = await db.execute(sql`SELECT COALESCE(SUM(ads_watched_today), 0) as total FROM users WHERE last_ad_date::date = CURRENT_DATE - INTERVAL '1 day'`);
-          const totalUsdEarnedSum = await db.select({ total: sql<string>`COALESCE(SUM(${users.totalEarned}), '0')` }).from(users);
-          const todayUsdEarnedQuery = await db.execute(sql`SELECT COALESCE(SUM(total_earned), '0') as total FROM users WHERE DATE(updated_at) = CURRENT_DATE`);
-          const yesterdayUsdEarnedQuery = await db.execute(sql`SELECT COALESCE(SUM(total_earned), '0') as total FROM users WHERE DATE(updated_at) = CURRENT_DATE - INTERVAL '1 day'`);
+          const totalSWAGSum = await db.select({ total: sql<string>`COALESCE(SUM(${users.totalEarned}), '0')` }).from(users);
+          const todaySWAGQuery = await db.execute(sql`SELECT COALESCE(SUM(total_earned), '0') as total FROM users WHERE DATE(updated_at) = CURRENT_DATE`);
+          const yesterdaySWAGQuery = await db.execute(sql`SELECT COALESCE(SUM(total_earned), '0') as total FROM users WHERE DATE(updated_at) = CURRENT_DATE - INTERVAL '1 day'`);
           const totalPayoutsSum = await db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`);
           const todayPayoutsSum = await db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved') AND DATE(${withdrawals.updatedAt}) = CURRENT_DATE`);
           const yesterdayPayoutsSum = await db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved') AND DATE(${withdrawals.updatedAt}) = CURRENT_DATE - INTERVAL '1 day'`);
@@ -2312,12 +2333,12 @@ Share your unique referral link and earn GRAM when your friends join:
           const totalAds = totalAdsSum[0]?.total || 0;
           const todayAds = todayAdsSum[0]?.total || 0;
           const yesterdayAds = (yesterdayAdsQuery.rows[0] as any)?.total || 0;
-          const totalUsdEarned = formatGRAM(totalUsdEarnedSum[0]?.total || '0');
-          const todayUsdEarned = formatGRAM((todayUsdEarnedQuery.rows[0] as any)?.total || '0');
-          const yesterdayUsdEarned = formatGRAM((yesterdayUsdEarnedQuery.rows[0] as any)?.total || '0');
-          const totalPayouts = formatGRAM(totalPayoutsSum[0]?.total || '0');
-          const todayPayouts = formatGRAM(todayPayoutsSum[0]?.total || '0');
-          const yesterdayPayouts = formatGRAM(yesterdayPayoutsSum[0]?.total || '0');
+          const totalSWAG = Math.round(parseFloat(totalSWAGSum[0]?.total || '0') * 100000);
+          const todaySWAG = Math.round(parseFloat((todaySWAGQuery.rows[0] as any)?.total || '0') * 100000);
+          const yesterdaySWAG = Math.round(parseFloat((yesterdaySWAGQuery.rows[0] as any)?.total || '0') * 100000);
+          const totalPayouts = formatUSD(totalPayoutsSum[0]?.total || '0');
+          const todayPayouts = formatUSD(todayPayoutsSum[0]?.total || '0');
+          const yesterdayPayouts = formatUSD(yesterdayPayoutsSum[0]?.total || '0');
           const totalTasks = totalTasksCount[0]?.count || 0;
           const todayTasks = todayTasksCount[0]?.count || 0;
           const yesterdayTasks = yesterdayTasksCount[0]?.count || 0;
@@ -2338,12 +2359,12 @@ Share your unique referral link and earn GRAM when your friends join:
             `├ Today     ∙ <code>${todayAds.toLocaleString()}</code>\n` +
             `└ Yesterday ∙ <code>${yesterdayAds.toLocaleString()}</code>\n\n` +
             
-            `💰 <b>GRAM DISTRIBUTED</b>\n` +
-            `┌ Total     ∙ <code>${totalUsdEarned}</code>\n` +
-            `├ Today     ∙ <code>${todayUsdEarned}</code>\n` +
-            `└ Yesterday ∙ <code>${yesterdayUsdEarned}</code>\n\n` +
+            `💰 <b>Gems DISTRIBUTED</b>\n` +
+            `┌ Total     ∙ <code>${totalSWAG.toLocaleString()}</code>\n` +
+            `├ Today     ∙ <code>${todaySWAG.toLocaleString()}</code>\n` +
+            `└ Yesterday ∙ <code>${yesterdaySWAG.toLocaleString()}</code>\n\n` +
             
-            `💸 <b>PAYOUTS (GRAM)</b>\n` +
+            `💸 <b>PAYOUTS (TON)</b>\n` +
             `┌ Total     ∙ <code>${totalPayouts}</code>\n` +
             `├ Today     ∙ <code>${todayPayouts}</code>\n` +
             `└ Yesterday ∙ <code>${yesterdayPayouts}</code>\n\n` +
@@ -2425,7 +2446,9 @@ Share your unique referral link and earn GRAM when your friends join:
           const currentPage = pageMatch ? parseInt(pageMatch[1]) : 0;
           const itemsPerPage = 10;
           const offset = currentPage * itemsPerPage;
-
+          const { getLiveTonPriceUSD } = await import('./tonPriceService');
+          const { price: pendingTonPrice } = await getLiveTonPriceUSD();
+          
           // Fetch pending withdrawals with user information
           const pendingWithdrawals = await db
             .select({
@@ -2471,6 +2494,8 @@ Share your unique referral link and earn GRAM when your friends join:
             const feeAmount = parseFloat(withdrawalDetails?.fee || '0');
             const feePercent = withdrawalDetails?.feePercent || '0';
             const walletAddress = withdrawalDetails?.paymentDetails || withdrawalDetails?.walletAddress || 'N/A';
+            const goldAmount = Number(withdrawal.goldAmount || withdrawalDetails?.axnAmount || 0);
+            const tonAmount = Number(withdrawal.cryptoAmount || withdrawalDetails?.tonAmount || (netAmount / pendingTonPrice));
             const userName = user?.firstName || user?.username || 'Unknown';
             const userTelegramId = user?.telegram_id || '';
             const userTelegramUsername = user?.username ? `@${user.username}` : 'N/A';
@@ -2484,7 +2509,10 @@ Share your unique referral link and earn GRAM when your friends join:
 💳 Username: ${userTelegramUsername}
 🌐 Address:
 <code>${escapeHtml(walletAddress)}</code>
-💵 User value (after fee): <code>${netAmount.toFixed(6)} GRAM</code>
+💎 GEM: ${Math.round(goldAmount).toLocaleString()} GEM
+💵 User value (after fee): <code>$${netAmount.toFixed(6)} USD</code>
+💸 TON to send: <code>${tonAmount.toFixed(6)} TON</code>
+📈 Live TON price at request: $${pendingTonPrice.toFixed(4)}
 🛂 Fee: ${feeAmount.toFixed(5)} (${feePercent}%)
 📅 Date: ${createdAt}
 🤖 Bot: @${await getBotUsername()}`;
@@ -2683,6 +2711,58 @@ Share your unique referral link and earn GRAM when your friends join:
         return true;
       }
 
+      // ── return_pow_CASEID — user reqGold reward restoration ──────────────────
+      if (data && data.startsWith('return_pow_') && data.length > 'return_pow_'.length) {
+        const caseId = data.replace('return_pow_', '');
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callback_query_id: callbackQuery.id, text: 'Checking membership...' })
+        });
+        try {
+          const { db: dbConn } = await import('./db');
+          const { eq } = await import('drizzle-orm');
+          const { channelPenaltyCases: cpcT } = await import('../shared/schema');
+          const [penCase] = await dbConn.select().from(cpcT).where(eq(cpcT.id, caseId)).limit(1);
+          if (!penCase) { await sendUserTelegramNotification(chatId, '❌ Penalty case not found.'); return true; }
+          if (penCase.status === 'resolved') { await sendUserTelegramNotification(chatId, '✅ Your Gems has already been restored!'); return true; }
+          if (penCase.status === 'permanent') { await sendUserTelegramNotification(chatId, '❌ The 24-hour window has passed. This penalty is now permanent.'); return true; }
+          if (penCase.status !== 'penalized') { await sendUserTelegramNotification(chatId, '❌ No active penalty for this case.'); return true; }
+          if (!TELEGRAM_BOT_TOKEN) return true;
+
+          // Detect the still-not-a-member case up front so we can show a
+          // helpful "not subscribed yet" message with time remaining.
+          if (penCase.deadlineAt && new Date() > new Date(penCase.deadlineAt)) {
+            await sendUserTelegramNotification(chatId, '❌ The 24-hour window has passed. This penalty is now permanent.');
+            // processPenaltyCase will flip it to 'permanent' on its next pass;
+            // do it inline too so the status is correct immediately.
+            await processPenaltyCase(caseId, TELEGRAM_BOT_TOKEN);
+            return true;
+          }
+          const isMember = await verifyChannelMembership(parseInt(chatId), penCase.channelId, TELEGRAM_BOT_TOKEN);
+          if (!isMember) {
+            const hoursLeft = penCase.deadlineAt ? Math.max(0, Math.ceil((new Date(penCase.deadlineAt).getTime() - Date.now()) / 3600000)) : 0;
+            await sendUserTelegramNotification(chatId,
+              `❌ <b>Not subscribed yet.</b>\n\nPlease subscribe to the channel first, then tap "Return Gems".\n\n⏰ Time remaining: <b>${hoursLeft}h</b>`);
+            return true;
+          }
+
+          // Restore original reward — atomic (WHERE status='penalized'), so this
+          // can never double-credit if the poller resolves the case at the same time.
+          await processPenaltyCase(caseId, TELEGRAM_BOT_TOKEN);
+          const [afterCase] = await dbConn.select({ status: cpcT.status }).from(cpcT).where(eq(cpcT.id, caseId)).limit(1);
+          if (afterCase?.status === 'resolved') {
+            await sendUserTelegramNotification(chatId,
+              `✅ <b>Gems Restored!</b>\n\n<b>${penCase.originalReward.toLocaleString()} Gems</b> have been returned to your balance.\n\nThank you for staying subscribed! 🎉`);
+          } else {
+            await sendUserTelegramNotification(chatId, '✅ Your Gems has already been restored!');
+          }
+        } catch (err) {
+          console.error('❌ return_pow error:', err);
+          await sendUserTelegramNotification(chatId, '❌ An error occurred. Please try again.');
+        }
+        return true;
+      }
+
       // Handle cancel broadcast button
       if (data === 'cancel_broadcast' && await isAdminAsync(chatId)) {
         // Clear pending broadcast state
@@ -2738,13 +2818,13 @@ Share your unique referral link and earn GRAM when your friends join:
             groupChatId: callbackQuery.message?.chat?.id ? String(callbackQuery.message.chat.id) : undefined,
             timestamp: Date.now(),
           });
-          const isUsdWithdrawal = String(withdrawal.payoutCurrency || withdrawal.method).toUpperCase() === 'GRAM';
+          const isUsdWithdrawal = String(withdrawal.payoutCurrency || withdrawal.method).toUpperCase() === 'USD';
           await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ callback_query_id: callbackQuery.id, text: `Send the ${isUsdWithdrawal ? 'GRAM payment reference' : 'TON transaction hash'} in chat` })
+            body: JSON.stringify({ callback_query_id: callbackQuery.id, text: `Send the ${isUsdWithdrawal ? 'USDT payment reference' : 'TON transaction hash'} in chat` })
           });
-          await sendUserTelegramNotification(chatId, `✅ Approval selected for withdrawal <code>${withdrawalId}</code>.\n\nSend the ${isUsdWithdrawal ? 'GRAM payment reference or transaction hash' : 'TON transaction hash'} now to complete the payout.\nSend /cancel to abort.`, undefined, 'HTML');
+          await sendUserTelegramNotification(chatId, `✅ Approval selected for withdrawal <code>${withdrawalId}</code>.\n\nSend the ${isUsdWithdrawal ? 'USDT payment reference or transaction hash' : 'TON transaction hash'} now to complete the payout.\nSend /cancel to abort.`, undefined, 'HTML');
         } catch (error) {
           console.error(`Error starting approval for withdrawal ${withdrawalId}:`, error);
           await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
@@ -2808,10 +2888,12 @@ Share your unique referral link and earn GRAM when your friends join:
             const rejectedUser = await storage.getUser(result.withdrawal.userId);
             if (rejectedUser?.telegram_id) {
               const rejectedAmount = parseFloat((result.withdrawal.details as any)?.netAmount || result.withdrawal.amount).toFixed(3);
-              const supportKeyboard = { inline_keyboard: [[{ text: '📩 Contact Support', url: 'http://t.me/BuxSupportBot' }]] };
+              const supportKeyboard = /^https?:\/\//i.test(config.support.link)
+                ? { inline_keyboard: [[{ text: '📩 Contact Support', url: config.support.link }]] }
+                : undefined;
               await sendUserTelegramNotification(
                 rejectedUser.telegram_id,
-                `❌ Your withdrawal request of <b>${rejectedAmount} GRAM</b> has been rejected.\n\nYour balance has been refunded. Please contact support if you have any questions.`,
+                `❌ Your withdrawal request of <b>${rejectedAmount} USDT</b> has been rejected.\n\nYour balance has been refunded. Please contact support if you have any questions.`,
                 supportKeyboard
               );
             }
@@ -2901,7 +2983,7 @@ Share your unique referral link and earn GRAM when your friends join:
           
           if (withdrawal) {
             const withdrawalDetails = withdrawal.details as any;
-            const walletAddress = withdrawalDetails?.paymentDetails || withdrawalDetails?.walletAddress || '';
+            const walletAddress = withdrawalDetails?.paymentDetails || withdrawalDetails?.walletAddress || withdrawalDetails?.tonWalletAddress || '';
             
             if (walletAddress && walletAddress.length > 10) {
               // Fixed transaction URL as per requirements
@@ -2980,6 +3062,7 @@ Share your unique referral link and earn GRAM when your friends join:
           lastName: user.last_name,
           username: user.username,
           personalCode: user.username || chatId,
+          withdrawBalance: '0',
           totalEarnings: '0',
           adsWatched: 0,
           dailyAdsWatched: 0,
@@ -3034,36 +3117,29 @@ Share your unique referral link and earn GRAM when your friends join:
           pendingWithdrawalHashes.delete(chatId);
           const withdrawal = result.withdrawal;
           const user = await storage.getUser(withdrawal.userId);
-          const rawDetails = withdrawal.details;
-          const details = typeof rawDetails === 'string'
-            ? (() => { try { return JSON.parse(rawDetails); } catch { return null; } })()
-            : rawDetails;
-          const netUsdtAmount = (() => {
-            for (const candidate of [details?.netAmount, withdrawal.usdValue, details?.totalDeducted, withdrawal.amount]) {
-              const value = Number(candidate);
-              if (Number.isFinite(value) && value > 0) return value;
-            }
-            return 0;
-          })();
+          const details = withdrawal.details as any;
+          const netUsdtAmount = Number(details?.netAmount ?? withdrawal.usdValue ?? withdrawal.amount ?? 0);
           const userName = user?.firstName || user?.username || 'Unknown';
           const userTelegramId = String(user?.telegram_id || '');
           const currentDate = new Date().toUTCString();
           const botUsername = await getBotUsername();
           const botLink = `https://t.me/${botUsername}/MyWAdz`;
           const referralLink = user?.referralCode ? `${botLink}?startapp=${encodeURIComponent(user.referralCode)}` : botLink;
-          const shareAmount = Number.isFinite(netUsdtAmount) ? netUsdtAmount.toFixed(4) : '0.0000';
-          const shareText = `🤑 My withdrawal of ${shareAmount} GRAM has just been successfully completed! 💰\n\nJoin SwagBux using my referral link and start earning together! 🚀`;
+          const shareAmount = Number.isFinite(netUsdtAmount) ? netUsdtAmount.toFixed(2) : '0.00';
+          const shareText = `🤑 My withdrawal of ${shareAmount} USDT has just been successfully completed! 💰\n\nJoin Ad2Cash using my referral link and start earning together! 🚀`;
           const shareUrl = `https://t.me/share/url?text=${encodeURIComponent(`${shareText}\n\n${referralLink}`)}`;
           const successKeyboard = {
             inline_keyboard: [
-              [{ text: '💸 Open SwagBux', url: referralLink }],
+              [{ text: '💸 Open Ad2Cash', url: referralLink }],
               [{ text: '👥 Share with friends', url: shareUrl }],
             ],
           };
 
           const groupPostSent = await sendWithdrawalApprovedNotification(withdrawal, hashState.groupChatId);
           if (userTelegramId) {
-            const successAmountText = `💵 <b>Amount:</b> ${netUsdtAmount.toFixed(6)} GRAM`;
+            const successAmountText = String(withdrawal.payoutCurrency || withdrawal.method).toUpperCase() === 'USD'
+              ? `💵 <b>Amount:</b> ${netUsdtAmount.toFixed(6)} USDT`
+              : `💎 <b>Amount:</b> ${netUsdtAmount.toFixed(3)} USDT\n💰 <b>GEM:</b> ${Number(withdrawal.goldAmount || details?.axnAmount || 0).toLocaleString()} GEM`;
             await sendUserTelegramNotification(
               userTelegramId,
               `🎉 <b>Withdrawal successful!</b>\n\n${successAmountText}\n🧾 <b>Payment reference:</b> <a href="https://tonviewer.com/transaction/${encodeURIComponent(transactionHash)}">${escapeHtml(transactionHash)}</a>\n\n📅 <b>Date:</b> ${currentDate}`,
@@ -3386,9 +3462,9 @@ Share your unique referral link and earn GRAM when your friends join:
         const totalAdsSum = await db.select({ total: sql<number>`COALESCE(SUM(${users.adsWatched}), 0)` }).from(users);
         const todayAdsSum = await db.select({ total: sql<number>`COALESCE(SUM(${users.adsWatchedToday}), 0)` }).from(users);
         const yesterdayAdsQuery = await db.execute(sql`SELECT COALESCE(SUM(ads_watched_today), 0) as total FROM users WHERE last_ad_date::date = CURRENT_DATE - INTERVAL '1 day'`);
-        const totalUsdEarnedSum = await db.select({ total: sql<string>`COALESCE(SUM(${users.totalEarned}), '0')` }).from(users);
-        const todayUsdEarnedQuery = await db.execute(sql`SELECT COALESCE(SUM(total_earned), '0') as total FROM users WHERE DATE(updated_at) = CURRENT_DATE`);
-        const yesterdayUsdEarnedQuery = await db.execute(sql`SELECT COALESCE(SUM(total_earned), '0') as total FROM users WHERE DATE(updated_at) = CURRENT_DATE - INTERVAL '1 day'`);
+        const totalSWAGSum = await db.select({ total: sql<string>`COALESCE(SUM(${users.totalEarned}), '0')` }).from(users);
+        const todaySWAGQuery = await db.execute(sql`SELECT COALESCE(SUM(total_earned), '0') as total FROM users WHERE DATE(updated_at) = CURRENT_DATE`);
+        const yesterdaySWAGQuery = await db.execute(sql`SELECT COALESCE(SUM(total_earned), '0') as total FROM users WHERE DATE(updated_at) = CURRENT_DATE - INTERVAL '1 day'`);
         const totalPayoutsSum = await db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved')`);
         const todayPayoutsSum = await db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved') AND DATE(${withdrawals.updatedAt}) = CURRENT_DATE`);
         const yesterdayPayoutsSum = await db.select({ total: sql<string>`COALESCE(SUM(${withdrawals.amount}), '0')` }).from(withdrawals).where(sql`${withdrawals.status} IN ('completed', 'success', 'paid', 'Approved') AND DATE(${withdrawals.updatedAt}) = CURRENT_DATE - INTERVAL '1 day'`);
@@ -3404,12 +3480,12 @@ Share your unique referral link and earn GRAM when your friends join:
         const totalAds = totalAdsSum[0]?.total || 0;
         const todayAds = todayAdsSum[0]?.total || 0;
         const yesterdayAds = (yesterdayAdsQuery.rows[0] as any)?.total || 0;
-        const totalUsdEarned = formatGRAM(totalUsdEarnedSum[0]?.total || '0');
-        const todayUsdEarned = formatGRAM((todayUsdEarnedQuery.rows[0] as any)?.total || '0');
-        const yesterdayUsdEarned = formatGRAM((yesterdayUsdEarnedQuery.rows[0] as any)?.total || '0');
-        const totalPayouts = formatGRAM(totalPayoutsSum[0]?.total || '0');
-        const todayPayouts = formatGRAM(todayPayoutsSum[0]?.total || '0');
-        const yesterdayPayouts = formatGRAM(yesterdayPayoutsSum[0]?.total || '0');
+        const totalSWAG = Math.round(parseFloat(totalSWAGSum[0]?.total || '0') * 100000);
+        const todaySWAG = Math.round(parseFloat((todaySWAGQuery.rows[0] as any)?.total || '0') * 100000);
+        const yesterdaySWAG = Math.round(parseFloat((yesterdaySWAGQuery.rows[0] as any)?.total || '0') * 100000);
+        const totalPayouts = formatUSD(totalPayoutsSum[0]?.total || '0');
+        const todayPayouts = formatUSD(todayPayoutsSum[0]?.total || '0');
+        const yesterdayPayouts = formatUSD(yesterdayPayoutsSum[0]?.total || '0');
         const totalTasks = totalTasksCount[0]?.count || 0;
         const todayTasks = todayTasksCount[0]?.count || 0;
         const yesterdayTasks = yesterdayTasksCount[0]?.count || 0;
@@ -3430,12 +3506,12 @@ Share your unique referral link and earn GRAM when your friends join:
           `├ Today     ∙ <code>${todayAds.toLocaleString()}</code>\n` +
           `└ Yesterday ∙ <code>${yesterdayAds.toLocaleString()}</code>\n\n` +
           
-          `💰 <b>GRAM DISTRIBUTED</b>\n` +
-          `┌ Total     ∙ <code>${totalUsdEarned}</code>\n` +
-          `├ Today     ∙ <code>${todayUsdEarned}</code>\n` +
-          `└ Yesterday ∙ <code>${yesterdayUsdEarned}</code>\n\n` +
+          `💰 <b>Gems DISTRIBUTED</b>\n` +
+          `┌ Total     ∙ <code>${totalSWAG.toLocaleString()}</code>\n` +
+          `├ Today     ∙ <code>${todaySWAG.toLocaleString()}</code>\n` +
+          `└ Yesterday ∙ <code>${yesterdaySWAG.toLocaleString()}</code>\n\n` +
           
-          `💸 <b>PAYOUTS (GRAM)</b>\n` +
+          `💸 <b>PAYOUTS (TON)</b>\n` +
           `┌ Total     ∙ <code>${totalPayouts}</code>\n` +
           `├ Today     ∙ <code>${todayPayouts}</code>\n` +
           `└ Yesterday ∙ <code>${yesterdayPayouts}</code>\n\n` +
@@ -3633,7 +3709,7 @@ Share your unique referral link and earn GRAM when your friends join:
           const details = withdrawal.details as any;
           
           requestsList += `👤 User: ${userName} (ID: ${user?.telegram_id || 'N/A'})\n`;
-          requestsList += `💰 Amount: ${parseFloat(withdrawal.amount).toFixed(2)}\n`;
+          requestsList += `💰 Amount: $${parseFloat(withdrawal.amount).toFixed(2)}\n`;
           requestsList += `💳 Method: ${withdrawal.method}\n`;
           requestsList += `📋 Details: ${details?.paymentDetails || 'N/A'}\n`;
           requestsList += `⏰ Requested: ${withdrawal.createdAt ? new Date(withdrawal.createdAt.toString()).toLocaleString() : 'Unknown'}\n`;
@@ -3646,7 +3722,7 @@ Share your unique referral link and earn GRAM when your friends join:
           const userName = user ? (user.firstName || user.username || 'Unknown User') : 'Unknown User';
           const details = withdrawal.details as any;
           
-          const adminMessage = `💵 Withdraw request from user ${userName} (ID: ${user?.telegram_id || 'N/A'})\nAmount: ${parseFloat(withdrawal.amount).toFixed(2)}\nPayment System: ${withdrawal.method}\nPayment Details: ${details?.paymentDetails || 'N/A'}\nTime: ${withdrawal.createdAt ? new Date(withdrawal.createdAt.toString()).toLocaleString() : 'Unknown'}`;
+          const adminMessage = `💵 Withdraw request from user ${userName} (ID: ${user?.telegram_id || 'N/A'})\nAmount: $${parseFloat(withdrawal.amount).toFixed(2)}\nPayment System: ${withdrawal.method}\nPayment Details: ${details?.paymentDetails || 'N/A'}\nTime: ${withdrawal.createdAt ? new Date(withdrawal.createdAt.toString()).toLocaleString() : 'Unknown'}`;
           
           const adminKeyboard = {
             inline_keyboard: [
@@ -3888,7 +3964,7 @@ export async function sendAmbassadorPromo(ambId: string): Promise<string | null>
     .where(sql`${adminSettings.settingKey} IN (${sql.join(settingKeys.map(k => sql`${k}`), sql`, `)})`);
   const getSetting = (key: string, def: string) => settingRows.find(r => r.k === key)?.v ?? def;
 
-  const rewardAmount  = getSetting('ambassador_promo_reward',       '0.10');
+  const rewardAmount  = getSetting('ambassador_promo_reward',       '10000');
   const maxClaims     = parseInt(getSetting('ambassador_max_claims', '100'));
   const expiryHours   = parseInt(getSetting('ambassador_promo_expiry_hours', '24'));
 
@@ -3898,13 +3974,12 @@ export async function sendAmbassadorPromo(ambId: string): Promise<string | null>
   const uniqueCode2 = await generateUniqueAmbassadorCode(prefix, new Set([uniqueCode1]));
   const expiresAt = new Date(Date.now() + expiryHours * 60 * 60 * 1000);
 
-  console.log(`🎟 [Ambassador ${amb.id}] Generated promo codes: ${uniqueCode1}, ${uniqueCode2} | rewardSetting: ${rewardAmount} | maxClaims: ${maxClaims} | expires: ${expiresAt.toISOString()} (${expiryHours}h)`);
+  console.log(`🎟 [Ambassador ${amb.id}] Generated promo codes: ${uniqueCode1}, ${uniqueCode2} | reward: ${rewardAmount} Gems | maxClaims: ${maxClaims} | expires: ${expiresAt.toISOString()} (${expiryHours}h)`);
 
-  // Insert both codes as GRAM — they will be deactivated below if the channel post fails.
-  // (Redemption credits the GRAM amount from the ambassador_promo_reward setting.)
+  // Insert both codes — they will be deactivated below if the channel post fails
   await dbConn.insert(promoCodes).values([
-    { code: uniqueCode1, rewardAmount, rewardType: 'GRAM', usageLimit: maxClaims, perUserLimit: 1, isActive: true, expiresAt },
-    { code: uniqueCode2, rewardAmount, rewardType: 'GRAM', usageLimit: maxClaims, perUserLimit: 1, isActive: true, expiresAt },
+    { code: uniqueCode1, rewardAmount, rewardType: 'GEMS', usageLimit: maxClaims, perUserLimit: 1, isActive: true, expiresAt },
+    { code: uniqueCode2, rewardAmount, rewardType: 'GEMS', usageLimit: maxClaims, perUserLimit: 1, isActive: true, expiresAt },
   ]);
 
   // ── Build message in ambassador's language ────────────────────────────────
@@ -4096,124 +4171,128 @@ export function startAmbassadorScheduler(): void {
 // called /api/ton/deposit/verify (blockchain not yet visible) and credits them
 // once they appear on-chain.
 
+const TON_DEPOSIT_WALLET = 'UQCW9LwFkPRsLOVsGfl-65t9AJsfPXs8fTpDDEJL_RQhwPvJ';
+
 export async function retryPendingTonDeposits(): Promise<void> {
   try {
     const { db: dbConn } = await import('./db');
     const { tonDeposits, users, transactions } = await import('../shared/schema');
     const { eq, and, sql } = await import('drizzle-orm');
 
-    // Legacy pending rows were created before memo-bound intents existed and
-    // cannot be matched safely by amount alone. Expire them for manual review
-    // instead of risking a wrong-user credit.
-    await dbConn
-      .update(tonDeposits)
-      .set({ status: 'expired' } as any)
-      .where(and(
-        eq(tonDeposits.status, 'pending'),
-        sql`${tonDeposits.boc} NOT LIKE 'intent:%'`,
-      ));
-
-    // Only process memo-bound intents created in the last 24 hours
-    const cutoff = new Date(Date.now() - DEPOSIT_INTENT_TTL_MS);
+    // Only process deposits created in the last 24 hours
+    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const pending = await dbConn
       .select()
       .from(tonDeposits)
-      .where(and(
-        eq(tonDeposits.status, 'pending'),
-        sql`${tonDeposits.boc} LIKE 'intent:%'`,
-        sql`${tonDeposits.createdAt} > ${cutoff}`,
-      ));
+      .where(and(eq(tonDeposits.status, 'pending'), sql`${tonDeposits.createdAt} > ${cutoff}`));
 
-    // Expire intents older than 24 h that still haven't confirmed
+    // Also expire deposits older than 24 h that still haven't confirmed
+    const expiryCutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
     await dbConn
       .update(tonDeposits)
       .set({ status: 'expired' } as any)
-      .where(and(eq(tonDeposits.status, 'pending'), sql`${tonDeposits.createdAt} < ${cutoff}`));
+      .where(and(eq(tonDeposits.status, 'pending'), sql`${tonDeposits.createdAt} < ${expiryCutoff}`));
 
     if (pending.length === 0) return;
 
-    console.log(`💎 [TON Poller] Checking ${pending.length} pending deposit intent(s)...`);
+    console.log(`💎 [TON Poller] Checking ${pending.length} pending deposit(s)...`);
 
-    // Fetch up to 100 recent transactions from the deposit wallet.
-    const chainTxs = await fetchDepositTransactions();
+    // Fetch up to 100 recent transactions from the deposit wallet
+    // Using TonCenter v3 API — v2 returns LITE_SERVER_UNKNOWN errors
+    const url = `https://toncenter.com/api/v3/transactions?account=${TON_DEPOSIT_WALLET}&limit=100&sort=desc`;
+    let chainTxs: any[] = [];
+    try {
+      const resp = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (resp.ok) {
+        const data = await resp.json() as any;
+        // v3 returns { transactions: [...] }
+        if (Array.isArray(data.transactions)) chainTxs = data.transactions;
+      }
+    } catch (err) {
+      console.warn('💎 [TON Poller] TON Center API unreachable, will retry next cycle');
+      return;
+    }
+
     if (chainTxs.length === 0) return;
 
-    for (const dep of pending) {
-      if (!isDepositIntentBoc(dep.boc)) continue;
-      const expectedNano = BigInt(Math.round(parseFloat(dep.amount) * 1_000_000_000));
-      const memo = depositMemo(dep.id);
+    // Track which on-chain tx hashes have been claimed this pass (prevents double-credit)
+    const usedHashes = new Set<string>();
 
-      const match = matchDepositTransaction(chainTxs, {
-        expectedNano,
-        memo,
-        windowMs: DEPOSIT_INTENT_TTL_MS,
+    for (const dep of pending) {
+      const expectedNano = BigInt(Math.round(parseFloat(dep.amount) * 1_000_000_000));
+      // Deposit must have landed on-chain within 5 min before the record was created (clock skew)
+      // or any time after — up to 24 h
+      const depCreatedSec = Math.floor(new Date(dep.createdAt!).getTime() / 1000);
+      const windowStartSec = depCreatedSec - 300; // 5-min before tolerance
+
+      const match = chainTxs.find((tx: any) => {
+        // v3: tx.hash directly, tx.now for timestamp
+        const txHash: string = tx.hash ?? '';
+        if (usedHashes.has(txHash)) return false;
+        const inNano = tx.in_msg?.value ? BigInt(tx.in_msg.value) : 0n;
+        // Amount must match exactly ±1 nanoton (gas rounding), allow up to 0.001 TON fee tolerance
+        if (inNano < expectedNano - 1n || inNano > expectedNano + 1_000_000n) return false;
+        const txTime: number = tx.now ?? 0;
+        if (txTime < windowStartSec) return false; // tx too old relative to deposit record
+        return true;
       });
 
-      if (!match.verified || !match.txHash || match.actualNano === undefined) {
-        console.log(`💎 [TON Poller] Deposit ${dep.id} (${dep.amount} TON) not yet on-chain with memo`);
+      if (!match) {
+        console.log(`💎 [TON Poller] Deposit ${dep.id} (${dep.amount} TON) not yet on-chain`);
         continue;
       }
 
-      const txHash = match.txHash;
-      const actualNano = match.actualNano;
+      const txHash: string = match.hash ?? '';
+      const actualNano = BigInt(match.in_msg.value);
       const actualAmount = Number(actualNano) / 1_000_000_000;
+      usedHashes.add(txHash);
 
       // Atomic claim + credit — all inside ONE transaction so confirm & balance update never split
       let newBalance: string;
       let telegramIdForNotify: string | null = null;
 
-      try {
-        const credited = await dbConn.transaction(async (tx) => {
-          const claimed = await tx.update(tonDeposits)
-            .set({
-              status: 'confirmed',
-              confirmedAt: new Date(),
-              txHash,
-              amount: actualAmount.toFixed(10),
-            } as any)
-            .where(and(eq(tonDeposits.id, dep.id), eq(tonDeposits.status as any, 'pending')))
-            .returning({ id: tonDeposits.id });
+      const credited = await dbConn.transaction(async (tx) => {
+        const claimed = await tx.update(tonDeposits)
+          .set({ status: 'confirmed', confirmedAt: new Date() } as any)
+          .where(and(eq(tonDeposits.id, dep.id), eq(tonDeposits.status as any, 'pending')))
+          .returning({ id: tonDeposits.id });
 
-          if (claimed.length === 0) {
-            return false; // already claimed by verify endpoint
-          }
-
-          const [currentUser] = await tx
-            .select({ tonBalance: users.tonBalance, telegramId: users.telegram_id })
-            .from(users)
-            .where(eq(users.id, dep.userId))
-            .limit(1);
-          if (!currentUser) return false;
-
-          newBalance = (parseFloat(currentUser.tonBalance || '0') + actualAmount).toFixed(10);
-          telegramIdForNotify = currentUser.telegramId ?? null;
-
-          await tx.update(users)
-            .set({ tonBalance: newBalance, updatedAt: new Date() } as any)
-            .where(eq(users.id, dep.userId));
-
-          await tx.insert(transactions).values({
-            userId: dep.userId,
-            amount: actualAmount.toString(),
-            type: 'addition',
-            source: 'ton_deposit',
-            description: `TON deposit confirmed (auto-retry): ${actualAmount} TON`,
-            metadata: { depositId: dep.id, memo, txHash, autoRetry: true },
-          } as any);
-
-          return true;
-        });
-
-        if (!credited) {
-          console.log(`💎 [TON Poller] Deposit ${dep.id} already claimed or user missing — skipping`);
-          continue;
+        if (claimed.length === 0) {
+          return false; // already claimed by verify endpoint
         }
-      } catch (err: any) {
-        if (err?.code === '23505' || String(err?.message || '').includes('ton_deposits_tx_hash')) {
-          console.warn(`💎 [TON Poller] Transaction already credited for deposit ${dep.id} — skipping`);
-          continue;
-        }
-        throw err;
+
+        const [currentUser] = await tx
+          .select({ tonBalance: users.tonBalance, telegramId: users.telegram_id })
+          .from(users)
+          .where(eq(users.id, dep.userId))
+          .limit(1);
+        if (!currentUser) return false;
+
+        newBalance = (parseFloat(currentUser.tonBalance || '0') + actualAmount).toFixed(10);
+        telegramIdForNotify = currentUser.telegramId ?? null;
+
+        await tx.update(users)
+          .set({ tonBalance: newBalance, updatedAt: new Date() } as any)
+          .where(eq(users.id, dep.userId));
+
+        await tx.insert(transactions).values({
+          userId: dep.userId,
+          amount: actualAmount.toString(),
+          type: 'addition',
+          source: 'ton_deposit',
+          description: `TON deposit confirmed (auto-retry): ${actualAmount} TON`,
+          metadata: { depositId: dep.id, txHash, autoRetry: true },
+        } as any);
+
+        return true;
+      });
+
+      if (!credited) {
+        console.log(`💎 [TON Poller] Deposit ${dep.id} already claimed or user missing — skipping`);
+        continue;
       }
 
       console.log(`✅ [TON Poller] Credited deposit ${dep.id}: userId=${dep.userId} amount=${actualAmount} TON newBalance=${newBalance!}`);
@@ -4233,6 +4312,171 @@ export async function retryPendingTonDeposits(): Promise<void> {
   } catch (err) {
     console.error('💎 [TON Poller] Error:', err);
   }
+}
+
+// ── Channel Penalty Case Processing ───────────────────────────────────────────
+// Status machine: watching → suspected → penalized → resolved | permanent
+//                     ↑___________|  (member again while only "suspected")
+//
+// A single "not a member" reading is NEVER enough to penalize — Telegram's
+// getChatMember can glitch transiently even after verifyChannelMembership's
+// own internal retries (rate limits, propagation lag right after a user
+// joins, etc). We only penalize once a SECOND, separate check — at least
+// MIN_CONFIRM_GAP_MS after the first — also comes back "not a member".
+// This is what prevents users who never left from getting a false
+// "Unsubscribed" penalty.
+//
+// Every state transition below is a single conditional UPDATE ... WHERE
+// status = <expected current status> ... RETURNING. This makes the
+// transition atomic: if the poller and a client-triggered check (or the
+// Telegram "Return Gems" button) race on the same case, only one of them
+// wins the UPDATE and only the winner is allowed to touch the user's
+// balance. This is what prevents double penalties / double refunds and
+// the "already handled" errors on the Restore button.
+const MIN_CONFIRM_GAP_MS = 60_000; // don't confirm within the same poll pass
+
+/** Process a single penalty case forward by one step. Safe to call from the
+ *  scheduled poller, the per-user client-triggered check, and the Telegram
+ *  "Return Gems" callback — all three call this so the logic never diverges. */
+export async function processPenaltyCase(caseId: string, botToken: string): Promise<void> {
+  const { db: dbConn } = await import('./db');
+  const { channelPenaltyCases: cpcT } = await import('../shared/schema');
+  const now = new Date();
+
+  const [p] = await dbConn.select().from(cpcT).where(eq(cpcT.id, caseId)).limit(1);
+  if (!p || !p.telegramId) return;
+
+  if (p.status === 'watching' || p.status === 'suspected') {
+    const isMember = await verifyChannelMembership(parseInt(p.telegramId), p.channelId, botToken);
+
+    if (isMember) {
+      if (p.status === 'suspected') {
+        // False alarm — user was a member all along (or rejoined fast). Clear it.
+        await dbConn.update(cpcT).set({ status: 'watching', leftAt: null })
+          .where(and(eq(cpcT.id, p.id), eq(cpcT.status, 'suspected')));
+      }
+      return;
+    }
+
+    if (p.status === 'watching') {
+      // First "not a member" reading — flag it, but do NOT penalize yet.
+      await dbConn.update(cpcT).set({ status: 'suspected', leftAt: now })
+        .where(and(eq(cpcT.id, p.id), eq(cpcT.status, 'watching')));
+      return;
+    }
+
+    // status === 'suspected': require a real gap since the first reading so
+    // we're not just re-confirming the same transient blip milliseconds later.
+    if (p.leftAt && now.getTime() - new Date(p.leftAt).getTime() < MIN_CONFIRM_GAP_MS) return;
+
+    const penalty = p.originalReward * 2;
+    const deadline = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const confirmed = await dbConn.update(cpcT)
+      .set({ status: 'penalized', leftAt: now, deadlineAt: deadline, penaltyDeducted: penalty })
+      .where(and(eq(cpcT.id, p.id), eq(cpcT.status, 'suspected')))
+      .returning({ id: cpcT.id });
+    if (!confirmed.length) return; // another process already handled this case
+
+    await dbConn.execute(sql`UPDATE users SET balance = GREATEST(CAST(balance AS BIGINT) - ${penalty}, 0)::text, updated_at = NOW() WHERE id = ${p.userId}`);
+    const warnMsg =
+      `<tg-emoji emoji-id="4956611513369494230">⚠️</tg-emoji> <b>Unsubscribed Too Early</b>\n\n` +
+      `<tg-emoji emoji-id="5883997563639567521">😡</tg-emoji> <b>${penalty.toLocaleString()} Gems have been deducted.</b>\n\n` +
+      `<tg-emoji emoji-id="4956371914323920049">🔄</tg-emoji> Re-subscribe within <b>24 hours</b> to get your coins back.`;
+    await sendUserTelegramNotification(p.telegramId, warnMsg, {
+      inline_keyboard: [
+        [{ text: '👉 Subscribe 👈', url: p.channelLink }],
+        [{ text: '💰 Return Gems', callback_data: `return_pow_${p.id}` }],
+      ]
+    });
+    console.log(`⚠️ [Penalty] ${p.userId} confirmed left ${p.channelId} — deducted ${penalty} Gems`);
+    return;
+  }
+
+  if (p.status === 'penalized') {
+    if (p.deadlineAt && now > new Date(p.deadlineAt)) {
+      await dbConn.update(cpcT).set({ status: 'permanent', resolvedAt: now })
+        .where(and(eq(cpcT.id, p.id), eq(cpcT.status, 'penalized')));
+      return;
+    }
+
+    const isMember = await verifyChannelMembership(parseInt(p.telegramId), p.channelId, botToken);
+    if (!isMember) return;
+
+    // Rejoined before the deadline — restore automatically. Atomic guard
+    // means this can never fire twice (e.g. poller + Return Gems button racing).
+    const resolved = await dbConn.update(cpcT).set({ status: 'resolved', resolvedAt: now })
+      .where(and(eq(cpcT.id, p.id), eq(cpcT.status, 'penalized')))
+      .returning({ id: cpcT.id });
+    if (!resolved.length) return;
+
+    await dbConn.execute(sql`UPDATE users SET balance = (GREATEST(CAST(balance AS BIGINT), 0) + ${p.originalReward})::text, updated_at = NOW() WHERE id = ${p.userId}`);
+    await sendUserTelegramNotification(p.telegramId,
+      `✅ <b>Gems Restored!</b>\n\n<b>${p.originalReward.toLocaleString()} Gems</b> have been returned to your balance.\n\nThank you for staying subscribed! 🎉`);
+    console.log(`✅ [Penalty] Restored ${p.originalReward} Gems for ${p.userId}`);
+  }
+}
+
+// ── Channel Penalty Poller ────────────────────────────────────────────────────
+// 1. Creates "watching" cases for recent verified channel task completions
+// 2. Advances every open case one step via processPenaltyCase (see above for
+//    the watching → suspected → penalized → resolved/permanent state machine)
+export async function checkChannelPenalties(): Promise<void> {
+  if (!TELEGRAM_BOT_TOKEN) return;
+  try {
+    const { db: dbConn } = await import('./db');
+    const { and, eq, sql: sqlFn } = await import('drizzle-orm');
+    const { users: usersT, taskClicks: tcT, advertiserTasks: adT, channelPenaltyCases: cpcT } = await import('../shared/schema');
+    const botToken = TELEGRAM_BOT_TOKEN;
+    const now = new Date();
+    const cutoff24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+
+    // ── Step 1: seed watching cases for recent verified channel completions ──
+    const recent = await dbConn
+      .select({ taskId: tcT.taskId, publisherId: tcT.publisherId, rewardAmount: tcT.rewardAmount, clickedAt: tcT.clickedAt, link: adT.link })
+      .from(tcT)
+      .innerJoin(adT, eq(tcT.taskId, adT.id))
+      .where(and(eq(adT.taskType, 'channel'), eq(adT.verificationRequired, true), sqlFn`${tcT.clickedAt} > ${cutoff24h}`));
+
+    for (const c of recent) {
+      const exists = await dbConn.select({ id: cpcT.id }).from(cpcT)
+        .where(and(eq(cpcT.userId, c.publisherId), eq(cpcT.taskId, c.taskId))).limit(1);
+      if (exists.length) continue;
+      const [u] = await dbConn.select({ tgId: usersT.telegram_id }).from(usersT).where(eq(usersT.id, c.publisherId)).limit(1);
+      if (!u?.tgId) continue;
+      let channelId = c.link?.trim() || '';
+      const m = channelId.match(/t\.me\/([^/?]+)/);
+      if (m) channelId = `@${m[1]}`;
+      await dbConn.insert(cpcT).values({
+        userId: c.publisherId, telegramId: u.tgId, taskId: c.taskId,
+        channelId, channelLink: c.link || '', originalReward: parseInt(c.rewardAmount || '0'),
+        penaltyDeducted: 0, claimedAt: c.clickedAt || now, status: 'watching',
+      }).onConflictDoNothing();
+    }
+
+    // ── Step 2 & 3: advance every open case one step ──
+    // "watching"/"suspected" cases get re-checked for a channel leave (with
+    // two-strike confirmation before penalizing); "penalized" cases get
+    // checked for rejoin-before-deadline or expiry. processPenaltyCase does
+    // all state transitions atomically so this is safe to run concurrently
+    // with client-triggered checks and the Telegram "Return Gems" button.
+    const openCases = await dbConn.select({ id: cpcT.id }).from(cpcT)
+      .where(sqlFn`${cpcT.status} IN ('watching', 'suspected', 'penalized')`);
+    for (const c of openCases) {
+      try {
+        await processPenaltyCase(c.id, botToken);
+      } catch (e) {
+        console.warn(`⚠️ [PenaltyPoller] Failed to process case ${c.id}:`, e);
+      }
+    }
+  } catch (err) {
+    console.error('⚠️ [PenaltyPoller] Error:', err);
+  }
+}
+
+export function startChannelPenaltyPoller(): void {
+  setTimeout(() => checkChannelPenalties().catch(console.error), 90_000); // 1.5 min after start
+  setInterval(() => checkChannelPenalties().catch(console.error), 5 * 60 * 1000); // every 5 min
+  console.log('🔒 Channel penalty poller started (5-min interval)');
 }
 
 export function startTonDepositPoller(): void {
@@ -4391,12 +4635,6 @@ export async function setupTelegramWebhook(webhookUrl: string, retries = 3): Pro
     return false;
   }
 
-  const webhookSecret = getTelegramWebhookSecret(getSessionSecret());
-  if (!webhookSecret) {
-    console.error('❌ Telegram webhook secret is not configured or contains invalid characters');
-    return false;
-  }
-
   console.log(`🔧 Setting up Telegram webhook: ${webhookUrl}`);
   
   for (let attempt = 1; attempt <= retries; attempt++) {
@@ -4420,9 +4658,6 @@ export async function setupTelegramWebhook(webhookUrl: string, retries = 3): Pro
           // Reconnects must not silently discard commands/callbacks that
           // arrived while the app was restarting or temporarily unavailable.
           drop_pending_updates: false,
-          // Telegram sends this value back in X-Telegram-Bot-Api-Secret-Token;
-          // the webhook handler rejects requests without it.
-          secret_token: webhookSecret,
         }),
       });
 

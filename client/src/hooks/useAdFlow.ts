@@ -147,8 +147,7 @@ export function useAdFlow() {
 
   const showMonetagAd = useCallback((sessionId?: string, requestVar = 'ad_reward'): Promise<{ success: boolean; watchedFully: boolean; unavailable: boolean }> => {
     return new Promise(async (resolve) => {
-      const cfg = await getAppConfig();
-      const zoneId = String(cfg?.monetagZoneId || import.meta.env.VITE_MONETAG_ZONE_ID || '11670091');
+      const zoneId = '11670091';
       const showFn = zoneId ? (`show_${zoneId}` as keyof Window) : null;
       if (zoneId && showFn && typeof window[showFn] !== 'function') {
         await ensureMonetagScript(zoneId);
@@ -161,24 +160,21 @@ export function useAdFlow() {
         if (settled) return; settled = true; clearTimeout(timer); resolve(r);
       };
       // Hard timeout — if the Monetag SDK never settles (no fill, script error,
-      // etc.) the Watch button would spin forever without this guard. It must be
-      // longer than a full rewarded ad, otherwise a genuinely completed ad is
-      // discarded (and its session cancelled) while still playing.
+      // etc.) the Watch button would spin forever without this guard.
       const timer = setTimeout(() => {
-        console.warn('[AdFlow] Monetag SDK did not settle within 120 s', { zoneId, hasSession: Boolean(sessionId) });
-        settle({ success: false, watchedFully: false, unavailable: false });
-      }, 120_000);
+        console.warn('Monetag ad timed out after 30 s');
+        settle({ success: false, watchedFully: false, unavailable: true });
+      }, 30_000);
 
       try {
         (window[showFn as keyof Window] as ((options?: { ymid?: string; requestVar?: string }) => Promise<void>))(
           sessionId ? { ymid: sessionId, requestVar } : undefined,
         )
           .then(() => {
-            console.info('[AdFlow] Monetag ad completed', { zoneId });
             settle({ success: true, watchedFully: true, unavailable: false });
           })
           .catch((error) => {
-            console.error('[AdFlow] Monetag ad error:', { zoneId, message: error?.message || String(error) });
+            console.error('Monetag ad error:', error);
             const msg = String(error?.message || error || '').toLowerCase();
             const noAds = msg.includes('no ad') || msg.includes('no fill') || msg.includes('unavailable');
             settle({ success: false, watchedFully: false, unavailable: noAds });
@@ -210,20 +206,20 @@ export function useAdFlow() {
         resolve(r);
       };
       const timer = setTimeout(() => {
-        console.warn('[AdFlow] GigaPub SDK did not settle within 120 s');
-        settle({ success: false, unavailable: false });
-      }, 120_000);
+        console.warn('GigaPub ad timed out after 30 s');
+        settle({ success: false, unavailable: true });
+      }, 30_000);
 
       try {
         const adResult = window.showGiga?.('main');
         if (adResult && typeof (adResult as any).then === 'function') {
           (adResult as Promise<unknown>)
             .then(() => {
-              console.info('[AdFlow] GigaPub ad completed successfully');
+              console.info('GigaPub ad completed successfully');
               settle({ success: true, unavailable: false });
             })
             .catch((e: any) => {
-              console.error('[AdFlow] GigaPub ad error:', e?.message || e?.error || e);
+              console.error('GigaPub ad error:', e);
               const msg = String(e?.message || e?.error || e || '').toLowerCase();
               const noAds = msg.includes('no ad') || msg.includes('no fill') || msg.includes('unavailable') || msg.includes('empty');
               settle({ success: false, unavailable: noAds });

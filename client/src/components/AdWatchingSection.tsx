@@ -19,10 +19,10 @@ interface AdWatchingSectionProps {
 // corresponding provider is configured. This keeps the UI in sync with the
 // runtime ad flow instead of showing cards that can never open an ad.
 const AD_CARDS = [
-  { id: 0, adType: "adsgram", title: "AdsGram", accentColor: "#25527C", logo: "/adsgram-logo.jpg" },
-  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#326B9C", logo: "/monetag-logo.jpg" },
-  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#326B9C", logo: "/gigapub-logo.jpg" },
-  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#326B9C", logo: "/usl-logo.jpg" },
+  { id: 0, adType: "adsgram", title: "AdsGram", accentColor: "#2563eb", logo: "/adsgram-logo.jpg" },
+  { id: 1, adType: "monetag", title: "MonetaG", accentColor: "#3b82f6", logo: "/monetag-logo.jpg" },
+  { id: 2, adType: "gigapub", title: "Gigapub", accentColor: "#3b82f6", logo: "/gigapub-logo.jpg" },
+  { id: 3, adType: "uslads",  title: "USL Ads", accentColor: "#3b82f6", logo: "/usl-logo.jpg" },
 ];
 
 function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtitle, lightMode = false }: AdWatchingSectionProps) {
@@ -62,13 +62,13 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
       return postWithAdVerification("/api/ads/watch", payload);
     },
     onSuccess: (data: any) => {
-      const rewardUsd = Number(data?.rewardGRAM ?? 0);
+      const rewardUsd = Number(data?.rewardUSD ?? 0);
       const adType = currentAdTypeRef.current;
 
       queryClient.setQueryData(["/api/auth/user"], (old: any) => {
         if (!old) return old;
         const updates: any = {
-          gramBalance: data?.newUsdBalance !== undefined ? String(data.newUsdBalance) : old.gramBalance,
+          usdBalance: data?.newUsdBalance !== undefined ? String(data.newUsdBalance) : old.usdBalance,
         };
         if      (adType === "adsgram") updates.adsWatchedToday = data?.adType === "adsgram" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.adsWatchedToday || 0) + 1;
         else if (adType === "monetag") updates.monetagAdsWatchedToday = data?.adType === "monetag" && data?.adTypeWatchedToday !== undefined ? data.adTypeWatchedToday : (old.monetagAdsWatchedToday || 0) + 1;
@@ -82,6 +82,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/daily-bonus/status"] });
     },
     onError: (error: any) => {
       sessionRewardedRef.current = false;
@@ -252,7 +253,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
   };
 
   const getCardWatched = (adType: string): number => {
-    if (adType === "adsgram") return user?.adsWatchedToday ?? 0;
+    if (adType === "adsgram") return user?.adsWatchedToday || user?.adsWatched || 0;
     if (adType === "monetag") return user?.monetagAdsWatchedToday || 0;
     if (adType === "gigapub") return user?.gigapubAdsWatchedToday || 0;
     if (adType === "uslads")  return user?.usladsAdsWatchedToday  || 0;
@@ -300,7 +301,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
             return (
               <div key={card.id}
                 className={`ad-watch-card ad-watch-card--${card.adType}`}
-                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", cursor: "pointer", background: lightMode ? "#fff" : "linear-gradient(145deg, #1E2A36 0%, #17212C 100%)", border: lightMode ? "1px solid #e1e6f0" : undefined, boxShadow: "0 8px 22px rgba(0,0,0,0.25)", borderRadius: 16 }}
+                style={{ width: "100%", boxSizing: "border-box", overflow: "hidden", cursor: "pointer", background: lightMode ? "#fff" : "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: lightMode ? "1px solid #e1e6f0" : undefined, boxShadow: "0 8px 22px rgba(0,0,0,0.25)", borderRadius: 16 }}
                 onClick={() => {
                   if (isShowingAds) return;
                   if (!isProviderConfigured(card.adType)) return;
@@ -342,7 +343,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       Reward
                     </p>
                     <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#20D987" }}>
-                      +{reward.toFixed(4)} GRAM
+                      ${reward.toFixed(4)}
                     </span>
                   </div>
 
@@ -359,21 +360,21 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       height: 38, boxSizing: "border-box", padding: "0 16px", borderRadius: 12, minWidth: 92,
                       fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer",
                       letterSpacing: "0.02em", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      background: limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.06)") : "linear-gradient(135deg, #25527C, #326B9C)",
-                      color:      limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#9AA8B6" : "rgba(255,255,255,0.3)") : "#fff",
+                      background: limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#e9edf5" : "rgba(255,255,255,0.06)") : "linear-gradient(135deg, #2563eb, #3b82f6)",
+                      color:      limitReached || !isProviderConfigured(card.adType) ? (lightMode ? "#7b86a1" : "rgba(255,255,255,0.3)") : "#fff",
                       transition: "opacity 0.2s",
                     }}
                   >
                     {isLoading ? (
                       <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.35)", borderTopColor: "#fff", animation: "spin 0.8s linear infinite" }} aria-label="Loading" />
-                    ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "Watch"}
+                    ) : limitReached ? "LIMIT" : !isProviderConfigured(card.adType) ? "SETUP NEEDED" : "GET USD"}
                   </button>
                 </div>
               </div>
             );
           })}
           {visibleCards.length === 0 && (
-            <div style={{ boxSizing: "border-box", padding: "20px 16px", textAlign: "center", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600, background: lightMode ? "#fff" : "linear-gradient(145deg, #1E2A36 0%, #17212C 100%)", border: lightMode ? "1px solid #e1e6f0" : undefined, borderRadius: 16, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
+            <div style={{ boxSizing: "border-box", padding: "20px 16px", textAlign: "center", color: lightMode ? "#7c86a0" : "rgba(255,255,255,0.52)", fontSize: 13, fontWeight: 600, background: lightMode ? "#fff" : "linear-gradient(145deg, #1a1c20 0%, #121317 100%)", border: lightMode ? "1px solid #e1e6f0" : undefined, borderRadius: 16, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
               Ads are temporarily unavailable. Please try again shortly.
             </div>
           )}

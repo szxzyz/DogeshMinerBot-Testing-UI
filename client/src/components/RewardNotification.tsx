@@ -35,7 +35,7 @@ export default function RewardNotification() {
         <div>
           <div className="font-semibold">Reward Earned!</div>
           <div className="text-primary-foreground/80 text-sm">
-            <span className="reward-amount-green">+{formatUserReward(rewardAmount)}</span> added to your balance
+            <span className="reward-amount-green">+${formatUserReward(rewardAmount)} USD</span> added to your balance
           </div>
         </div>
       </div>

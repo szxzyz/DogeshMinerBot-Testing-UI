@@ -1,0 +1,184 @@
+import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { showNotification } from '@/components/AppNotification';
+import { apiRequest } from '@/lib/queryClient';
+import { Star } from 'lucide-react';
+
+interface WalletDetails {
+  tonWalletAddress: string;
+  tonWalletComment: string;
+  telegramUsername: string;
+  canWithdraw: boolean;
+}
+
+interface WalletDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  initialPaymentType?: 'ton' | 'stars';
+}
+
+export default function WalletDialog({ open, onOpenChange, initialPaymentType = 'ton' }: WalletDialogProps) {
+  const queryClient = useQueryClient();
+  const [paymentType, setPaymentType] = useState<'ton' | 'stars'>(initialPaymentType);
+  const [tonAddress, setTonAddress] = useState('');
+  const [tonComment, setTonComment] = useState('');
+  const [telegramUsername, setTelegramUsername] = useState('');
+
+  const { data: walletDetailsData } = useQuery<{ success: boolean; walletDetails: WalletDetails }>({
+    queryKey: ['/api/wallet/details'],
+    retry: false,
+  });
+
+  const { data: user } = useQuery<any>({
+    queryKey: ['/api/auth/user'],
+    retry: false,
+  });
+
+  const walletDetails = walletDetailsData?.walletDetails;
+
+  useEffect(() => {
+    if (open) setPaymentType(initialPaymentType);
+  }, [open, initialPaymentType]);
+
+  useEffect(() => {
+    if (walletDetails) {
+      setTonAddress(walletDetails.tonWalletAddress || '');
+      setTonComment(walletDetails.tonWalletComment || '');
+      setTelegramUsername(walletDetails.telegramUsername || '');
+    }
+  }, [walletDetails]);
+
+  const saveWalletMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/wallet/save', {
+        tonWalletAddress: tonAddress,
+        tonWalletComment: tonComment,
+        telegramUsername: telegramUsername
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      showNotification("Wallet details saved successfully", "success", undefined, 2500);
+      queryClient.invalidateQueries({ queryKey: ['/api/wallet/details'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      onOpenChange(false);
+    },
+    onError: (error: any) => {
+      showNotification(error.message || "Failed to save wallet details", "error", undefined, 2500);
+    },
+  });
+
+  const handleSave = () => {
+    if (!tonAddress && !telegramUsername) {
+      showNotification("Please enter at least one wallet address", "error", undefined, 2500);
+      return;
+    }
+
+    saveWalletMutation.mutate();
+  };
+
+  const isWalletSet = walletDetails?.tonWalletAddress || walletDetails?.telegramUsername;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md rounded-[20px] bg-black/95">
+        <DialogHeader>
+          <DialogTitle className="text-white flex items-center gap-2">
+            <img src="/ad2cash-logo.png" alt="Ad2Cash TON wallet" className="w-7 h-7 rounded-full object-cover" />
+            Ad2Cash Wallet Connect
+          </DialogTitle>
+          <DialogDescription className="text-[#A9A5B8]">
+            {initialPaymentType === 'stars' ? 'Set your Telegram Stars payout username for gift rewards' : 'Enter your payment details to withdraw earned funds'}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant={paymentType === 'ton' ? 'default' : 'outline'}
+                onClick={() => setPaymentType('ton')}
+                className={`rounded-[20px] ${paymentType === 'ton' ? 'bg-[#4936D5] hover:bg-[#4936D5]' : 'border-[#302A42] text-[#A9A5B8] hover:text-white'}`}
+              >
+                <img src="/ton-icon.png" alt="" aria-hidden="true" className="w-4 h-4 mr-2 object-contain" />
+                TON Coin
+              </Button>
+              <Button
+                type="button"
+                variant={paymentType === 'stars' ? 'default' : 'outline'}
+                onClick={() => setPaymentType('stars')}
+                className={`rounded-[20px] ${paymentType === 'stars' ? 'bg-[#4936D5] hover:bg-[#4936D5]' : 'border-[#302A42] text-[#A9A5B8] hover:text-white'}`}
+              >
+                <Star className="w-4 h-4 mr-2" />
+                Stars
+              </Button>
+            </div>
+
+            {paymentType === 'ton' ? (
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm font-medium text-white mb-1">TON Payment</p>
+                  <p className="text-xs text-[#A9A5B8] mb-4">Enter your payment details to withdraw earned funds.</p>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[#A9A5B8]">TON Address</Label>
+                  <Input
+                    placeholder="Enter TON address"
+                    value={tonAddress}
+                    onChange={(e) => setTonAddress(e.target.value)}
+                    className="bg-transparent border-[#302A42] text-white placeholder:text-[#A9A5B8] focus:border-[#7565EA] focus:ring-[#7565EA] rounded-[10px]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[#A9A5B8]">Comment (optional)</Label>
+                  <Input
+                    placeholder="Enter comment"
+                    value={tonComment}
+                    onChange={(e) => setTonComment(e.target.value)}
+                    className="bg-transparent border-[#302A42] text-white placeholder:text-[#A9A5B8] focus:border-[#7565EA] focus:ring-[#7565EA] rounded-[10px]"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm font-medium text-white mb-1">Star Payment</p>
+                  <p className="text-xs text-[#A9A5B8] mb-4">Enter your payment details to withdraw earned funds.</p>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[#A9A5B8]">Telegram Username</Label>
+                  <Input
+                    placeholder="Enter Telegram username"
+                    value={telegramUsername}
+                    onChange={(e) => setTelegramUsername(e.target.value)}
+                    className="bg-transparent border-[#302A42] text-white placeholder:text-[#A9A5B8] focus:border-[#7565EA] focus:ring-[#7565EA] rounded-[10px]"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="mt-4">
+              <Button
+                className="w-full bg-[#4936D5] hover:bg-[#4936D5] text-white rounded-[20px]"
+                onClick={handleSave}
+                disabled={saveWalletMutation.isPending}
+              >
+                {saveWalletMutation.isPending ? (
+                  <>
+                    <i className="fas fa-spinner fa-spin mr-2"></i>
+                    Saving...
+                  </>
+                ) : (
+                  'Save Wallet'
+                )}
+              </Button>
+            </div>
+          </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

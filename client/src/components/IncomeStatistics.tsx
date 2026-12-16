@@ -8,15 +8,15 @@ interface UserStats {
   totalEarnings: string;
 }
 
-function formatGRAM(usd: number): string {
-  if (!Number.isFinite(usd) || usd === 0) return '0.0000';
-  return usd.toFixed(4);
+function formatUSD(usd: number): string {
+  if (!Number.isFinite(usd) || usd === 0) return '$0.0000';
+  return '$' + usd.toFixed(4);
 }
-const CARD = '#17212C';
+const CARD = '#101015';
 
 function StatCard({ label, value, isLoading }: { label: string; value: string; isLoading: boolean }) {
   const num = parseFloat(value || '0');
-  const formatted = formatGRAM(num);
+  const formatted = formatUSD(num);
   return (
     <div style={{ flex: 1, background: CARD, borderRadius: 12, padding: '12px 14px', minWidth: 0 }}>
       <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', fontWeight: 500, marginBottom: 4 }}>{label}</p>

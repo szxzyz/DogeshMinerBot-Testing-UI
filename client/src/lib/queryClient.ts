@@ -32,7 +32,7 @@ const getTelegramInitData = (): string | null => {
     // Previously this was skipped for replit.app domains (treated as "dev"),
     // which caused GET /api/auth/user to have no x-telegram-data header.
     // Without telegram data, the server fell back to the test user (REPL_ID check),
-    // returning gramBalance="0" instead of the real user's balance.
+    // returning usdBalance="0" instead of the real user's balance.
     if (window.Telegram?.WebApp?.initData && window.Telegram.WebApp.initData.trim() !== '') {
       return window.Telegram.WebApp.initData;
     }

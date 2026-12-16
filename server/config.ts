@@ -20,15 +20,6 @@ export const config = {
     payoutChannelId: process.env.TELEGRAM_PAYOUT_CHANNEL_ID || '',
     payoutChannelUrl: process.env.TELEGRAM_PAYOUT_CHANNEL_LINK || process.env.TELEGRAM_PAYOUT_CHANNEL_URL || process.env.PAYOUT_CHANNEL_LINK || process.env.PAYOUTS_URL || process.env.PROOF_OF_PAYMENT_URL || '',
     payoutChannelName: process.env.TELEGRAM_PAYOUT_CHANNEL_NAME || '',
-    // Mandatory membership destinations (public channel + payment group).
-    // The requested link/ID pairing was cross-checked against the public
-    // t.me pages and the existing update-channel ID: @SwagBux_channel is the
-    // channel (-1002480439556, already used as TELEGRAM_UPDATE_CHANNEL_ID)
-    // and @SwagBux_payment is the payments group.
-    membershipChannelId: process.env.TELEGRAM_MEMBERSHIP_CHANNEL_ID || '-1002480439556',
-    membershipChannelUrl: process.env.TELEGRAM_MEMBERSHIP_CHANNEL_URL || 'https://t.me/SwagBux_channel',
-    membershipGroupId: process.env.TELEGRAM_MEMBERSHIP_GROUP_ID || '-1002769424144',
-    membershipGroupUrl: process.env.TELEGRAM_MEMBERSHIP_GROUP_URL || 'https://t.me/SwagBux_payment',
   },
   
   // Bot configuration
@@ -54,7 +45,7 @@ export const config = {
   // Support bot link used by app buttons and banned/rejected users (env: SUPPORT_BOT_LINK)
   // e.g. https://t.me/YourSupportBot
   support: {
-    link: process.env.SUPPORT_BOT_LINK || process.env.SUPPORT_LINK || process.env.SUPPORT_URL || 'http://t.me/BuxSupportBot',
+    link: process.env.SUPPORT_BOT_LINK || process.env.SUPPORT_LINK || process.env.SUPPORT_URL || '',
   },
 
   // Public receipt/proof destination (env: PROOF_OF_PAYMENT_URL)

@@ -3,7 +3,6 @@ import pkg from 'pg';
 const { Pool } = pkg;
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from "../shared/schema";
-import { getDbSslConfig } from './dbSsl';
 
 // Render provides DATABASE_URL for its managed PostgreSQL service. Prefer it
 // over the legacy Aiven variable so an old Aiven hostname cannot override the
@@ -37,7 +36,7 @@ function normalizeConnectionString(value: string): { connectionString: string; s
 const { connectionString, sslDisabled } = normalizeConnectionString(rawConnectionString);
 // Local PostgreSQL (localhost / 127.0.0.1) does NOT need SSL.
 const isLocalDb = connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
-const sslConfig = getDbSslConfig({ isLocal: isLocalDb, sslDisabled });
+const effectiveSslDisabled = sslDisabled && isLocalDb;
 
 export const pool = new Pool({
   connectionString,
@@ -49,7 +48,7 @@ export const pool = new Pool({
   idleTimeoutMillis: 30000,
   keepAlive: true,
   keepAliveInitialDelayMillis: 10000,
-  ...(sslConfig ? { ssl: sslConfig } : {}),
+  ...(isLocalDb || effectiveSslDisabled ? {} : { ssl: { rejectUnauthorized: false } }),
 });
 
 pool.on('error', (error) => {

@@ -133,7 +133,8 @@ export function useWebSocket() {
               queryClient.setQueryData(['/api/auth/user'], (oldUser: any) => {
                 if (!oldUser) return oldUser;
                 const updated = { ...oldUser };
-                if ((message as any).gramBalance !== undefined) updated.gramBalance = (message as any).gramBalance;
+                if ((message as any).balance !== undefined) updated.balance = (message as any).balance;
+                if ((message as any).usdBalance !== undefined) updated.usdBalance = (message as any).usdBalance;
                 if ((message as any).tonBalance !== undefined) updated.tonBalance = (message as any).tonBalance;
                 return updated;
               });
@@ -142,7 +143,8 @@ export function useWebSocket() {
               queryClient.setQueryData(['/api/user/stats'], (oldStats: any) => {
                 if (!oldStats) return oldStats;
                 const updated = { ...oldStats };
-                if ((message as any).gramBalance !== undefined) updated.gramBalance = (message as any).gramBalance;
+                if ((message as any).balance !== undefined) updated.balance = (message as any).balance;
+                if ((message as any).usdBalance !== undefined) updated.usdBalance = (message as any).usdBalance;
                 if ((message as any).tonBalance !== undefined) updated.tonBalance = (message as any).tonBalance;
                 return updated;
               });

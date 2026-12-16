@@ -29,8 +29,8 @@ const PERIODS: { key: Period; label: string }[] = [
   { key: "month", label: "Month" },
 ];
 
-function formatGRAM(val: number): string {
-  return `${val.toFixed(4)} GRAM`;
+function formatUSD(val: number): string {
+  return `$${val.toFixed(4)}`;
 }
 function generateDateRange(period: Period): string[] {
   const days = period === "week" ? 7 : period === "2weeks" ? 14 : 31;
@@ -52,7 +52,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     return (
       <div
         style={{
-          background: "#17212C",
+          background: "#101015",
           border: "1px solid rgba(255,255,255,0.1)",
           borderRadius: 8,
           padding: "6px 10px",
@@ -60,7 +60,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
       >
         <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 10, marginBottom: 2 }}>{label}</p>
         <p style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>
-          {formatGRAM(usdVal)} GRAM
+          {formatUSD(usdVal)} USD
         </p>
         <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 10 }}>
           Earnings
@@ -109,7 +109,7 @@ export default function IncomeChart({ title, subtitle, apiEndpoint }: IncomeChar
       <div
         style={{
           display: "flex",
-          background: "#17212C",
+          background: "#101015",
           borderRadius: 999,
           padding: "3px",
           marginBottom: 20,
@@ -152,7 +152,7 @@ export default function IncomeChart({ title, subtitle, apiEndpoint }: IncomeChar
             tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10, fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v) => `${Number(v).toFixed(4)}`}
+            tickFormatter={(v) => `$${Number(v).toFixed(4)}`}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ stroke: "rgba(255,255,255,0.1)", strokeWidth: 1 }} />
           <Line

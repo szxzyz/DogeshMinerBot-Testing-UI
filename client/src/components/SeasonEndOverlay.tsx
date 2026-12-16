@@ -40,32 +40,32 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
         transition: isClosing ? 'transform 0.28s ease' : undefined,
       }}>
         <div style={{
-          background: '#17212C',
+          background: '#101015',
           borderRadius: 28,
           overflow: 'hidden',
         }}>
           <div style={{
-            background: 'linear-gradient(135deg, rgba(37,82,124,0.18) 0%, rgba(0,0,0,0) 60%)',
+            background: 'linear-gradient(135deg, rgba(61,21,128,0.18) 0%, rgba(0,0,0,0) 60%)',
             padding: '36px 28px 28px',
           }}>
             <div style={{ textAlign: 'center', marginBottom: 28 }}>
               <div style={{
                 width: 80, height: 80,
                 borderRadius: '50%',
-                background: 'rgba(37,82,124,0.14)',
-                border: '1.5px solid rgba(37,82,124,0.3)',
+                background: 'rgba(61,21,128,0.14)',
+                border: '1.5px solid rgba(61,21,128,0.3)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 margin: '0 auto 20px',
                 animation: 'iconPulse 2.4s ease-in-out infinite',
               }}>
-                <span style={{ fontSize: 40 }}>💵</span>
+                <img src="/assets/gold.svg" alt="Gold" style={{ width: 48, height: 48, objectFit: 'contain' }} />
               </div>
 
               <h1 style={{ fontSize: 24, fontWeight: 800, color: '#fff', margin: '0 0 6px', letterSpacing: '-0.3px' }}>
                 Under Maintenance
               </h1>
               <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', margin: 0, letterSpacing: '0.05em', textTransform: 'uppercase', fontWeight: 500 }}>
-                SwagBux · Back Soon
+                Gold BUX · Back Soon
               </p>
             </div>
 
@@ -80,12 +80,12 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
               <div style={{ height: 1, background: 'rgba(255,255,255,0.06)' }} />
               <Row icon="⏱️" title="How long?" text="Estimated 24–48 hours. Your balance and account are fully safe." />
               <div style={{ height: 1, background: 'rgba(255,255,255,0.06)' }} />
-              <Row icon="🔒" title="Your earnings?" text="All GRAM earnings, Stars, and referrals are preserved. Nothing is lost." />
+              <Row icon="🔒" title="Your earnings?" text="All Gold, Stars, and referrals are preserved. Nothing is lost." />
             </div>
 
             <div style={{
-              background: 'rgba(37,82,124,0.1)',
-              border: '1px solid rgba(37,82,124,0.2)',
+              background: 'rgba(61,21,128,0.1)',
+              border: '1px solid rgba(61,21,128,0.2)',
               borderRadius: 12,
               padding: '12px 16px',
               marginBottom: 20,
@@ -95,7 +95,7 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
                 {[0, 200, 400].map((d, i) => (
                   <div key={i} style={{
                     width: 6, height: 6, borderRadius: '50%',
-                    background: '#25527C',
+                    background: '#4936D5',
                     animation: `dotBlink 1.4s ${d}ms ease-in-out infinite`,
                   }} />
                 ))}
@@ -113,7 +113,7 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
                 padding: '14px 0',
                 borderRadius: 14,
                 border: 'none',
-                background: isLocked ? 'rgba(255,255,255,0.07)' : '#25527C',
+                background: isLocked ? 'rgba(255,255,255,0.07)' : '#4936D5',
                 color: isLocked ? 'rgba(255,255,255,0.3)' : '#fff',
                 fontSize: 15,
                 fontWeight: 700,
@@ -128,7 +128,7 @@ export default function SeasonEndOverlay({ onClose, isLocked = false }: SeasonEn
             </button>
 
             <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.2)', textAlign: 'center', margin: '14px 0 0', letterSpacing: '0.03em' }}>
-              Need help? Contact us in the app.
+              Need help? Contact us @GoldBuxBot
             </p>
           </div>
         </div>

@@ -235,10 +235,10 @@ const savePersistentUserData = async (userData: any): Promise<void> => {
     localStorage.setItem(USER_SESSION_KEY, 'active');
     
     // Store critical earnings data separately (extra protection)
-    if (userData.balance !== undefined || userData.gramBalance !== undefined || userData.totalEarned !== undefined) {
+    if (userData.balance !== undefined || userData.usdBalance !== undefined || userData.totalEarned !== undefined) {
       const earningsData = {
         balance: userData.balance,
-        gramBalance: userData.gramBalance,
+        usdBalance: userData.usdBalance,
         totalEarned: userData.totalEarned,
         adsWatched: userData.adsWatched,
         friendsInvited: userData.friendsInvited,
@@ -425,12 +425,12 @@ export function useAuth() {
       console.log('✅ User authenticated successfully:', userData.username || userData.id);
       // NOTE: Do NOT call setQueryData or cacheUserData here.
       //
-      // Root cause of the GRAM=0 bug:
+      // Root cause of the USD=0 bug:
       // POST /api/auth/telegram uses raw SQL RETURNING * → returns snake_case keys
       // (usd_balance, ton_balance, referral_code, etc.), NOT camelCase.
       // Saving this to localStorage via cacheUserData contaminates the persisted cache.
       // On the NEXT session, getCachedUserData() returns the snake_case object as
-      // initialData, making user.gramBalance = undefined → balanceGRAM = 0.
+      // initialData, making user.usdBalance = undefined → balanceUSD = 0.
       //
       // The GET /api/auth/user (via Drizzle ORM) always returns correct camelCase.
       // useEffect([user]) in this hook saves the correct camelCase data to localStorage

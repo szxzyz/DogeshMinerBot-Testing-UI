@@ -10,7 +10,7 @@ const cardStyle = {
   padding: '8px 10px',
   border: 0,
   borderRadius: 18,
-  background: 'linear-gradient(90deg, #21113c 0%, #1a0d3d 35%, #25527C 65%, #25527C 100%)',
+  background: 'linear-gradient(90deg, #21113c 0%, #1a0d3d 35%, #4936D5 65%, #4936D5 100%)',
   boxShadow: '0 8px 22px rgba(0,0,0,0.23)',
   color: '#fff',
   textAlign: 'left' as const,

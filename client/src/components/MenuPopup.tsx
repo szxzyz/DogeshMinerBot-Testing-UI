@@ -34,7 +34,7 @@ export default function MenuPopup({ onClose }: MenuPopupProps) {
           style={{
             background: "transparent",
             border: "none",
-            color: "#9AA8B6",
+            color: "#777386",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",

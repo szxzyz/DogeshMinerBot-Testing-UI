@@ -31,11 +31,11 @@ export default function Arcade() {
       <header style={{ margin: "2px 4px 18px" }}>
         <h1 style={{ margin: 0, color: "#fff", fontSize: "clamp(27px, 7vw, 34px)", lineHeight: 1.02, fontWeight: 950, letterSpacing: "-0.05em" }}>
           Arcade rewards<br />
-          <span style={{ background: "linear-gradient(90deg,#326B9C,#55A8E8)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>The more you earn</span>
+          <span style={{ background: "linear-gradient(90deg,#9657f5,#e143a7)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>The more you earn</span>
         </h1>
         <p style={{ display: "flex", alignItems: "center", gap: 7, margin: "8px 0 0", color: "rgba(235,232,242,0.68)", fontSize: 12, lineHeight: 1.4 }}>
           <span>Daily game limit resets in</span>
-          <time aria-label={`Daily game limit resets in ${resetCountdown} India Standard Time`} style={{ color: "#B9D9F2", fontSize: 12, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{resetCountdown} IST</time>
+          <time aria-label={`Daily game limit resets in ${resetCountdown} India Standard Time`} style={{ color: "#e9d5ff", fontSize: 12, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em", fontFamily: "Roboto Mono, monospace" }}>{resetCountdown} IST</time>
         </p>
       </header>
       <section aria-label="Promo code" style={{ marginBottom: 14 }}>

@@ -4,35 +4,35 @@ import { showNotification } from "@/components/AppNotification";
 import { Gift } from "lucide-react";
 import { formatUserReward } from "@/lib/rewardFormat";
 import ProfileMissionPopup from "@/components/ProfileMissionPopup";
-import { Bell, Link2, Share2, UserPlus } from "lucide-react";
+import { BioLinkIcon, InviteFriendsIcon, ShareFriendsIcon, UpdatesIcon } from "@/components/TaskRewardIcons";
 
 function DailyTaskCard({ type, title, buttonLabel, reward, isClaimed, isCompleted = true, isBusy = false, onAction, grouped = false }: any) {
-  const Icon = type === "updates" ? Bell : type === "share" ? Share2 : type === "referral_bio" ? Link2 : UserPlus;
+  const Icon = type === "updates" ? UpdatesIcon : type === "share" ? ShareFriendsIcon : type === "referral_bio" ? BioLinkIcon : InviteFriendsIcon;
   const label = isClaimed ? "DONE" : isBusy ? "..." : type === "invite" && isCompleted ? "CLAIM" : buttonLabel;
-  return <article className="angular-page-card daily-quest-card" style={{ width: "100%", boxSizing: "border-box", padding: grouped ? "10px 0" : "11px 12px", background: grouped ? "transparent" : "#1E2A36", border: "none", borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none", borderRadius: grouped ? 0 : 18, boxShadow: "none" }}>
+  return <article className="angular-page-card daily-quest-card" style={{ width: "100%", boxSizing: "border-box", padding: grouped ? "10px 0" : "11px 12px", background: grouped ? "transparent" : "#15131F", border: "none", borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none", borderRadius: grouped ? 0 : 18, boxShadow: "none" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <div style={{ width: 34, height: 34, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 10, background: "linear-gradient(135deg, #25527C, #326B9C)", color: "#fff" }}>
-        <Icon size={18} />
+      <div style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
+        <Icon size={42} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
-        <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, color: "#E9B64D" }}>{formatUserReward(reward)}</div>
+        <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, color: "#FFC928" }}>${formatUserReward(reward)}</div>
       </div>
-      <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy || (type === "invite" && isCompleted === false && buttonLabel === "CLAIM")} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #25527C, #326B9C)", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#fff", border: "none", minWidth: 92, height: 38, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{label}</button>
+      <button type="button" onClick={e => { e.stopPropagation(); onAction(); }} disabled={isClaimed || isBusy || (type === "invite" && isCompleted === false && buttonLabel === "CLAIM")} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #4936D5, #5B48E8)", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#fff", border: "none", minWidth: 92, height: 38, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{label}</button>
     </div>
   </article>;
 }
 
 function StarterTaskCard({ title, subtitle, buttonLabel, usdReward = 0, isCompleted, isClaimed, isBusy = false, onAction, onClaim, grouped = false }: any) {
-  return <article className="angular-page-card daily-quest-card" style={{ width: "100%", boxSizing: "border-box", padding: grouped ? "10px 0" : "11px 12px", background: grouped ? "transparent" : "#1E2A36", border: "none", borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none", borderRadius: grouped ? 0 : 18, boxShadow: "none" }}>
+  return <article className="angular-page-card daily-quest-card" style={{ width: "100%", boxSizing: "border-box", padding: grouped ? "10px 0" : "11px 12px", background: grouped ? "transparent" : "#15131F", border: "none", borderBottom: grouped ? "1px solid rgba(255,255,255,0.10)" : "none", borderRadius: grouped ? 0 : 18, boxShadow: "none" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <div style={{ width: 34, height: 34, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 10, background: "linear-gradient(135deg, #25527C, #326B9C)", color: "#fff" }}><Gift size={18} aria-hidden="true" /></div>
+      <div className="angular-cut-control" style={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 15, background: "linear-gradient(145deg, #4936D5, #5B48E8)", color: "#fff", boxShadow: "0 5px 12px rgba(37,99,235,0.24)" }}><Gift size={23} aria-hidden="true" /></div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, lineHeight: 1.2 }}>{title}</div>
         {subtitle && <div style={{ color: "rgba(255,255,255,0.48)", fontSize: 11, lineHeight: 1.35, marginTop: 3 }}>{subtitle}</div>}
-        {usdReward > 0 && <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 4, color: "#E9B64D", marginTop: 5 }}>{formatUserReward(usdReward)}</div>}
+        {usdReward > 0 && <div className="card-reward-amount" style={{ display: "flex", alignItems: "center", gap: 4, color: "#FFC928", marginTop: 5 }}>${formatUserReward(usdReward)}</div>}
       </div>
-      <button type="button" onClick={e => { e.stopPropagation(); isCompleted ? onClaim() : onAction(); }} disabled={isClaimed || isBusy} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #25527C, #326B9C)", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#fff", border: "none", minWidth: 92, height: 38, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : isCompleted ? "CLAIM" : buttonLabel}</button>
+      <button type="button" onClick={e => { e.stopPropagation(); isCompleted ? onClaim() : onAction(); }} disabled={isClaimed || isBusy} className="angular-cut-control" style={{ background: isClaimed || isBusy ? "rgba(255,255,255,0.12)" : "linear-gradient(90deg, #4936D5, #5B48E8)", color: isClaimed || isBusy ? "rgba(255,255,255,0.48)" : "#fff", border: "none", minWidth: 92, height: 38, padding: "0 10px", borderRadius: 20, fontSize: 12, fontWeight: 850, cursor: isClaimed || isBusy ? "not-allowed" : "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>{isClaimed ? "DONE" : isBusy ? "..." : isCompleted ? "CLAIM" : buttonLabel}</button>
     </div>
   </article>;
 }
@@ -60,7 +60,7 @@ export default function DailyMissionTasks({ grouped = false }: { grouped?: boole
       return data;
     },
     onSuccess: (data, variables) => {
-      const reward = Number(data?.rewardGRAM ?? data?.usdReward ?? data?.reward ?? data?.amount);
+      const reward = Number(data?.rewardUSD ?? data?.usdReward ?? data?.reward ?? data?.amount);
       showNotification(data?.message || "Task claimed", "success", reward > 0 ? reward : undefined);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
@@ -165,8 +165,9 @@ export function StarterTasksSection({ hideTitle = false, grouped = false }: { hi
       return data;
     },
     onSuccess: data => {
-      const rewardUsd = Number(data?.rewardGRAM ?? data?.usdReward ?? (data?.currency === "GRAM" ? data?.reward ?? data?.amount : NaN));
-      const reward = Number.isFinite(rewardUsd) ? rewardUsd : undefined;
+      const rewardUsd = Number(data?.rewardUSD ?? data?.usdReward ?? (data?.currency === "USD" ? data?.reward ?? data?.amount : NaN));
+      const legacyReward = Number(data?.rewardGold ?? data?.rewardGems ?? 0);
+      const reward = Number.isFinite(rewardUsd) ? rewardUsd : legacyReward > 0 ? legacyReward / 100_000 : undefined;
       showNotification(data?.message || "Task claimed", "success", reward && reward > 0 ? reward : undefined);
       queryClient.invalidateQueries({ queryKey: ["/api/starter-tasks"] });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
@@ -178,7 +179,8 @@ export function StarterTasksSection({ hideTitle = false, grouped = false }: { hi
   return <section style={{ width: "100%", display: "flex", flexDirection: "column", gap: grouped ? 0 : 10 }}>
     {!hideTitle && <div style={{ color: "#fff", fontSize: 15, fontWeight: 850, letterSpacing: "0.02em" }}>SPECIAL TASKS</div>}
     {tasks.map((task: any) => {
-      const usdReward = Number(task.usdRewardAmount ?? task.rewardAmount) || 0;
+      const configuredReward = Number(task.rewardAmount) || 0;
+      const usdReward = configuredReward > 1 ? configuredReward / 100_000 : configuredReward;
       return <StarterTaskCard
         key={task.id}
         title={task.title}

@@ -39,8 +39,12 @@ export const users = pgTable("users", {
   lastName: text("last_name"),
   profileImageUrl: text("profile_image_url"),
   personalCode: text("personal_code"),
-  gramBalance: decimal("usd_balance", { precision: 30, scale: 10 }).default("0"), // GRAM with high precision to prevent overflow
-  tonBalance: decimal("ton_balance", { precision: 30, scale: 10 }).default("0"), // TON deposits / task-creation fees only
+  balance: decimal("balance", { precision: 20, scale: 0 }).default("0"), // Gems stored as BIGINT (integer with large precision)
+  usdBalance: decimal("usd_balance", { precision: 30, scale: 10 }).default("0"), // USD with high precision to prevent overflow
+  tonBalance: decimal("ton_balance", { precision: 30, scale: 10 }).default("0"),
+  pdzBalance: decimal("pdz_balance", { precision: 30, scale: 10 }).default("0"),
+  bugBalance: decimal("bug_balance", { precision: 30, scale: 10 }).default("0"), // BUG currency for withdrawal requirements
+  withdrawBalance: decimal("withdraw_balance", { precision: 30, scale: 10 }),
   totalEarnings: decimal("total_earnings", { precision: 30, scale: 10 }),
   totalEarned: decimal("total_earned", { precision: 30, scale: 10 }).default("0"),
   adsWatched: integer("ads_watched").default(0),
@@ -103,9 +107,13 @@ export const users = pgTable("users", {
   mysteryBoxPeriod: text("mystery_box_period"),
   mysteryBoxCount: integer("mystery_box_count").default(0),
   // Wallet details
+  tonWalletAddress: text("ton_wallet_address"),
+  tonWalletComment: text("ton_wallet_comment"),
   usdtWalletAddress: text("usdt_wallet_address"),
+  telegramStarsUsername: text("telegram_stars_username"),
   telegramUsername: text("telegram_username_wallet"),
-  payoutCurrency: varchar("payout_currency", { length: 12 }).default("GRAM"),
+  cwalletId: text("cwallet_id"),
+  payoutCurrency: varchar("payout_currency", { length: 12 }).default("TON"),
   payoutWalletAddress: text("payout_wallet_address"),
   walletUpdatedAt: timestamp("wallet_updated_at"),
   pendingReferralBonus: decimal("pending_referral_bonus", { precision: 30, scale: 10 }).default("0"),
@@ -137,6 +145,12 @@ export const users = pgTable("users", {
   friendInvited: boolean("friend_invited").default(false),
   // Monthly contest stars — earned by watching ads when contest is active
   weeklyStars: integer("weekly_stars").default(0),
+  // One-hour mining cycle state and ad-boost progression
+  miningStartedAt: timestamp("mining_started_at"),
+  miningBoostMultiplier: decimal("mining_boost_multiplier", { precision: 8, scale: 4 }).default("1"),
+  miningBoostStep: integer("mining_boost_step").default(0),
+  miningAccruedGold: decimal("mining_accrued_gold", { precision: 30, scale: 10 }).default("0"),
+  miningLastAccrualAt: timestamp("mining_last_accrual_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -148,7 +162,7 @@ export const earnings = pgTable("earnings", {
   amount: decimal("amount", { precision: 30, scale: 10 }).notNull(),
   source: varchar("source").notNull(),
   description: text("description"),
-  currency: varchar("currency", { length: 12 }).default('GRAM'),
+  currency: varchar("currency", { length: 12 }).default('GOLD'),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -178,6 +192,7 @@ export const withdrawals = pgTable("withdrawals", {
   rejectionReason: text("rejection_reason"),
   deducted: boolean("deducted").default(false),
   refunded: boolean("refunded").default(false),
+  goldAmount: decimal("gold_amount", { precision: 30, scale: 0 }),
   usdValue: decimal("usd_value", { precision: 30, scale: 10 }),
   payoutCurrency: varchar("payout_currency", { length: 12 }),
   cryptoAmount: decimal("crypto_amount", { precision: 30, scale: 18 }),
@@ -193,7 +208,9 @@ export const referrals = pgTable("referrals", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   referrerId: varchar("referrer_id").references(() => users.id).notNull(),
   refereeId: varchar("referee_id").references(() => users.id).notNull(),
+  rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).default("0.50"),
   usdRewardAmount: decimal("usd_reward_amount", { precision: 30, scale: 10 }).default("0"),
+  bugRewardAmount: decimal("bug_reward_amount", { precision: 30, scale: 10 }).default("0"),
   status: varchar("status").default('pending'),
   level: integer("level").default(1).notNull(),
   firstAdCompleted: boolean("first_ad_completed").default(false).notNull(),
@@ -211,8 +228,8 @@ export const promoCodes = pgTable("promo_codes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   code: varchar("code").notNull().unique(),
   rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).notNull(),
-  rewardType: varchar("reward_type").default('GRAM').notNull(), // GRAM only; legacy types retired
-  rewardCurrency: varchar("reward_currency").default('GRAM'),
+  rewardType: varchar("reward_type").default('GEMS').notNull(), // 'GEMS' or 'PDZ'
+  rewardCurrency: varchar("reward_currency").default('USDT'),
   usageLimit: integer("usage_limit"),
   usageCount: integer("usage_count").default(0),
   perUserLimit: integer("per_user_limit").default(1),
@@ -281,6 +298,27 @@ export const adminSettings = pgTable("admin_settings", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Paid sponsor slots for the Weekly Ad Watch and Referral contests.
+// A pending payment reserves its contest slot briefly; an active sponsorship
+// reserves it until sponsorExpiresAt. Historical rows remain for auditability.
+export const contestSponsorships = pgTable("contest_sponsorships", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  contestType: varchar("contest_type").notNull(), // weekly | referral
+  sponsorLink: text("sponsor_link").notNull(),
+  amountTon: decimal("amount_ton", { precision: 20, scale: 9 }).notNull(),
+  status: varchar("status").notNull().default("pending"), // pending | active | expired | removed | cancelled
+  paymentHash: varchar("payment_hash").unique(),
+  reservationExpiresAt: timestamp("reservation_expires_at").notNull(),
+  sponsorExpiresAt: timestamp("sponsor_expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  uniqueIndex("contest_sponsorships_one_open_slot").on(table.contestType)
+    .where(sql`${table.status} in ('pending', 'active')`),
+  index("contest_sponsorships_type_status_idx").on(table.contestType, table.status),
+]);
+
 // Advertiser tasks table
 // Status values: under_review (pending admin approval), running (active/approved), paused, completed, rejected
 export const advertiserTasks = pgTable("advertiser_tasks", {
@@ -307,13 +345,30 @@ export const taskClicks = pgTable("task_clicks", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   taskId: varchar("task_id").references(() => advertiserTasks.id, { onDelete: 'cascade' }).notNull(),
   publisherId: varchar("publisher_id").references(() => users.id).notNull(),
-  rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).default("0.0001750").notNull(), // GRAM rewarded
+  rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).default("0.0001750").notNull(), // Gems rewarded
   clickedAt: timestamp("clicked_at").defaultNow(),
   claimedAt: timestamp("claimed_at"),
 }, (table) => [
   unique("task_clicks_unique").on(table.taskId, table.publisherId),
 ]);
 
+// Channel penalty cases — tracks users who leave verified channels before 24 h
+export const channelPenaltyCases = pgTable("channel_penalty_cases", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  telegramId: text("telegram_id"),
+  taskId: varchar("task_id").notNull(),
+  channelId: text("channel_id").notNull(),
+  channelLink: text("channel_link").notNull(),
+  originalReward: integer("original_reward").notNull(),       // Gems rewarded
+  penaltyDeducted: integer("penalty_deducted").default(0).notNull(), // 2× original reward
+  claimedAt: timestamp("claimed_at").notNull(),
+  leftAt: timestamp("left_at"),
+  deadlineAt: timestamp("deadline_at"),                       // 24 h after leftAt
+  resolvedAt: timestamp("resolved_at"),
+  status: varchar("status").default("watching").notNull(),    // watching | penalized | resolved | permanent
+  createdAt: timestamp("created_at").defaultNow(),
+});
 
 // Ban logs table - stores all ban records for admin panel
 export const banLogs = pgTable("ban_logs", {
@@ -350,6 +405,44 @@ export const moderationLogs = pgTable("moderation_logs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Spin balance and counters for the Spin & win feature.
+export const spinData = pgTable("spin_data", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  freeSpinUsed: boolean("free_spin_used").default(false), // Whether daily free spin was used
+  extraSpins: integer("extra_spins").default(0), // Bonus spins earned from activated referrals
+  spinAdsWatched: integer("spin_ads_watched").default(0), // Spin-page ads in the current app reset period (0-50)
+  inviteSpinsEarned: integer("invite_spins_earned").default(0), // Total spins from verified invites
+  lastSpinDate: varchar("last_spin_date"), // YYYY-MM-DD for daily reset tracking
+  spinPeriodKey: varchar("spin_period_key"), // Header/ad-watch reset period used for the Spin ad cap
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+// Spin history table - tracks all spin results.
+export const spinHistory = pgTable("spin_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  rewardType: varchar("reward_type").notNull(), // USD, TON, or SPINS
+  rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).notNull(),
+  spinType: varchar("spin_type").notNull(), // free or referral spin result
+  requestId: varchar("request_id").unique(),
+  multiplier: integer("multiplier").default(1).notNull(),
+  prizeLabel: varchar("prize_label"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+// Every earned spin is tied to a verified, unique source event.
+export const spinAwards = pgTable("spin_awards", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  source: varchar("source").notNull(), // ad | task | referral | prize
+  sourceEventId: varchar("source_event_id").notNull(),
+  spins: integer("spins").notNull().default(1),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  uniqueIndex("spin_awards_source_event_unique").on(table.source, table.sourceEventId),
+  index("spin_awards_user_created_idx").on(table.userId, table.createdAt),
+]);
+
 // Daily mission completion tracking
 export const dailyMissions = pgTable("daily_missions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -363,53 +456,41 @@ export const dailyMissions = pgTable("daily_missions", {
   unique("daily_missions_user_type_date_unique").on(table.userId, table.missionType, table.resetDate),
 ]);
 
+// Server-timed daily visits. A unique row per user/link/IST day prevents duplicate rewards.
+export const dailySiteVisits = pgTable("daily_site_visits", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  visitId: varchar("visit_id").notNull(),
+  dayKey: varchar("day_key", { length: 10 }).notNull(),
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  leftAppAt: timestamp("left_app_at"),
+  returnedAt: timestamp("returned_at"),
+  completedAt: timestamp("completed_at"),
+  creditedAt: timestamp("credited_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  unique("daily_site_visits_user_link_day_unique").on(table.userId, table.visitId, table.dayKey),
+  index("daily_site_visits_user_day_idx").on(table.userId, table.dayKey),
+]);
+
+// Per-user/platform/day counters for mission ad rewards (prevents unlimited-claim exploits)
 export const starterTasks = pgTable("starter_tasks", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: text("title").notNull(),
   subtitle: text("subtitle").default(""),
   link: text("link").default(""),
-  rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).notNull().default("0.001"),
+  rewardAmount: decimal("reward_amount", { precision: 30, scale: 0 }).notNull().default("100"),
   isActive: boolean("is_active").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Achievement catalog. Progress is always computed from verified server
-// records (earnings ledger, referrals, withdrawals) at read/claim time.
-// Rewards ship at 0 and inactive until an admin configures them.
-export const achievements = pgTable("achievements", {
-  id: varchar("id").primaryKey(),
-  title: text("title").notNull(),
-  description: text("description"),
-  metric: varchar("metric").notNull(), // ads_watched | tasks_completed | referrals | activity_streak_days | withdrawals
-  threshold: integer("threshold").notNull(),
-  rewardGram: decimal("reward_gram", { precision: 30, scale: 10 }).notNull().default("0"),
-  icon: text("icon"),
-  sortOrder: integer("sort_order").notNull().default(0),
-  isActive: boolean("is_active").notNull().default(false),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// One-time claims. The unique pair is the idempotency guard: a second claim
-// can never insert, so a reward is paid exactly once.
-export const achievementClaims = pgTable("achievement_claims", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id).notNull(),
-  achievementId: varchar("achievement_id").references(() => achievements.id).notNull(),
-  progressAtClaim: integer("progress_at_claim").notNull(),
-  rewardGram: decimal("reward_gram", { precision: 30, scale: 10 }).notNull(),
-  claimedAt: timestamp("claimed_at").defaultNow(),
-}, (table) => [
-  unique("achievement_claims_user_achievement_unique").on(table.userId, table.achievementId),
-]);
-
 export const starterTaskClaims = pgTable("starter_task_claims", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   starterTaskId: varchar("starter_task_id").references(() => starterTasks.id).notNull(),
   userId: varchar("user_id").references(() => users.id).notNull(),
-  rewardAmount: decimal("reward_amount", { precision: 30, scale: 10 }).notNull(),
+  rewardAmount: decimal("reward_amount", { precision: 30, scale: 0 }).notNull(),
   claimedAt: timestamp("claimed_at").defaultNow(),
 }, (table) => [unique("starter_task_user_unique").on(table.starterTaskId, table.userId)]);
 
@@ -520,6 +601,8 @@ export const insertAdminSettingSchema = createInsertSchema(adminSettings).omit({
 export const insertAdvertiserTaskSchema = createInsertSchema(advertiserTasks).omit({ id: true, createdAt: true, updatedAt: true, completedAt: true });
 export const insertTaskClickSchema = createInsertSchema(taskClicks).omit({ id: true, clickedAt: true });
 export const insertBanLogSchema = createInsertSchema(banLogs).omit({ id: true, createdAt: true });
+export const insertSpinDataSchema = createInsertSchema(spinData).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertSpinHistorySchema = createInsertSchema(spinHistory).omit({ id: true, createdAt: true });
 export const insertDailyMissionSchema = createInsertSchema(dailyMissions).omit({ id: true, createdAt: true });
 export const insertStarterTaskSchema = createInsertSchema(starterTasks).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertBlockedCountrySchema = createInsertSchema(blockedCountries).omit({ id: true, createdAt: true });
@@ -530,10 +613,8 @@ export const tonDeposits = pgTable("ton_deposits", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id).notNull(),
   amount: decimal("amount", { precision: 30, scale: 10 }).notNull(),
-  boc: text("boc").notNull().unique(), // Client-supplied BOC, unique to prevent exact retries
-  /** On-chain transaction hash. Unique so one chain transfer can be credited once. */
-  txHash: text("tx_hash").unique(),
-  status: varchar("status").default("pending"), // pending | confirmed | failed | expired
+  boc: text("boc").notNull().unique(), // Transaction BOC (unique to prevent duplicates)
+  status: varchar("status").default("pending"), // pending | confirmed | failed
   createdAt: timestamp("created_at").defaultNow(),
   confirmedAt: timestamp("confirmed_at"),
 });
@@ -715,11 +796,13 @@ export type TaskClick = typeof taskClicks.$inferSelect;
 export type InsertTaskClick = z.infer<typeof insertTaskClickSchema>;
 export type BanLog = typeof banLogs.$inferSelect;
 export type InsertBanLog = z.infer<typeof insertBanLogSchema>;
+export type SpinData = typeof spinData.$inferSelect;
+export type InsertSpinData = z.infer<typeof insertSpinDataSchema>;
+export type SpinHistory = typeof spinHistory.$inferSelect;
+export type InsertSpinHistory = z.infer<typeof insertSpinHistorySchema>;
 export type DailyMission = typeof dailyMissions.$inferSelect;
 export type StarterTask = typeof starterTasks.$inferSelect;
 export type StarterTaskClaim = typeof starterTaskClaims.$inferSelect;
-export type Achievement = typeof achievements.$inferSelect;
-export type AchievementClaim = typeof achievementClaims.$inferSelect;
 export type InsertDailyMission = z.infer<typeof insertDailyMissionSchema>;
 export type BlockedCountry = typeof blockedCountries.$inferSelect;
 export type InsertBlockedCountry = z.infer<typeof insertBlockedCountrySchema>;

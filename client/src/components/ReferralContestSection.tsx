@@ -1,17 +1,27 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Award, ArrowRight, ChevronDown, ChevronUp, FileText, Medal, Trophy } from 'lucide-react';
-import GramIcon from '@/components/GramIcon';
+import { Award, ArrowRight, ChevronDown, ChevronUp, CircleDollarSign, FileText, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import type { ContestSponsorInfo } from '@/components/ContestSponsorshipCard';
 import { useLocation } from 'wouter';
-import { MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM, REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM, REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS, REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS } from '@shared/constants';
+import { MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD, REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD, REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS, REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS } from '@shared/constants';
 
+const ContestSponsorshipCard = lazy(() => import('@/components/ContestSponsorshipCard'));
 
-const CONTEST_ACCENT = '#326B9C';
-const CONTEST_GRADIENT = 'linear-gradient(135deg, #25527C 0%, #326B9C 100%)';
-const CONTEST_CTA_GRADIENT = 'linear-gradient(90deg, #25527C, #326B9C)';
+const CONTEST_ACCENT = '#7565EA';
+const CONTEST_GRADIENT = 'linear-gradient(135deg, #263fd0 0%, #5034dc 100%)';
+const CONTEST_CTA_GRADIENT = 'linear-gradient(90deg, #4936D5, #5B48E8)';
+
+function hasPendingSponsorship(contestType: 'weekly' | 'referral') {
+  try {
+    return typeof window !== 'undefined' && !!window.sessionStorage.getItem(`cloverbounty-sponsor-${contestType}`);
+  } catch {
+    return false;
+  }
+}
 
 interface ReferralEntry {
+  userId: string;
   username: string | null;
   firstName: string | null;
   avatarUrl?: string | null;
@@ -19,7 +29,6 @@ interface ReferralEntry {
   qualifyingActiveFriends: number;
   referralCommissionUsd: string;
   rank: number;
-  isCurrentUser?: boolean;
 }
 
 interface ReferralContestData {
@@ -31,6 +40,7 @@ interface ReferralContestData {
   prizes: string[];
   startDate: string | null;
   endDate: string | null;
+  sponsorship?: ContestSponsorInfo;
 }
 
 function rankLabel(rank: number) {
@@ -58,14 +68,15 @@ function useCountdown(target: Date | null) {
   return time;
 }
 
-function ReferralParticipant({ rank, entry, prize }: {
+function ReferralParticipant({ rank, entry, prize, currentUserId }: {
   rank: number;
   entry: ReferralEntry | null;
   prize: string;
+  currentUserId?: string | number;
 }) {
   const name = entry?.firstName || entry?.username || `User ${rank}`;
   const username = entry?.username ? `@${entry.username.replace(/^@/, '')}` : '@username';
-  const isMe = !!entry?.isCurrentUser;
+  const isMe = !!entry && String(entry.userId) === String(currentUserId);
   const commissionUsd = Number(entry?.referralCommissionUsd || 0);
   const qualifyingFriends = entry?.qualifyingActiveFriends ?? entry?.referralCount ?? 0;
 
@@ -81,12 +92,12 @@ function ReferralParticipant({ rank, entry, prize }: {
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <p style={{ margin: 0, fontSize: 9, color: 'rgba(255,255,255,0.35)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Invite Bonus</p>
-          <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{entry ? `${commissionUsd.toFixed(4)} GRAM` : '—'}</p>
+          <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 900, color: '#fff' }}>{entry ? `$${commissionUsd.toFixed(4)}` : '—'}</p>
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 12px 11px' }}>
         <span style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Rank {rankLabel(rank)}</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 900, color: '#fff' }}>{entry ? <><GramIcon size={18} />{prize}</> : '—'}</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 900, color: '#fff' }}>{entry ? <><CircleDollarSign size={15} color="#20D987" strokeWidth={2.6} />{prize}</> : '—'}</span>
       </div>
     </article>
   );
@@ -100,10 +111,10 @@ function ReferralPodium({ entriesByRank, prizeAt }: { entriesByRank: Map<number,
       const name = entry?.firstName || entry?.username || `User ${rank}`;
       const isWinner = rank === 1;
       return <div key={rank} style={{ minWidth: 0, height: isWinner ? 166 : rank === 2 ? 145 : 138, padding: '12px 6px 10px', borderRadius: 16, background: isWinner ? 'linear-gradient(180deg, rgba(94,72,18,0.75), rgba(48,36,12,0.92))' : 'var(--giveaway-card-surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', boxSizing: 'border-box' }}>
-        <span className="angular-contest-icon" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', color: isWinner ? '#E9B64D' : 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.06)' }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</span>
+        <span className="angular-contest-icon" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', color: isWinner ? '#f5d77a' : 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.06)' }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</span>
         <div className="angular-contest-avatar" style={{ width: isWinner ? 52 : 44, height: isWinner ? 52 : 44, borderRadius: '50%', overflow: 'hidden', background: 'rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 14, fontWeight: 900 }}>{entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (entry ? name.slice(0, 2).toUpperCase() : '—')}</div>
-        <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `${Number(entry.referralCommissionUsd || 0).toFixed(4)} GRAM invite bonus` : '—'}</div></div>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#E9B64D' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? <><GramIcon size={17} />{prizeAt(rank)}</> : '—'}</div>
+        <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `$${Number(entry.referralCommissionUsd || 0).toFixed(4)} invite bonus` : '—'}</div></div>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#f5d77a' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? <><CircleDollarSign size={14} color="#20D987" strokeWidth={2.6} />{prizeAt(rank)}</> : '—'}</div>
       </div>;
     })}
   </div>;
@@ -114,34 +125,34 @@ function ReferralContestGuide({ onInvite }: { onInvite: () => void }) {
   const steps = [
     ['Invite your friends', 'Share your link from the Invite tab.'],
     ['Earn commission from your friends', 'When your invited friend becomes active, the existing invite-activation bonus credited to you counts as your contest commission. The more bonus you earn this month, the higher your place.'],
-    ['Qualify with active friends', `Have at least ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS} active friends. Each needs a Telegram username, at least ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM} earned, and activity on ${REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS}+ distinct days.`],
-    ['Top 20 share 10.00', 'At the end of the month, the 20 highest-earning eligible referrers share the pool. 1st place gets 3.00; prizes are credited automatically.'],
+    ['Qualify with active friends', `Have at least ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS} active friends. Each needs a Telegram username, at least $${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_USD} earned, and activity on ${REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS}+ distinct days.`],
+    ['Top 20 share $10.00', 'At the end of the month, the 20 highest-earning eligible referrers share the pool. 1st place gets $3.00; prizes are credited automatically.'],
   ];
   const prizeRows = [
-    { place: '1', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[0] },
-    { place: '2', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[1] },
-    { place: '3', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[2] },
-    { place: '4', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[3] },
-    { place: '5', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[4] },
-    { place: '6', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[5] },
-    { place: '7', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[6] },
-    { place: '8', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[7] },
-    { place: '9–10', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[8] },
-    { place: '11–12', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[10] },
-    { place: '13–20', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM[12] },
+    { place: '1', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[0] },
+    { place: '2', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[1] },
+    { place: '3', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[2] },
+    { place: '4', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[3] },
+    { place: '5', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[4] },
+    { place: '6', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[5] },
+    { place: '7', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[6] },
+    { place: '8', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[7] },
+    { place: '9–10', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[8] },
+    { place: '11–12', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[10] },
+    { place: '13–20', amount: MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD[12] },
   ];
 
   return <section aria-label="Referral contest guide" style={{ marginTop: 12, color: '#fff' }}>
-    <div className="weekly-how-card" style={{ padding: '3px 12px', borderRadius: 20, background: '#1E2A36', color: '#fff' }}>
+    <div className="weekly-how-card" style={{ padding: '3px 12px', borderRadius: 20, background: '#15131F', color: '#fff' }}>
       <button type="button" aria-expanded={open} aria-controls="referral-contest-how-details" onClick={() => setOpen((value) => !value)} style={{ width: '100%', minHeight: 58, display: 'flex', alignItems: 'center', gap: 11, padding: '8px 0', border: 0, background: 'transparent', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
-        <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #25527C, #326B9C)' }}><FileText size={19} /></span>
+        <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #4936D5, #5B48E8)' }}><FileText size={19} /></span>
         <span style={{ flex: 1, fontSize: 15, lineHeight: 1.2, fontWeight: 950 }}>How it works</span>
         {open ? <ChevronUp size={19} color="rgba(255,255,255,.72)" /> : <ChevronDown size={19} color="rgba(255,255,255,.72)" />}
       </button>
       {open && <div id="referral-contest-how-details" style={{ paddingBottom: 14, color: '#fff' }}>
         <div style={{ display: 'grid' }}>
           {steps.map(([title, description], index) => <article key={title} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 11, padding: '9px 0', borderBottom: index < steps.length - 1 ? '1px solid rgba(255,255,255,.10)' : 'none' }}>
-            <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, background: 'rgba(50,107,156,.20)', color: '#8FBEE8', fontSize: 14, fontWeight: 900 }}>{index + 1}</span>
+            <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, background: 'rgba(117,101,234,.20)', color: '#C6BCFF', fontSize: 14, fontWeight: 900 }}>{index + 1}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <h3 style={{ margin: 0, color: 'rgba(255,255,255,.94)', fontSize: 13, lineHeight: 1.2, fontWeight: 850 }}>{title}</h3>
               <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 11, lineHeight: 1.4 }}>{description}</p>
@@ -149,13 +160,13 @@ function ReferralContestGuide({ onInvite }: { onInvite: () => void }) {
           </article>)}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 14 }}>
-          {prizeRows.map(({ place, amount }) => <div key={place} style={{ minHeight: 68, boxSizing: 'border-box', padding: '9px 5px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 12, background: '#17212C', textAlign: 'center' }}>
+          {prizeRows.map(({ place, amount }) => <div key={place} style={{ minHeight: 68, boxSizing: 'border-box', padding: '9px 5px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 12, background: '#101015', textAlign: 'center' }}>
             <span style={{ color: 'rgba(255,255,255,.55)', fontSize: 11, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span>
-            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 19, lineHeight: 1, fontWeight: 900 }}><GramIcon size={21} />{amount}</strong>
+            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 19, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={19} color="#20D987" strokeWidth={2.6} />${amount}</strong>
           </div>)}
         </div>
         <p style={{ margin: '14px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 12, lineHeight: 1.4, textAlign: 'center' }}>Prizes by place. They are added to your balance automatically.</p>
-        <button type="button" onClick={onInvite} className="angular-cut-control" style={{ width: '100%', minHeight: 42, marginTop: 14, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(85,168,232,0.28)', color: '#fff', background: CONTEST_CTA_GRADIENT, fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
+        <button type="button" onClick={onInvite} className="angular-cut-control" style={{ width: '100%', minHeight: 42, marginTop: 14, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(216,180,254,0.28)', color: '#fff', background: CONTEST_CTA_GRADIENT, fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>
           Invite friends <ArrowRight size={15} strokeWidth={2.5} />
         </button>
       </div>}
@@ -183,7 +194,7 @@ export default function ReferralContestSection({ highlighted = false }: { highli
     return Number.isNaN(date.getTime()) ? null : date;
   }, [data?.endDate]);
   const countdown = useCountdown(endDate);
-  const topN = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM.length;
+  const topN = MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_USD.length;
   const entriesByRank = new Map((data?.leaderboard || []).map((entry) => [entry.rank, entry]));
   const userRank = data?.userRank && data.contestActive ? data.userRank : null;
   const prizeAt = (rank: number) => data?.prizes?.[rank - 1] || '—';
@@ -200,7 +211,7 @@ export default function ReferralContestSection({ highlighted = false }: { highli
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 9 }}>
-          <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>Contest Ends In</div><div style={{ color: 'rgba(255,255,255,0.68)', fontSize: 9, fontWeight: 700, marginTop: 3 }}>Top 20 eligible players share 10.00</div></div>
+          <div style={{ minWidth: 0 }}><div style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>Contest Ends In</div><div style={{ color: 'rgba(255,255,255,0.68)', fontSize: 9, fontWeight: 700, marginTop: 3 }}>Top 20 eligible players share $10.00</div></div>
           <div className="angular-contest-timer" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 3, flex: '0 0 58%' }}>
             {[['DAYS', countdown.d], ['HRS', countdown.h], ['MIN', countdown.m], ['SEC', countdown.s]].map(([label, value]) => <div key={String(label)} className="angular-contest-timer-cell" style={{ minWidth: 0, padding: '5px 2px', borderRadius: 8, background: 'rgba(255,255,255,0.2)', textAlign: 'center' }}><div style={{ color: '#fff', fontSize: 12, lineHeight: 1, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{String(value).padStart(2, '0')}</div><div style={{ color: 'rgba(255,255,255,0.72)', fontSize: 6, fontWeight: 800, marginTop: 3 }}>{label}</div></div>)}
           </div>
@@ -208,12 +219,12 @@ export default function ReferralContestSection({ highlighted = false }: { highli
         <div style={{ color: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: 750, marginBottom: 2 }}>Prize pool</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 9 }}>
           <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)', fontSize: 16, fontWeight: 900 }}>₮</span>
-          <strong style={{ color: '#E9B64D', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `${prizePool.toFixed(2)} GRAM`}</strong>
+          <strong style={{ color: '#FFC928', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `$${prizePool.toFixed(2)}`}</strong>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           {[1, 2, 3].map((rank) => <div key={rank} style={{ minWidth: 0, padding: '6px 3px', borderRadius: 12, border: `1px solid ${rank === 2 ? 'rgba(255,255,255,0.72)' : 'rgba(255,200,40,0.92)'}`, background: 'rgba(255,255,255,0.1)', textAlign: 'center' }}>
             <div style={{ color: '#fff', fontSize: 10, fontWeight: 850 }}>{rank}{rank === 1 ? 'st' : rank === 2 ? 'nd' : 'rd'}</div>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#E9B64D', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><GramIcon size={17} />{prizeAt(rank)}</div>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#FFC928', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><CircleDollarSign size={14} color="#20D987" strokeWidth={2.6} />{prizeAt(rank)}</div>
           </div>)}
         </div>
 
@@ -223,16 +234,17 @@ export default function ReferralContestSection({ highlighted = false }: { highli
               : <div className="angular-contest-stats" style={{ marginTop: 8, padding: 7, borderRadius: 10, background: 'rgba(255,255,255,0.045)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
                 {[
                   ['Your Rank', userRank ? rankLabel(userRank.rank) : '—'],
-                  ['Invite Bonus Earned', `${Number(userRank?.referralCommissionUsd ?? data?.userProgress?.referralCommissionUsd ?? 0).toFixed(4)} GRAM`],
+                  ['Invite Bonus Earned', `$${Number(userRank?.referralCommissionUsd ?? data?.userProgress?.referralCommissionUsd ?? 0).toFixed(4)}`],
                   ['Active Friends', `${Number(userRank?.qualifyingActiveFriends ?? data?.userProgress?.qualifyingActiveFriends ?? 0)} / ${REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS}`],
                 ].map(([label, value]) => <div key={label} style={{ minWidth: 0 }}><p style={{ margin: 0, fontSize: 8, color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p><p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 900, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p></div>)}
               </div>}
       </section>
 
+      {(data?.sponsorship?.sponsor || hasPendingSponsorship('referral')) && <Suspense fallback={null}><ContestSponsorshipCard contestType="referral" sponsorship={data?.sponsorship} hideNewOffer /></Suspense>}
       <ReferralContestGuide onInvite={() => setLocation('/affiliates')} />
-      {data?.userProgress && data.contestActive && <section aria-label="Referral contest eligibility progress" style={{ marginTop: 10, padding: 12, borderRadius: 16, background: 'var(--giveaway-card-surface)', color: '#fff' }}><strong style={{ fontSize: 13 }}>Eligibility progress</strong><p style={{ margin: '5px 0 0', color: 'rgba(255,255,255,.65)', fontSize: 11 }}>Qualifying active friends: {data.userProgress.qualifyingActiveFriends} / {data.userProgress.requiredActiveFriends}. {data.userProgress.eligible ? 'You qualify for the contest.' : 'Each friend needs a username, 0.50 GRAM earned, and 3+ active days.'}</p></section>}
+      {data?.userProgress && data.contestActive && <section aria-label="Referral contest eligibility progress" style={{ marginTop: 10, padding: 12, borderRadius: 16, background: 'var(--giveaway-card-surface)', color: '#fff' }}><strong style={{ fontSize: 13 }}>Eligibility progress</strong><p style={{ margin: '5px 0 0', color: 'rgba(255,255,255,.65)', fontSize: 11 }}>Qualifying active friends: {data.userProgress.qualifyingActiveFriends} / {data.userProgress.requiredActiveFriends}. {data.userProgress.eligible ? 'You qualify for the contest.' : 'Each friend needs a username, $0.50 earned, and 3+ active days.'}</p></section>}
       {showPlayerList && <><ReferralPodium entriesByRank={entriesByRank} prizeAt={prizeAt} /><div aria-label="Referral contest rankings" style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 10 }}>
-        {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <ReferralParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} />)}
+        {Array.from({ length: Math.max(0, topN - 3) }, (_, index) => index + 4).map((rank) => <ReferralParticipant key={rank} rank={rank} entry={entriesByRank.get(rank) || null} prize={prizeAt(rank)} currentUserId={user?.id} />)}
         {!data?.leaderboard?.length && <p style={{ margin: '2px 0 0', textAlign: 'center', color: 'rgba(255,255,255,0.38)', fontSize: 11 }}>Earn invite-activation bonuses and qualify with at least 3 active friends to appear on the leaderboard.</p>}
       </div></>}
     </div>
