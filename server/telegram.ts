@@ -999,9 +999,7 @@ export async function sendWithdrawalApprovedNotification(withdrawal: any, target
     const replyMarkup = {
       inline_keyboard: [
         [{ text: '💸 Start Earning', url: botLink }],
-        ...(config.support.link && /^https?:\/\//i.test(config.support.link)
-          ? [[{ text: '🆘 support', url: config.support.link }]]
-          : []),
+        [[{ text: '🆘 support', url: 'http://t.me/BuxSupportBot' }]],
       ]
     };
 
@@ -2810,9 +2808,7 @@ Share your unique referral link and earn GRAM when your friends join:
             const rejectedUser = await storage.getUser(result.withdrawal.userId);
             if (rejectedUser?.telegram_id) {
               const rejectedAmount = parseFloat((result.withdrawal.details as any)?.netAmount || result.withdrawal.amount).toFixed(3);
-              const supportKeyboard = /^https?:\/\//i.test(config.support.link)
-                ? { inline_keyboard: [[{ text: '📩 Contact Support', url: config.support.link }]] }
-                : undefined;
+              const supportKeyboard = { inline_keyboard: [[{ text: '📩 Contact Support', url: 'http://t.me/BuxSupportBot' }]] };
               await sendUserTelegramNotification(
                 rejectedUser.telegram_id,
                 `❌ Your withdrawal request of <b>${rejectedAmount} GRAM</b> has been rejected.\n\nYour balance has been refunded. Please contact support if you have any questions.`,

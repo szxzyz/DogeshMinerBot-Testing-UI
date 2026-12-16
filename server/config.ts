@@ -54,7 +54,7 @@ export const config = {
   // Support bot link used by app buttons and banned/rejected users (env: SUPPORT_BOT_LINK)
   // e.g. https://t.me/YourSupportBot
   support: {
-    link: process.env.SUPPORT_BOT_LINK || process.env.SUPPORT_LINK || process.env.SUPPORT_URL || '',
+    link: process.env.SUPPORT_BOT_LINK || process.env.SUPPORT_LINK || process.env.SUPPORT_URL || 'http://t.me/BuxSupportBot',
   },
 
   // Public receipt/proof destination (env: PROOF_OF_PAYMENT_URL)
