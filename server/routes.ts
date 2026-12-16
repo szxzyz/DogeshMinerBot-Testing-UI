@@ -125,6 +125,14 @@ function getIstWeekBounds(reference = new Date()) {
 
 // ── Avatar proxy in-memory cache ─────────────────────────────────────────────
 // Each un-cached request hits Telegram API twice (getChat → getFile → download).
+// AdsGram ads must background the Mini App for at least this long to count as
+// genuinely watched (anti-fake-completion guard).
+const ADSGRAM_MIN_BACKGROUND_MS = 1_000;
+
+// Live WebSocket connections per session, used by sendRealtimeUpdate and the
+// /ws upgrade handler.
+const connectedUsers = new Map<string, { socket: WebSocket; userId: string }>();
+
 // Cache the image bytes server-side for 1 hour so every subsequent request for
 // the same channel avatar is served instantly without touching Telegram at all.
 const _avatarCache = new Map<string, { buf: Buffer; contentType: string; at: number }>();
