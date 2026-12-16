@@ -62,7 +62,6 @@ function summarizeEarnings(history: HistoryEntry[]): EarningCategory[] {
     { id: 'tasks', label: 'Tasks', total: 0 },
     { id: 'bonus', label: 'Daily bonus', total: 0 },
     { id: 'ref', label: 'Referrals', total: 0 },
-    { id: 'contest', label: 'Contest', total: 0 },
     { id: 'other', label: 'Other', total: 0 },
   ];
   const byId = new Map(categories.map((category) => [category.id, category]));
@@ -71,8 +70,7 @@ function summarizeEarnings(history: HistoryEntry[]): EarningCategory[] {
     const amount = Number(entry.amount);
     if (!Number.isFinite(amount) || amount <= 0) continue;
     const source = String(entry.source || '').toLowerCase();
-    const id = source.includes('contest') || source.includes('event') || source.includes('giveaway') ? 'contest'
-      : source.includes('referral') || source.includes('friend') ? 'ref'
+    const id = source.includes('referral') || source.includes('friend') ? 'ref'
         : source.includes('ad_watch') || source.includes('ad_reward') || source.includes('adsgram') || source.includes('mission_ad') ? 'ads'
           : source.includes('daily') || source.includes('mystery') || source.includes('streak') || source.includes('bonus') || source.includes('checkin') ? 'bonus'
             : source.includes('task') || source.includes('quest') || source.includes('starter') ? 'tasks'

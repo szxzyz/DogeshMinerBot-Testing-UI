@@ -555,6 +555,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
     // Ensure referral codes for all users
     try {
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code TEXT`);
+      ALTER TABLE users DROP COLUMN IF EXISTS weekly_stars;
       await db.execute(sql`
         UPDATE users
         SET referral_code = 'REF' || UPPER(SUBSTRING(MD5(RANDOM()::TEXT) FROM 1 FOR 8))
@@ -671,7 +672,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
           ALTER TABLE users ADD COLUMN IF NOT EXISTS gigapub_ads_watched_today INTEGER DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS uslads_ads_watched_today INTEGER DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS welcome_message_sent BOOLEAN DEFAULT false;
-          ALTER TABLE users ADD COLUMN IF NOT EXISTS weekly_stars INTEGER DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS last_task_reminder_date TEXT;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS ads_turnstile_count INTEGER NOT NULL DEFAULT 0;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS ads_turnstile_threshold INTEGER NOT NULL DEFAULT 0;

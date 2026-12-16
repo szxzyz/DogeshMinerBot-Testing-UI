@@ -23,7 +23,6 @@ import SwagBux from "@/pages/SwagBux";
 import Ambassador from "@/pages/Ambassador";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
-import Leaderboard from "@/pages/Leaderboard";
 import Arcade from "@/pages/Arcade";
 import ArcadeGame from "@/pages/ArcadeGame";
 
@@ -41,7 +40,6 @@ function Router() {
         <Route path="/ad2cash" component={SwagBux} />
         <Route path="/ambassador" component={Ambassador} />
         <Route path="/statistics" component={LivePayouts} />
-        <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/game/:slug" component={ArcadeGame} />
         <Route path="/game" component={Arcade} />
         <Route path="/ad-surfing" component={LegacyAdsRedirect} />

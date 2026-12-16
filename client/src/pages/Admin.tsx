@@ -310,7 +310,6 @@ export default function AdminPage() {
               { value: 'secondary', icon: <Users size={13}/>,         label: 'Secondary Accounts' },
               { value: 'security', icon: <ShieldAlert size={13}/>,   label: 'Security' },
               { value: 'settings', icon: <Settings size={13}/>,      label: 'Settings' },
-              { value: 'contests', icon: <Crown size={13}/>,         label: 'Contests' },
               ...(can('manage_admins') ? [{ value: 'admins', icon: <Shield size={13}/>, label: 'Admins' }] : []),
               { value: 'ambassadors', icon: <Award size={13}/>, label: 'Ambassadors' },
               { value: 'partner',     icon: <Handshake size={13}/>, label: 'Partner Tasks' },
@@ -440,10 +439,6 @@ export default function AdminPage() {
             <SettingsSection />
           </TabsContent>
 
-          {/* Contests Tab */}
-          <TabsContent value="contests" className="mt-0">
-            <ContestSection />
-          </TabsContent>
 
           {can('manage_admins') && (
             <TabsContent value="admins" className="mt-0">
@@ -4660,187 +4655,6 @@ function SecuritySection() {
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-// ── Contest Section ────────────────────────────────────────────────────────────
-function ContestSection() {
-  const queryClient = useQueryClient();
-  const [saving, setSaving] = useState(false);
-  const [resetting, setResetting] = useState(false);
-  const [form, setForm] = useState({
-    weeklyReferralContestEnabled: false,
-    weeklyReferralStartDate: '',
-    weeklyReferralEndDate: '',
-    weeklyReferralTopUsers: 20,
-    monthlyContestEnabled: false,
-    monthlyContestStartDate: '',
-    monthlyContestEndDate: '',
-    monthlyContestPrizes: '',
-    monthlyContestTopUsers: 30,
-    starsPerAd: 1,
-  });
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['/api/admin/contest-settings'],
-    queryFn: () => apiRequest('GET', '/api/admin/contest-settings').then(r => r.json()),
-    staleTime: 0,
-  });
-  useEffect(() => {
-    if (data) {
-      const monthly = 30;
-      const weekly = 20;
-      setForm({
-        weeklyReferralContestEnabled: data.weeklyReferralContestEnabled ?? false,
-        weeklyReferralStartDate: data.weeklyReferralStartDate ?? '',
-        weeklyReferralEndDate: data.weeklyReferralEndDate ?? '',
-        weeklyReferralTopUsers: weekly,
-        monthlyContestEnabled: data.monthlyContestEnabled ?? false,
-        monthlyContestStartDate: data.monthlyContestStartDate ?? '',
-        monthlyContestEndDate: data.monthlyContestEndDate ?? '',
-        monthlyContestPrizes: data.monthlyContestPrizes ?? '',
-        monthlyContestTopUsers: monthly,
-        starsPerAd: data.starsPerAd ?? 1,
-      });
-    }
-  }, [data]);
-
-  const save = async () => {
-    setSaving(true);
-    // Normalise the raw string inputs at save time so blur is never required
-    const monthly = 30;
-    const weekly  = 20;
-    const payload = { ...form, monthlyContestTopUsers: monthly, weeklyReferralTopUsers: weekly };
-    try {
-      const res = await apiRequest('POST', '/api/admin/contest-settings', payload);
-      if (!res.ok) throw new Error('Failed');
-      showNotification('Contest settings saved!');
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/contest-settings'] });
-    } catch {
-      showNotification('Failed to save settings');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const resetStars = async () => {
-    if (!confirm('Reset ALL users\' weekly stars to 0? This cannot be undone.')) return;
-    setResetting(true);
-    try {
-      const res = await apiRequest('POST', '/api/admin/reset-stars', {});
-      if (!res.ok) throw new Error('Failed');
-      showNotification('All weekly stars reset to 0!');
-    } catch {
-      showNotification('Failed to reset stars');
-    } finally {
-      setResetting(false);
-    }
-  };
-
-  if (isLoading) {
-    return <div className="text-center py-8 text-muted-foreground text-sm">Loading contest settings...</div>;
-  }
-
-  return (
-    <div className="space-y-4">
-      {/* Stars System */}
-      <Card className="bg-[#17212C] border-white/10">
-        <CardHeader className="pb-2 pt-3 px-4">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Star size={14} className="text-[#E9B64D]" /> Stars System
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 pb-4 space-y-3">
-          <div>
-            <Label className="text-xs text-muted-foreground">Stars earned per ad watched</Label>
-            <Input
-              type="number"
-              min={0}
-              value={form.starsPerAd}
-              onChange={e => setForm(f => ({ ...f, starsPerAd: parseInt(e.target.value) || 0 }))}
-              className="h-8 text-sm mt-1"
-            />
-            <p className="text-xs text-muted-foreground mt-1">Stars are awarded for each ad while the weekly Ad Leaderboard is active.</p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Monthly Stars Contest */}
-      <Card className="bg-[#17212C] border-white/10">
-        <CardHeader className="pb-2 pt-3 px-4">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Crown size={14} className="text-[#E9B64D]" /> Weekly Ad Leaderboard
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 pb-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <Label className="text-xs">Contest Active</Label>
-            <button
-              onClick={() => setForm(f => ({ ...f, monthlyContestEnabled: !f.monthlyContestEnabled }))}
-              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.monthlyContestEnabled ? 'bg-[#25527C]' : 'bg-white/20'}`}
-            >
-              <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${form.monthlyContestEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <Label className="text-xs text-muted-foreground">Start Date</Label>
-              <Input type="date" value={form.monthlyContestStartDate} onChange={e => setForm(f => ({ ...f, monthlyContestStartDate: e.target.value }))} className="h-8 text-xs mt-1" />
-            </div>
-            <div>
-              <Label className="text-xs text-muted-foreground">End Date</Label>
-              <Input type="date" value={form.monthlyContestEndDate} onChange={e => setForm(f => ({ ...f, monthlyContestEndDate: e.target.value }))} className="h-8 text-xs mt-1" />
-            </div>
-          </div>
-          <div>
-            <Label className="text-xs text-muted-foreground">Monthly Prize Places</Label>
-            <p className="mt-1 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/75">30 eligible players share the 5.00 pool</p>
-          </div>
-          <Button size="sm" variant="destructive" className="h-7 text-xs w-full" onClick={resetStars} disabled={resetting}>
-            {resetting ? 'Resetting...' : '⭐ Reset All Weekly Stars'}
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* Monthly Referral Contest */}
-      <Card className="bg-[#17212C] border-white/10">
-        <CardHeader className="pb-2 pt-3 px-4">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Users size={14} className="text-[#326B9C]" /> Monthly Referral Contest
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 pb-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <Label className="text-xs">Contest Active</Label>
-            <button
-              onClick={() => setForm(f => ({ ...f, weeklyReferralContestEnabled: !f.weeklyReferralContestEnabled }))}
-              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.weeklyReferralContestEnabled ? 'bg-[#25527C]' : 'bg-white/20'}`}
-            >
-              <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${form.weeklyReferralContestEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <Label className="text-xs text-muted-foreground">Month Start Date</Label>
-              <Input type="date" value={form.weeklyReferralStartDate} onChange={e => setForm(f => ({ ...f, weeklyReferralStartDate: e.target.value }))} className="h-8 text-xs mt-1" />
-            </div>
-            <div>
-              <Label className="text-xs text-muted-foreground">Month End Date</Label>
-              <Input type="date" value={form.weeklyReferralEndDate} onChange={e => setForm(f => ({ ...f, weeklyReferralEndDate: e.target.value }))} className="h-8 text-xs mt-1" />
-            </div>
-          </div>
-          <div>
-            <Label className="text-xs text-muted-foreground">Monthly Prize Places</Label>
-            <p className="mt-1 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/75">20 eligible referrers share the 10.00 pool</p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Button onClick={save} disabled={saving} className="w-full h-9 text-sm font-semibold">
-        {saving ? 'Saving...' : '💾 Save Contest Settings'}
-      </Button>
-
     </div>
   );
 }

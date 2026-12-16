@@ -1,0 +1,18 @@
+# Changelog
+
+## Unreleased (PR-GIGA)
+
+### Removed
+- **Leaderboard / Rank system** (complete feature removal):
+  - Frontend: `pages/Leaderboard.tsx`, `components/AdWatchContestSection.tsx`, `components/ReferralContestSection.tsx`, dead `components/GiveawaysSection.tsx`; `/leaderboard` route; Rank bottom-nav tab; Home "View ranks" button.
+  - Backend: `/api/leaderboard/{monthly,weekly,ad-watch-weekly,referral}` endpoints, `/api/admin/contest-settings` GET/POST, weekly and monthly Ad Watch contest settlement functions, referral-contest settlement and monthly leaderboard Telegram messages, contest snapshot job, contest settings in the public settings response.
+  - Scheduled jobs: the two 5-minute contest settlement intervals in `server/index.ts`.
+  - Rewards: no background process can issue contest prizes any more. Previously credited rewards remain in the earnings ledger and transaction history (nothing deleted or reversed).
+  - Database: `users.weekly_stars` column removed from the schema and migration (existing data is not dropped automatically beyond the additive `DROP COLUMN IF EXISTS` statement).
+  - Admin: Contest tab, contest settings UI and "Reset weekly stars" control removed.
+  - `shared/constants.ts`: contest prize/threshold constants removed.
+
+### Preserved
+- Referral system (join/activation rewards, L1 commissions), GRAM earnings, ad rewards, tasks, withdrawals, TON deposits, membership verification, mini games.
+- Inert translation strings for the removed leaderboard remain in `useLanguage.tsx` (data only, no code path uses them).
+- History title mapping for historical `*contest*` earning rows stays so past entries still display correctly.

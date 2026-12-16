@@ -135,8 +135,6 @@ export const users = pgTable("users", {
   // Legacy daily-task eligibility flags
   linkShared: boolean("link_shared").default(false),
   friendInvited: boolean("friend_invited").default(false),
-  // Monthly contest stars — earned by watching ads when contest is active
-  weeklyStars: integer("weekly_stars").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

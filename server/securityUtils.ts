@@ -275,8 +275,7 @@ export function requiredAdminPermission(method: string, pathname: string): Admin
     path.startsWith("/api/admin/unblock-country") ||
     path.startsWith("/api/block-country") ||
     path.startsWith("/api/unblock-country") ||
-    path.startsWith("/api/admin/countries") ||
-    path.startsWith("/api/admin/contest-settings")
+    path.startsWith("/api/admin/countries")
   ) {
     return isRead ? "view_stats" : "manage_settings";
   }
@@ -290,8 +289,7 @@ export function requiredAdminPermission(method: string, pathname: string): Admin
     path.startsWith("/api/admin/pending-tasks") ||
     path.startsWith("/api/admin/all-tasks") ||
     path.startsWith("/api/admin/starter-tasks") ||
-    path.startsWith("/api/admin/ambassadors") ||
-    path.startsWith("/api/admin/contest-sponsorships")
+    path.startsWith("/api/admin/ambassadors") 
   ) {
     return isRead ? "view_stats" : "manage_tasks";
   }

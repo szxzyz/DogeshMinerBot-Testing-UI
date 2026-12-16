@@ -32,7 +32,7 @@ export default function AdminUserEarnings({ userId }: { userId: string }) {
     if (String(earning.currency || '').toUpperCase() !== 'GRAM') return false;
     if (category === 'all') return true;
     if (category === 'ads') return earning.source === 'ad_watch';
-    if (category === 'friends') return earning.source === 'referral' || earning.source === 'referral_commission' || earning.source === 'referral_contest';
+    if (category === 'friends') return earning.source === 'referral' || earning.source === 'referral_commission';
     return missionSources.has(earning.source);
   });
 

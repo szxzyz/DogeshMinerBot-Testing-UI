@@ -3,7 +3,7 @@ import './env';
 
 import express, { type Request, Response, NextFunction } from "express";
 import compression from "compression";
-import { registerRoutes, settleExpiredAdContest, settleExpiredWeeklyAdWatchContest } from "./routes";
+import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
 import { ensureDatabaseSchema } from "./migrate";
@@ -295,31 +295,6 @@ app.use((req, res, next) => {
         console.error('❌ Error in promo code cleanup:', error);
       }
     }, 10 * 60 * 1000);
-
-    // Ad Watch Contest settlement and Telegram snapshot — runs every 5 minutes.
-    // Prize crediting is idempotent and does not require an admin reset click.
-    const settleContest = async () => {
-      try { await settleExpiredAdContest(); } catch (error) { console.error('❌ Error settling Ad Watch Contest:', error); }
-    };
-    void settleContest();
-    setInterval(settleContest, 5 * 60 * 1000);
-    // Independent Monday-00:00 IST Ad Watch contest rollover and payout.
-    // The DB transaction/advisory lock makes this safe across app instances.
-    const settleWeeklyAdWatchContest = async () => {
-      try { await settleExpiredWeeklyAdWatchContest(); }
-      catch (error) { console.error('❌ Error settling weekly Ad Watch contest:', error); }
-    };
-    void settleWeeklyAdWatchContest();
-    setInterval(settleWeeklyAdWatchContest, 5 * 60 * 1000);
-    // Contest snapshot check — runs every 5 minutes, auto-sends results when period ends
-    setInterval(async () => {
-      try {
-        const { checkAndSendContestSnapshots } = await import('./telegram');
-        await checkAndSendContestSnapshots();
-      } catch (error) {
-        console.error('❌ Error in contest snapshot check:', error);
-      }
-    }, 5 * 60 * 1000);
 
     // Ambassador auto-scheduler — checks every minute for due posts
     try {
