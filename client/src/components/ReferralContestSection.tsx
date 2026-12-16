@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Award, ArrowRight, ChevronDown, ChevronUp, CircleDollarSign, FileText, Medal, Trophy } from 'lucide-react';
+import { Award, ArrowRight, ChevronDown, ChevronUp, FileText, Medal, Trophy } from 'lucide-react';
+import GramIcon from '@/components/GramIcon';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocation } from 'wouter';
 import { MONTHLY_REFERRAL_CONTEST_PRIZE_AMOUNTS_GRAM, REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM, REFERRAL_CONTEST_MIN_ACTIVE_FRIENDS, REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS } from '@shared/constants';
@@ -85,7 +86,7 @@ function ReferralParticipant({ rank, entry, prize }: {
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 12px 11px' }}>
         <span style={{ color: 'rgba(255,255,255,0.48)', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Rank {rankLabel(rank)}</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 900, color: '#fff' }}>{entry ? <><CircleDollarSign size={15} color="#20D987" strokeWidth={2.6} />{prize}</> : '—'}</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 900, color: '#fff' }}>{entry ? <><GramIcon size={15} />{prize}</> : '—'}</span>
       </div>
     </article>
   );
@@ -102,7 +103,7 @@ function ReferralPodium({ entriesByRank, prizeAt }: { entriesByRank: Map<number,
         <span className="angular-contest-icon" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', color: isWinner ? '#E9B64D' : 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.06)' }}>{(() => { const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Award; return <RankIcon size={19} strokeWidth={2.2} />; })()}</span>
         <div className="angular-contest-avatar" style={{ width: isWinner ? 52 : 44, height: isWinner ? 52 : 44, borderRadius: '50%', overflow: 'hidden', background: 'rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 14, fontWeight: 900 }}>{entry?.avatarUrl ? <img src={entry.avatarUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (entry ? name.slice(0, 2).toUpperCase() : '—')}</div>
         <div style={{ width: '100%', textAlign: 'center', minWidth: 0 }}><div style={{ color: '#fff', fontSize: 11, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry ? name : '—'}</div><div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 700, marginTop: 3 }}>{entry ? `${Number(entry.referralCommissionUsd || 0).toFixed(4)} GRAM invite bonus` : '—'}</div></div>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#E9B64D' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? <><CircleDollarSign size={14} color="#20D987" strokeWidth={2.6} />{prizeAt(rank)}</> : '—'}</div>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: isWinner ? '#E9B64D' : '#fff', fontSize: 11, fontWeight: 900 }}>{entry ? <><GramIcon size={14} />{prizeAt(rank)}</> : '—'}</div>
       </div>;
     })}
   </div>;
@@ -150,7 +151,7 @@ function ReferralContestGuide({ onInvite }: { onInvite: () => void }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 14 }}>
           {prizeRows.map(({ place, amount }) => <div key={place} style={{ minHeight: 68, boxSizing: 'border-box', padding: '9px 5px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 12, background: '#17212C', textAlign: 'center' }}>
             <span style={{ color: 'rgba(255,255,255,.55)', fontSize: 11, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span>
-            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 19, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={19} color="#20D987" strokeWidth={2.6} />{amount}</strong>
+            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 19, lineHeight: 1, fontWeight: 900 }}><GramIcon size={19} />{amount}</strong>
           </div>)}
         </div>
         <p style={{ margin: '14px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 12, lineHeight: 1.4, textAlign: 'center' }}>Prizes by place. They are added to your balance automatically.</p>
@@ -212,7 +213,7 @@ export default function ReferralContestSection({ highlighted = false }: { highli
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           {[1, 2, 3].map((rank) => <div key={rank} style={{ minWidth: 0, padding: '6px 3px', borderRadius: 12, border: `1px solid ${rank === 2 ? 'rgba(255,255,255,0.72)' : 'rgba(255,200,40,0.92)'}`, background: 'rgba(255,255,255,0.1)', textAlign: 'center' }}>
             <div style={{ color: '#fff', fontSize: 10, fontWeight: 850 }}>{rank}{rank === 1 ? 'st' : rank === 2 ? 'nd' : 'rd'}</div>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#E9B64D', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><CircleDollarSign size={14} color="#20D987" strokeWidth={2.6} />{prizeAt(rank)}</div>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#E9B64D', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><GramIcon size={14} />{prizeAt(rank)}</div>
           </div>)}
         </div>
 

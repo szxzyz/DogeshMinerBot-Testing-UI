@@ -3572,8 +3572,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           transactionHash: withdrawals.transactionHash,
           createdAt: withdrawals.createdAt,
         }).from(withdrawals).where(eq(withdrawals.userId, userId)).orderBy(desc(withdrawals.createdAt)).limit(200),
+        // Number only real payouts (same filter as the feed) so pending or
+        // rejected withdrawal requests never consume a # ordinal.
         db.select({ id: withdrawals.id }).from(withdrawals)
-          .orderBy(asc(sql`COALESCE(${withdrawals.createdAt}, 'epoch'::timestamp)`), asc(withdrawals.id)),
+          .where(wherePayout)
+          .orderBy(asc(sql`COALESCE(${withdrawals.updatedAt}, ${withdrawals.createdAt}, 'epoch'::timestamp)`), asc(withdrawals.id)),
       ]);
       const withdrawalNumbers = new Map(withdrawalOrdinalRows.map((row, index) => [row.id, index + 1]));
 
@@ -8447,8 +8450,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .orderBy(sort === 'largest'
             ? desc(sql`COALESCE(${withdrawals.usdValue}, ${withdrawals.amount})::numeric`)
             : desc(withdrawals.updatedAt)),
+        // Number only real payouts (same filter as the feed) so pending or
+        // rejected withdrawal requests never consume a # ordinal.
         db.select({ id: withdrawals.id }).from(withdrawals)
-          .orderBy(asc(sql`COALESCE(${withdrawals.createdAt}, 'epoch'::timestamp)`), asc(withdrawals.id)),
+          .where(wherePayout)
+          .orderBy(asc(sql`COALESCE(${withdrawals.updatedAt}, ${withdrawals.createdAt}, 'epoch'::timestamp)`), asc(withdrawals.id)),
       ]);
       const payoutOrdinals = new Map(payoutOrdinalRows.map((row, index) => [row.id, index + 1]));
       const bucketSeconds = hours === 'all' ? 24 * 60 * 60 : (hours * 60 * 60) / 12;

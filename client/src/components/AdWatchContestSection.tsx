@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Award, AtSign, CalendarCheck2, CheckCircle2, ChevronDown, ChevronUp, Circle, CircleDollarSign, FileText, LockKeyhole, Medal, Trophy } from 'lucide-react';
+import { Award, AtSign, CalendarCheck2, CheckCircle2, ChevronDown, ChevronUp, Circle, FileText, LockKeyhole, Medal, Trophy } from 'lucide-react';
+import GramIcon from '@/components/GramIcon';
 import { useAuth } from '@/hooks/useAuth';
 import { MONTHLY_AD_WATCH_MIN_EARNINGS_GRAM, MONTHLY_AD_WATCH_PRIZE_AMOUNTS_GRAM, WEEKLY_AD_WATCH_MIN_EARNINGS_GRAM, WEEKLY_AD_WATCH_PRIZE_AMOUNTS_GRAM } from '@shared/constants';
 
@@ -155,7 +156,7 @@ function WeeklyContestGuide() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginTop: 14 }}>
             {WEEKLY_PRIZES.map(({ place, amount }) => <div key={place} style={{ minHeight: 82, boxSizing: 'border-box', padding: '10px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, border: 0, borderRadius: 12, background: '#17212C', textAlign: 'center' }}>
               <span style={{ color: 'rgba(255,255,255,.55)', fontSize: 12, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span>
-              <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 21, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={21} color="#20D987" strokeWidth={2.6} />{amount}</strong>
+              <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 21, lineHeight: 1, fontWeight: 900 }}><GramIcon size={21} />{amount}</strong>
             </div>)}
           </div>
           <p style={{ margin: '14px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 12, lineHeight: 1.4, fontWeight: 500, textAlign: 'center' }}>Prizes by place. They are added to your balance automatically. <CheckCircle2 size={14} style={{ display: 'inline', verticalAlign: '-2px', color: '#20D987' }} /> marks players who already qualify.</p>
@@ -199,7 +200,7 @@ function MonthlyContestGuide() {
         </article>)}</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 14 }}>
           {MONTHLY_PRIZE_ROWS.map(({ place, amount }) => <div key={place} style={{ minHeight: 68, boxSizing: 'border-box', padding: '9px 5px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 12, background: '#17212C', textAlign: 'center' }}>
-            <span style={{ color: 'rgba(255,255,255,.55)', fontSize: 11, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span><strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 19, lineHeight: 1, fontWeight: 900 }}><CircleDollarSign size={19} color="#20D987" strokeWidth={2.6} />{amount}</strong>
+            <span style={{ color: 'rgba(255,255,255,.55)', fontSize: 11, lineHeight: 1.1, fontWeight: 700 }}>Place {place}</span><strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fff', fontSize: 19, lineHeight: 1, fontWeight: 900 }}><GramIcon size={19} />{amount}</strong>
           </div>)}
         </div>
         <p style={{ margin: '14px 0 0', color: 'rgba(255,255,255,.58)', fontSize: 12, lineHeight: 1.4, textAlign: 'center' }}>All 30 eligible places share 5.00 GRAM. Prizes are added to your balance automatically.</p>
@@ -215,7 +216,7 @@ function MonthlyEligibilityCard({ progress }: { progress: NonNullable<AdContestD
   const eligible = Boolean(progress.eligible);
   const requirements = [
     { label: 'Telegram username', value: username ? `@${username}` : 'Not set', detail: 'Required to qualify for the monthly leaderboard', complete: !!username, Icon: AtSign, color: '#8FBEE8' },
-    { label: 'Earned this month', value: `${earned.toFixed(4)} / ${required.toFixed(4)} GRAM`, detail: 'Minimum earned during the current monthly contest', complete: earned >= required, Icon: CircleDollarSign, color: '#20D987' },
+    { label: 'Earned this month', value: `${earned.toFixed(4)} / ${required.toFixed(4)} GRAM`, detail: 'Minimum earned during the current monthly contest', complete: earned >= required, Icon: GramIcon, color: '#20D987' },
   ];
   return <section aria-label="Monthly prize eligibility" style={{ marginTop: 10, padding: '13px 14px 5px', borderRadius: 20, background: '#1E2A36', color: '#fff' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}><span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #25527C, #326B9C)' }}><Trophy size={19} /></span><h2 style={{ flex: 1, margin: 0, color: '#fff', fontSize: 14, lineHeight: 1.2, fontWeight: 950 }}>Be eligible for the monthly prize</h2><span style={{ flexShrink: 0, padding: '5px 8px', borderRadius: 999, color: eligible ? '#20D987' : 'rgba(255,255,255,.58)', background: eligible ? 'rgba(32,217,135,.13)' : 'rgba(255,255,255,.07)', fontSize: 9, lineHeight: 1, fontWeight: 900 }}>{eligible ? 'ELIGIBLE' : 'IN PROGRESS'}</span></div>
@@ -244,7 +245,7 @@ function WeeklyEligibilityCard({ progress }: { progress: NonNullable<AdContestDa
       value: `${earned.toFixed(4)} / ${earningsRequired.toFixed(4)} GRAM`,
       detail: 'Minimum earned from completed site visits',
       complete: earned >= earningsRequired,
-      Icon: CircleDollarSign,
+      Icon: GramIcon,
       color: '#20D987',
     },
     {
@@ -326,13 +327,13 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
         </div>
         <div style={{ color: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: 750, marginBottom: 2 }}>Prize pool</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 9 }}>
-          <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)' }}><CircleDollarSign size={18} strokeWidth={2.4} /></span>
+          <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)' }}><GramIcon size={18} /></span>
           <strong style={{ color: '#E9B64D', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `${prizePool.toFixed(2)} GRAM`}</strong>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           {[1, 2, 3].map((rank) => <div key={rank} style={{ minWidth: 0, padding: '6px 3px', borderRadius: 12, border: `1px solid ${rank === 2 ? 'rgba(255,255,255,0.72)' : 'rgba(255,200,40,0.92)'}`, background: 'rgba(255,255,255,0.1)', textAlign: 'center' }}>
             <div style={{ color: '#fff', fontSize: 10, fontWeight: 850 }}>{rank}{rank === 1 ? 'st' : rank === 2 ? 'nd' : 'rd'}</div>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#E9B64D', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><CircleDollarSign size={14} color="#55A8E8" />{prizeAt(rank)}</div>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 3, marginTop: 3, color: '#E9B64D', fontSize: 12, lineHeight: 1, fontWeight: 950, whiteSpace: 'nowrap' }}><GramIcon size={14} />{prizeAt(rank)}</div>
           </div>)}
         </div>
 
