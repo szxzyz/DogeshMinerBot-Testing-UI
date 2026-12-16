@@ -554,8 +554,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
 
     // Ensure referral codes for all users
     try {
-      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code TEXT`);
-      ALTER TABLE users DROP COLUMN IF EXISTS weekly_stars;
+      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code TEXT; ALTER TABLE users DROP COLUMN IF EXISTS weekly_stars`);
       await db.execute(sql`
         UPDATE users
         SET referral_code = 'REF' || UPPER(SUBSTRING(MD5(RANDOM()::TEXT) FROM 1 FOR 8))
