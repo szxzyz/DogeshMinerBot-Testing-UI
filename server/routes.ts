@@ -104,7 +104,7 @@ import {
   REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS,
 } from "../shared/constants";
 import { registerMiniGameRoutes } from "./miniGameRoutes";
-import { getMembershipSnapshot, invalidateMembershipSettingCache } from './membership';
+import { getMembershipSnapshot, invalidateMembershipSettingCache, resolveTelegramUserId } from './membership';
 
 // Telegram retries a webhook when the handler takes too long. Database-backed
 // commands can legitimately take longer than Telegram's webhook timeout, so
@@ -1185,6 +1185,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     required: snapshot.required,
     verification: snapshot.verification,
     retryAfterSeconds: snapshot.retryAfterSeconds,
+    failure: snapshot.failure,
     channel: snapshot.channel,
     group: snapshot.group,
     completed: snapshot.channel.joined && snapshot.group.joined,
@@ -1192,7 +1193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/membership/status', authenticateTelegram, async (req: any, res) => {
     try {
-      const userId = req.session?.telegramUserId || req.user?.telegramUser?.id || req.user?.user?.telegram_id;
+      const userId = resolveTelegramUserId(req);
       const snapshot = await getMembershipSnapshot(String(userId || ''));
       res.set('Cache-Control', 'no-store');
       res.json(membershipPayload(snapshot));
@@ -1204,7 +1205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/membership/check', authenticateTelegram, async (req: any, res) => {
     try {
-      const userId = String(req.session?.telegramUserId || req.user?.telegramUser?.id || req.user?.user?.telegram_id || '');
+      const userId = resolveTelegramUserId(req);
       if (checkRateLimit(`membership:${userId || req.ip}`, 12)) {
         return res.status(429).json({ success: false, errorType: 'rate_limit', message: 'Too many checks. Please wait a minute.' });
       }

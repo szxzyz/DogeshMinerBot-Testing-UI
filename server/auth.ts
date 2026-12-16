@@ -19,7 +19,7 @@ import { users } from "../shared/schema";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
 import { verifyTelegramInitData, isRecentTimestamp } from "./securityUtils";
-import { getMembershipSnapshot, isMembershipExemptPath } from './membership';
+import { getMembershipSnapshot, isMembershipExemptPath, resolveTelegramUserId } from './membership';
 
 // One process-wide secret. If SESSION_SECRET is unset we still generate a
 // random secret (which invalidates sessions on restart) but never a hardcoded
@@ -540,12 +540,7 @@ export const authenticateTelegram: RequestHandler = (req: any, res, next) => {
     // Local development without a bot token cannot query Telegram.
     if (process.env.NODE_ENV === 'development' && !process.env.TELEGRAM_BOT_TOKEN) return next();
     try {
-      const telegramUserId = String(
-        req.session?.telegramUserId
-        || req.user?.telegramUser?.id
-        || req.user?.user?.telegram_id
-        || '',
-      );
+      const telegramUserId = resolveTelegramUserId(req);
       if (!telegramUserId) return next();
       const snapshot = await getMembershipSnapshot(telegramUserId);
       if (snapshot.verification === 'unavailable') {

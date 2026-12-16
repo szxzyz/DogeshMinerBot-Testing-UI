@@ -9,6 +9,18 @@ export interface MembershipState {
   channel: MembershipDestination;
   group: MembershipDestination;
   completed?: boolean;
+  failure?: 'invalid_user_id' | 'timeout' | 'network' | 'chat_not_found' | 'bot_not_admin' | 'telegram_error';
+}
+
+function failureMessage(failure?: MembershipState['failure']): string {
+  switch (failure) {
+    case 'bot_not_admin': return 'The bot cannot verify membership: it must be an admin in both the channel and the payment group.';
+    case 'chat_not_found': return 'Telegram could not find the channel or payment group. Check the configured links.';
+    case 'timeout': return 'Telegram did not respond in time. Please retry.';
+    case 'network': return 'Network error while contacting Telegram. Please retry.';
+    case 'invalid_user_id': return 'Your Telegram account could not be identified. Reopen the app from Telegram.';
+    default: return 'Verification is temporarily unavailable. Please retry.';
+  }
 }
 
 // Join links are plain anchors: Telegram's WebView opens t.me links natively
@@ -52,10 +64,11 @@ export default function MembershipGate({ membership, onVerified, initialError = 
         channel: data.channel,
         group: data.group,
         completed: data.completed,
+        failure: data.failure,
       };
       setLatest(next);
       if (data.verification === 'unavailable') {
-        setError('Telegram could not be reached. Please try again.');
+        setError(failureMessage(data.failure));
         return;
       }
       if (!data.required || (data.channel?.joined && data.group?.joined)) onVerified();

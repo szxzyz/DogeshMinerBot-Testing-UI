@@ -18,6 +18,25 @@ export interface MembershipSnapshot {
   channel: MembershipDestination;
   group: MembershipDestination;
   retryAfterSeconds?: number;
+  // Sanitized reason when verification failed (never contains credentials).
+  failure?: 'invalid_user_id' | 'timeout' | 'network' | 'chat_not_found' | 'bot_not_admin' | 'telegram_error';
+}
+
+/**
+ * The Telegram numeric user id for a request.
+ *
+ * NOTE: req.session.telegramUserId stores the *database* user id (a UUID),
+ * not the Telegram id, so it must only be used when it is actually numeric.
+ * The verified initData user and the persisted users.telegram_id are the
+ * reliable sources.
+ */
+export function resolveTelegramUserId(req: any): string {
+  const candidates = [
+    req.user?.telegramUser?.id,
+    req.user?.user?.telegram_id,
+    req.session?.telegramUserId,
+  ].map((value) => String(value ?? '').trim());
+  return candidates.find((value) => /^\d{3,20}$/.test(value)) || '';
 }
 
 const CHANNEL = {
@@ -109,7 +128,8 @@ export async function getMembershipSnapshot(userId: string, options: { force?: b
   };
   if (!required) return empty;
   if (!/^\d{3,20}$/.test(String(userId || ''))) {
-    return { ...empty, verification: 'unavailable' };
+    console.warn('[membership] no numeric Telegram user id available for this request');
+    return { ...empty, verification: 'unavailable', failure: 'invalid_user_id' };
   }
 
   const cached = cache.get(userId);
@@ -151,6 +171,14 @@ export async function getMembershipSnapshot(userId: string, options: { force?: b
     checkDestination(GROUP),
   ]);
   const failed = [channel, group].some((result) => result.status === 'error');
+  const classifyFailure = (detail?: string): NonNullable<MembershipSnapshot['failure']> => {
+    const d = String(detail || '').toLowerCase();
+    if (d.includes('timeout')) return 'timeout';
+    if (d.includes('network')) return 'network';
+    if (d.includes('chat not found') || d.includes('peer_id_invalid')) return 'chat_not_found';
+    if (d.includes('admin') || d.includes('member list') || d.includes('not enough rights') || d.includes('chat_write_forbidden')) return 'bot_not_admin';
+    return 'telegram_error';
+  };
   const snapshot: MembershipSnapshot = {
     required,
     verification: failed ? 'unavailable' : 'ok',
@@ -160,7 +188,8 @@ export async function getMembershipSnapshot(userId: string, options: { force?: b
   if (failed) {
     // Do not cache a half-checked "joined" state; a retry must re-check.
     snapshot.retryAfterSeconds = 5;
-    console.warn('[membership] verification unavailable', { channel: channel.detail, group: group.detail });
+    snapshot.failure = classifyFailure(channel.detail || group.detail);
+    console.warn('[membership] verification unavailable', { failure: snapshot.failure, channel: channel.detail, group: group.detail });
   }
   cache.set(userId, { snapshot, at: Date.now() });
   return snapshot;
