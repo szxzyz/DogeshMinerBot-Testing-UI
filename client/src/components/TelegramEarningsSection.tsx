@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { Bot, Eye, Heart, LayoutGrid, Megaphone, Send, Users } from 'lucide-react';
+import { Bot, Eye, LayoutGrid, ListChecks, Megaphone, Play, Send } from 'lucide-react';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
+import AdWatchingSection from '@/components/AdWatchingSection';
+import DailyCheckinCard from '@/components/DailyCheckinCard';
+import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 
-type TelegramTab = 'all' | 'channels' | 'groups' | 'bots' | 'views' | 'reactions';
+type TelegramTab = 'all' | 'ads' | 'channels' | 'bots' | 'views' | 'quests';
 
 const TABS: { id: TelegramTab; label: string; Icon: typeof Send }[] = [
   { id: 'all', label: 'All', Icon: LayoutGrid },
+  { id: 'ads', label: 'Ads', Icon: Play },
   { id: 'channels', label: 'Channels', Icon: Megaphone },
-  { id: 'groups', label: 'Groups', Icon: Users },
   { id: 'bots', label: 'Bots', Icon: Bot },
   { id: 'views', label: 'Views', Icon: Eye },
-  { id: 'reactions', label: 'Reactions', Icon: Heart },
+  { id: 'quests', label: 'Quests', Icon: ListChecks },
 ];
 
 export default function TelegramEarningsSection({ user }: { user: any }) {
@@ -39,11 +42,19 @@ export default function TelegramEarningsSection({ user }: { user: any }) {
       </div>
 
       {activeTab === 'all' && <AdvertiserTaskFeed kind="all" title="All Tasks" hideTitle />}
+      {activeTab === 'ads' && <AdWatchingSection user={user} hideTitle />}
       {activeTab === 'channels' && <AdvertiserTaskFeed kind="social" taskType="channel" title="Channels" hideTitle />}
-      {activeTab === 'groups' && <AdvertiserTaskFeed kind="social" taskType="group" title="Groups" hideTitle />}
       {activeTab === 'views' && <AdvertiserTaskFeed kind="social" taskType="view" title="Views" hideTitle />}
       {activeTab === 'bots' && <AdvertiserTaskFeed kind="game" taskType="bot" title="Bots" hideTitle />}
-      {activeTab === 'reactions' && <AdvertiserTaskFeed kind="social" taskType="reaction" title="Reactions" hideTitle />}
+      {activeTab === 'quests' && (
+        <section className="section-group--daily" aria-label="Daily quests">
+          <div className="angular-page-card" style={{ padding: '3px 12px', background: 'linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035))', border: 'none' }}>
+            <DailyCheckinCard grouped />
+            <DailyMissionTasks grouped />
+            <StarterTasksSection hideTitle grouped />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

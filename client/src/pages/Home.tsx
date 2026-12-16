@@ -3,9 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
-import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
+import PromoCodeInput from '@/components/PromoCodeInput';
 import TelegramEarningsSection from '@/components/TelegramEarningsSection';
 
 export default function Home() {
@@ -18,7 +18,7 @@ export default function Home() {
       setLocation(`/mission?section=${section}`);
       return;
     }
-    const targetId = section === 'ad-watch' ? 'home-ad-watch'
+    const targetId = section === 'ad-watch' ? 'home-telegram-earnings'
       : null;
     if (targetId) window.requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, [location]);
@@ -35,14 +35,10 @@ export default function Home() {
 
         <FeaturedTasksSection />
 
+        <PromoCodeInput />
+
         <section id="home-telegram-earnings" aria-label="Telegram earnings" style={{ marginBottom: 18 }}>
           <TelegramEarningsSection user={user} />
-        </section>
-
-        <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
-          <h2 style={{ margin: '0 0 8px', textAlign: 'left', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Viewing Ads</h2>
-          <p style={{ margin: '0 0 8px', color: 'rgba(235,232,242,0.68)', fontSize: 12, lineHeight: 1.4, textAlign: 'left' }}>Get paid for watching short Ads on telegram</p>
-          <AdWatchingSection user={user} hideTitle />
         </section>
 
 
