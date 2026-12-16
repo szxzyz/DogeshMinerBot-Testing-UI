@@ -79,8 +79,12 @@ export function verifyTelegramWebAppData(
 ): { isValid: boolean; user?: any; authDate?: number } {
   const result = verifyTelegramInitData(initData, botToken, options);
   if (!result.isValid) {
-    // Do not log the hash, initData body or user id here.
-    console.warn(`❌ Telegram data verification failed: ${result.error || 'invalid'}`);
+    // Do not log the hash, initData body or user id here. The bot id (the
+    // numeric prefix of the token) is not a secret and identifies which bot
+    // the server is verifying against, so a token mismatch is diagnosable.
+    const botId = String(botToken || '').split(':')[0] || 'unknown';
+    console.warn(`❌ Telegram data verification failed: ${result.error || 'invalid'} (server bot id: ${botId})`
+      + (result.error === 'invalid_hash' ? ' — initData was signed by a different bot than TELEGRAM_BOT_TOKEN' : ''));
     return { isValid: false };
   }
   return { isValid: true, user: result.user, authDate: result.authDate };
