@@ -21,6 +21,7 @@ function TabIcon({ kind, active }: { kind: TabKind; active: boolean }) {
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
   { id: "friends", label: "Friend", path: "/affiliates", kind: "friends" },
   { id: "home", label: "Earn", path: "/", kind: "home" },
+  { id: "mission", label: "Task", path: "/mission", kind: "mission" },
 ];
 
 export const TasksIcon = ({ active }: { active: boolean; c: string }) => <TabIcon kind="mission" active={active} />;
