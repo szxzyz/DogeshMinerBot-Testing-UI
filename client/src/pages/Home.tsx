@@ -6,6 +6,7 @@ import Layout from '@/components/Layout';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
+import TelegramEarningsSection from '@/components/TelegramEarningsSection';
 
 export default function Home() {
   const [location, setLocation] = useLocation();
@@ -33,6 +34,10 @@ export default function Home() {
         <LiveWithdrawalsTicker />
 
         <FeaturedTasksSection />
+
+        <section id="home-telegram-earnings" aria-label="Telegram earnings" style={{ marginBottom: 18 }}>
+          <TelegramEarningsSection user={user} />
+        </section>
 
         <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
           <h2 style={{ margin: '0 0 8px', textAlign: 'left', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Viewing Ads</h2>

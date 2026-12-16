@@ -5,7 +5,6 @@ import AutumnEventCard from '@/components/AutumnEventCard';
 import Layout from '@/components/Layout';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
-import TelegramEarningsSection from '@/components/TelegramEarningsSection';
 import CreatePanel from '@/components/CreatePanel';
 import PromoCodeInput from '@/components/PromoCodeInput';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -15,7 +14,6 @@ export default function Mission() {
   const [location, setLocation] = useLocation();
   const [createTaskOpen, setCreateTaskOpen] = useState(false);
   const { isAdmin } = useAdmin();
-  const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({
     queryKey: ['/api/app-settings'],
     staleTime: 15_000,
@@ -56,10 +54,6 @@ export default function Mission() {
             <DailyMissionTasks grouped />
             <StarterTasksSection hideTitle grouped />
           </div>
-        </section>
-
-        <section id="mission-telegram-earnings" aria-label="Telegram earnings" style={{ scrollMarginTop: 12 }}>
-          <TelegramEarningsSection user={user} />
         </section>
 
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
