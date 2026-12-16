@@ -327,7 +327,7 @@ export default function AdWatchContestSection({ highlighted = false, contestPeri
         </div>
         <div style={{ color: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: 750, marginBottom: 2 }}>Prize pool</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 9 }}>
-          <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)' }}><GramIcon size={18} /></span>
+          <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', color: '#fff', background: '#12a993', border: '2px solid rgba(255,255,255,0.28)' }}><GramIcon size={26} /></span>
           <strong style={{ color: '#E9B64D', fontSize: 34, lineHeight: 1, fontWeight: 950, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{isLoading ? '—' : `${prizePool.toFixed(2)} GRAM`}</strong>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
