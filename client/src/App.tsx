@@ -102,6 +102,46 @@ function AppContent() {
   const { isAdmin } = useAdmin();
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
 
+  // Mandatory channel + payment-group membership. The server verifies it with
+  // the Telegram Bot API; this query only renders the result. It lives inside
+  // AppContent because QueryClientProvider wraps this component (not App).
+  const { data: membership, isLoading: membershipLoading, isError: membershipError, refetch: refetchMembership } = useQuery<MembershipState>({
+    queryKey: ['/api/membership/status'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/membership/status');
+      return response.json();
+    },
+    retry: 2,
+  });
+
+  if (membershipLoading) {
+    return (
+      <main className="swagbux-splash" aria-label="Loading screen">
+        <p className="swagbux-splash__message" role="status" aria-live="polite">Loading…</p>
+        <span className="swagbux-splash__spinner" aria-hidden="true" />
+      </main>
+    );
+  }
+
+  if (membershipError) {
+    return (
+      <main className="swagbux-splash" aria-label="Membership verification">
+        <p className="swagbux-splash__message" role="alert">Membership could not be verified.</p>
+        <button
+          type="button"
+          onClick={() => void refetchMembership()}
+          style={{ marginTop: 12, minHeight: 40, padding: '0 18px', border: 0, borderRadius: 999, background: 'linear-gradient(90deg, #25527C, #326B9C)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}
+        >
+          Retry
+        </button>
+      </main>
+    );
+  }
+
+  if (membership?.required && !(membership.channel?.joined && membership.group?.joined)) {
+    return <MembershipGate membership={membership} onVerified={() => { void refetchMembership(); }} />;
+  }
+
   // Use React Query so app-settings is deduplicated with every other component
   // fetching the same key, and the 10 s interval is replaced by a 30 s refetch
   // that doesn't cause top-level re-renders unless the data actually changes.
@@ -152,18 +192,6 @@ function App() {
   const [isCheckingCountry, setIsCheckingCountry] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(true);
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
-
-  // Mandatory channel + payment-group membership. The server verifies it with
-  // the Telegram Bot API; this query only renders the result.
-  const { data: membership, isLoading: membershipLoading, isError: membershipError, refetch: refetchMembership } = useQuery<MembershipState>({
-    queryKey: ['/api/membership/status'],
-    queryFn: async () => {
-      const response = await apiRequest('GET', '/api/membership/status');
-      return response.json();
-    },
-    enabled: !isAuthenticating && Boolean(telegramId),
-    retry: 2,
-  });
 
 
   useEffect(() => {
@@ -381,34 +409,6 @@ function App() {
 
   if (isCountryBlocked) {
     return <CountryBlockedScreen />;
-  }
-
-  if (telegramId && membershipLoading) {
-    return (
-      <main className="swagbux-splash" aria-label="Loading screen">
-        <p className="swagbux-splash__message" role="status" aria-live="polite">Loading…</p>
-        <span className="swagbux-splash__spinner" aria-hidden="true" />
-      </main>
-    );
-  }
-
-  if (telegramId && membershipError) {
-    return (
-      <main className="swagbux-splash" aria-label="Membership verification">
-        <p className="swagbux-splash__message" role="alert">Membership could not be verified.</p>
-        <button
-          type="button"
-          onClick={() => void refetchMembership()}
-          style={{ marginTop: 12, minHeight: 40, padding: '0 18px', border: 0, borderRadius: 999, background: 'linear-gradient(90deg, #25527C, #326B9C)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}
-        >
-          Retry
-        </button>
-      </main>
-    );
-  }
-
-  if (membership?.required && !(membership.channel?.joined && membership.group?.joined)) {
-    return <MembershipGate membership={membership} onVerified={() => { void refetchMembership(); }} />;
   }
 
   if (!telegramId && !isDevMode) {

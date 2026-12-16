@@ -33,9 +33,13 @@ export default function MembershipGate({ membership, onVerified }: { membership:
   const [error, setError] = useState('');
   const [latest, setLatest] = useState<MembershipState>(membership);
 
+  // Never let an unexpected API shape crash the app: missing destinations
+  // simply render as "not joined".
+  const channel = latest.channel ?? { joined: false, link: 'https://t.me/SwagBux_channel', name: 'Channel' };
+  const group = latest.group ?? { joined: false, link: 'https://t.me/SwagBux_payment', name: 'Payment group' };
   const destinations = [
-    { key: 'channel' as const, label: 'Official Channel', data: latest.channel },
-    { key: 'group' as const, label: 'Payment Group', data: latest.group },
+    { key: 'channel' as const, label: 'Official Channel', data: channel },
+    { key: 'group' as const, label: 'Payment Group', data: group },
   ];
   const missing = destinations.filter((entry) => !entry.data.joined);
 
