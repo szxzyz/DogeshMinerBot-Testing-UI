@@ -603,6 +603,49 @@ export async function ensureDatabaseSchema(): Promise<void> {
       ON CONFLICT (setting_key) DO NOTHING
     `);
 
+    // Achievements: catalog + one-time claims. Rewards intentionally start at
+    // 0 and inactive; an admin configures amounts and activates them.
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS achievements (
+        id VARCHAR PRIMARY KEY,
+        title TEXT NOT NULL,
+        description TEXT,
+        metric VARCHAR NOT NULL,
+        threshold INTEGER NOT NULL,
+        reward_gram DECIMAL(30,10) NOT NULL DEFAULT '0',
+        icon TEXT,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        is_active BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE TABLE IF NOT EXISTS achievement_claims (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        achievement_id VARCHAR NOT NULL REFERENCES achievements(id),
+        progress_at_claim INTEGER NOT NULL,
+        reward_gram DECIMAL(30,10) NOT NULL,
+        claimed_at TIMESTAMP DEFAULT NOW(),
+        CONSTRAINT achievement_claims_user_achievement_unique UNIQUE (user_id, achievement_id)
+      );
+      CREATE INDEX IF NOT EXISTS achievement_claims_user_idx ON achievement_claims (user_id);
+    `);
+    await db.execute(sql`
+      INSERT INTO achievements (id, title, description, metric, threshold, reward_gram, icon, sort_order, is_active) VALUES
+        ('first_ad_watched', 'First Ad Watched', 'Watch your first rewarded ad', 'ads_watched', 1, '0', '🎬', 1, FALSE),
+        ('ads_100', '100 Ads Watched', 'Watch 100 rewarded ads', 'ads_watched', 100, '0', '📺', 2, FALSE),
+        ('ads_500', '500 Ads Watched', 'Watch 500 rewarded ads', 'ads_watched', 500, '0', '🏅', 3, FALSE),
+        ('first_task', 'First Task Completed', 'Complete your first task', 'tasks_completed', 1, '0', '✅', 4, FALSE),
+        ('tasks_50', '50 Tasks Completed', 'Complete 50 tasks', 'tasks_completed', 50, '0', '🏆', 5, FALSE),
+        ('first_referral', 'First Referral', 'Invite your first active friend', 'referrals', 1, '0', '🤝', 6, FALSE),
+        ('referrals_10', '10 Referrals', 'Invite 10 active friends', 'referrals', 10, '0', '👥', 7, FALSE),
+        ('referrals_100', '100 Referrals', 'Invite 100 active friends', 'referrals', 100, '0', '🌐', 8, FALSE),
+        ('activity_7', '7-Day Activity Streak', 'Be active 7 days in a row', 'activity_streak_days', 7, '0', '🔥', 9, FALSE),
+        ('activity_30', '30-Day Activity Streak', 'Be active 30 days in a row', 'activity_streak_days', 30, '0', '💎', 10, FALSE),
+        ('first_withdrawal', 'First Successful Withdrawal', 'Receive your first paid withdrawal', 'withdrawals', 1, '0', '💸', 11, FALSE)
+      ON CONFLICT (id) DO NOTHING
+    `);
+
     // Default admin settings
     await db.execute(sql`
       INSERT INTO admin_settings (setting_key, setting_value, description)

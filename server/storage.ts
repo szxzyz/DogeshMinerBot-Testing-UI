@@ -81,6 +81,7 @@ export interface IStorage {
   
   // Earnings operations
   addEarning(earning: InsertEarning): Promise<Earning>;
+  addEarningInTx(tx: any, earning: InsertEarning): Promise<Earning>;
   getUserEarnings(userId: string, limit?: number): Promise<Earning[]>;
   getUserStats(userId: string): Promise<{
     todayEarnings: string;
@@ -434,55 +435,57 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Earnings operations
+  /**
+   * Ledger writes for one earning, inside the CALLER's transaction so a claim
+   * row, the earnings ledger, the transaction log and the GRAM credit commit
+   * (or roll back) together. `addEarning` wraps this in its own transaction.
+   */
+  async addEarningInTx(tx: any, earning: InsertEarning): Promise<Earning> {
+    const [newEarning] = await tx
+      .insert(earnings)
+      .values({
+        userId: earning.userId,
+        amount: earning.amount,
+        source: earning.source,
+        description: earning.description,
+        currency: 'GRAM',
+      })
+      .returning();
+
+    // Log transaction for security and tracking (inside same transaction)
+    await tx.insert(transactions).values({
+      userId: earning.userId,
+      amount: earning.amount,
+      type: 'addition',
+      source: earning.source,
+      description: earning.description || `${earning.source} earning`,
+      metadata: { earningId: newEarning.id },
+    });
+
+    // GRAM-only mode: all new earnings credit the GRAM wallet. The old token
+    // ledgers are intentionally left untouched after the one-time reset.
+    if (parseFloat(earning.amount) !== 0) {
+      await tx
+        .update(users)
+        .set({
+          gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${earning.amount}`,
+          totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${earning.amount}`,
+          totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${earning.amount}`,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, earning.userId));
+    }
+
+    // NOTE: Referral bonus activation and commissions are handled by the
+    // calling route handlers (e.g. /api/ads/watch) so they can push WebSocket
+    // updates and avoid double-paying under concurrency. Do not add them here.
+
+    return newEarning;
+  }
+
   async addEarning(earning: InsertEarning): Promise<Earning> {
     try {
-      return await db.transaction(async (tx) => {
-        const [newEarning] = await tx
-          .insert(earnings)
-          .values({
-            userId: earning.userId,
-            amount: earning.amount,
-            source: earning.source,
-            description: earning.description,
-            currency: 'GRAM',
-          })
-          .returning();
-
-        // Log transaction for security and tracking (inside same transaction)
-        await tx.insert(transactions).values({
-          userId: earning.userId,
-          amount: earning.amount,
-          type: 'addition',
-          source: earning.source,
-          description: earning.description || `${earning.source} earning`,
-          metadata: { earningId: newEarning.id },
-        });
-
-        // GRAM-only mode: all new earnings credit the GRAM wallet. The old token
-        // ledgers are intentionally left untouched after the one-time reset.
-        if (parseFloat(earning.amount) !== 0) {
-          await tx
-            .update(users)
-            .set({
-              gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${earning.amount}`,
-              totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${earning.amount}`,
-              totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${earning.amount}`,
-              updatedAt: new Date(),
-            })
-            .where(eq(users.id, earning.userId));
-        }
-
-        // NOTE: Referral bonus activation is handled by the /api/ads/watch route handler
-        // (server/routes.ts) which also pushes WebSocket updates to referrers.
-        // Do NOT call checkAndActivateReferralBonus here to avoid double-activation
-        // race conditions when two concurrent ad watches hit addEarning simultaneously.
-
-        // NOTE: Referral commissions are processed by the /api/ads/watch route handler
-        // using admin-configured L1/L2 rates. Do NOT call processReferralCommission here
-        // to avoid double-paying commission on every ad watch.
-
-        return newEarning;
-      });
+      return await db.transaction(async (tx) => this.addEarningInTx(tx, earning));
     } catch (error) {
       console.error('Error adding earning:', error);
       throw error;

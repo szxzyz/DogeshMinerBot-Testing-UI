@@ -20,6 +20,7 @@ import {
   advertiserTasks,
   taskClicks,
   dailyMissions,
+  achievements,
   starterTasks,
   starterTaskClaims,
   missionAdClaims,
@@ -105,6 +106,7 @@ import {
 } from "../shared/constants";
 import { registerMiniGameRoutes } from "./miniGameRoutes";
 import { getMembershipSnapshot, invalidateMembershipSettingCache, resolveTelegramUserId } from './membership';
+import { claimAchievement, getAchievementsForUser } from './achievements';
 
 // Telegram retries a webhook when the handler takes too long. Database-backed
 // commands can legitimately take longer than Telegram's webhook timeout, so
@@ -1215,6 +1217,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Membership check error:', error);
       res.status(503).json({ success: false, errorType: 'membership_verification_unavailable', retry: true });
+    }
+  });
+
+  // ── Achievements ───────────────────────────────────────────────────────────
+  // Progress comes from verified server records; rewards are admin-configured.
+  app.get('/api/achievements', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.user?.id || req.user?.user?.id;
+      if (!userId) return res.status(401).json({ success: false, message: 'Authentication required' });
+      const data = await getAchievementsForUser(userId);
+      res.set('Cache-Control', 'no-store');
+      res.json({ success: true, ...data });
+    } catch (error) {
+      console.error('Error loading achievements:', error);
+      res.status(500).json({ success: false, message: 'Failed to load achievements' });
+    }
+  });
+
+  app.post('/api/achievements/:id/claim', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.user?.id || req.user?.user?.id;
+      if (!userId) return res.status(401).json({ success: false, message: 'Authentication required' });
+      if (checkRateLimit(`achievement:${userId}`, 30)) {
+        return res.status(429).json({ success: false, message: 'Too many requests. Please wait a moment.' });
+      }
+      const result = await claimAchievement(userId, String(req.params.id || ''));
+      if (!result.success) return res.status(result.status).json({ success: false, message: result.message });
+      res.json({ success: true, reward: result.reward, achievementId: result.achievementId });
+    } catch (error) {
+      console.error('Error claiming achievement:', error);
+      res.status(500).json({ success: false, message: 'Failed to claim achievement' });
+    }
+  });
+
+  app.get('/api/admin/achievements', authenticateAdmin, async (_req: any, res) => {
+    try {
+      const rows = await db.select().from(achievements).orderBy(asc(achievements.sortOrder), asc(achievements.id));
+      res.json({ success: true, achievements: rows });
+    } catch (error) {
+      console.error('Error loading achievement catalog:', error);
+      res.status(500).json({ success: false, message: 'Failed to load achievements' });
+    }
+  });
+
+  app.put('/api/admin/achievements/:id', authenticateAdmin, async (req: any, res) => {
+    try {
+      const updates: any = { updatedAt: new Date() };
+      if (req.body?.rewardGram !== undefined) {
+        const reward = Number(req.body.rewardGram);
+        if (!Number.isFinite(reward) || reward < 0 || reward > 100) {
+          return res.status(400).json({ success: false, message: 'Reward must be between 0 and 100 GRAM' });
+        }
+        updates.rewardGram = reward.toFixed(8);
+      }
+      if (req.body?.threshold !== undefined) {
+        const threshold = Number(req.body.threshold);
+        if (!Number.isInteger(threshold) || threshold < 1 || threshold > 1_000_000) {
+          return res.status(400).json({ success: false, message: 'Threshold must be a positive integer' });
+        }
+        updates.threshold = threshold;
+      }
+      if (req.body?.isActive !== undefined) updates.isActive = Boolean(req.body.isActive);
+      const [updated] = await db.update(achievements).set(updates).where(eq(achievements.id, String(req.params.id))).returning();
+      if (!updated) return res.status(404).json({ success: false, message: 'Achievement not found' });
+      res.json({ success: true, achievement: updated });
+    } catch (error) {
+      console.error('Error updating achievement:', error);
+      res.status(500).json({ success: false, message: 'Failed to update achievement' });
     }
   });
 

@@ -7,6 +7,7 @@ import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissio
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import CreatePanel from '@/components/CreatePanel';
 import PromoCodeInput from '@/components/PromoCodeInput';
+import AchievementsSection from '@/components/AchievementsSection';
 import { useAdmin } from '@/hooks/useAdmin';
 
 
@@ -55,6 +56,8 @@ export default function Mission() {
             <StarterTasksSection hideTitle grouped />
           </div>
         </section>
+
+        <AchievementsSection />
 
         {appSettings?.autumnEventEnabled === true && <AutumnEventCard />}
         {isAdmin && <CreatePanel open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} />}

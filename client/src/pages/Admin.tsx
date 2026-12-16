@@ -2448,6 +2448,64 @@ function BanLogsSection() {
 
 type SettingsCategory = 'ads' | 'affiliates' | 'withdrawals' | 'tasks' | 'missions' | 'other' | 'bug';
 
+// Achievement catalog: reward amounts start at 0 and every badge is inactive
+// until an admin configures and enables it here.
+function AchievementAdminRow({ item, onSaved }: { item: any; onSaved: () => void }) {
+  const [reward, setReward] = useState(String(item.rewardGram ?? '0'));
+  const [active, setActive] = useState(Boolean(item.isActive));
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    setSaving(true);
+    try {
+      const res = await apiRequest('PUT', `/api/admin/achievements/${encodeURIComponent(item.id)}`, {
+        rewardGram: Number(reward),
+        isActive: active,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success !== true) throw new Error(data?.message || 'Failed to save');
+      showNotification(`${item.title} updated`, 'success');
+      onSaved();
+    } catch (e: any) {
+      showNotification(e?.message || 'Failed to save achievement', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <div className="flex items-center gap-2 py-1.5 border-b border-white/5 last:border-0">
+      <span aria-hidden="true" className="text-base w-6 text-center flex-shrink-0">{item.icon || '🏅'}</span>
+      <div className="flex-1 min-w-0">
+        <p className="text-xs font-semibold text-white truncate">{item.title}</p>
+        <p className="text-[10px] text-muted-foreground">{item.metric} ≥ {item.threshold}</p>
+      </div>
+      <Input type="number" min="0" step="0.0001" value={reward} onChange={(e) => setReward(e.target.value)} aria-label={`${item.title} reward`} className="h-7 w-20 text-xs bg-[#15131F] border-white/10 text-white" />
+      <button type="button" role="switch" aria-checked={active} aria-label={`Enable ${item.title}`} onClick={() => setActive((v) => !v)} className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${active ? 'bg-[#25527C]' : 'bg-[#1E2A36]'}`}>
+        <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${active ? 'translate-x-5' : 'translate-x-1'}`} />
+      </button>
+      <Button size="sm" onClick={save} disabled={saving} className="h-7 text-[10px] bg-[#4936D5]">{saving ? '…' : 'Save'}</Button>
+    </div>
+  );
+}
+
+function AchievementsAdminCard() {
+  const queryClient = useQueryClient();
+  const { data } = useQuery<{ achievements: any[] }>({
+    queryKey: ['/api/admin/achievements'],
+    queryFn: () => apiRequest('GET', '/api/admin/achievements').then((r) => r.json()),
+  });
+  const items = data?.achievements || [];
+  return (
+    <div className="space-y-2 p-3 border border-[#E9B64D]/30 rounded-lg bg-[#E9B64D]/5">
+      <div className="flex items-center justify-between gap-3">
+        <Label className="text-sm font-semibold"><i className="fas fa-medal mr-2 text-[#E9B64D]"></i>Achievements &amp; Badges</Label>
+        <span className="text-[10px] text-muted-foreground">{items.filter((i) => i.isActive).length}/{items.length} active</span>
+      </div>
+      <p className="text-xs text-muted-foreground">Rewards are paid once per user from their GRAM balance. Leave reward at 0 to keep a badge disabled.</p>
+      {items.map((item) => <AchievementAdminRow key={item.id} item={item} onSaved={() => queryClient.invalidateQueries({ queryKey: ['/api/admin/achievements'] })} />)}
+    </div>
+  );
+}
+
 function SettingsSection() {
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
@@ -3532,6 +3590,7 @@ function SettingsSection() {
                 {settings.mandatoryMembershipEnabled !== false ? 'Enabled — users must join the official channel and payment group.' : 'Disabled — all authenticated users can access the app.'} Save Settings to apply immediately.
               </p>
             </div>
+            <AchievementsAdminCard />
             <div className="space-y-2 p-3 border border-[#326B9C]/30 rounded-lg bg-[#25527C]/5">
               <div className="flex items-center justify-between gap-3">
                 <Label className="text-sm font-semibold">

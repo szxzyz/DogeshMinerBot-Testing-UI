@@ -375,6 +375,36 @@ export const starterTasks = pgTable("starter_tasks", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Achievement catalog. Progress is always computed from verified server
+// records (earnings ledger, referrals, withdrawals) at read/claim time.
+// Rewards ship at 0 and inactive until an admin configures them.
+export const achievements = pgTable("achievements", {
+  id: varchar("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  metric: varchar("metric").notNull(), // ads_watched | tasks_completed | referrals | activity_streak_days | withdrawals
+  threshold: integer("threshold").notNull(),
+  rewardGram: decimal("reward_gram", { precision: 30, scale: 10 }).notNull().default("0"),
+  icon: text("icon"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// One-time claims. The unique pair is the idempotency guard: a second claim
+// can never insert, so a reward is paid exactly once.
+export const achievementClaims = pgTable("achievement_claims", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  achievementId: varchar("achievement_id").references(() => achievements.id).notNull(),
+  progressAtClaim: integer("progress_at_claim").notNull(),
+  rewardGram: decimal("reward_gram", { precision: 30, scale: 10 }).notNull(),
+  claimedAt: timestamp("claimed_at").defaultNow(),
+}, (table) => [
+  unique("achievement_claims_user_achievement_unique").on(table.userId, table.achievementId),
+]);
+
 export const starterTaskClaims = pgTable("starter_task_claims", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   starterTaskId: varchar("starter_task_id").references(() => starterTasks.id).notNull(),
@@ -688,6 +718,8 @@ export type InsertBanLog = z.infer<typeof insertBanLogSchema>;
 export type DailyMission = typeof dailyMissions.$inferSelect;
 export type StarterTask = typeof starterTasks.$inferSelect;
 export type StarterTaskClaim = typeof starterTaskClaims.$inferSelect;
+export type Achievement = typeof achievements.$inferSelect;
+export type AchievementClaim = typeof achievementClaims.$inferSelect;
 export type InsertDailyMission = z.infer<typeof insertDailyMissionSchema>;
 export type BlockedCountry = typeof blockedCountries.$inferSelect;
 export type InsertBlockedCountry = z.infer<typeof insertBlockedCountrySchema>;
