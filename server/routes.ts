@@ -3572,10 +3572,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           transactionHash: withdrawals.transactionHash,
           createdAt: withdrawals.createdAt,
         }).from(withdrawals).where(eq(withdrawals.userId, userId)).orderBy(desc(withdrawals.createdAt)).limit(200),
-        // Number only real payouts (same filter as the feed) so pending or
-        // rejected withdrawal requests never consume a # ordinal.
+        // Number only this user's real payouts so pending or rejected
+        // withdrawal requests never consume a # ordinal.
         db.select({ id: withdrawals.id }).from(withdrawals)
-          .where(wherePayout)
+          .where(and(
+            eq(withdrawals.userId, userId),
+            sql`LOWER(TRIM(CAST(${withdrawals.status} AS TEXT))) IN ('approved', 'paid', 'success', 'completed', 'successfull')`,
+          ))
           .orderBy(asc(sql`COALESCE(${withdrawals.updatedAt}, ${withdrawals.createdAt}, 'epoch'::timestamp)`), asc(withdrawals.id)),
       ]);
       const withdrawalNumbers = new Map(withdrawalOrdinalRows.map((row, index) => [row.id, index + 1]));
