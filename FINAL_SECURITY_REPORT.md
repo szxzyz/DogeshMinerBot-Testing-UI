@@ -1,4 +1,4 @@
-# Final Production-Readiness Security Report — CloverBounty / AdzBux
+# Final Production-Readiness Security Report — CloverBounty / SwagBux
 
 **Date:** 2026-12-13
 **Snapshot:** Git tree `ed185252f963e3a691df94bc44342546c0292feb`

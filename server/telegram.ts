@@ -1323,7 +1323,7 @@ function buildCustomEmojiMessage(parts: Array<{ text: string; emojiId?: string }
 
 export async function formatWelcomeMessage(userId: string, referralCode?: string, displayName = 'there'): Promise<{ message: string; entities: any[]; inlineKeyboard: any }> {
   const safeDisplayName = displayName.trim() || 'there';
-  const greeting = `👋 Hey ${safeDisplayName}, welcome to AdzBux!`;
+  const greeting = `👋 Hey ${safeDisplayName}, welcome to SwagBux!`;
   const message = `${greeting}
 
 💸 Get rewarded for completing tasks, viewing ads, and referring friends.
@@ -1333,7 +1333,7 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
   const brandPrefix = `${namePrefix}${safeDisplayName}, welcome to `;
   const entities = [
     { type: 'bold', offset: utf16Len(namePrefix), length: utf16Len(safeDisplayName) },
-    { type: 'bold', offset: utf16Len(brandPrefix), length: utf16Len('AdzBux') },
+    { type: 'bold', offset: utf16Len(brandPrefix), length: utf16Len('SwagBux') },
   ];
 
   const botUsername = await getBotUsername();
@@ -1349,11 +1349,11 @@ export async function formatWelcomeMessage(userId: string, referralCode?: string
     : botAppUrl;
   const buttonRows: any[][] = [];
 
-  const newsUrl = 'https://t.me/AdzBux_channel';
-  const payoutsUrl = 'https://t.me/AdzBux_payment';
+  const newsUrl = 'https://t.me/SwagBux_channel';
+  const payoutsUrl = 'https://t.me/SwagBux_payment';
   const supportUrl = 'http://t.me/BuxSupportBot';
 
-  buttonRows.push([{ text: 'Open AdzBux', url: appUrl }]);
+  buttonRows.push([{ text: 'Open SwagBux', url: appUrl }]);
   buttonRows.push([
     { text: '📣 News', url: newsUrl },
     { text: '💸 Payouts', url: payoutsUrl },
@@ -1541,8 +1541,8 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
     }
 
     // Get the share banner image URL - use public URL
-    const shareImageUrl = `${appUrl}/images/adzbux-invite-banner.png?v=adzbux-v1`;
-    const shareCaption = '🚀 <b>AdzBux - Earn GRAM right in Telegram!</b>\n\n✅ Earn <b>GRAM</b> by completing simple tasks &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
+    const shareImageUrl = `${appUrl}/images/swagbux-invite-banner.png?v=swagbux-v1`;
+    const shareCaption = '🚀 <b>SwagBux - Earn GRAM right in Telegram!</b>\n\n✅ Earn <b>GRAM</b> by completing simple tasks &amp; watching ads!\n\n👇🏻 <b>Tap the button and start earning!</b>';
     
     console.log(`📷 Share image URL: ${shareImageUrl}`);
     console.log(`🔗 Referral Link: ${referralLink}`);
@@ -1554,7 +1554,7 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
         id: `share_${user.referralCode}_${Date.now()}`,
         photo_url: shareImageUrl,
         thumbnail_url: shareImageUrl,
-        title: '🚀 AdzBux - Earn GRAM in Telegram',
+        title: '🚀 SwagBux - Earn GRAM in Telegram',
         description: shareCaption,
         caption: shareCaption,
         parse_mode: 'HTML',
@@ -1574,7 +1574,7 @@ export async function handleInlineQuery(inlineQuery: any): Promise<boolean> {
         type: 'article',
         id: `article_${user.referralCode}_${Date.now()}`,
         title: '💸 Share with friends',
-        description: 'Join AdzBux and start earning with me.',
+        description: 'Join SwagBux and start earning with me.',
         thumbnail_url: shareImageUrl,
         input_message_content: {
           message_text: shareCaption,
@@ -3040,11 +3040,11 @@ Share your unique referral link and earn GRAM when your friends join:
           const botLink = `https://t.me/${botUsername}/MyWAdz`;
           const referralLink = user?.referralCode ? `${botLink}?startapp=${encodeURIComponent(user.referralCode)}` : botLink;
           const shareAmount = Number.isFinite(netUsdtAmount) ? netUsdtAmount.toFixed(2) : '0.00';
-          const shareText = `🤑 My withdrawal of ${shareAmount} GRAM has just been successfully completed! 💰\n\nJoin AdzBux using my referral link and start earning together! 🚀`;
+          const shareText = `🤑 My withdrawal of ${shareAmount} GRAM has just been successfully completed! 💰\n\nJoin SwagBux using my referral link and start earning together! 🚀`;
           const shareUrl = `https://t.me/share/url?text=${encodeURIComponent(`${shareText}\n\n${referralLink}`)}`;
           const successKeyboard = {
             inline_keyboard: [
-              [{ text: '💸 Open AdzBux', url: referralLink }],
+              [{ text: '💸 Open SwagBux', url: referralLink }],
               [{ text: '👥 Share with friends', url: shareUrl }],
             ],
           };

@@ -322,18 +322,18 @@ export default function TurnstileGate({ children }: { children: React.ReactNode 
   const screenReaderMessage = state === "error" || state === "unavailable" ? msg : "";
 
   return (
-    <main className="adzbux-splash" aria-label="Loading screen">
-      <p className="adzbux-splash__message" role="status" aria-live="polite">{loadingMessage}</p>
+    <main className="swagbux-splash" aria-label="Loading screen">
+      <p className="swagbux-splash__message" role="status" aria-live="polite">{loadingMessage}</p>
       {(state === "checking" || state === "submitting" || state === "success") && (
-        <span className="adzbux-splash__spinner" aria-hidden="true" />
+        <span className="swagbux-splash__spinner" aria-hidden="true" />
       )}
       {widgetIsVisible && siteKey && (
-        <div ref={containerRef} className="adzbux-splash__widget" />
+        <div ref={containerRef} className="swagbux-splash__widget" />
       )}
       {screenReaderMessage && (
         <button
           type="button"
-          className="adzbux-splash__retry"
+          className="swagbux-splash__retry"
           onClick={() => {
             setMsg("");
             void checkStatus();

@@ -18,7 +18,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
 import Mission from "@/pages/Mission";
-import AdzBux from "@/pages/AdzBux";
+import SwagBux from "@/pages/SwagBux";
 import Ambassador from "@/pages/Ambassador";
 import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
@@ -37,7 +37,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/mission" component={Mission} />
-        <Route path="/ad2cash" component={AdzBux} />
+        <Route path="/ad2cash" component={SwagBux} />
         <Route path="/ambassador" component={Ambassador} />
         <Route path="/statistics" component={LivePayouts} />
         <Route path="/leaderboard" component={Leaderboard} />
@@ -359,9 +359,9 @@ function App() {
     // Returning null here left an empty (black) root between the
     // Turnstile splash finishing and Telegram auth completing.
     return (
-      <main className="adzbux-splash" aria-label="Loading screen">
-        <p className="adzbux-splash__message" role="status" aria-live="polite">Loading…</p>
-        <span className="adzbux-splash__spinner" aria-hidden="true" />
+      <main className="swagbux-splash" aria-label="Loading screen">
+        <p className="swagbux-splash__message" role="status" aria-live="polite">Loading…</p>
+        <span className="swagbux-splash__spinner" aria-hidden="true" />
       </main>
     );
   }
