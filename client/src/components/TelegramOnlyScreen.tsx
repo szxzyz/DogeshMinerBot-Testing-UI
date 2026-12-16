@@ -1,28 +1,58 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 /**
  * Shown when the app is opened outside the Telegram Mini App environment
  * (ordinary browser, webview without signed initData, ...).
  *
- * The official Mini App URL is resolved from the same public config the rest
- * of the app uses: https://t.me/<botUsername>/MyWAdz. Nothing is hardcoded.
+ * Both the QR code and the "Open in Telegram" button use the exact same
+ * launch URL returned by GET /api/config/telegram-launch. Nothing is
+ * hardcoded here: bot username and Mini App short name come from the
+ * backend (getMe + server configuration).
  */
+interface TelegramLaunchConfig {
+  success?: boolean;
+  configured?: boolean;
+  reason?: string;
+  botUsername?: string;
+  miniAppShortName?: string;
+  miniAppUrl?: string;
+  qrDestination?: string;
+}
+
+const FALLBACK_MESSAGES: Record<string, string> = {
+  bot_username_unavailable: 'Telegram bot information is unavailable right now. Please try again shortly.',
+  mini_app_short_name_missing: 'The SwagBux Mini App link is not configured yet. Please open SwagBux from your Telegram bot.',
+  invalid_url: 'The SwagBux Mini App link is invalid. Please open SwagBux from your Telegram bot.',
+  telegram_unavailable: 'Telegram is temporarily unavailable. Please try again shortly.',
+};
+
 export default function TelegramOnlyScreen() {
-  const [botUsername, setBotUsername] = useState('');
+  const [launch, setLaunch] = useState<TelegramLaunchConfig | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    fetch('/api/config/app', { credentials: 'include' })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => { if (alive && data?.botUsername) setBotUsername(String(data.botUsername).replace(/^@/, '').trim()); })
-      .catch(() => { /* stay without link */ });
+    fetch('/api/config/telegram-launch', { credentials: 'include', cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+      .then((data: TelegramLaunchConfig) => { if (alive) setLaunch(data); })
+      .catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
   }, []);
 
-  const miniAppUrl = botUsername ? `https://t.me/${botUsername}/MyWAdz` : '';
-  const qrUrl = miniAppUrl
-    ? `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(miniAppUrl)}`
-    : '';
+  const miniAppUrl = launch?.configured ? String(launch.miniAppUrl || '') : '';
+  // Same URL for the QR code and the button; the QR regenerates whenever the
+  // configured URL changes (keyed + memoized).
+  const qrUrl = useMemo(
+    () => (miniAppUrl
+      ? `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(miniAppUrl)}`
+      : ''),
+    [miniAppUrl],
+  );
+  const fallbackMessage = failed
+    ? 'Could not load the Telegram launch link. Please try again shortly.'
+    : launch && !launch.configured
+      ? (FALLBACK_MESSAGES[String(launch.reason)] || 'The SwagBux Mini App link is unavailable right now.')
+      : '';
 
   return (
     <div
@@ -54,13 +84,13 @@ export default function TelegramOnlyScreen() {
         </p>
 
         {qrUrl && (
-          <div style={{ marginTop: 6, padding: 10, borderRadius: 18, background: '#FFFFFF', boxShadow: '0 10px 28px rgba(0,0,0,0.55)' }}>
+          <div key={qrUrl} style={{ marginTop: 6, padding: 10, borderRadius: 18, background: '#FFFFFF', boxShadow: '0 10px 28px rgba(0,0,0,0.55)', maxWidth: '100%', boxSizing: 'border-box' }}>
             <img
               src={qrUrl}
               alt="QR code to open SwagBux in Telegram"
               width={190}
               height={190}
-              style={{ display: 'block', width: 190, height: 190, borderRadius: 8 }}
+              style={{ display: 'block', width: 190, height: 190, maxWidth: '100%', borderRadius: 8 }}
             />
           </div>
         )}
@@ -81,8 +111,8 @@ export default function TelegramOnlyScreen() {
             Open in Telegram
           </a>
         ) : (
-          <div style={{ width: '100%', maxWidth: 300, minHeight: 46, marginTop: 4, borderRadius: 999, display: 'grid', placeItems: 'center', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.55)', fontSize: 13, fontWeight: 800 }}>
-            Telegram link unavailable
+          <div role="status" style={{ width: '100%', maxWidth: 300, marginTop: 4, padding: '12px 14px', boxSizing: 'border-box', borderRadius: 14, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)', color: '#9AA8B6', fontSize: 12, lineHeight: 1.45 }}>
+            {fallbackMessage}
           </div>
         )}
 

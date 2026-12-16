@@ -3,7 +3,7 @@
 ## Unreleased (PR-GIGA)
 
 ### Added
-- **Telegram-only access protection:** opening the app outside the Telegram Mini App environment (no signed initData) now renders a dedicated access screen (SwagBux branding, QR code + "Open in Telegram" button for the official https://t.me/<bot>/MyWAdz Mini App URL) instead of the application. The app itself and all protected APIs remain gated by server-side initData validation; development mode without a bot token keeps its documented test bypass.
+- **Telegram-only access protection (dynamic launch config):** the access screen resolves the official launch URL from the new public GET /api/config/telegram-launch endpoint (bot username via Bot API getMe, Mini App short name from TELEGRAM_MINIAPP_SHORT_NAME/TELEGRAM_WEBAPP_NAME). QR and button share the exact same URL, regenerate on config change, and show a clear fallback when configuration is missing or invalid. No domain, username or URL is hardcoded in the frontend. opening the app outside the Telegram Mini App environment (no signed initData) now renders a dedicated access screen (SwagBux branding, QR code + "Open in Telegram" button for the official https://t.me/<bot>/MyWAdz Mini App URL) instead of the application. The app itself and all protected APIs remain gated by server-side initData validation; development mode without a bot token keeps its documented test bypass.
 
 ### Removed
 - **Leaderboard / Rank system** (complete feature removal):

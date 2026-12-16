@@ -935,6 +935,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(getAppConfig());
   });
 
+  // Public, read-only Telegram launch configuration for the Telegram-only
+  // access screen. Contains no secrets: the bot username is resolved via the
+  // Bot API getMe (cached) and the t.me launch URL is built only from the
+  // configured short name. Invalid/incomplete configuration is reported
+  // explicitly instead of returning a silently wrong URL.
+  app.get('/api/config/telegram-launch', async (_req: any, res) => {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    try {
+      const botUsername = (await getCachedBotUsername()).replace(/^@/, '').trim();
+      const rawShortName = String(config.bot.miniAppShortName || '').trim().replace(/^\/+|\/+$/g, '');
+      const shortNameValid = /^[A-Za-z0-9_]{1,64}$/.test(rawShortName);
+      const usernameValid = /^[A-Za-z][A-Za-z0-9_]{2,31}$/.test(botUsername);
+      let miniAppUrl = '';
+      if (usernameValid && shortNameValid) {
+        const candidate = `https://t.me/${botUsername}/${rawShortName}`;
+        try {
+          const parsed = new URL(candidate);
+          if (parsed.protocol === 'https:' && parsed.hostname === 't.me') miniAppUrl = candidate;
+        } catch { /* invalid -> reported below */ }
+      }
+      if (!miniAppUrl) {
+        const reason = !usernameValid ? 'bot_username_unavailable'
+          : !shortNameValid ? 'mini_app_short_name_missing'
+            : 'invalid_url';
+        return res.json({
+          success: true,
+          configured: false,
+          reason,
+          botUsername: usernameValid ? botUsername : '',
+          miniAppShortName: shortNameValid ? rawShortName : '',
+          miniAppUrl: '',
+          qrDestination: '',
+        });
+      }
+      return res.json({
+        success: true,
+        configured: true,
+        botUsername,
+        miniAppShortName: rawShortName,
+        miniAppUrl,
+        qrDestination: miniAppUrl,
+      });
+    } catch (error) {
+      console.error('Failed to resolve Telegram launch configuration:', error instanceof Error ? error.message : error);
+      return res.status(503).json({ success: false, configured: false, reason: 'telegram_unavailable', miniAppUrl: '', qrDestination: '' });
+    }
+  });
+
   // Public Home-page statistics. This intentionally mirrors the admin KPI
   // definitions while keeping admin authentication and sensitive fields out
   // of the response.
