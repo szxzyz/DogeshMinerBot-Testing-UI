@@ -2506,6 +2506,7 @@ function SettingsSection() {
     seasonBroadcastActive: false,
     autumnEventEnabled: false,
     turnstileEnabled: true,
+    mandatoryMembershipEnabled: true,
     gameNavigationEnabled: true,
     referralJoinRewardGRAM: '0.005',
     referralActiveRewardGRAM: '0.02',
@@ -2567,6 +2568,7 @@ function SettingsSection() {
         seasonBroadcastActive: settingsData.seasonBroadcastActive || false,
         autumnEventEnabled: settingsData.autumnEventEnabled === true,
         turnstileEnabled: settingsData.turnstileEnabled !== false,
+        mandatoryMembershipEnabled: settingsData.mandatoryMembershipEnabled !== false,
         gameNavigationEnabled: settingsData.gameNavigationEnabled !== false,
         referralJoinRewardGRAM: settingsData.referralJoinRewardGRAM?.toString() ?? '0.005',
         referralActiveRewardGRAM: settingsData.referralActiveRewardGRAM?.toString() ?? '0.02',
@@ -2728,6 +2730,7 @@ function SettingsSection() {
         seasonBroadcastActive: settings.seasonBroadcastActive,
         autumnEventEnabled: settings.autumnEventEnabled,
         turnstileEnabled: settings.turnstileEnabled,
+        mandatoryMembershipEnabled: settings.mandatoryMembershipEnabled,
         gameNavigationEnabled: settings.gameNavigationEnabled,
         referralRewardJoinUsd,
         referralRewardActiveUsd,
@@ -3507,6 +3510,27 @@ function SettingsSection() {
                 </button>
               </div>
               <p className="text-xs text-muted-foreground">{settings.gameNavigationEnabled ? 'Enabled — Game navigation is visible to everyone.' : 'Disabled — the Game tab is removed for everyone.'} Save Settings to apply.</p>
+            </div>
+            <div className="space-y-2 p-3 border border-[#E9B64D]/30 rounded-lg bg-[#E9B64D]/5">
+              <div className="flex items-center justify-between gap-3">
+                <Label className="text-sm font-semibold">
+                  <i className="fas fa-user-check mr-2 text-[#E9B64D]"></i>
+                  Mandatory Telegram Membership
+                </Label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.mandatoryMembershipEnabled !== false}
+                  aria-label="Require Telegram channel and payment group membership"
+                  onClick={() => setSettings({ ...settings, mandatoryMembershipEnabled: settings.mandatoryMembershipEnabled === false })}
+                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.mandatoryMembershipEnabled !== false ? 'bg-[#25527C]' : 'bg-[#1E2A36]'}`}
+                >
+                  <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${settings.mandatoryMembershipEnabled !== false ? 'translate-x-5' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {settings.mandatoryMembershipEnabled !== false ? 'Enabled — users must join the official channel and payment group.' : 'Disabled — all authenticated users can access the app.'} Save Settings to apply immediately.
+              </p>
             </div>
             <div className="space-y-2 p-3 border border-[#326B9C]/30 rounded-lg bg-[#25527C]/5">
               <div className="flex items-center justify-between gap-3">

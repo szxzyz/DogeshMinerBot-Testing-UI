@@ -19,6 +19,7 @@ import { users } from "../shared/schema";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
 import { verifyTelegramInitData, isRecentTimestamp } from "./securityUtils";
+import { getMembershipSnapshot, isMembershipExemptPath } from './membership';
 
 // One process-wide secret. If SESSION_SECRET is unset we still generate a
 // random secret (which invalidates sessions on restart) but never a hardcoded
@@ -194,7 +195,7 @@ export const requireRecentTelegramAuth: RequestHandler = (req: any, res, next) =
 };
 
 // Modern Telegram authentication middleware
-export const authenticateTelegram: RequestHandler = async (req: any, res, next) => {
+const authenticateTelegramBase: RequestHandler = async (req: any, res, next) => {
   try {
     const telegramData = req.headers['x-telegram-data'] || req.query.tgData;
     
@@ -527,6 +528,46 @@ export const authenticateTelegram: RequestHandler = async (req: any, res, next) 
       });
     }
   }
+};
+
+// Membership gate wraps the base Telegram authentication: after a user is
+// authenticated, mandatory channel + payment-group membership is enforced
+// server-side for every non-exempt API.
+export const authenticateTelegram: RequestHandler = (req: any, res, next) => {
+  authenticateTelegramBase(req, res, async (error?: any) => {
+    if (error) return next(error);
+    if (isMembershipExemptPath(String(req.path || ''))) return next();
+    // Local development without a bot token cannot query Telegram.
+    if (process.env.NODE_ENV === 'development' && !process.env.TELEGRAM_BOT_TOKEN) return next();
+    try {
+      const telegramUserId = String(
+        req.session?.telegramUserId
+        || req.user?.telegramUser?.id
+        || req.user?.user?.telegram_id
+        || '',
+      );
+      if (!telegramUserId) return next();
+      const snapshot = await getMembershipSnapshot(telegramUserId);
+      if (snapshot.verification === 'unavailable') {
+        return res.status(503).json({
+          success: false,
+          errorType: 'membership_verification_unavailable',
+          retry: true,
+          message: 'Membership could not be verified right now. Please retry.',
+        });
+      }
+      if (!snapshot.required || (snapshot.channel.joined && snapshot.group.joined)) return next();
+      return res.status(403).json({
+        success: false,
+        errorType: 'membership_required',
+        membership: snapshot,
+        message: 'Join the official channel and payment group to continue.',
+      });
+    } catch (gateError) {
+      console.error('Membership gate error:', gateError);
+      return res.status(503).json({ success: false, errorType: 'membership_verification_unavailable', retry: true });
+    }
+  });
 };
 
 // Setup modern authentication system

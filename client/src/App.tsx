@@ -1,5 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
-import { queryClient } from "./lib/queryClient";
+import { queryClient, apiRequest } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
@@ -10,6 +10,7 @@ import Layout from "@/components/Layout";
 import BanScreen from "@/components/BanScreen";
 import CountryBlockedScreen from "@/components/CountryBlockedScreen";
 import SeasonEndOverlay from "@/components/SeasonEndOverlay";
+import MembershipGate, { type MembershipState } from "@/components/MembershipGate";
 import { SeasonEndContext } from "@/lib/SeasonEndContext";
 import { useAdmin } from "@/hooks/useAdmin";
 
@@ -151,6 +152,18 @@ function App() {
   const [isCheckingCountry, setIsCheckingCountry] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(true);
   const isDevMode = import.meta.env.DEV || import.meta.env.MODE === 'development';
+
+  // Mandatory channel + payment-group membership. The server verifies it with
+  // the Telegram Bot API; this query only renders the result.
+  const { data: membership, isLoading: membershipLoading, isError: membershipError, refetch: refetchMembership } = useQuery<MembershipState>({
+    queryKey: ['/api/membership/status'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/membership/status');
+      return response.json();
+    },
+    enabled: !isAuthenticating && Boolean(telegramId),
+    retry: 2,
+  });
 
 
   useEffect(() => {
@@ -368,6 +381,34 @@ function App() {
 
   if (isCountryBlocked) {
     return <CountryBlockedScreen />;
+  }
+
+  if (telegramId && membershipLoading) {
+    return (
+      <main className="swagbux-splash" aria-label="Loading screen">
+        <p className="swagbux-splash__message" role="status" aria-live="polite">Loading…</p>
+        <span className="swagbux-splash__spinner" aria-hidden="true" />
+      </main>
+    );
+  }
+
+  if (telegramId && membershipError) {
+    return (
+      <main className="swagbux-splash" aria-label="Membership verification">
+        <p className="swagbux-splash__message" role="alert">Membership could not be verified.</p>
+        <button
+          type="button"
+          onClick={() => void refetchMembership()}
+          style={{ marginTop: 12, minHeight: 40, padding: '0 18px', border: 0, borderRadius: 999, background: 'linear-gradient(90deg, #25527C, #326B9C)', color: '#fff', fontSize: 13, fontWeight: 900, cursor: 'pointer' }}
+        >
+          Retry
+        </button>
+      </main>
+    );
+  }
+
+  if (membership?.required && !(membership.channel?.joined && membership.group?.joined)) {
+    return <MembershipGate membership={membership} onVerified={() => { void refetchMembership(); }} />;
   }
 
   if (!telegramId && !isDevMode) {

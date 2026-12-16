@@ -104,6 +104,7 @@ import {
   REFERRAL_CONTEST_FRIEND_MIN_ACTIVE_DAYS,
 } from "../shared/constants";
 import { registerMiniGameRoutes } from "./miniGameRoutes";
+import { getMembershipSnapshot, invalidateMembershipSettingCache } from './membership';
 
 // Telegram retries a webhook when the handler takes too long. Database-backed
 // commands can legitimately take longer than Telegram's webhook timeout, so
@@ -1174,6 +1175,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true, isVerified: true });
     } catch (error) {
       res.json({ success: true, isVerified: true });
+    }
+  });
+
+  // Mandatory membership: status (cached) and explicit re-check (live).
+  // Both are exempt from the membership gate itself (see auth.ts).
+  const membershipPayload = (snapshot: any) => ({
+    success: true,
+    required: snapshot.required,
+    verification: snapshot.verification,
+    retryAfterSeconds: snapshot.retryAfterSeconds,
+    channel: snapshot.channel,
+    group: snapshot.group,
+    completed: snapshot.channel.joined && snapshot.group.joined,
+  });
+
+  app.get('/api/membership/status', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.session?.telegramUserId || req.user?.telegramUser?.id || req.user?.user?.telegram_id;
+      const snapshot = await getMembershipSnapshot(String(userId || ''));
+      res.set('Cache-Control', 'no-store');
+      res.json(membershipPayload(snapshot));
+    } catch (error) {
+      console.error('Membership status error:', error);
+      res.status(503).json({ success: false, errorType: 'membership_verification_unavailable', retry: true });
+    }
+  });
+
+  app.post('/api/membership/check', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = String(req.session?.telegramUserId || req.user?.telegramUser?.id || req.user?.user?.telegram_id || '');
+      if (checkRateLimit(`membership:${userId || req.ip}`, 12)) {
+        return res.status(429).json({ success: false, errorType: 'rate_limit', message: 'Too many checks. Please wait a minute.' });
+      }
+      const snapshot = await getMembershipSnapshot(userId, { force: true });
+      res.set('Cache-Control', 'no-store');
+      res.json(membershipPayload(snapshot));
+    } catch (error) {
+      console.error('Membership check error:', error);
+      res.status(503).json({ success: false, errorType: 'membership_verification_unavailable', retry: true });
     }
   });
 
@@ -5306,6 +5346,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Return all settings in format expected by frontend with NEW defaults
       res.json({
         turnstileEnabled: getSetting('turnstile_enabled', 'true') === 'true',
+        mandatoryMembershipEnabled: getSetting('mandatory_membership_enabled', 'true') === 'true',
         gameNavigationEnabled: getSetting('game_navigation_enabled', 'true') === 'true',
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
         rewardPerAd: getUsdReward('reward_per_ad_usd',  '0.00002'),
@@ -5580,6 +5621,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .replace(/([A-Z]+)([A-Z][a-z])/g, '$1_$2')
           .toLowerCase();
 
+      if ('mandatoryMembershipEnabled' in settingsData || 'mandatory_membership_enabled' in settingsData) {
+        // Apply the new membership requirement immediately, no restart.
+        invalidateMembershipSettingCache();
+      }
       const updatePromises = Object.entries(settingsData).map(async ([key, value]) => {
         if (value === undefined || value === null) return;
         const stringValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
