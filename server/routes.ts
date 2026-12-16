@@ -12139,7 +12139,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           GROUP BY user_id
           HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM}::numeric
         ), activity_days AS (
-          UNION
           SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
           UNION
           SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS activity_day
@@ -12196,7 +12195,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             WHERE currency = 'GRAM' AND source NOT LIKE '%contest%'
             GROUP BY user_id HAVING SUM(amount)::numeric >= ${REFERRAL_CONTEST_FRIEND_MIN_EARNINGS_GRAM}::numeric
           ), activity_days AS (
-            UNION SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
+            SELECT user_id, reset_date AS activity_day FROM daily_missions WHERE completed = true
             UNION SELECT user_id, TO_CHAR(created_at + INTERVAL '5 hours 30 minutes', 'YYYY-MM-DD') AS activity_day
               FROM earnings WHERE currency = 'GRAM' AND source NOT LIKE '%contest%'
           ), activity_counts AS (

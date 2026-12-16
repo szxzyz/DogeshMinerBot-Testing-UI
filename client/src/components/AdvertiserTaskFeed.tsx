@@ -190,7 +190,7 @@ export default function AdvertiserTaskFeed({ kind, taskType: requestedTaskType, 
   const tasks = (data?.tasks || []).filter((task) => {
     // Legacy task_type aliases: 'social' rows are channel tasks, 'game' rows are bot tasks.
     const matchesFilter = kind === "all"
-      ? ["bot", "channel", "game", "social"].includes(task.taskType)
+      ? true
       : taskType === "channel"
         ? task.taskType === "channel" || task.taskType === "social"
         : taskType === "bot"

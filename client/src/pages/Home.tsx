@@ -37,7 +37,7 @@ export default function Home() {
 
         <PromoCodeInput />
 
-        <section id="home-telegram-earnings" aria-label="Telegram earnings" style={{ marginBottom: 18 }}>
+        <section id="home-telegram-earnings" aria-label="Telegram earnings" style={{ marginTop: 16, marginBottom: 18 }}>
           <TelegramEarningsSection user={user} />
         </section>
 

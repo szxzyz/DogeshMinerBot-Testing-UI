@@ -1,19 +1,18 @@
 import { useState } from 'react';
-import { Bot, Eye, LayoutGrid, ListChecks, Megaphone, Play, Send } from 'lucide-react';
+import { Bot, LayoutGrid, ListChecks, Megaphone, Play, Send } from 'lucide-react';
 import AdvertiserTaskFeed from '@/components/AdvertiserTaskFeed';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
 
-type TelegramTab = 'all' | 'ads' | 'channels' | 'bots' | 'views' | 'quests';
+type TelegramTab = 'all' | 'quests' | 'ads' | 'channels' | 'bots';
 
 const TABS: { id: TelegramTab; label: string; Icon: typeof Send }[] = [
   { id: 'all', label: 'All', Icon: LayoutGrid },
+  { id: 'quests', label: 'Quests', Icon: ListChecks },
   { id: 'ads', label: 'Ads', Icon: Play },
   { id: 'channels', label: 'Channels', Icon: Megaphone },
   { id: 'bots', label: 'Bots', Icon: Bot },
-  { id: 'views', label: 'Views', Icon: Eye },
-  { id: 'quests', label: 'Quests', Icon: ListChecks },
 ];
 
 export default function TelegramEarningsSection({ user }: { user: any }) {
@@ -44,7 +43,6 @@ export default function TelegramEarningsSection({ user }: { user: any }) {
       {activeTab === 'all' && <AdvertiserTaskFeed kind="all" title="All Tasks" hideTitle />}
       {activeTab === 'ads' && <AdWatchingSection user={user} hideTitle />}
       {activeTab === 'channels' && <AdvertiserTaskFeed kind="social" taskType="channel" title="Channels" hideTitle />}
-      {activeTab === 'views' && <AdvertiserTaskFeed kind="social" taskType="view" title="Views" hideTitle />}
       {activeTab === 'bots' && <AdvertiserTaskFeed kind="game" taskType="bot" title="Bots" hideTitle />}
       {activeTab === 'quests' && (
         <section className="section-group--daily" aria-label="Daily quests">
