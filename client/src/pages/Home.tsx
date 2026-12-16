@@ -5,6 +5,7 @@ import BalanceDashboard from '@/components/BalanceDashboard';
 import Layout from '@/components/Layout';
 import AdWatchingSection from '@/components/AdWatchingSection';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
+import FeaturedTasksSection from '@/components/FeaturedTasksSection';
 
 export default function Home() {
   const [location, setLocation] = useLocation();
@@ -30,6 +31,8 @@ export default function Home() {
           <BalanceDashboard showEarnings={false} />
         </div>
         <LiveWithdrawalsTicker />
+
+        <FeaturedTasksSection />
 
         <section id="home-ad-watch" aria-label="Ad watch" style={{ marginBottom: 18, scrollMarginTop: 12 }}>
           <h2 style={{ margin: '0 0 8px', textAlign: 'left', color: '#fff', fontSize: 16, lineHeight: 1.1, fontWeight: 900 }}>Viewing Ads</h2>
