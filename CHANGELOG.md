@@ -2,6 +2,9 @@
 
 ## Unreleased (PR-GIGA)
 
+### Added
+- **Telegram-only access protection:** opening the app outside the Telegram Mini App environment (no signed initData) now renders a dedicated access screen (SwagBux branding, QR code + "Open in Telegram" button for the official https://t.me/<bot>/MyWAdz Mini App URL) instead of the application. The app itself and all protected APIs remain gated by server-side initData validation; development mode without a bot token keeps its documented test bypass.
+
 ### Removed
 - **Leaderboard / Rank system** (complete feature removal):
   - Frontend: `pages/Leaderboard.tsx`, `components/AdWatchContestSection.tsx`, `components/ReferralContestSection.tsx`, dead `components/GiveawaysSection.tsx`; `/leaderboard` route; Rank bottom-nav tab; Home "View ranks" button.

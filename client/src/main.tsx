@@ -3,6 +3,7 @@ import { Buffer } from "buffer";
 import "./index.css";
 import "./swagbux-ticker.css";
 import TurnstileGate from "./components/TurnstileGate";
+import TelegramOnlyScreen from "./components/TelegramOnlyScreen";
 
 const browserGlobal = globalThis as typeof globalThis & { Buffer?: typeof Buffer };
 browserGlobal.Buffer ??= Buffer;
@@ -14,12 +15,9 @@ const tg = (window as any).Telegram?.WebApp;
 const isTelegram = typeof tg?.initData === "string" && tg.initData.trim().length > 0;
 
 if (!isTelegram && process.env.NODE_ENV === "production") {
-  document.body.innerHTML = `
-    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; box-sizing: border-box; background: #000; color: #fff; font-family: 'Roboto Mono', monospace; text-align: center; padding: 24px;">
-      <h1 style="font-size: 24px; margin-bottom: 10px;">SwagBux is available in Telegram</h1>
-      <p style="font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.72);">Open the SwagBux Mini App from Telegram to continue.</p>
-    </div>
-  `;
+  // Outside Telegram: render the Telegram-only access screen (QR + link).
+  // Nothing from the application itself is mounted.
+  createRoot(document.getElementById("root")!).render(<TelegramOnlyScreen />);
 } else {
   // Security: Human Interaction Tracking
 let interactionEntropy = 0;
