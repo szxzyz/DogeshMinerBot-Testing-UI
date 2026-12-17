@@ -4467,6 +4467,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ── Live market data (server-proxied, cached; never faked on failure) ──
+  const marketCache = new Map<string, { at: number; data: any }>();
+  async function cachedMarketFetch(key: string, ttlMs: number, url: string, parse: (j: any) => any) {
+    const hit = marketCache.get(key);
+    if (hit && Date.now() - hit.at < ttlMs) return hit.data;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const r = await fetch(url, { signal: ctrl.signal, headers: { accept: 'application/json' } });
+      if (!r.ok) throw new Error(`upstream ${r.status}`);
+      const data = parse(await r.json());
+      marketCache.set(key, { at: Date.now(), data });
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  app.get('/api/market/prices', authenticateTelegram, async (req: any, res) => {
+    try {
+      const rows = await cachedMarketFetch('prices', 120_000,
+        'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=kaspa,bitcoin,ethereum,usd-coin,binancecoin&price_change_percentage=24h',
+        (j: any) => (Array.isArray(j) ? j : []).map((c: any) => ({
+          id: c.id, name: c.name, symbol: String(c.symbol || '').toUpperCase(),
+          rank: c.market_cap_rank ?? null,
+          priceUsd: Number(c.current_price || 0),
+          change24h: Number(c.price_change_percentage_24h || 0),
+        })));
+      res.json({ success: true, coins: rows, fetchedAt: new Date().toISOString() });
+    } catch (error) {
+      console.error("Market prices unavailable:", error);
+      res.status(502).json({ success: false, message: "Market data unavailable" });
+    }
+  });
+
+  app.get('/api/market/chart', authenticateTelegram, async (req: any, res) => {
+    try {
+      const range = String(req.query.range || '1D').toUpperCase();
+      const daysMap: Record<string, number> = { '1D': 1, '7D': 7, '30D': 30, '90D': 90 };
+      const days = daysMap[range] ?? 1;
+      const points = await cachedMarketFetch(`chart:${range}`, 120_000,
+        `https://api.coingecko.com/api/v3/coins/kaspa/market_chart?vs_currency=usd&days=${days}`,
+        (j: any) => (Array.isArray(j?.prices) ? j.prices : []).map((p: any) => [Number(p[0]), Number(p[1])]).filter((p: any) => Number.isFinite(p[1])));
+      res.json({ success: true, range, points });
+    } catch (error) {
+      console.error("Market chart unavailable:", error);
+      res.status(502).json({ success: false, message: "Market data unavailable" });
+    }
+  });
+
+  app.get('/api/market/kaspa', authenticateTelegram, async (req: any, res) => {
+    try {
+      const data = await cachedMarketFetch('kaspa', 60_000, 'https://api.kaspa.org/info/hashrate', (j: any) => j);
+      const [blockRewardRes, marketCapRes] = await Promise.allSettled([
+        fetch('https://api.kaspa.org/info/blockreward').then(r => r.json()),
+        fetch('https://api.kaspa.org/info/marketcap').then(r => r.json()),
+      ]);
+      res.json({
+        success: true,
+        hashrateThs: Number((data as any)?.hashrate || 0),
+        blockReward: blockRewardRes.status === 'fulfilled' ? Number((blockRewardRes.value as any)?.blockreward || 0) : null,
+        marketCapUsd: marketCapRes.status === 'fulfilled' ? Number((marketCapRes.value as any)?.marketcap || 0) : null,
+        fetchedAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error("Kaspa network data unavailable:", error);
+      res.status(502).json({ success: false, message: "Network data unavailable" });
+    }
+  });
+
+  app.get('/api/market/news', authenticateTelegram, async (req: any, res) => {
+    try {
+      const hit = marketCache.get('news');
+      let text: string;
+      if (hit && Date.now() - hit.at < 15 * 60_000) {
+        text = String(hit.data);
+      } else {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        try {
+          const r = await fetch('https://cointelegraph.com/rss', { signal: ctrl.signal, headers: { 'user-agent': 'DogeshMinerBot/1.0' } });
+          if (!r.ok) throw new Error(`upstream ${r.status}`);
+          text = await r.text();
+        } finally { clearTimeout(timer); }
+        marketCache.set('news', { at: Date.now(), data: text });
+      }
+      const items: Array<{ title: string; link: string; publishedAt: string; category: string }> = [];
+      const itemRe = /<item>([\s\S]*?)<\/item>/g;
+      let m: RegExpExecArray | null;
+      const clean = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+      while ((m = itemRe.exec(text)) && items.length < 20) {
+        const block = m[1];
+        const title = clean(block.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '');
+        const linkRaw = clean(block.match(/<link>([\s\S]*?)<\/link>/)?.[1] || '');
+        const pub = clean(block.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] || '');
+        const cat = clean(block.match(/<category>([\s\S]*?)<\/category>/)?.[1] || '');
+        if (title && linkRaw.startsWith('http')) {
+          items.push({ title, link: linkRaw.split('?')[0], publishedAt: pub ? new Date(pub).toISOString() : '', category: cat });
+        }
+      }
+      res.json({ success: true, source: 'Cointelegraph', items });
+    } catch (error) {
+      console.error("News unavailable:", error);
+      res.status(502).json({ success: false, message: "News unavailable" });
+    }
+  });
+
   // Earnings chart data endpoint - returns daily totals grouped by date
   app.get('/api/earnings/chart', authenticateTelegram, async (req: any, res) => {
     try {

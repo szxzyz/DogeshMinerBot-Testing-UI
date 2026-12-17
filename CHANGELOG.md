@@ -1,5 +1,11 @@
 # Changelog
 
+## Slice S9 — Live statistics (2026-12-17) — roadmap complete
+- **Backend proxies (server-side cache, auth-required):** `GET /api/market/prices` (CoinGecko markets: Kaspa/BTC/ETH/USDC/BNB USD + 24h change + rank, 120s cache), `GET /api/market/chart?range=1D|7D|30D|90D` (CoinGecko market_chart, 120s cache), `GET /api/market/kaspa` (api.kaspa.org hashrate/blockreward/marketcap, 60s cache), `GET /api/market/news` (Cointelegraph RSS parsed server-side, 15min cache, UTM stripped). Upstream failure returns 502 and the UI shows "unavailable" — no stale or invented values. Verified live during planning; difficulty/next-cut fields are omitted because the public Kaspa API has no difficulty endpoint (404 verified).
+- **UX:** Home gains Live Market (price, 24h change, sparkline chart, range chips, low/high), Market Cap, Kaspa Network and News preview cards; Wallet gains a Market tile + live chart card; new `/news` page lists real headlines linking to the publisher. Hero quick actions include News (3-col grid).
+- **Deferred with reasons:** Block Race Ledger (needs chain-tip polling + numeric plan hash rates — no TH/s field on plans yet), Tasks dwell-reward news row (no dwell verification backend; news stays read-only), App Lock/Appearance/Delete Account (PHASE3_PLAN §8).
+- **Tests:** `pnpm check` pass, `pnpm build` pass, `pnpm test:security` 15/15 pass. **Roadmap S1–S9 complete** on `feat/ui-migration`; `main` untouched, nothing deployed.
+
 ## Slice S8 — Wallet completion (2026-12-17)
 - Wallet tiles (Withdraw / Address with saved-address preview / History scroll / Deposit), Today's-earnings row, Earned-this-week chart from `/api/earnings/chart`, history anchor. Withdraw popup gains numbered step labels (1 Payout method, 2 Address, 3 Amount); all validation/eligibility logic unchanged. Market tile deferred to S9 (needs live price API).
 - **Tests:** `pnpm check` pass, `pnpm build` pass.

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Eye, EyeOff, ArrowUpRight, Plus, ReceiptText, WalletCards, History, Zap } from "lucide-react";
+import { Eye, EyeOff, ArrowUpRight, Plus, ReceiptText, WalletCards, History, Zap, Activity } from "lucide-react";
+import { LiveMarketCard } from "@/components/MarketSections";
 import Layout from "@/components/Layout";
 import DepositPopup from "@/components/DepositPopup";
 import GameWithdrawPopup from "@/components/GameWithdrawPopup";
@@ -82,9 +83,10 @@ export default function Wallet() {
         </section>
 
         {/* Reference action tiles: Withdraw / Address / History (+ Deposit) */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8, marginTop: 10 }}>
           <WalletTile icon={<ArrowUpRight size={19} />} label="Withdraw" sub="Payout" onClick={() => setWithdrawOpen(true)} />
           <WalletTile icon={<WalletCards size={19} />} label="Address" sub={savedAddress ? `${savedAddress.slice(0, 6)}…${savedAddress.slice(-4)}` : "Not saved"} onClick={() => setWithdrawOpen(true)} />
+          <WalletTile icon={<Activity size={19} />} label="Market" sub="KAS/USD" onClick={() => document.getElementById("wallet-market")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
           <WalletTile icon={<History size={19} />} label="History" sub="Activity" onClick={goHistory} />
           <WalletTile icon={<Plus size={19} />} label="Deposit" sub="TON" onClick={() => setDepositOpen(true)} />
         </div>
@@ -146,6 +148,10 @@ export default function Wallet() {
             {(chart ?? []).length === 0 && <span style={{ fontSize: 11.5, color: "#9AA8B6", fontWeight: 600 }}>No earnings in the last 7 days yet.</span>}
           </div>
         </section>
+
+        <div id="wallet-market" style={{ marginTop: 10, scrollMarginTop: 12 }}>
+          <LiveMarketCard />
+        </div>
 
         <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
         <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={balance} />
