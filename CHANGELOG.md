@@ -52,6 +52,12 @@
 - **Files modified:** `client/src/components/GameFarmingSection.tsx`.
 - **Tests performed:** `pnpm check` (tsc) and `pnpm build` (vite + esbuild) pass.
 
+### GameHeader upgraded to the fuller pre-branding version (2026-12-17)
+- Replaced the timer-only rollback with the richer header from commit `83e864f`: live-payouts shortcut, GRAM balance (shown outside the Home route), profile photo/initial and the reset countdown.
+- The old `user.usdBalance` binding was adapted to the current `user.gramBalance`/GRAM currency; everything else is the historical implementation.
+- **Files modified:** `client/src/components/GameHeader.tsx`.
+- **Tests performed:** `pnpm check` (tsc) and `pnpm build` (vite + esbuild) pass.
+
 ## Membership requirement default (2026-12-17)
 - **Changed:** mandatory Telegram channel + payment-group membership is now **off by default**; an admin has to enable it explicitly in Admin settings.
 - **Files modified:** `server/membership.ts` (default and DB-error fallback now `false`), `server/routes.ts` (`/api/admin/settings` default), `client/src/pages/Admin.tsx` (toggle initial state, `aria-checked` and status text treat only an explicit `true` as enabled).

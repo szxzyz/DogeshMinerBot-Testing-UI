@@ -1,18 +1,51 @@
-import { useEffect, useRef, useState } from "react";
-import { Clock } from "lucide-react";
+// Restored from commit 83e864f (the last header version with balance, live
+// payouts shortcut, profile photo and reset timer, before the CloverBounty
+// rebrand). Only the balance field was adapted from the old usdBalance to the
+// current gramBalance/GRAM currency.
+import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { BarChart3, Clock } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface GameHeaderProps {
   hideWalletSummary?: boolean;
 }
 
-export default function GameHeader(_props: GameHeaderProps) {
-  const timerRef = useRef<HTMLDivElement>(null);
+const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
+  const innerRef = useRef<HTMLDivElement>(null);
   const [overlayTop, setOverlayTop] = useState(0);
+  const [profilePhotoFailed, setProfilePhotoFailed] = useState(false);
+  const [location, setLocation] = useLocation();
+  const { data: user } = useQuery<any>({
+    queryKey: ["/api/auth/user"],
+    retry: false,
+    staleTime: 30_000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    placeholderData: (previous: any) => previous,
+  });
+  const showHeaderBalance = location.split("?")[0] !== "/";
+  const telegramUser = typeof window !== "undefined"
+    ? (window as any).Telegram?.WebApp?.initDataUnsafe?.user
+    : null;
+  const profilePhotoUrl = telegramUser?.photo_url || user?.profileImageUrl || null;
+  const displayName = user?.firstName || telegramUser?.first_name || "User";
+  const profileInitial = displayName.trim().charAt(0).toUpperCase() || "U";
+  const gramBalance = Number.isFinite(Number(user?.gramBalance)) ? Number(user?.gramBalance) : 0;
+  useImperativeHandle(ref, () => innerRef.current!);
+
+  useEffect(() => {
+    setProfilePhotoFailed(false);
+  }, [profilePhotoUrl]);
 
   useEffect(() => {
     const tg = (window as any).Telegram?.WebApp;
     if (!tg) return;
-    const measure = () => setOverlayTop(Number(tg.safeAreaInset?.top ?? 0));
+    const measure = () => {
+      const safeTop = Number(tg.safeAreaInset?.top ?? 0);
+      setOverlayTop(safeTop);
+      document.documentElement.style.setProperty("--tg-overlay-top", `${safeTop}px`);
+    };
     measure();
     tg.onEvent?.("safeAreaChanged", measure);
     tg.onEvent?.("viewportChanged", measure);
@@ -23,7 +56,7 @@ export default function GameHeader(_props: GameHeaderProps) {
   }, []);
 
   useEffect(() => {
-    const element = timerRef.current;
+    const element = innerRef.current;
     if (!element) return;
     const update = () => document.documentElement.style.setProperty(
       "--header-height",
@@ -39,11 +72,42 @@ export default function GameHeader(_props: GameHeaderProps) {
   }, [overlayTop]);
 
   return (
-    <div ref={timerRef} className="fixed top-0 left-0 right-0 z-[1200]" style={{ paddingTop: overlayTop }}>
+    <div
+      ref={innerRef}
+      className="fixed top-0 left-0 right-0 z-[1200]"
+      style={{
+        background: "#000000",
+        paddingTop: `${overlayTop + 32}px`,
+        borderBottomLeftRadius: 28,
+        borderBottomRightRadius: 28,
+        boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 auto", minWidth: 0 }}>
+          <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#a855f7", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
+            <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
+          </button>
+          {showHeaderBalance && (
+            <div aria-label={`Balance ${gramBalance.toFixed(4)} GRAM`} className="angular-cut-control" style={{ minWidth: 92, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 15, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+              {gramBalance.toFixed(4)} GRAM
+            </div>
+          )}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
+          <div role="img" aria-label="Your profile photo" style={{ width: 40, height: 40, flexShrink: 0, overflow: "hidden", display: "grid", placeItems: "center", borderRadius: "50%", border: "1px solid rgba(255,255,255,0.22)", background: "linear-gradient(145deg, #292a34, #17181f)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 14, fontWeight: 800 }}>
+            {profilePhotoUrl && !profilePhotoFailed ? (
+              <img src={profilePhotoUrl} alt="" onError={() => setProfilePhotoFailed(true)} style={{ width: "100%", height: "100%", display: "block", objectFit: "cover" }} />
+            ) : (
+              <span aria-hidden="true">{profileInitial}</span>
+            )}
+          </div>
+        </div>
+      </div>
       <ResetCountdownBanner />
     </div>
   );
-}
+});
 
 function ResetCountdownBanner() {
   const [countdown, setCountdown] = useState("");
@@ -82,7 +146,7 @@ function ResetCountdownBanner() {
   }, []);
 
   return (
-    <div aria-label="Next reset countdown" style={{ background: "#3F1581", border: "none", borderBottomLeftRadius: 14, borderBottomRightRadius: 14, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "5px 12px" }}>
+    <div aria-label="Next reset countdown" style={{ background: "linear-gradient(90deg, #0d0d1a 0%, #1a0d3d 35%, #3d1580 65%, #6b21a8 100%)", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "5px 12px" }}>
       <Clock size={11} color="rgba(216,180,254,0.75)" strokeWidth={2.5} aria-hidden="true" />
       <span style={{ fontSize: 10, fontWeight: 700, color: "rgba(216,180,254,0.6)", letterSpacing: "0.1em", textTransform: "uppercase" }}>Reset</span>
       <span style={{ width: 1, height: 10, background: "rgba(255,255,255,0.2)", borderRadius: 1 }} />
@@ -92,3 +156,6 @@ function ResetCountdownBanner() {
     </div>
   );
 }
+
+Header.displayName = "Header";
+export default Header;
