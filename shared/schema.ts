@@ -199,6 +199,19 @@ export const userNotifications = pgTable("user_notifications", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const userPlans = pgTable("user_plans", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  planKey: varchar("plan_key", { length: 64 }).notNull(),
+  priceTon: decimal("price_ton", { precision: 30, scale: 10 }).notNull(),
+  dailyUsdRate: decimal("daily_usd_rate", { precision: 30, scale: 10 }).notNull(),
+  effectiveRate: decimal("effective_rate", { precision: 30, scale: 10 }).notNull(),
+  startsAt: timestamp("starts_at").defaultNow().notNull(),
+  endsAt: timestamp("ends_at"),
+  lastClaimAt: timestamp("last_claim_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const earnings = pgTable("earnings", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),

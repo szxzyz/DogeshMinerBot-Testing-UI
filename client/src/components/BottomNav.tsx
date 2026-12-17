@@ -5,7 +5,7 @@ import { NavigationFriendsIcon, NavigationGameIcon, NavigationHomeIcon, Navigati
 const DIM = "#9AA8B6";
 const ACTIVE = "#FFFFFF";
 
-type TabKind = "home" | "mine" | "rank" | "mission" | "game" | "friends" | "wallet" | "account";
+type TabKind = "home" | "mine" | "rank" | "mission" | "game" | "friends" | "wallet" | "account" | "shop" | "boosters";
 
 const MiningIcon = ({ active }: { active: boolean }) => {
   const c = active ? ACTIVE : DIM;
@@ -38,6 +38,28 @@ const AccountIcon = ({ active }: { active: boolean }) => {
   );
 };
 
+const ShopIcon = ({ active }: { active: boolean }) => {
+  const c = active ? ACTIVE : DIM;
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 7l1.2-3h13.6L20 7" stroke={c} strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M3.5 7h17v1.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0A2.5 2.5 0 0 1 3.5 8.5V7Z" fill={active ? c : "none"} opacity={active ? 0.16 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M5.5 11.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7.5" stroke={c} strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+};
+
+const BoostersIcon = ({ active }: { active: boolean }) => {
+  const c = active ? ACTIVE : DIM;
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3c3.2 1.6 4.8 4.6 4.8 8.2 0 1-.1 1.9-.4 2.8H7.6c-.3-.9-.4-1.8-.4-2.8C7.2 7.6 8.8 4.6 12 3Z" fill={active ? c : "none"} opacity={active ? 0.16 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
+      <circle cx="12" cy="10" r="2" stroke={c} strokeWidth="1.7" />
+      <path d="M7.6 14.5c-1 .8-1.9 2.2-2.3 3.7 1.5-.4 2.9-1.3 3.7-2.3M16.4 14.5c1 .8 1.9 2.2 2.3 3.7-1.5-.4-2.9-1.3-3.7-2.3M12 15v4.5" stroke={c} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+};
+
 function TabIcon({ kind, active }: { kind: TabKind; active: boolean }) {
   const iconProps = { size: 28, active };
   switch (kind) {
@@ -49,15 +71,17 @@ function TabIcon({ kind, active }: { kind: TabKind; active: boolean }) {
     case "friends": return <NavigationFriendsIcon {...iconProps} />;
     case "wallet": return <WalletIcon active={active} />;
     case "account": return <AccountIcon active={active} />;
+    case "shop": return <ShopIcon active={active} />;
+    case "boosters": return <BoostersIcon active={active} />;
   }
 }
 
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
   { id: "home", label: "Home", path: "/", kind: "home" },
   { id: "mine", label: "Farm", path: "/mine", kind: "mine" },
-  { id: "mission", label: "Tasks", path: "/mission", kind: "mission" },
+  { id: "shop", label: "Shop", path: "/shop", kind: "shop" },
+  { id: "boosters", label: "Boosters", path: "/boosters", kind: "boosters" },
   { id: "wallet", label: "Wallet", path: "/wallet", kind: "wallet" },
-  { id: "account", label: "Account", path: "/account", kind: "account" },
 ];
 
 export const TasksIcon = ({ active }: { active: boolean; c: string }) => <TabIcon kind="mission" active={active} />;

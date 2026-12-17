@@ -13,6 +13,7 @@ import {
   userLevelRewards,
   userAchievements,
   userNotifications,
+  userPlans,
   referrals,
   referralCommissions,
   withdrawals,
@@ -4260,6 +4261,212 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ── Shop: TON-purchased plans with capped USD accrual claims ──
+  type ShopPlan = { key: string; label: string; kind: 'rig' | 'pack' | 'forever' | 'membership'; thsLabel?: string; durationDays: number | null; priceTon: number; dailyUsdRate: number; purchaseBonusPct: number; perks: string[] };
+  const SHOP_DEFAULT_PLANS: ShopPlan[] = [
+    { key: 'starter_rig', label: 'Starter Rig', kind: 'rig', thsLabel: '3.0 TH/s', durationDays: 7, priceTon: 0.2, dailyUsdRate: 0.001, purchaseBonusPct: 0, perks: [] },
+    { key: 'turbo_pack', label: 'Turbo Pack', kind: 'pack', durationDays: 30, priceTon: 1, dailyUsdRate: 0.004, purchaseBonusPct: 5, perks: [] },
+    { key: 'burst_pack', label: 'Burst Pack', kind: 'pack', durationDays: 30, priceTon: 2, dailyUsdRate: 0.006, purchaseBonusPct: 7, perks: [] },
+    { key: 'pro_miner', label: 'Pro Miner', kind: 'rig', thsLabel: '21 TH/s', durationDays: 90, priceTon: 4, dailyUsdRate: 0.008, purchaseBonusPct: 7, perks: [] },
+    { key: 'omega_pack', label: 'Omega Pack', kind: 'pack', durationDays: 30, priceTon: 3, dailyUsdRate: 0.009, purchaseBonusPct: 9, perks: [] },
+    { key: 'forever_miner', label: 'Forever Miner', kind: 'forever', thsLabel: '20 TH/s', durationDays: null, priceTon: 10, dailyUsdRate: 0.01, purchaseBonusPct: 8, perks: ['Runs forever. No renewals.'] },
+    { key: 'member_30', label: 'Premium Membership', kind: 'membership', durationDays: 30, priceTon: 2.5, dailyUsdRate: 0, purchaseBonusPct: 0, perks: ['Premium badge on your account', 'Priority rewards label'] },
+  ];
+  const SHOP_KINDS = new Set(['rig', 'pack', 'forever', 'membership']);
+
+  function validateShopPlans(raw: unknown): ShopPlan[] | null {
+    let arr: any;
+    try { arr = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+    if (!Array.isArray(arr) || arr.length < 1 || arr.length > 12) return null;
+    const seen = new Set<string>();
+    const out: ShopPlan[] = [];
+    for (const p of arr) {
+      if (!p || typeof p.key !== 'string' || !/^[a-z0-9_-]{1,64}$/.test(p.key) || seen.has(p.key)) return null;
+      seen.add(p.key);
+      if (!SHOP_KINDS.has(String(p.kind))) return null;
+      const priceTon = Number(p.priceTon);
+      const dailyUsdRate = Number(p.dailyUsdRate ?? 0);
+      const purchaseBonusPctRaw = Number(p.purchaseBonusPct ?? 0);
+      const durationDays = p.durationDays == null ? null : parseInt(String(p.durationDays), 10);
+      if (!Number.isFinite(priceTon) || priceTon <= 0 || priceTon > 1000) return null;
+      if (!Number.isFinite(dailyUsdRate) || dailyUsdRate < 0 || dailyUsdRate > 0.05) return null;
+      if (!Number.isFinite(purchaseBonusPctRaw) || purchaseBonusPctRaw < 0 || purchaseBonusPctRaw > 50) return null;
+      if (dailyUsdRate * (1 + purchaseBonusPctRaw / 100) > 0.05) return null;
+      if (durationDays !== null && (!Number.isFinite(durationDays) || durationDays < 1 || durationDays > 3650)) return null;
+      if (p.kind === 'forever' && durationDays !== null) return null;
+      if (p.kind !== 'forever' && durationDays === null) return null;
+      const perks = Array.isArray(p.perks) ? p.perks.filter((x: any) => typeof x === 'string').map((x: string) => x.slice(0, 120)).slice(0, 8) : [];
+      out.push({
+        key: p.key,
+        label: typeof p.label === 'string' && p.label.trim() ? p.label.trim().slice(0, 48) : p.key,
+        kind: p.kind,
+        thsLabel: typeof p.thsLabel === 'string' && p.thsLabel.trim() ? p.thsLabel.trim().slice(0, 24) : undefined,
+        durationDays,
+        priceTon,
+        dailyUsdRate,
+        purchaseBonusPct: purchaseBonusPctRaw,
+        perks,
+      });
+    }
+    return out;
+  }
+
+  async function getShopConfig() {
+    const rows = await db.select({ settingKey: adminSettings.settingKey, settingValue: adminSettings.settingValue })
+      .from(adminSettings)
+      .where(inArray(adminSettings.settingKey, ['shop_enabled', 'shop_plans_json', 'shop_per_user_daily_cap_usd', 'shop_global_daily_cap_usd']));
+    const map = new Map(rows.map((r: any) => [r.settingKey, r.settingValue]));
+    const cap = (k: string, dflt: number, max: number) => {
+      const n = Number(map.get(k));
+      return Number.isFinite(n) && n > 0 && n <= max ? n : dflt;
+    };
+    return {
+      enabled: String(map.get('shop_enabled') ?? 'false').trim() === 'true',
+      plans: validateShopPlans(map.get('shop_plans_json')) ?? SHOP_DEFAULT_PLANS,
+      perUserDailyCapUsd: cap('shop_per_user_daily_cap_usd', 0.02, 0.1),
+      globalDailyCapUsd: cap('shop_global_daily_cap_usd', 5, 10000),
+    };
+  }
+
+  function planView(p: ShopPlan) {
+    const effectiveRate = Math.round(p.dailyUsdRate * (1 + p.purchaseBonusPct / 100) * 100000000) / 100000000;
+    return { ...p, effectiveRate };
+  }
+
+  app.get('/api/shop/catalogue', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const cfg = await getShopConfig();
+      if (!cfg.enabled) return res.json({ success: true, enabled: false, plans: [], activePlans: [] });
+      const now = new Date();
+      const rows = await db.select().from(userPlans).where(eq(userPlans.userId, userId));
+      const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+      const [todayRow] = await db.select({ s: sql<string>`COALESCE(SUM(amount),0)` }).from(earnings)
+        .where(and(eq(earnings.userId, userId), eq(earnings.source, 'shop_accrual'), gte(earnings.createdAt, startOfToday)));
+      const activePlans = rows.filter((r: any) => !r.endsAt || new Date(r.endsAt) > now).map((r: any) => {
+        const plan = cfg.plans.find(p => p.key === r.planKey);
+        const effectiveRate = Number(r.effectiveRate || 0);
+        const elapsedDays = Math.max(0, (now.getTime() - new Date(r.lastClaimAt).getTime()) / 86400000);
+        const remainingDays = r.endsAt ? Math.max(0, (new Date(r.endsAt).getTime() - now.getTime()) / 86400000) : null;
+        const accrued = effectiveRate * (remainingDays == null ? elapsedDays : Math.min(elapsedDays, remainingDays));
+        return {
+          planKey: r.planKey,
+          label: plan?.label ?? r.planKey,
+          kind: plan?.kind ?? 'rig',
+          effectiveRate,
+          endsAt: r.endsAt ?? null,
+          lastClaimAt: r.lastClaimAt,
+          accruedUsd: Math.round(accrued * 100000000) / 100000000,
+          remainingDays: remainingDays == null ? null : Math.round(remainingDays * 10) / 10,
+        };
+      });
+      res.json({
+        success: true,
+        enabled: true,
+        plans: cfg.plans.map(planView),
+        activePlans,
+        perUserDailyCapUsd: cfg.perUserDailyCapUsd,
+        globalDailyCapUsd: cfg.globalDailyCapUsd,
+        claimedTodayUsd: Number(todayRow?.s || 0),
+        hasMembership: activePlans.some((p: any) => p.kind === 'membership'),
+        tonBalance: Number((await db.select({ tonBalance: users.tonBalance }).from(users).where(eq(users.id, userId)).limit(1))[0]?.tonBalance || 0),
+      });
+    } catch (error) {
+      console.error("Error fetching shop catalogue:", error);
+      res.status(500).json({ success: false, message: "Failed to load shop" });
+    }
+  });
+
+  app.post('/api/shop/purchase', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const cfg = await getShopConfig();
+      if (!cfg.enabled) return res.status(403).json({ success: false, message: "Shop is turned off" });
+      const planKey = String(req.body?.planKey || '');
+      const plan = cfg.plans.find(p => p.key === planKey);
+      if (!plan) return res.status(400).json({ success: false, message: "Unknown plan" });
+      const result = await db.transaction(async (tx) => {
+        const [u] = await tx.select({ tonBalance: users.tonBalance }).from(users).where(eq(users.id, userId)).for('update').limit(1);
+        if (!u) return { error: 'user_not_found' as const };
+        const balance = Number(u.tonBalance || 0);
+        if (balance < plan.priceTon) return { error: 'insufficient_ton' as const, needed: plan.priceTon, balance };
+        const now = new Date();
+        const existing = await tx.select().from(userPlans)
+          .where(and(eq(userPlans.userId, userId), eq(userPlans.planKey, plan.key))).for('update');
+        const activeExisting = existing.find((r: any) => !r.endsAt || new Date(r.endsAt) > now);
+        if (plan.durationDays == null && activeExisting) return { error: 'already_active' as const };
+        await tx.update(users).set({ tonBalance: (balance - plan.priceTon).toFixed(8), updatedAt: now }).where(eq(users.id, userId));
+        const effectiveRate = Math.round(plan.dailyUsdRate * (1 + plan.purchaseBonusPct / 100) * 100000000) / 100000000;
+        if (activeExisting && plan.durationDays != null && activeExisting.endsAt) {
+          const newEnd = new Date(new Date(activeExisting.endsAt).getTime() + plan.durationDays * 86400000);
+          await tx.update(userPlans).set({ endsAt: newEnd, priceTon: (Number(activeExisting.priceTon) + plan.priceTon).toFixed(8) }).where(eq(userPlans.id, activeExisting.id));
+        } else {
+          await tx.insert(userPlans).values({
+            userId, planKey: plan.key, priceTon: plan.priceTon.toFixed(8), dailyUsdRate: plan.dailyUsdRate.toFixed(8), effectiveRate: effectiveRate.toFixed(8),
+            endsAt: plan.durationDays == null ? null : new Date(now.getTime() + plan.durationDays * 86400000),
+            lastClaimAt: now,
+          });
+        }
+        await tx.insert(userNotifications).values({ userId, type: 'shop_purchase', title: `Activated: ${plan.label}`, body: `${plan.priceTon} TON spent. Daily accrual $${effectiveRate.toFixed(4)} USD.` });
+        return { ok: true as const, effectiveRate };
+      });
+      if ('error' in result) {
+        if (result.error === 'insufficient_ton') return res.status(402).json({ success: false, message: `Not enough TON (need ${result.needed}, you have ${result.balance}). Deposit TON first.` });
+        if (result.error === 'already_active') return res.status(409).json({ success: false, message: "This forever plan is already active." });
+        return res.status(500).json({ success: false, message: "Purchase failed" });
+      }
+      res.json({ success: true, message: `Activated ${plan.label}`, effectiveRate: result.effectiveRate });
+    } catch (error) {
+      console.error("Error purchasing plan:", error);
+      res.status(500).json({ success: false, message: "Purchase failed" });
+    }
+  });
+
+  app.post('/api/shop/claim', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const cfg = await getShopConfig();
+      if (!cfg.enabled) return res.status(403).json({ success: false, message: "Shop is turned off" });
+      const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+      const result = await db.transaction(async (tx) => {
+        const [globalRow] = await tx.select({ s: sql<string>`COALESCE(SUM(amount),0)` }).from(earnings)
+          .where(and(eq(earnings.source, 'shop_accrual'), gte(earnings.createdAt, startOfToday)));
+        const globalToday = Number(globalRow?.s || 0);
+        if (globalToday >= cfg.globalDailyCapUsd) return { error: 'global_cap' as const, globalToday };
+        const [userRow] = await tx.select({ s: sql<string>`COALESCE(SUM(amount),0)` }).from(earnings)
+          .where(and(eq(earnings.userId, userId), eq(earnings.source, 'shop_accrual'), gte(earnings.createdAt, startOfToday)));
+        let userRemaining = Math.max(0, cfg.perUserDailyCapUsd - Number(userRow?.s || 0));
+        let globalRemaining = Math.max(0, cfg.globalDailyCapUsd - globalToday);
+        const now = new Date();
+        const rows = await tx.select().from(userPlans)
+          .where(and(eq(userPlans.userId, userId), sql`(${userPlans.endsAt} IS NULL OR ${userPlans.endsAt} > ${now})`))
+          .for('update');
+        let totalCredited = 0;
+        for (const row of rows as any[]) {
+          const rate = Number(row.effectiveRate || 0);
+          if (rate <= 0) continue;
+          const elapsedDays = Math.max(0, (now.getTime() - new Date(row.lastClaimAt).getTime()) / 86400000);
+          const remainingDays = row.endsAt ? Math.max(0, (new Date(row.endsAt).getTime() - now.getTime()) / 86400000) : elapsedDays;
+          const claimableDays = Math.min(elapsedDays, remainingDays);
+          let due = Math.round(rate * claimableDays * 100000000) / 100000000;
+          due = Math.min(due, userRemaining, globalRemaining);
+          if (due <= 0) continue;
+          const creditedDays = due / rate;
+          totalCredited += await creditUsd(tx, userId, due, 'shop_accrual', `Plan accrual: ${row.planKey}`);
+          userRemaining -= due; globalRemaining -= due;
+          await tx.update(userPlans).set({ lastClaimAt: new Date(new Date(row.lastClaimAt).getTime() + creditedDays * 86400000) }).where(eq(userPlans.id, row.id));
+        }
+        if (totalCredited > 0) await notifyUser(tx, userId, 'shop_accrual', `Plan rewards claimed`, `+$${totalCredited.toFixed(4)} USD credited.`);
+        return { creditedUsd: totalCredited };
+      });
+      if ('error' in result) return res.status(429).json({ success: false, message: "Daily plan payout cap reached. Try again tomorrow." });
+      res.json({ success: true, creditedUsd: result.creditedUsd });
+    } catch (error) {
+      console.error("Error claiming plan accrual:", error);
+      res.status(500).json({ success: false, message: "Claim failed" });
+    }
+  });
+
   // Earnings chart data endpoint - returns daily totals grouped by date
   app.get('/api/earnings/chart', authenticateTelegram, async (req: any, res) => {
     try {
@@ -5877,6 +6084,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         levelThresholdsJson: getSetting('level_thresholds_json', ''),
         levelRewardsJson: getSetting('level_rewards_json', ''),
         achievementsJson: getSetting('achievements_json', ''),
+        shopEnabled: getSetting('shop_enabled', 'false') === 'true',
+        shopPlansJson: getSetting('shop_plans_json', ''),
+        shopPerUserDailyCapUsd: parseFloat(getSetting('shop_per_user_daily_cap_usd', '0.02')),
+        shopGlobalDailyCapUsd: parseFloat(getSetting('shop_global_daily_cap_usd', '5')),
         gameNavigationEnabled: getSetting('game_navigation_enabled', 'true') === 'true',
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
         rewardPerAd: getUsdReward('reward_per_ad_usd',  '0.00002'),
@@ -6187,6 +6398,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (v !== undefined && v !== null && String(v).trim() !== '') {
           const n = Number(v);
           if (!Number.isFinite(n) || n < 0 || n > 1000) return res.status(400).json({ message: `${key} must be between 0 and 1000.` });
+        }
+      }
+      const shopPlansRaw = settingsData.shopPlansJson ?? settingsData.shop_plans_json;
+      if (shopPlansRaw !== undefined && shopPlansRaw !== null && String(shopPlansRaw).trim() !== '') {
+        if (!validateShopPlans(shopPlansRaw)) {
+          return res.status(400).json({ message: 'Invalid shop plans: check keys, kinds, TON prices, daily rates (≤$0.05 effective) and durations.' });
+        }
+      }
+      for (const entry of [
+        { keys: ['shopPerUserDailyCapUsd', 'shop_per_user_daily_cap_usd'], max: 0.1 },
+        { keys: ['shopGlobalDailyCapUsd', 'shop_global_daily_cap_usd'], max: 10000 },
+      ]) {
+        const v = (settingsData as any)[entry.keys[0]] ?? (settingsData as any)[entry.keys[1]];
+        if (v !== undefined && v !== null && String(v).trim() !== '') {
+          const n = Number(v);
+          if (!Number.isFinite(n) || n <= 0 || n > entry.max) return res.status(400).json({ message: `${entry.keys[0]} must be > 0 and ≤ ${entry.max}.` });
         }
       }
       for (const [key, max] of [['spinFreePerDay', 3], ['spin_free_per_day', 3], ['spinBonusOnReferral', 1], ['spin_bonus_on_referral', 1]] as const) {

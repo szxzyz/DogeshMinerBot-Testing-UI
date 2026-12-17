@@ -31,6 +31,11 @@ export default function Account() {
     queryFn: async () => (await fetch("/api/notifications?limit=1", { credentials: "include" })).json(),
     retry: false, staleTime: 30_000,
   });
+  const { data: shop } = useQuery<any>({
+    queryKey: ["/api/shop/catalogue"],
+    queryFn: async () => (await fetch("/api/shop/catalogue", { credentials: "include" })).json(),
+    retry: false, staleTime: 60_000,
+  });
   const [reduceMotion, setReduceMotion] = useState(() => localStorage.getItem("pref_reduce_motion") === "1");
   const [haptics, setHaptics] = useState(() => localStorage.getItem("pref_haptics") !== "0");
   const [copied, setCopied] = useState(false);
@@ -164,6 +169,9 @@ export default function Account() {
             )}
           </div>
           <div style={{ fontSize: 19, fontWeight: 950, letterSpacing: "-0.03em", marginTop: xpEnabled ? 8 : 0 }}>{name}</div>
+          {!!shop?.hasMembership && (
+            <span className="angular-cut-control" style={{ display: "inline-flex", marginTop: 8, fontSize: 10, fontWeight: 950, letterSpacing: "0.1em", color: "#17212C", background: "#E9B64D", padding: "3px 10px" }}>PREMIUM</span>
+          )}
           <button type="button" onClick={copyCode} className="angular-cut-control" style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 7, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.08)", color: "#fff", fontSize: 11.5, fontWeight: 800, cursor: "pointer" }}>
             Referral code: {user?.referralCode || "—"} <Copy size={13} color="#9AA8B6" /> {copied ? "Copied" : ""}
           </button>

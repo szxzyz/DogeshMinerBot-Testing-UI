@@ -2516,6 +2516,10 @@ function SettingsSection() {
     levelThresholdsJson: '',
     levelRewardsJson: '',
     achievementsJson: '',
+    shopEnabled: false,
+    shopPlansJson: '',
+    shopPerUserDailyCapUsd: '0.02',
+    shopGlobalDailyCapUsd: '5',
     gameNavigationEnabled: true,
     referralJoinRewardGRAM: '0.005',
     referralActiveRewardGRAM: '0.02',
@@ -2592,6 +2596,10 @@ function SettingsSection() {
         levelThresholdsJson: typeof settingsData.levelThresholdsJson === 'string' ? settingsData.levelThresholdsJson : '',
         levelRewardsJson: typeof settingsData.levelRewardsJson === 'string' ? settingsData.levelRewardsJson : '',
         achievementsJson: typeof settingsData.achievementsJson === 'string' ? settingsData.achievementsJson : '',
+        shopEnabled: settingsData.shopEnabled === true,
+        shopPlansJson: typeof settingsData.shopPlansJson === 'string' ? settingsData.shopPlansJson : '',
+        shopPerUserDailyCapUsd: settingsData.shopPerUserDailyCapUsd?.toString() ?? '0.02',
+        shopGlobalDailyCapUsd: settingsData.shopGlobalDailyCapUsd?.toString() ?? '5',
         gameNavigationEnabled: settingsData.gameNavigationEnabled !== false,
         referralJoinRewardGRAM: settingsData.referralJoinRewardGRAM?.toString() ?? '0.005',
         referralActiveRewardGRAM: settingsData.referralActiveRewardGRAM?.toString() ?? '0.02',
@@ -2768,6 +2776,10 @@ function SettingsSection() {
         levelThresholdsJson: settings.levelThresholdsJson,
         levelRewardsJson: settings.levelRewardsJson,
         achievementsJson: settings.achievementsJson,
+        shopEnabled: settings.shopEnabled,
+        shopPlansJson: settings.shopPlansJson,
+        shopPerUserDailyCapUsd: settings.shopPerUserDailyCapUsd,
+        shopGlobalDailyCapUsd: settings.shopGlobalDailyCapUsd,
         gameNavigationEnabled: settings.gameNavigationEnabled,
         referralRewardJoinUsd,
         referralRewardActiveUsd,
@@ -3668,6 +3680,36 @@ function SettingsSection() {
                 <Label className="text-xs">Achievements JSON — [{`{key,label,metric,target,rewardUsd}`}] (empty = defaults)</Label>
                 <textarea className="w-full rounded-md border bg-transparent px-3 py-2 text-xs font-mono" rows={4} value={settings.achievementsJson} placeholder='[{"key":"first_ad","label":"First Ad","metric":"ads_watched","target":1,"rewardUsd":0.0005}]' onChange={(e) => setSettings({ ...settings, achievementsJson: e.target.value })} />
                 <p className="text-[11px] text-muted-foreground mt-1">Metrics: ads_watched, tasks_completed, checkin_days, referrals_active, withdrawals_completed, total_earned_usd.</p>
+              </div>
+            </div>
+            <div className="space-y-2 p-3 border border-[#E9B64D]/30 rounded-lg bg-[#E9B64D]/5">
+              <div className="flex items-center justify-between gap-3">
+                <Label className="text-sm font-semibold">
+                  <i className="fas fa-store mr-2 text-[#E9B64D]"></i>
+                  Shop — Rigs, Packs &amp; Membership
+                </Label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.shopEnabled === true}
+                  aria-label="Enable shop"
+                  onClick={() => setSettings({ ...settings, shopEnabled: !settings.shopEnabled })}
+                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.shopEnabled === true ? 'bg-[#25527C]' : 'bg-[#1E2A36]'}`}
+                >
+                  <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${settings.shopEnabled === true ? 'translate-x-5' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {settings.shopEnabled === true ? 'Enabled — plans are bought with TON and accrue capped USD rewards.' : 'Disabled (default).'} No refunds. Caps are enforced server-side on every claim.
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Per-user daily cap (USD, ≤0.1)</Label><Input type="number" step="0.001" min={0} value={settings.shopPerUserDailyCapUsd} onChange={(e) => setSettings({ ...settings, shopPerUserDailyCapUsd: e.target.value })} /></div>
+                <div><Label className="text-xs">Global daily cap (USD)</Label><Input type="number" step="0.1" min={0} value={settings.shopGlobalDailyCapUsd} onChange={(e) => setSettings({ ...settings, shopGlobalDailyCapUsd: e.target.value })} /></div>
+              </div>
+              <div>
+                <Label className="text-xs">Plans JSON — [{`{key,label,kind,thsLabel,durationDays,priceTon,dailyUsdRate,purchaseBonusPct,perks}`}] (empty = defaults)</Label>
+                <textarea className="w-full rounded-md border bg-transparent px-3 py-2 text-xs font-mono" rows={5} value={settings.shopPlansJson} placeholder='[{"key":"starter_rig","label":"Starter Rig","kind":"rig","durationDays":7,"priceTon":0.2,"dailyUsdRate":0.001,"purchaseBonusPct":0,"perks":[]}]' onChange={(e) => setSettings({ ...settings, shopPlansJson: e.target.value })} />
+                <p className="text-[11px] text-muted-foreground mt-1">Kinds: rig, pack, forever, membership. Effective rate (with bonus %) must stay ≤ $0.05/day.</p>
               </div>
             </div>
             <div className="space-y-2 p-3 border border-[#326B9C]/30 rounded-lg bg-[#25527C]/5">

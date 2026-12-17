@@ -27,6 +27,7 @@ import SpinWheel from "@/pages/SpinWheel";
 import Boosters from "@/pages/Boosters";
 import Notifications from "@/pages/Notifications";
 import Help from "@/pages/Help";
+import Shop from "@/pages/Shop";
 import Mission from "@/pages/Mission";
 import SwagBux from "@/pages/SwagBux";
 import Ambassador from "@/pages/Ambassador";
@@ -55,6 +56,7 @@ function Router() {
         <Route path="/boosters" component={Boosters} />
         <Route path="/notifications" component={Notifications} />
         <Route path="/help" component={Help} />
+        <Route path="/shop" component={Shop} />
         <Route path="/ad2cash" component={SwagBux} />
         <Route path="/ambassador" component={Ambassador} />
         <Route path="/statistics" component={LivePayouts} />

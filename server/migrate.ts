@@ -212,6 +212,21 @@ export async function ensureDatabaseSchema(): Promise<void> {
     `);
 
     await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS user_plans (
+        id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        plan_key VARCHAR(64) NOT NULL,
+        price_ton DECIMAL(30,10) NOT NULL,
+        daily_usd_rate DECIMAL(30,10) NOT NULL,
+        effective_rate DECIMAL(30,10) NOT NULL,
+        starts_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        ends_at TIMESTAMP,
+        last_claim_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        created_at TIMESTAMP DEFAULT NOW()
+      )
+    `);
+
+    await db.execute(sql`
       CREATE TABLE IF NOT EXISTS transactions (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id VARCHAR NOT NULL REFERENCES users(id),

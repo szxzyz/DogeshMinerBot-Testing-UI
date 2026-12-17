@@ -63,6 +63,24 @@ export default function Boosters() {
     }
   };
 
+  const { data: shop } = useQuery<any>({
+    queryKey: ["/api/shop/catalogue"],
+    queryFn: async () => (await fetch("/api/shop/catalogue", { credentials: "include" })).json(),
+    retry: false, staleTime: 30_000,
+  });
+  const buyPack = async (plan: any) => {
+    try {
+      const res = await fetch("/api/shop/purchase", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planKey: plan.key }) });
+      const r = await res.json().catch(() => ({}));
+      if (!res.ok || !r.success) throw new Error(r?.message || "Purchase failed");
+      showNotification(`${plan.label} activated`, "success");
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/catalogue"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    } catch (e: any) {
+      showNotification(e?.message || "Purchase failed", "error");
+    }
+  };
+
   const enabled = !!data?.enabled;
   const boosts: any[] = data?.boosts ?? [];
   const selected = boosts.find((b: any) => b.selected) ?? null;
@@ -158,10 +176,47 @@ export default function Boosters() {
                   </ul>
                 </section>
               </div>
+            ) : shop?.enabled ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {(shop.plans ?? []).filter((p: any) => p.kind === "pack").map((plan: any) => {
+                  const owned = (shop.activePlans ?? []).some((a: any) => a.planKey === plan.key);
+                  return (
+                    <section key={plan.key} className="angular-page-card home-card-surface" aria-label={plan.label} style={{ ...cardStyle, marginBottom: 0 }}>
+                      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                        <span>
+                          <span style={{ fontSize: 15, fontWeight: 900 }}>{plan.label}</span>
+                          <span style={{ display: "block", fontSize: 11.5, color: "#9AA8B6", fontWeight: 700, marginTop: 2 }}>
+                            {plan.durationDays} days{plan.purchaseBonusPct > 0 ? ` · +${plan.purchaseBonusPct}% bonus rate` : ""}
+                          </span>
+                        </span>
+                        <span style={{ textAlign: "right" }}>
+                          <span className="card-reward-amount" style={{ display: "block" }}>+${formatUserReward(plan.effectiveRate)}/day</span>
+                          <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 700 }}>{plan.priceTon} TON</span>
+                        </span>
+                      </div>
+                      {owned ? (
+                        <span className="angular-cut-control" style={{ marginTop: 10, width: "100%", minHeight: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "rgba(32,217,135,0.12)", color: "#20D987", fontSize: 13, fontWeight: 900 }}>Active</span>
+                      ) : (
+                        <button type="button" onClick={() => void buyPack(plan)} className="angular-cut-control" style={{ marginTop: 10, width: "100%", minHeight: 40, border: 0, background: "linear-gradient(90deg, #25527C, #326B9C)", color: "#fff", fontSize: 13, fontWeight: 900, cursor: "pointer" }}>
+                          Get boost · {plan.priceTon} TON
+                        </button>
+                      )}
+                    </section>
+                  );
+                })}
+                <section className="angular-page-card home-card-surface" aria-label="How power packs work" style={{ ...cardStyle, marginBottom: 0 }}>
+                  <span style={labelStyle}>HOW POWER PACKS WORK</span>
+                  <ul style={{ margin: "10px 0 0", paddingLeft: 18, color: "#9AA8B6", fontSize: 12, fontWeight: 600, lineHeight: 1.7 }}>
+                    <li>Packs are bought with TON and accrue USD rewards daily — claim them on the Shop page.</li>
+                    <li>Re-buying a pack extends its days.</li>
+                    <li>Daily payouts are capped per user by the admin; purchases are not refundable.</li>
+                  </ul>
+                </section>
+              </div>
             ) : (
               <section className="angular-page-card home-card-surface" style={{ ...cardStyle, padding: 20, textAlign: "center" }}>
-                <p style={{ margin: 0, fontSize: 14, fontWeight: 850 }}>Power Packs are coming with the Shop</p>
-                <p style={{ margin: "6px 0 14px", color: "#9AA8B6", fontSize: 11.5, lineHeight: 1.5 }}>Packs will be purchasable with TON deposits and pay a daily USD rate. Until then, Ad Boosts above are fully available.</p>
+                <p style={{ margin: 0, fontSize: 14, fontWeight: 850 }}>Power Packs are not available yet</p>
+                <p style={{ margin: "6px 0 14px", color: "#9AA8B6", fontSize: 11.5, lineHeight: 1.5 }}>The Shop is currently turned off by the admin. Ad Boosts above are fully available.</p>
                 <button type="button" onClick={() => setDepositOpen(true)} className="angular-cut-control" style={{ minHeight: 42, padding: "0 22px", border: 0, background: "#17212C", color: "#fff", fontSize: 13, fontWeight: 900, cursor: "pointer" }}>
                   Deposit TON
                 </button>
