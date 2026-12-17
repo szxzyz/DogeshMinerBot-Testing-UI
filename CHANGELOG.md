@@ -35,6 +35,12 @@
 - **Not tested (environment limitations):** loading screen and Home/Mine page were not opened in a browser. This machine has no browser or headless Chromium, so mobile/desktop responsive behaviour and screenshots could not be produced. Telegram authentication, live ad rewards and database-backed flows also cannot run here without the production bot token and database.
 - **Known issues:** see Phase 3 notes (mining mechanics require the farming backend/schema, which Phase 4 forbids changing).
 
+## Membership requirement default (2026-12-17)
+- **Changed:** mandatory Telegram channel + payment-group membership is now **off by default**; an admin has to enable it explicitly in Admin settings.
+- **Files modified:** `server/membership.ts` (default and DB-error fallback now `false`), `server/routes.ts` (`/api/admin/settings` default), `client/src/pages/Admin.tsx` (toggle initial state, `aria-checked` and status text treat only an explicit `true` as enabled).
+- **Tests performed:** `pnpm check` (tsc) passes.
+- **Note:** deployments whose database already stores `mandatory_membership_enabled = 'true'` keep it enabled until an admin turns the toggle off and saves (the new default only applies when the row is absent).
+
 ## Unreleased (PR-GIGA)
 
 ### Added

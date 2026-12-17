@@ -5203,7 +5203,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Return all settings in format expected by frontend with NEW defaults
       res.json({
         turnstileEnabled: getSetting('turnstile_enabled', 'true') === 'true',
-        mandatoryMembershipEnabled: getSetting('mandatory_membership_enabled', 'true') === 'true',
+        mandatoryMembershipEnabled: getSetting('mandatory_membership_enabled', 'false') === 'true',
         gameNavigationEnabled: getSetting('game_navigation_enabled', 'true') === 'true',
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
         rewardPerAd: getUsdReward('reward_per_ad_usd',  '0.00002'),

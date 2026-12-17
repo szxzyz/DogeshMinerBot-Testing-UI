@@ -59,14 +59,14 @@ export async function getMandatoryMembershipEnabled(force = false): Promise<bool
   try {
     const [row] = await db.select({ v: adminSettings.settingValue }).from(adminSettings)
       .where(eq(adminSettings.settingKey, 'mandatory_membership_enabled')).limit(1);
-    // Default ON: membership is mandatory unless an admin disables it.
-    const value = row ? String(row.v).trim() !== 'false' : true;
+    // Default OFF: membership is optional unless an admin enables it.
+    const value = row ? String(row.v).trim() === 'true' : false;
     settingCache = { value, at: Date.now() };
     return value;
   } catch {
-    // Never open the gate because of a database hiccup; reuse the last known
-    // value when available, otherwise keep the mandatory default.
-    return settingCache?.value ?? true;
+    // A database hiccup must not silently turn the requirement back on when
+    // the default is off; reuse the last known value when available.
+    return settingCache?.value ?? false;
   }
 }
 

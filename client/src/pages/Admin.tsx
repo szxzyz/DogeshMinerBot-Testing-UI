@@ -2501,7 +2501,7 @@ function SettingsSection() {
     seasonBroadcastActive: false,
     autumnEventEnabled: false,
     turnstileEnabled: true,
-    mandatoryMembershipEnabled: true,
+    mandatoryMembershipEnabled: false,
     gameNavigationEnabled: true,
     referralJoinRewardGRAM: '0.005',
     referralActiveRewardGRAM: '0.02',
@@ -2563,7 +2563,7 @@ function SettingsSection() {
         seasonBroadcastActive: settingsData.seasonBroadcastActive || false,
         autumnEventEnabled: settingsData.autumnEventEnabled === true,
         turnstileEnabled: settingsData.turnstileEnabled !== false,
-        mandatoryMembershipEnabled: settingsData.mandatoryMembershipEnabled !== false,
+        mandatoryMembershipEnabled: settingsData.mandatoryMembershipEnabled === true,
         gameNavigationEnabled: settingsData.gameNavigationEnabled !== false,
         referralJoinRewardGRAM: settingsData.referralJoinRewardGRAM?.toString() ?? '0.005',
         referralActiveRewardGRAM: settingsData.referralActiveRewardGRAM?.toString() ?? '0.02',
@@ -3515,16 +3515,16 @@ function SettingsSection() {
                 <button
                   type="button"
                   role="switch"
-                  aria-checked={settings.mandatoryMembershipEnabled !== false}
+                  aria-checked={settings.mandatoryMembershipEnabled === true}
                   aria-label="Require Telegram channel and payment group membership"
-                  onClick={() => setSettings({ ...settings, mandatoryMembershipEnabled: settings.mandatoryMembershipEnabled === false })}
-                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.mandatoryMembershipEnabled !== false ? 'bg-[#25527C]' : 'bg-[#1E2A36]'}`}
+                  onClick={() => setSettings({ ...settings, mandatoryMembershipEnabled: !settings.mandatoryMembershipEnabled })}
+                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.mandatoryMembershipEnabled === true ? 'bg-[#25527C]' : 'bg-[#1E2A36]'}`}
                 >
-                  <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${settings.mandatoryMembershipEnabled !== false ? 'translate-x-5' : 'translate-x-1'}`} />
+                  <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${settings.mandatoryMembershipEnabled === true ? 'translate-x-5' : 'translate-x-1'}`} />
                 </button>
               </div>
               <p className="text-xs text-muted-foreground">
-                {settings.mandatoryMembershipEnabled !== false ? 'Enabled — users must join the official channel and payment group.' : 'Disabled — all authenticated users can access the app.'} Save Settings to apply immediately.
+                {settings.mandatoryMembershipEnabled === true ? 'Enabled — users must join the official channel and payment group.' : 'Disabled (default) — all authenticated users can access the app.'} Save Settings to apply immediately.
               </p>
             </div>
             <div className="space-y-2 p-3 border border-[#326B9C]/30 rounded-lg bg-[#25527C]/5">
