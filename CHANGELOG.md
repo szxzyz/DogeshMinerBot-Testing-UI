@@ -46,6 +46,12 @@
 - **Rollback:** `client/src/components/GameHeader.tsx` restored from commit `de4fcba`, the last non-empty header version before the `CloverBounty` branding (`c95bd33`). The literal parent `c95bd33^` contains an empty spacer-only header, so the last meaningful pre-branding version was used instead. It shows the reset countdown banner and has no CloverBounty text.
 - **Tests performed:** `pnpm check` (tsc) and `pnpm build` (vite + esbuild) pass.
 
+### Mine card parity fixes (2026-12-17)
+- **Restored tone-bucket's structure:** the helper text is the original "Complete one AdsGram rewarded ad for each mining claim." (the added streak sentence is gone) and the full action row is back: Explore Miners, Buy AXN, Sell AXN.
+- **Wiring (no dead buttons):** Explore Miners → `/statistics` (live payouts), Buy AXN → existing `DepositPopup`, Sell AXN → existing `GameWithdrawPopup`.
+- **Files modified:** `client/src/components/GameFarmingSection.tsx`.
+- **Tests performed:** `pnpm check` (tsc) and `pnpm build` (vite + esbuild) pass.
+
 ## Membership requirement default (2026-12-17)
 - **Changed:** mandatory Telegram channel + payment-group membership is now **off by default**; an admin has to enable it explicitly in Admin settings.
 - **Files modified:** `server/membership.ts` (default and DB-error fallback now `false`), `server/routes.ts` (`/api/admin/settings` default), `client/src/pages/Admin.tsx` (toggle initial state, `aria-checked` and status text treat only an explicit `true` as enabled).

@@ -10,11 +10,15 @@ import {
   HandCoins,
   Layers3,
   Loader2,
+  ArrowUpFromLine,
+  ShoppingCart,
   Timer,
   TrendingUp,
   Waves,
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import DepositPopup from "@/components/DepositPopup";
+import GameWithdrawPopup from "@/components/GameWithdrawPopup";
 import { showNotification } from "@/components/AppNotification";
 import { apiRequest } from "@/lib/queryClient";
 import { useAdSession } from "@/hooks/useAdSession";
@@ -46,11 +50,12 @@ export default function GameFarmingSection() {
   const [isShowingClaimAd, setIsShowingClaimAd] = useState(false);
   const [tokenTapped, setTokenTapped] = useState(false);
   const [showBurst, setShowBurst] = useState(false);
+  const [depositOpen, setDepositOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
 
   const currentLevel = Math.max(1, Number(user?.level ?? 1));
   const balance = Math.max(0, Number(user?.gramBalance ?? 0));
   const adsToday = Math.max(0, Number(user?.adsWatchedToday ?? 0));
-  const streak = Math.max(0, Number(user?.currentStreak ?? 0));
   const adReward = Math.max(0, Number(appSettings?.adsgramRewardPerAd ?? 0));
   const adsgramBlockId = appConfig?.adsgramRewardBlockId || import.meta.env.VITE_ADSGRAM_BLOCK_ID || "";
 
@@ -193,13 +198,17 @@ export default function GameFarmingSection() {
                 : <><HandCoins size={17} />Watch Ad &amp; Claim {formatGram(adReward)} GRAM</>}
         </button>
         <div style={{ color: "rgba(255,255,255,.45)", textAlign: "center", fontSize: 10, fontWeight: 700, marginTop: 7 }}>
-          {isLoading ? "Loading your account…" : !adsgramBlockId ? "AdsGram is not configured for this deployment." : `Complete one AdsGram rewarded ad to earn GRAM. ${streak > 0 ? `${streak}-day streak.` : ""}`}
+          {isLoading ? "Loading your account…" : !adsgramBlockId ? "AdsGram is not configured for this deployment." : "Complete one AdsGram rewarded ad for each mining claim."}
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 16 }}>
-          <button type="button" onClick={() => setLocation("/mission")} style={{ ...actionPill, gridColumn: "1 / -1", height: 42, cursor: "pointer" }}><Compass size={17} color="#60a5fa" /> Explore Missions</button>
+          <button type="button" onClick={() => setLocation("/statistics")} style={{ ...actionPill, gridColumn: "1 / -1", height: 42, cursor: "pointer" }}><Compass size={17} color="#60a5fa" /> Explore Miners</button>
+          <button type="button" onClick={() => setDepositOpen(true)} style={{ ...actionPill, height: 44, cursor: "pointer" }}><ShoppingCart size={17} color="#86efac" /> Buy AXN</button>
+          <button type="button" onClick={() => setWithdrawOpen(true)} style={{ ...actionPill, height: 44, cursor: "pointer" }}><ArrowUpFromLine size={17} color="#fca5a5" /> Sell AXN</button>
         </div>
       </section>
+      <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
+      <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={balance} />
     </>
   );
 }
