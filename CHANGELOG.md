@@ -1,5 +1,10 @@
 # Changelog
 
+## Home top restructure + Clover farming card (2026-12-17)
+- **Home:** the reference-style hero (balance section, Earn Center card and the Mine/Tasks/Wallet/Ranks/Invite/News quick-action buttons underneath it) is removed entirely. The Balance Dashboard now sits at the top of Home, with all other sections below it unchanged.
+- **USD Farming card:** the exact farming card from `szxzyz/cloverbounty` (`main`, `GameFarmingSection.tsx` — 1-hour cycle, $0.0015 reward, Start/Claim with progress) is pasted into the app as `UsdFarmingCard` directly below the Balance Dashboard. Its backend was ported with it: `mining_*` user columns (additive migration) and `GET /api/farming/state`, `POST /api/farming/start`, `POST /api/farming/claim` (conditional reset prevents double-claims; earnings row `source='farming'`, currency GRAM for chart compatibility, plus a notification). The Farm page's tone-bucket claim card is unchanged.
+- **Tests:** `pnpm check` pass, `pnpm build` pass, `pnpm test:security` 15/15 pass.
+
 ## Header/Balance/Home-icon polish (2026-12-17)
 - **Bottom nav:** Home icon replaced with a line-style home glyph matching Farm/Shop/Boosters/Wallet (the old clapperboard icon was inconsistent).
 - **BalanceDashboard:** restyled after the new hero — big GRAM number with small GRAM suffix, `= $X.XX USD` line underneath (GRAM is credited 1:1 from USD-denominated rewards, verified in withdrawal code), green-dot "+N GRAM accruing" pill when today's earnings > 0, existing withdrawal progress bar kept, and a TODAY / EARNED / RANK stats strip (today summed from `/api/earnings`, rank from `/api/leaderboard`).
