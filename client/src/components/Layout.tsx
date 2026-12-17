@@ -6,6 +6,7 @@ import { useSeasonEnd } from "@/lib/SeasonEndContext";
 import BanScreen from "@/components/BanScreen";
 import BottomNav from "@/components/BottomNav";
 import GameHeader from "@/components/GameHeader";
+import NetworkToast from "@/components/NetworkToast";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -101,6 +102,7 @@ function LayoutShell({ children }: LayoutProps) {
       </div>
 
       {!showSeasonEnd && <BottomNav hidden={isNavHidden} />}
+      <NetworkToast />
       </div>
       </div>
     </SharedLayoutContext.Provider>

@@ -7,6 +7,8 @@ screenshots (each uploaded twice). All 31 unique images were inspected.
 > `PHASE3_PLAN.md` (planning only, awaiting approval — nothing implemented).
 > Screenshot-by-screenshot UX gap analysis vs the current app, with the
 > S1–S9 UX+backend roadmap: see `UX_GAP_ANALYSIS.md`.
+> Progress: S1 (Home completion + header icons + offline toast) implemented
+> 2026-12-17; S2–S9 pending per the roadmap.
 
 ## Currency / platform conflicts (read first)
 

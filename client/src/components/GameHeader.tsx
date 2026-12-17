@@ -4,8 +4,9 @@
 // current gramBalance/GRAM currency.
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Clock } from "lucide-react";
+import { Clock, ListChecks, Trophy } from "lucide-react";
 import { useLocation } from "wouter";
+import { missionReadyCount } from "@/components/HomeReferenceSections";
 
 interface GameHeaderProps {
   hideWalletSummary?: boolean;
@@ -23,6 +24,15 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
     refetchOnWindowFocus: false,
     placeholderData: (previous: any) => previous,
   });
+  const { data: missionsStatus } = useQuery<any>({
+    queryKey: ["/api/missions/status"],
+    retry: false,
+    staleTime: 60_000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    placeholderData: (previous: any) => previous,
+  });
+  const tasksReady = missionReadyCount(missionsStatus);
   const showHeaderBalance = location.split("?")[0] !== "/";
   const telegramUser = typeof window !== "undefined"
     ? (window as any).Telegram?.WebApp?.initDataUnsafe?.user
@@ -66,8 +76,18 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
     >
       <div style={{ display: "flex", alignItems: "center", padding: "7px 12px 9px", gap: 8, minHeight: 48, boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 auto", minWidth: 0 }}>
-          <button type="button" aria-label="Live payout statistics" title="Live payouts" onClick={() => setLocation("/statistics")} className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#a855f7", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
-            <BarChart3 size={21} strokeWidth={2.5} aria-hidden="true" />
+          <span style={{ position: "relative", display: "inline-flex", flexShrink: 0 }}>
+            <button type="button" aria-label="Tasks" title="Tasks" onClick={() => setLocation("/tasks")} className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, background: "#17212C", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer" }}>
+              <ListChecks size={20} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+            {tasksReady > 0 && (
+              <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, minWidth: 18, height: 18, padding: "0 4px", boxSizing: "border-box", borderRadius: 999, background: "#ef4444", border: "1.5px solid #000000", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9.5, fontWeight: 900, lineHeight: 1 }}>
+                {tasksReady > 99 ? "99+" : tasksReady}
+              </span>
+            )}
+          </span>
+          <button type="button" aria-label="Leaderboard" title="Leaderboard" onClick={() => setLocation("/leaderboard")} className="angular-cut-control" style={{ width: 40, height: 40, display: "grid", placeItems: "center", padding: 0, border: 0, background: "#17212C", color: "#E9B64D", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", cursor: "pointer", flexShrink: 0 }}>
+            <Trophy size={19} strokeWidth={2.2} aria-hidden="true" />
           </button>
           {showHeaderBalance && (
             <div aria-label={`Balance ${gramBalance.toFixed(4)} GRAM`} className="angular-cut-control" style={{ minWidth: 92, height: 40, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", border: 0, background: "linear-gradient(145deg, #191a22, #101116)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 15, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>

@@ -1,5 +1,11 @@
 # Changelog
 
+## Slice S1 — Home completion (2026-12-17)
+- **Header (per reference):** payouts shortcut replaced with Tasks button (live ready-count badge from `/api/missions/status`) and Trophy → `/leaderboard`; balance pill and avatar→Account kept. Payout Proof remains reachable from BalanceDashboard/Wallet.
+- **Offline toast:** new `NetworkToast` (navigator online/offline, Retry reloads), mounted in `Layout`.
+- **Home sections** (`HomeReferenceSections`, all real data, Balance Dashboard style): Today ads progress + earning-rate (settings-derived), Streak card (week pills from `currentStreak`), Tasks summary (ready/done counts), Invite & Earn (copy/share referral code, invites + referral earnings from `/api/earnings?category=friends`), Leaderboard preview + YOU rank, Recent Activity preview, Reward-loop info card (values from app-settings only). Quick actions now include Invite (5 tiles). Bottom-nav Mine tab relabelled **Farm** (route unchanged; Shop/Boosters tabs join when those slices ship).
+- **Tests:** `pnpm check` pass, `pnpm build` pass, `pnpm test:security` 15/15 pass. No backend/schema changes.
+
 ## UX gap analysis (2026-12-17)
 - Added `UX_GAP_ANALYSIS.md`: section-by-section comparison of all 31 reference screenshots against the current app (global chrome, Home, Farm, Shop, Boosters, Wallet/Withdraw, Tasks, Leaderboard, Account, How-to-mine), each marked Done/Partial/Missing/Deferred with target UX in Balance Dashboard style, plus an S1–S9 roadmap that pairs every UX slice with its backend dependency from `PHASE3_PLAN.md` and 5 decisions (D1–D5) for approval. Docs only — no code/schema changes; awaiting approval.
 

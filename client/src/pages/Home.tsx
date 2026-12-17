@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import HomeReferenceHero from '@/components/HomeReferenceHero';
+import HomeReferenceSections from '@/components/HomeReferenceSections';
 import Layout from '@/components/Layout';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
@@ -30,6 +31,7 @@ export default function Home() {
     <Layout>
       <main className="home-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
         <HomeReferenceHero />
+        <HomeReferenceSections />
         <div style={{ marginBottom: 10 }}>
           <BalanceDashboard showEarnings={false} />
         </div>

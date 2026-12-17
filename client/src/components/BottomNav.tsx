@@ -54,7 +54,7 @@ function TabIcon({ kind, active }: { kind: TabKind; active: boolean }) {
 
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
   { id: "home", label: "Home", path: "/", kind: "home" },
-  { id: "mine", label: "Mine", path: "/mine", kind: "mine" },
+  { id: "mine", label: "Farm", path: "/mine", kind: "mine" },
   { id: "mission", label: "Tasks", path: "/mission", kind: "mission" },
   { id: "wallet", label: "Wallet", path: "/wallet", kind: "wallet" },
   { id: "account", label: "Account", path: "/account", kind: "account" },

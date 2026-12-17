@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { Eye, EyeOff, Zap, ListChecks, Wallet as WalletIcon, Trophy, ChevronRight } from "lucide-react";
+import { Eye, EyeOff, Zap, ListChecks, Wallet as WalletIcon, Trophy, ChevronRight, Users } from "lucide-react";
 import { formatUserReward } from "@/lib/rewardFormat";
 
 // Reference Home header features (welcome/balance/today/earned/rank hero +
@@ -41,6 +41,7 @@ export default function HomeReferenceHero() {
     { icon: <ListChecks size={20} />, label: "Tasks", onClick: () => setLocation("/mission") },
     { icon: <WalletIcon size={20} />, label: "Wallet", onClick: () => setLocation("/wallet") },
     { icon: <Trophy size={20} />, label: "Ranks", onClick: () => setLocation("/leaderboard") },
+    { icon: <Users size={20} />, label: "Invite", onClick: () => setLocation("/affiliates") },
   ];
 
   return (
@@ -88,7 +89,7 @@ export default function HomeReferenceHero() {
         </div>
       </section>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8, marginTop: 10 }}>
         {actions.map(a => (
           <button key={a.label} type="button" onClick={a.onClick} className="angular-page-card home-card-surface" style={{ padding: "12px 4px 10px", color: "#fff", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 7, fontSize: 12, fontWeight: 750, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
             <span style={iconChip}>{a.icon}</span>
