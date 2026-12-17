@@ -13,6 +13,16 @@
 - **Tests performed:** `pnpm check` (tsc) passes; `pnpm build` (vite + esbuild) passes.
 - **Known issues:** No browser is available in this environment, so the loading screen could not be visually tested or screenshotted; verification is build/type-check only.
 
+### Phase 3 — Home page UI copied from tone-bucket (2026-12-17)
+- **Mapping:** tone-bucket's Home route (`/`) renders `pages/Mining.tsx` → `Layout` + `GameFarmingSection`. DogeshMinerBot has no "Mine" page and no mining/farming backend, so its Home page (`pages/Home.tsx`, the app's main earning page) is the equivalent target.
+- **Components copied:** `GameFarmingSection` from `tone-bucket/client/src/components/GameFarmingSection.tsx`. The markup, inline styles, stat pills, token tap animation and glow/burst keyframes are kept identical.
+- **Assets added:** `client/public/assets/axionet-mining.webp`.
+- **Data bindings (adapted, no backend change):** `/api/farming/*` does not exist in DogeshMinerBot, so the card reads existing APIs instead — `/api/auth/user` (level, GRAM balance, ads watched today, streak), `/api/app-settings` (AdsGram reward per ad) and `/api/config/app` (AdsGram block id). The claim button runs the existing ad pipeline (`/api/ads/register-session` → AdsGram SDK → `/api/ads/watch`); there are no static balances or dead buttons.
+- **Files modified:** `client/src/pages/Home.tsx` (mining card added at the top of the Home page).
+- **Not copied (deliberate):** tone-bucket's shared chrome (`GameHeader`, 5-tab `BottomNav`) and its miners/AXN-market routes. Copying them would replace DogeshMinerBot's navigation and link to routes that do not exist in this app, breaking the functionality Phase 4 requires preserving.
+- **Tests performed:** `pnpm check` (tsc) passes; `pnpm build` (vite + esbuild) passes.
+- **Known issues:** visual/mobile testing and screenshots are not possible here (no browser available). The mining countdown/level/pool mechanics are not ported because that would require the farming backend and database schema changes forbidden by Phase 4.
+
 ## Unreleased (PR-GIGA)
 
 ### Added
