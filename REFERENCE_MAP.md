@@ -5,6 +5,8 @@ screenshots (each uploaded twice). All 31 unique images were inspected.
 
 > Detailed backend/UI plan for every remaining item below: see
 > `PHASE3_PLAN.md` (planning only, awaiting approval — nothing implemented).
+> Screenshot-by-screenshot UX gap analysis vs the current app, with the
+> S1–S9 UX+backend roadmap: see `UX_GAP_ANALYSIS.md`.
 
 ## Currency / platform conflicts (read first)
 

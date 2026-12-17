@@ -1,5 +1,8 @@
 # Changelog
 
+## UX gap analysis (2026-12-17)
+- Added `UX_GAP_ANALYSIS.md`: section-by-section comparison of all 31 reference screenshots against the current app (global chrome, Home, Farm, Shop, Boosters, Wallet/Withdraw, Tasks, Leaderboard, Account, How-to-mine), each marked Done/Partial/Missing/Deferred with target UX in Balance Dashboard style, plus an S1–S9 roadmap that pairs every UX slice with its backend dependency from `PHASE3_PLAN.md` and 5 decisions (D1–D5) for approval. Docs only — no code/schema changes; awaiting approval.
+
 ## Phase 3 plan refinement (2026-12-17)
 - `PHASE3_PLAN.md` §7–8: recommended admin-configurable defaults + hard server-side caps for Spin (segments/EV), Boosters (fixed USD bonuses, no multipliers in v1), XP/Levels/Achievements, and Shop/Rigs/Power Packs (TON prices, per-user $0.02/day and global $5/day accrual caps, kill switches). All features default disabled. Live-stats providers verified during planning (CoinGecko simple/price, api.kaspa.org hashrate/blockreward). §8 lists the exact decisions still requiring approval. Docs only — no code/schema changes.
 
