@@ -1,5 +1,8 @@
 # Changelog
 
+## Phase 3 planning (2026-12-17)
+- Added `PHASE3_PLAN.md`: research-backed plan for all remaining reference features (Spin Wheel P0; Boosters, XP/Levels/Achievements P1; Shop/Rigs + Power Packs P2; live stats/block ledger, notifications P3) with reward calculations, additive DB/API proposals, admin controls, conflicts with ads/withdrawals/referrals, risks and per-feature test requirements. **Planning only — no code, schema or deployment changes made; awaiting approval.**
+
 ## Phase 2 — Balance Dashboard design alignment (2026-12-17)
 - **Direction change:** the new reference screens initially used a teal gradient theme. Per instruction, all of them now use the app's existing Balance Dashboard design language instead — `angular-page-card home-card-surface` cards (#17212C, 26px radius), `angular-cut-control` pill buttons, #9AA8B6 section labels, #25527C→#326B9C active gradient (matching `EarningsPeriodCard`), amber #E9B64D accents, green reward amounts via `.card-reward-amount`. No new theme, fonts or dependencies introduced.
 - **Files restyled (logic/data unchanged):** `client/src/components/HomeReferenceHero.tsx`, `client/src/pages/Leaderboard.tsx`, `client/src/pages/Wallet.tsx`, `client/src/pages/Account.tsx`, `client/src/pages/Mine.tsx` (teal radial background removed; standard page padding).

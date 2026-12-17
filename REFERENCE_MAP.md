@@ -3,6 +3,9 @@
 Source: 62 files in `/data/user/0/ai.antigem/cache/inline-media/` = 31 unique
 screenshots (each uploaded twice). All 31 unique images were inspected.
 
+> Detailed backend/UI plan for every remaining item below: see
+> `PHASE3_PLAN.md` (planning only, awaiting approval — nothing implemented).
+
 ## Currency / platform conflicts (read first)
 
 - Reference currency is **KAS / INR** with Google Play purchases. Per the
