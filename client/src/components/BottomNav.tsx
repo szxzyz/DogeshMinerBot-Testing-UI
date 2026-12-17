@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useLocation } from "wouter";
-import { NavigationFriendsIcon, NavigationGameIcon, NavigationHomeIcon, NavigationMissionIcon, NavigationRankIcon } from "@/components/TaskRewardIcons";
+import { NavigationFriendsIcon, NavigationGameIcon, NavigationMissionIcon, NavigationRankIcon } from "@/components/TaskRewardIcons";
 
 const DIM = "#9AA8B6";
 const ACTIVE = "#FFFFFF";
@@ -60,10 +60,21 @@ const BoostersIcon = ({ active }: { active: boolean }) => {
   );
 };
 
+const HomeLineIcon = ({ active }: { active: boolean }) => {
+  const c = active ? ACTIVE : DIM;
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3.5 11.2 12 4l8.5 7.2" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5.8 9.6V19a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1V9.6" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill={active ? c : "none"} opacity={active ? 0.18 : 1} />
+      <path d="M9.8 20v-5.2h4.4V20" stroke={c} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill={active ? c : "none"} opacity={active ? 0.3 : 1} />
+    </svg>
+  );
+};
+
 function TabIcon({ kind, active }: { kind: TabKind; active: boolean }) {
   const iconProps = { size: 28, active };
   switch (kind) {
-    case "home": return <NavigationHomeIcon {...iconProps} />;
+    case "home": return <HomeLineIcon active={active} />;
     case "mine": return <MiningIcon active={active} />;
     case "rank": return <NavigationRankIcon {...iconProps} />;
     case "mission": return <NavigationMissionIcon {...iconProps} />;

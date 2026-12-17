@@ -39,9 +39,25 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
   const [, setLocation] = useLocation();
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'], retry: false });
   const { data: appSettings } = useQuery<any>({ queryKey: ['/api/app-settings'], staleTime: 15_000, refetchInterval: 30_000 });
+  const { data: earningsData } = useQuery<any>({
+    queryKey: ['/api/earnings', 'balance-dashboard'],
+    queryFn: async () => (await fetch('/api/earnings?category=all&limit=100', { credentials: 'include' })).json(),
+    retry: false, staleTime: 15_000,
+  });
+  const { data: board } = useQuery<any>({ queryKey: ['/api/leaderboard'], retry: false, staleTime: 60_000 });
   const balance = Math.max(0, Number(user?.gramBalance ?? user?.earningBalance ?? 0) || 0);
   const withdrawalMinimum = Math.max(0, Number(appSettings?.minimumWithdrawalGRAM ?? 0.1) || 0.1);
   const progress = withdrawalMinimum > 0 ? Math.min(100, (balance / withdrawalMinimum) * 100) : 0;
+  // GRAM is credited 1:1 from USD-denominated rewards (usd_balance column), so
+  // the USD equivalent shown under the balance uses the same numeric value.
+  const balanceUsd = balance;
+  const todayRows: any[] = earningsData?.earnings ?? (Array.isArray(earningsData) ? earningsData : []);
+  const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+  const todayEarned = todayRows.reduce((s: number, e: any) => {
+    const t = e.createdAt ? new Date(e.createdAt).getTime() : 0;
+    return t >= startOfToday.getTime() ? s + Math.max(0, Number(e.amount || 0)) : s;
+  }, 0);
+  const totalEarned = Math.max(0, Number(user?.totalEarned ?? 0) || 0);
 
   return (
     <>
@@ -51,11 +67,27 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
           <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#FFFFFF', fontSize: 11, fontWeight: 750 }}><BalanceFireIcon size={18} />1 day in a row</span>
         </div>
 
-        <div style={{ fontSize: 'clamp(34px, 10vw, 44px)', lineHeight: 1, fontWeight: 950, letterSpacing: '-0.065em', fontVariantNumeric: 'tabular-nums', marginBottom: 6 }}>{formatUserReward(balance)} GRAM</div>
+        <div style={{ fontSize: 'clamp(34px, 10vw, 44px)', lineHeight: 1, fontWeight: 950, letterSpacing: '-0.065em', fontVariantNumeric: 'tabular-nums', marginBottom: 4 }}>
+          {formatUserReward(balance)} <span style={{ fontSize: 15, letterSpacing: 0, color: '#9AA8B6' }}>GRAM</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 9 }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#9AA8B6', fontVariantNumeric: 'tabular-nums' }}>= ${balanceUsd.toFixed(2)} USD</span>
+          {todayEarned > 0 && (
+            <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', background: 'rgba(32,217,135,0.1)', color: '#20D987', fontSize: 11, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
+              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#20D987' }} />+{formatUserReward(todayEarned)} GRAM accruing
+            </span>
+          )}
+        </div>
         <div style={{ height: 7, overflow: 'hidden', background: 'rgba(0,0,0,0.2)', marginBottom: 5, borderRadius: 999 }}><div style={{ width: `${progress}%`, height: '100%', background: '#E9B64D', boxShadow: 'none', borderRadius: 999 }} /></div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 8, color: '#9AA8B6', fontSize: 11, lineHeight: 1.3, fontWeight: 600 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 10, color: '#9AA8B6', fontSize: 11, lineHeight: 1.3, fontWeight: 600 }}>
           <span>You can withdraw from <strong style={{ color: '#fff' }}>{formatUserReward(withdrawalMinimum)} GRAM</strong></span>
           <span style={{ whiteSpace: 'nowrap' }}><strong style={{ color: '#fff' }}>{formatUserReward(Math.max(0, withdrawalMinimum - balance))}</strong> to go</span>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, paddingTop: 10, marginBottom: 10, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          <DashStat label="TODAY" value={`+${formatUserReward(todayEarned)}`} />
+          <DashStat label="EARNED" value={formatUserReward(totalEarned)} />
+          <DashStat label="RANK" value={board?.me?.rank ? `#${board.me.rank}` : '—'} />
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -67,5 +99,14 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
       {showEarnings && <EarningsPeriodCard />}
       <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={balance} />
     </>
+  );
+}
+
+function DashStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div style={{ minWidth: 0 }}>
+      <div style={{ fontSize: 10, letterSpacing: '0.14em', fontWeight: 850, color: '#9AA8B6' }}>{label}</div>
+      <div style={{ fontSize: 14, fontWeight: 900, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: 2 }}>{value}</div>
+    </div>
   );
 }
