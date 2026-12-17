@@ -23,6 +23,18 @@
 - **Tests performed:** `pnpm check` (tsc) passes; `pnpm build` (vite + esbuild) passes.
 - **Known issues:** visual/mobile testing and screenshots are not possible here (no browser available). The mining countdown/level/pool mechanics are not ported because that would require the farming backend and database schema changes forbidden by Phase 4.
 
+### Phase 4 + 5 — Integration and testing (2026-12-17)
+- **Backend preserved:** the full diff against `PR-GIGA` touches only `CHANGELOG.md`, `client/index.html`, `client/public/*`, `client/src/App.tsx`, `client/src/components/*` and `client/src/pages/Home.tsx`. No changes to `server/`, `shared/`, `migrations/`, authentication, Telegram integration, API routes, balances or transaction history.
+- **Integration:** the new Home card reads existing endpoints and its claim action reuses the existing server-verified ad pipeline (`/api/ads/register-session`, AdsGram SDK, `/api/ads/watch`); no new endpoints or hardcoded balances were added.
+- **Dependency installation:** `pnpm install --frozen-lockfile` completed (pnpm 12.29.0). Note for local verification: pnpm's strict node_modules layout does not hoist `@types/pg`, which is only a transitive dependency; it was linked locally for the type check without changing the repository (the npm-flat layout used on Render is unaffected).
+- **Tests performed:**
+  - `pnpm check` (tsc): pass.
+  - `pnpm build` (vite + esbuild server bundle): pass.
+  - `pnpm test:security` (node --test): 15/15 pass.
+  - Lint: no lint script or ESLint configuration exists in the repository; nothing to run.
+- **Not tested (environment limitations):** loading screen and Home/Mine page were not opened in a browser. This machine has no browser or headless Chromium, so mobile/desktop responsive behaviour and screenshots could not be produced. Telegram authentication, live ad rewards and database-backed flows also cannot run here without the production bot token and database.
+- **Known issues:** see Phase 3 notes (mining mechanics require the farming backend/schema, which Phase 4 forbids changing).
+
 ## Unreleased (PR-GIGA)
 
 ### Added
