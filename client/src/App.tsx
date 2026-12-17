@@ -4,6 +4,7 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import AppNotification from "@/components/AppNotification";
+import LoadingFallback from "@/components/LoadingScreen";
 import { useEffect, lazy, Suspense, useState, useCallback } from "react";
 import { setupDeviceTracking } from "@/lib/deviceId";
 import Layout from "@/components/Layout";
@@ -142,12 +143,7 @@ function AppContent() {
   const shouldShowSeasonEnd = showSeasonEnd && !isAdmin;
 
   if (membershipLoading) {
-    return (
-      <main className="swagbux-splash" aria-label="Loading screen">
-        <p className="swagbux-splash__message" role="status" aria-live="polite">Loading…</p>
-        <span className="swagbux-splash__spinner" aria-hidden="true" />
-      </main>
-    );
+    return <LoadingFallback />;
   }
 
   // When verification is unavailable, still show the join screen (with an
@@ -399,15 +395,10 @@ function App() {
   }
 
   if (isAuthenticating) {
-    // Keep the loading image visible until the app is actually ready.
-    // Returning null here left an empty (black) root between the
+    // Keep the loading screen visible until the app is actually ready.
+    // Returning null here would leave an empty (black) root between the
     // Turnstile splash finishing and Telegram auth completing.
-    return (
-      <main className="swagbux-splash" aria-label="Loading screen">
-        <p className="swagbux-splash__message" role="status" aria-live="polite">Loading…</p>
-        <span className="swagbux-splash__spinner" aria-hidden="true" />
-      </main>
-    );
+    return <LoadingFallback />;
   }
 
   if (isCountryBlocked) {

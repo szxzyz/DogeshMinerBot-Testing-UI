@@ -6,6 +6,13 @@
 - Created `szxzyz/DogeshMinerBot` from `szxzyz/cloverbounty` branch `PR-GIGA` (base commit `f5a34e0`), preserving the complete Git history of that branch.
 - Working branch: `feat/ui-migration`. Nothing was pushed to `main`; both source repositories were left untouched.
 
+### Phase 2 — Loading screen copied from tone-bucket (2026-12-17)
+- **Components copied:** `LoadingFallback` from `tone-bucket/client/src/App.tsx`, verbatim (including the `axn-dot-bounce`, `axn-text-shimmer` and `axn-logo-glow` keyframes), added as `client/src/components/LoadingScreen.tsx`.
+- **Assets added:** `client/public/axionet-logo-new.webp` (same file as the reference repository).
+- **Files modified:** `client/src/App.tsx` — the membership-loading and Telegram-authentication splash states now render `<LoadingFallback />` instead of the old `swagbux-splash` markup; `client/index.html` — removed the inline pre-React loader so the React loading screen is the only one, matching the reference.
+- **Tests performed:** `pnpm check` (tsc) passes; `pnpm build` (vite + esbuild) passes.
+- **Known issues:** No browser is available in this environment, so the loading screen could not be visually tested or screenshotted; verification is build/type-check only.
+
 ## Unreleased (PR-GIGA)
 
 ### Added
