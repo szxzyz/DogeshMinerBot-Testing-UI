@@ -58,6 +58,12 @@
 - **Files modified:** `client/src/components/GameHeader.tsx`.
 - **Tests performed:** `pnpm check` (tsc) and `pnpm build` (vite + esbuild) pass.
 
+### Mine stats and header padding (2026-12-17)
+- **Mine card:** removed the Level / Yield / Power / Pool pills. They are replaced by two pills: **Power** (ads watched today) and **Per hour** (AdsGram reward per ad × hourly ad limit). The token image keeps its original position (the old two-row spacing is preserved with the single row's bottom margin).
+- **GameHeader:** removed all top padding (the Telegram safe-area spacer and the extra 32px offset), as requested.
+- **Files modified:** `client/src/components/GameFarmingSection.tsx`, `client/src/components/GameHeader.tsx`.
+- **Tests performed:** `pnpm check` (tsc) and `pnpm build` (vite + esbuild) pass.
+
 ## Membership requirement default (2026-12-17)
 - **Changed:** mandatory Telegram channel + payment-group membership is now **off by default**; an admin has to enable it explicitly in Admin settings.
 - **Files modified:** `server/membership.ts` (default and DB-error fallback now `false`), `server/routes.ts` (`/api/admin/settings` default), `client/src/pages/Admin.tsx` (toggle initial state, `aria-checked` and status text treat only an explicit `true` as enabled).

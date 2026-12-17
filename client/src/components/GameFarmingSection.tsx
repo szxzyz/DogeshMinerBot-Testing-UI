@@ -8,13 +8,11 @@ import {
   Compass,
   Gauge,
   HandCoins,
-  Layers3,
   Loader2,
   ArrowUpFromLine,
   ShoppingCart,
   Timer,
   TrendingUp,
-  Waves,
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import DepositPopup from "@/components/DepositPopup";
@@ -26,12 +24,6 @@ import { cancelRegisteredAdSession, postWithAdVerification } from "@/lib/adRewar
 
 const formatGram = (value: number) => (Number.isFinite(value) ? value : 0).toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 const formatGramSix = (value: number) => (Number.isFinite(value) ? value : 0).toFixed(6);
-const formatCompact = (value: number) => {
-  if (!Number.isFinite(value)) return "0";
-  if (Math.abs(value) >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
-  if (Math.abs(value) >= 1_000) return `${(value / 1_000).toFixed(2)}K`;
-  return value.toFixed(2);
-};
 
 const actionPill: React.CSSProperties = {
   minWidth: 0, height: 42, boxSizing: "border-box", padding: "0 10px", borderRadius: 12,
@@ -53,10 +45,11 @@ export default function GameFarmingSection() {
   const [depositOpen, setDepositOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
 
-  const currentLevel = Math.max(1, Number(user?.level ?? 1));
   const balance = Math.max(0, Number(user?.gramBalance ?? 0));
   const adsToday = Math.max(0, Number(user?.adsWatchedToday ?? 0));
   const adReward = Math.max(0, Number(appSettings?.adsgramRewardPerAd ?? 0));
+  const hourlyAdLimit = Math.max(0, Number(appSettings?.hourlyAdLimit ?? 0));
+  const perHourReward = adReward * hourlyAdLimit;
   const adsgramBlockId = appConfig?.adsgramRewardBlockId || import.meta.env.VITE_ADSGRAM_BLOCK_ID || "";
 
   const claimMutation = useMutation({
@@ -138,10 +131,8 @@ export default function GameFarmingSection() {
   };
 
   const stats = [
-    { label: "Level", value: `L${currentLevel}`, color: "#60a5fa", icon: <Layers3 size={15} strokeWidth={2.4} /> },
-    { label: "Yield", value: `${adReward.toFixed(2)} GRAM/ad`, color: "#86efac", icon: <TrendingUp size={15} strokeWidth={2.4} /> },
     { label: "Power", value: `${adsToday} ads`, color: "#fbbf24", icon: <Gauge size={15} strokeWidth={2.4} /> },
-    { label: "Pool", value: `${formatCompact(balance)} GRAM`, color: "#c4b5fd", icon: <Waves size={15} strokeWidth={2.4} /> },
+    { label: "Per hour", value: `${perHourReward.toFixed(4)} GRAM`, color: "#86efac", icon: <TrendingUp size={15} strokeWidth={2.4} /> },
   ];
 
   const claimPending = claimMutation.isPending;
@@ -159,17 +150,10 @@ export default function GameFarmingSection() {
         .axn-point { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 999px; background: #93c5fd; box-shadow: 0 0 10px #60a5fa, 0 0 20px rgba(37,99,235,.85); animation: axnPoint .68s cubic-bezier(.2,.8,.25,1) forwards; pointer-events: none; }
       `}</style>
       <section aria-labelledby="mining-card-title" style={{ marginBottom: 18, color: "#fff" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 14 }}>
-          {stats.slice(0, 2).map((stat) => (
-            <div key={stat.label} style={{ ...actionPill, padding: "0 5px", gap: 4 }}>
-              <span style={{ color: stat.color, display: "inline-flex", flexShrink: 0 }}>{stat.icon}</span>
-              <span style={{ fontSize: 12, fontWeight: 900, whiteSpace: "nowrap" }}>{stat.label}</span>
-              <span style={{ fontSize: 12, fontWeight: 900, opacity: .92, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{stat.value}</span>
-            </div>
-          ))}
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 44 }}>
-          {stats.slice(2).map((stat) => (
+        {/* Same vertical space as the former two stat rows so the token image
+            keeps its original position. */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 100 }}>
+          {stats.map((stat) => (
             <div key={stat.label} style={{ ...actionPill, padding: "0 5px", gap: 4 }}>
               <span style={{ color: stat.color, display: "inline-flex", flexShrink: 0 }}>{stat.icon}</span>
               <span style={{ fontSize: 12, fontWeight: 900, whiteSpace: "nowrap" }}>{stat.label}</span>

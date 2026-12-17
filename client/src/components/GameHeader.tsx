@@ -13,7 +13,6 @@ interface GameHeaderProps {
 
 const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const innerRef = useRef<HTMLDivElement>(null);
-  const [overlayTop, setOverlayTop] = useState(0);
   const [profilePhotoFailed, setProfilePhotoFailed] = useState(false);
   const [location, setLocation] = useLocation();
   const { data: user } = useQuery<any>({
@@ -39,23 +38,6 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   }, [profilePhotoUrl]);
 
   useEffect(() => {
-    const tg = (window as any).Telegram?.WebApp;
-    if (!tg) return;
-    const measure = () => {
-      const safeTop = Number(tg.safeAreaInset?.top ?? 0);
-      setOverlayTop(safeTop);
-      document.documentElement.style.setProperty("--tg-overlay-top", `${safeTop}px`);
-    };
-    measure();
-    tg.onEvent?.("safeAreaChanged", measure);
-    tg.onEvent?.("viewportChanged", measure);
-    return () => {
-      tg.offEvent?.("safeAreaChanged", measure);
-      tg.offEvent?.("viewportChanged", measure);
-    };
-  }, []);
-
-  useEffect(() => {
     const element = innerRef.current;
     if (!element) return;
     const update = () => document.documentElement.style.setProperty(
@@ -69,7 +51,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       observer.disconnect();
       document.documentElement.style.removeProperty("--header-height");
     };
-  }, [overlayTop]);
+  }, []);
 
   return (
     <div
@@ -77,7 +59,6 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       className="fixed top-0 left-0 right-0 z-[1200]"
       style={{
         background: "#000000",
-        paddingTop: `${overlayTop + 32}px`,
         borderBottomLeftRadius: 28,
         borderBottomRightRadius: 28,
         boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
