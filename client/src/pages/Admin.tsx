@@ -2508,6 +2508,14 @@ function SettingsSection() {
     spinSegmentsJson: '',
     boostersEnabled: false,
     boostersJson: '',
+    xpEnabled: false,
+    xpPerAd: '1',
+    xpPerTask: '5',
+    xpPerCheckin: '10',
+    xpPerReferralActive: '25',
+    levelThresholdsJson: '',
+    levelRewardsJson: '',
+    achievementsJson: '',
     gameNavigationEnabled: true,
     referralJoinRewardGRAM: '0.005',
     referralActiveRewardGRAM: '0.02',
@@ -2576,6 +2584,14 @@ function SettingsSection() {
         spinSegmentsJson: typeof settingsData.spinSegmentsJson === 'string' ? settingsData.spinSegmentsJson : '',
         boostersEnabled: settingsData.boostersEnabled === true,
         boostersJson: typeof settingsData.boostersJson === 'string' ? settingsData.boostersJson : '',
+        xpEnabled: settingsData.xpEnabled === true,
+        xpPerAd: settingsData.xpPerAd?.toString() ?? '1',
+        xpPerTask: settingsData.xpPerTask?.toString() ?? '5',
+        xpPerCheckin: settingsData.xpPerCheckin?.toString() ?? '10',
+        xpPerReferralActive: settingsData.xpPerReferralActive?.toString() ?? '25',
+        levelThresholdsJson: typeof settingsData.levelThresholdsJson === 'string' ? settingsData.levelThresholdsJson : '',
+        levelRewardsJson: typeof settingsData.levelRewardsJson === 'string' ? settingsData.levelRewardsJson : '',
+        achievementsJson: typeof settingsData.achievementsJson === 'string' ? settingsData.achievementsJson : '',
         gameNavigationEnabled: settingsData.gameNavigationEnabled !== false,
         referralJoinRewardGRAM: settingsData.referralJoinRewardGRAM?.toString() ?? '0.005',
         referralActiveRewardGRAM: settingsData.referralActiveRewardGRAM?.toString() ?? '0.02',
@@ -2744,6 +2760,14 @@ function SettingsSection() {
         spinSegmentsJson: settings.spinSegmentsJson,
         boostersEnabled: settings.boostersEnabled,
         boostersJson: settings.boostersJson,
+        xpEnabled: settings.xpEnabled,
+        xpPerAd: settings.xpPerAd,
+        xpPerTask: settings.xpPerTask,
+        xpPerCheckin: settings.xpPerCheckin,
+        xpPerReferralActive: settings.xpPerReferralActive,
+        levelThresholdsJson: settings.levelThresholdsJson,
+        levelRewardsJson: settings.levelRewardsJson,
+        achievementsJson: settings.achievementsJson,
         gameNavigationEnabled: settings.gameNavigationEnabled,
         referralRewardJoinUsd,
         referralRewardActiveUsd,
@@ -3604,6 +3628,46 @@ function SettingsSection() {
               <div>
                 <Label className="text-xs">Boosters JSON (leave empty for built-in defaults)</Label>
                 <textarea className="w-full rounded-md border bg-transparent px-3 py-2 text-xs font-mono" rows={5} value={settings.boostersJson} placeholder='[{"key":"surge","label":"Surge","description":"...","adsRequired":3,"bonusUsd":0.0005,"durationHours":4}]' onChange={(e) => setSettings({ ...settings, boostersJson: e.target.value })} />
+              </div>
+            </div>
+            <div className="space-y-2 p-3 border border-[#E9B64D]/30 rounded-lg bg-[#E9B64D]/5">
+              <div className="flex items-center justify-between gap-3">
+                <Label className="text-sm font-semibold">
+                  <i className="fas fa-star mr-2 text-[#E9B64D]"></i>
+                  XP, Levels &amp; Achievements
+                </Label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.xpEnabled === true}
+                  aria-label="Enable XP and levels"
+                  onClick={() => setSettings({ ...settings, xpEnabled: !settings.xpEnabled })}
+                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.xpEnabled === true ? 'bg-[#25527C]' : 'bg-[#1E2A36]'}`}
+                >
+                  <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${settings.xpEnabled === true ? 'translate-x-5' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {settings.xpEnabled === true ? 'Enabled — earning actions award XP; level-up and achievement rewards are USD (caps: reward ≤ $0.01 each).' : 'Disabled (default).'} XP is derived from lifetime counters and never decreases.
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">XP per ad</Label><Input type="number" min={0} value={settings.xpPerAd} onChange={(e) => setSettings({ ...settings, xpPerAd: e.target.value })} /></div>
+                <div><Label className="text-xs">XP per task</Label><Input type="number" min={0} value={settings.xpPerTask} onChange={(e) => setSettings({ ...settings, xpPerTask: e.target.value })} /></div>
+                <div><Label className="text-xs">XP per check-in</Label><Input type="number" min={0} value={settings.xpPerCheckin} onChange={(e) => setSettings({ ...settings, xpPerCheckin: e.target.value })} /></div>
+                <div><Label className="text-xs">XP per active referral</Label><Input type="number" min={0} value={settings.xpPerReferralActive} onChange={(e) => setSettings({ ...settings, xpPerReferralActive: e.target.value })} /></div>
+              </div>
+              <div>
+                <Label className="text-xs">Level thresholds JSON — cumulative XP for levels 2, 3, 4… (empty = defaults)</Label>
+                <textarea className="w-full rounded-md border bg-transparent px-3 py-2 text-xs font-mono" rows={2} value={settings.levelThresholdsJson} placeholder="[180,270,405,610]" onChange={(e) => setSettings({ ...settings, levelThresholdsJson: e.target.value })} />
+              </div>
+              <div>
+                <Label className="text-xs">Level rewards JSON — [{`{level, usd}`}] (empty = defaults)</Label>
+                <textarea className="w-full rounded-md border bg-transparent px-3 py-2 text-xs font-mono" rows={2} value={settings.levelRewardsJson} placeholder='[{"level":2,"usd":0.002}]' onChange={(e) => setSettings({ ...settings, levelRewardsJson: e.target.value })} />
+              </div>
+              <div>
+                <Label className="text-xs">Achievements JSON — [{`{key,label,metric,target,rewardUsd}`}] (empty = defaults)</Label>
+                <textarea className="w-full rounded-md border bg-transparent px-3 py-2 text-xs font-mono" rows={4} value={settings.achievementsJson} placeholder='[{"key":"first_ad","label":"First Ad","metric":"ads_watched","target":1,"rewardUsd":0.0005}]' onChange={(e) => setSettings({ ...settings, achievementsJson: e.target.value })} />
+                <p className="text-[11px] text-muted-foreground mt-1">Metrics: ads_watched, tasks_completed, checkin_days, referrals_active, withdrawals_completed, total_earned_usd.</p>
               </div>
             </div>
             <div className="space-y-2 p-3 border border-[#326B9C]/30 rounded-lg bg-[#25527C]/5">

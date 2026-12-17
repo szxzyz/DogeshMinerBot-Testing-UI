@@ -173,6 +173,44 @@ export async function ensureDatabaseSchema(): Promise<void> {
       )
     `);
 
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS xp INTEGER NOT NULL DEFAULT 0`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name VARCHAR(64)`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS display_photo_url TEXT`);
+
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS user_level_rewards (
+        id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        level INTEGER NOT NULL,
+        amount_usd DECIMAL(30,10) NOT NULL,
+        created_at TIMESTAMP DEFAULT NOW(),
+        CONSTRAINT user_level_rewards_user_level_unique UNIQUE (user_id, level)
+      )
+    `);
+
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS user_achievements (
+        id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        achievement_key VARCHAR(64) NOT NULL,
+        reward_usd DECIMAL(30,10) NOT NULL,
+        created_at TIMESTAMP DEFAULT NOW(),
+        CONSTRAINT user_achievements_user_key_unique UNIQUE (user_id, achievement_key)
+      )
+    `);
+
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS user_notifications (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        type VARCHAR(32) NOT NULL,
+        title TEXT NOT NULL,
+        body TEXT DEFAULT '',
+        is_read BOOLEAN NOT NULL DEFAULT false,
+        created_at TIMESTAMP DEFAULT NOW()
+      )
+    `);
+
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS transactions (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),

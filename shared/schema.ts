@@ -52,6 +52,9 @@ export const users = pgTable("users", {
   currentStreak: integer("current_streak").default(0),
   lastStreakDate: timestamp("last_streak_date"),
   level: integer("level").default(1),
+  xp: integer("xp").notNull().default(0),
+  displayName: varchar("display_name", { length: 64 }),
+  displayPhotoUrl: text("display_photo_url"),
   referredBy: varchar("referred_by"),
   referralCode: text("referral_code"),
   friendsInvited: integer("friends_invited"),
@@ -165,6 +168,36 @@ export const userBoosters = pgTable("user_boosters", {
 }, (table) => [
   unique("user_boosters_user_key_unique").on(table.userId, table.boostKey),
 ]);
+
+export const userLevelRewards = pgTable("user_level_rewards", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  level: integer("level").notNull(),
+  amountUsd: decimal("amount_usd", { precision: 30, scale: 10 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  unique("user_level_rewards_user_level_unique").on(table.userId, table.level),
+]);
+
+export const userAchievements = pgTable("user_achievements", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  achievementKey: varchar("achievement_key", { length: 64 }).notNull(),
+  rewardUsd: decimal("reward_usd", { precision: 30, scale: 10 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  unique("user_achievements_user_key_unique").on(table.userId, table.achievementKey),
+]);
+
+export const userNotifications = pgTable("user_notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  type: varchar("type", { length: 32 }).notNull(),
+  title: text("title").notNull(),
+  body: text("body").default(""),
+  isRead: boolean("is_read").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
 
 export const earnings = pgTable("earnings", {
   id: serial("id").primaryKey(),

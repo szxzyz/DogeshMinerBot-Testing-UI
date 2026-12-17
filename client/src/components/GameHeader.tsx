@@ -37,7 +37,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
   const telegramUser = typeof window !== "undefined"
     ? (window as any).Telegram?.WebApp?.initDataUnsafe?.user
     : null;
-  const profilePhotoUrl = telegramUser?.photo_url || user?.profileImageUrl || null;
+  const profilePhotoUrl = user?.displayPhotoUrl || telegramUser?.photo_url || user?.profileImageUrl || null;
   const displayName = user?.firstName || telegramUser?.first_name || "User";
   const profileInitial = displayName.trim().charAt(0).toUpperCase() || "U";
   const gramBalance = Number.isFinite(Number(user?.gramBalance)) ? Number(user?.gramBalance) : 0;

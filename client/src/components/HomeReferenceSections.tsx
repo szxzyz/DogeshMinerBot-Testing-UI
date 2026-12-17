@@ -57,6 +57,11 @@ export default function HomeReferenceSections() {
     queryFn: async () => (await fetch("/api/boosters/status", { credentials: "include" })).json(),
     retry: false, staleTime: 30_000,
   });
+  const { data: xpStatus } = useQuery<any>({
+    queryKey: ["/api/xp/status"],
+    queryFn: async () => (await fetch("/api/xp/status", { credentials: "include" })).json(),
+    retry: false, staleTime: 30_000,
+  });
   const counts = missionCounts(missions);
   const streak = Math.max(0, Number(user?.currentStreak ?? 0));
   const adsToday = Math.max(0, Number(user?.adsWatchedToday ?? 0));
@@ -167,6 +172,20 @@ export default function HomeReferenceSections() {
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 13.5, fontWeight: 850 }}>Boosters</span>
             <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>Watch ads to bank a fixed USD bonus</span>
+          </span>
+          <ChevronRight size={17} color="#9AA8B6" />
+        </button>
+      )}
+
+      {/* Level / XP preview (when enabled) */}
+      {xpStatus?.enabled && (
+        <button type="button" onClick={() => setLocation("/account")} className="angular-page-card home-card-surface" aria-label="Open level progress" style={{ ...cardStyle, width: "100%", textAlign: "left", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
+          <span style={{ width: 52, height: 52, borderRadius: "50%", background: "#1E2A36", border: "2px solid #E9B64D", color: "#E9B64D", display: "grid", placeItems: "center", fontSize: 20, fontWeight: 950, flexShrink: 0 }}>{xpStatus.level}</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 13, fontWeight: 850 }}>{xpStatus.xp} XP{xpStatus.nextLevelAt != null ? ` · ${Math.max(0, xpStatus.nextLevelAt - xpStatus.xp)} to Level ${xpStatus.level + 1}` : " · Max level"}</span>
+            <span style={{ display: "block", height: 6, borderRadius: 999, background: "rgba(0,0,0,0.25)", marginTop: 7, overflow: "hidden" }}>
+              <span style={{ display: "block", height: "100%", width: xpStatus.xpForNext ? `${Math.min(100, (xpStatus.xpIntoLevel / xpStatus.xpForNext) * 100)}%` : "100%", background: "#E9B64D", borderRadius: 999 }} />
+            </span>
           </span>
           <ChevronRight size={17} color="#9AA8B6" />
         </button>

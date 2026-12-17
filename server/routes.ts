@@ -10,6 +10,9 @@ import {
   earnings,
   bonusSpins,
   userBoosters,
+  userLevelRewards,
+  userAchievements,
+  userNotifications,
   referrals,
   referralCommissions,
   withdrawals,
@@ -3610,6 +3613,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const top = await db.select({
         id: users.id,
         firstName: users.firstName,
+        displayName: users.displayName,
         username: users.username,
         profileImageUrl: users.profileImageUrl,
         totalEarned: users.totalEarned,
@@ -3634,7 +3638,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         top: top.map((u: any) => ({
           id: u.id,
-          name: u.firstName || u.username || 'User',
+          name: u.displayName || u.firstName || u.username || 'User',
           profileImageUrl: u.profileImageUrl || null,
           totalEarned: Number(u.totalEarned || 0),
           level: u.level ?? 1,
@@ -3799,6 +3803,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             description: `Bonus wheel: ${seg.label}`,
             currency: 'GRAM',
           });
+          await tx.insert(userNotifications).values({ userId, type: 'spin_win', title: `Bonus wheel: +$${amount.toFixed(4)}`, body: seg.label });
         }
         const granted = row.granted + (seg.type === 'extra_spin' ? 1 : 0);
         await tx.update(bonusSpins)
@@ -3953,6 +3958,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             updatedAt: new Date(),
           }).where(eq(users.id, userId));
           await tx.insert(earnings).values({ userId, amount: amount.toFixed(8), source: 'booster_bonus', description: `Booster bonus: ${def.label}`, currency: 'GRAM' });
+          await tx.insert(userNotifications).values({ userId, type: 'booster', title: `Booster complete: ${def.label}`, body: `+$${amount.toFixed(4)} credited to your balance.` });
           await tx.update(userBoosters).set({ creditedAt: new Date(), lastAdAt: lastAd?.createdAt ?? null, cycleStartedAt: new Date(), updatedAt: new Date() }).where(eq(userBoosters.id, row.id));
           return { creditedBonusUsd: amount, boostKey: def.key };
         }
@@ -3965,6 +3971,292 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error evaluating booster:", error);
       res.status(500).json({ success: false, message: "Could not check booster progress" });
+    }
+  });
+
+  // ── XP / Levels / Achievements / Notifications (lazy evaluation, USD-only) ──
+  // XP is derived from lifetime earning counters and watermarked in users.xp on
+  // each status call, so no existing earning path needs modification. Level-up
+  // and achievement rewards are credited exactly once (unique rows + tx locks).
+  type XpConfig = {
+    enabled: boolean; perAd: number; perTask: number; perCheckin: number; perReferral: number;
+    thresholds: number[];
+    levelRewards: Array<{ level: number; usd: number }>;
+    achievements: Array<{ key: string; label: string; metric: string; target: number; rewardUsd: number }>;
+  };
+  const XP_DEFAULT_THRESHOLDS: number[] = (() => {
+    const out: number[] = []; let v = 180;
+    for (let i = 0; i < 20; i++) { out.push(Math.round(v)); v *= 1.5; }
+    return out;
+  })();
+  const XP_DEFAULT_LEVEL_REWARDS = Array.from({ length: 20 }, (_, i) => ({ level: i + 2, usd: Math.min(0.01, 0.002 + i * 0.0005) }));
+  const XP_DEFAULT_ACHIEVEMENTS: XpConfig['achievements'] = [
+    { key: 'first_ad', label: 'First Ad', metric: 'ads_watched', target: 1, rewardUsd: 0.0005 },
+    { key: 'ads_10', label: '10 Ads Watched', metric: 'ads_watched', target: 10, rewardUsd: 0.001 },
+    { key: 'ads_100', label: '100 Ads Watched', metric: 'ads_watched', target: 100, rewardUsd: 0.003 },
+    { key: 'first_task', label: 'First Task', metric: 'tasks_completed', target: 1, rewardUsd: 0.0005 },
+    { key: 'checkin_7', label: '7-Day Streak', metric: 'checkin_days', target: 7, rewardUsd: 0.002 },
+    { key: 'first_referral', label: 'First Referral', metric: 'referrals_active', target: 1, rewardUsd: 0.002 },
+    { key: 'referrals_10', label: '10 Referrals', metric: 'referrals_active', target: 10, rewardUsd: 0.005 },
+    { key: 'first_withdrawal', label: 'First Withdrawal', metric: 'withdrawals_completed', target: 1, rewardUsd: 0.002 },
+  ];
+  const XP_TASK_SOURCES = ['mission_ad', 'task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'task_claim', 'gigapub_short_link', 'mission_daily_checkin', 'mission_share_story', 'mission_share_referral', 'mission_check_for_updates', 'mission_name_tag', 'mission_referral_bio'];
+  const XP_METRICS = new Set(['ads_watched', 'tasks_completed', 'checkin_days', 'referrals_active', 'withdrawals_completed', 'total_earned_usd']);
+
+  function validateThresholds(raw: unknown): number[] | null {
+    let arr: any;
+    try { arr = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+    if (!Array.isArray(arr) || arr.length < 1 || arr.length > 50) return null;
+    const out = arr.map((v: any) => parseInt(String(v), 10));
+    if (out.some((n: number) => !Number.isFinite(n) || n <= 0 || n > 10000000)) return null;
+    for (let i = 1; i < out.length; i++) if (out[i] <= out[i - 1]) return null;
+    return out;
+  }
+  function validateLevelRewards(raw: unknown): XpConfig['levelRewards'] | null {
+    let arr: any;
+    try { arr = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+    if (!Array.isArray(arr) || arr.length < 1 || arr.length > 99) return null;
+    const seen = new Set<number>(); const out: XpConfig['levelRewards'] = [];
+    for (const r of arr) {
+      const level = parseInt(String(r?.level), 10); const usd = Number(r?.usd);
+      if (!Number.isFinite(level) || level < 2 || level > 100 || seen.has(level)) return null;
+      if (!Number.isFinite(usd) || usd < 0 || usd > 0.01) return null;
+      seen.add(level); out.push({ level, usd });
+    }
+    return out.sort((a, b) => a.level - b.level);
+  }
+  function validateAchievements(raw: unknown): XpConfig['achievements'] | null {
+    let arr: any;
+    try { arr = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+    if (!Array.isArray(arr) || arr.length < 1 || arr.length > 50) return null;
+    const seen = new Set<string>(); const out: XpConfig['achievements'] = [];
+    for (const a of arr) {
+      if (!a || typeof a.key !== 'string' || !/^[a-z0-9_-]{1,64}$/.test(a.key) || seen.has(a.key)) return null;
+      seen.add(a.key);
+      const target = Number(a.target); const rewardUsd = Number(a.rewardUsd);
+      if (!XP_METRICS.has(String(a.metric))) return null;
+      if (!Number.isFinite(target) || target <= 0) return null;
+      if (!Number.isFinite(rewardUsd) || rewardUsd <= 0 || rewardUsd > 0.01) return null;
+      out.push({ key: a.key, label: typeof a.label === 'string' && a.label.trim() ? a.label.trim().slice(0, 64) : a.key, metric: String(a.metric), target, rewardUsd });
+    }
+    return out;
+  }
+
+  async function getXpConfig(): Promise<XpConfig> {
+    const rows = await db.select({ settingKey: adminSettings.settingKey, settingValue: adminSettings.settingValue })
+      .from(adminSettings)
+      .where(inArray(adminSettings.settingKey, ['xp_enabled', 'xp_per_ad', 'xp_per_task', 'xp_per_checkin', 'xp_per_referral_active', 'level_thresholds_json', 'level_rewards_json', 'achievements_json']));
+    const map = new Map(rows.map((r: any) => [r.settingKey, r.settingValue]));
+    const num = (k: string, dflt: number) => {
+      const n = Number(map.get(k));
+      return Number.isFinite(n) && n >= 0 && n <= 1000 ? n : dflt;
+    };
+    return {
+      enabled: String(map.get('xp_enabled') ?? 'false').trim() === 'true',
+      perAd: num('xp_per_ad', 1),
+      perTask: num('xp_per_task', 5),
+      perCheckin: num('xp_per_checkin', 10),
+      perReferral: num('xp_per_referral_active', 25),
+      thresholds: validateThresholds(map.get('level_thresholds_json')) ?? XP_DEFAULT_THRESHOLDS,
+      levelRewards: validateLevelRewards(map.get('level_rewards_json')) ?? XP_DEFAULT_LEVEL_REWARDS,
+      achievements: validateAchievements(map.get('achievements_json')) ?? XP_DEFAULT_ACHIEVEMENTS,
+    };
+  }
+
+  async function creditUsd(tx: any, userId: string, amount: number, source: string, description: string) {
+    const amt = Math.round(amount * 100000000) / 100000000;
+    if (amt <= 0) return amt;
+    await tx.update(users).set({
+      gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${amt}`,
+      totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${amt}`,
+      totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${amt}`,
+      updatedAt: new Date(),
+    }).where(eq(users.id, userId));
+    await tx.insert(earnings).values({ userId, amount: amt.toFixed(8), source, description, currency: 'GRAM' });
+    return amt;
+  }
+
+  async function notifyUser(tx: any, userId: string, type: string, title: string, body = '') {
+    await tx.insert(userNotifications).values({ userId, type, title, body });
+  }
+
+  function levelFromXp(xp: number, thresholds: number[]) {
+    let level = 1;
+    for (const t of thresholds) if (xp >= t) level += 1;
+    return level;
+  }
+
+  app.get('/api/xp/status', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const cfg = await getXpConfig();
+      if (!cfg.enabled) return res.json({ success: true, enabled: false });
+
+      const payload = await db.transaction(async (tx) => {
+        const [u] = await tx.select({ xp: users.xp, level: users.level, totalEarned: users.totalEarned }).from(users).where(eq(users.id, userId)).for('update').limit(1);
+        if (!u) return null;
+        const countWhere = (cond: any) => tx.select({ c: sql<number>`COUNT(*)::int` }).from(earnings).where(cond);
+        const [adC] = await countWhere(and(eq(earnings.userId, userId), eq(earnings.source, 'ad_watch')));
+        const [taskC] = await countWhere(and(eq(earnings.userId, userId), inArray(earnings.source, XP_TASK_SOURCES)));
+        const [checkinC] = await countWhere(and(eq(earnings.userId, userId), eq(earnings.source, 'mission_daily_checkin')));
+        const [refC] = await tx.select({ c: sql<number>`COUNT(*)::int` }).from(referrals)
+          .where(and(eq(referrals.referrerId, userId), inArray(referrals.status, ['completed', 'active'])));
+        const [wdC] = await tx.select({ c: sql<number>`COUNT(*)::int` }).from(withdrawals)
+          .where(and(eq(withdrawals.userId, userId), sql`LOWER(${withdrawals.status}) IN ('paid','completed','approved')`));
+
+        const metrics: Record<string, number> = {
+          ads_watched: Number(adC?.c || 0),
+          tasks_completed: Number(taskC?.c || 0),
+          checkin_days: Number(checkinC?.c || 0),
+          referrals_active: Number(refC?.c || 0),
+          withdrawals_completed: Number(wdC?.c || 0),
+          total_earned_usd: Number(u.totalEarned || 0),
+        };
+        const computedXp = Math.round(
+          metrics.ads_watched * cfg.perAd +
+          metrics.tasks_completed * cfg.perTask +
+          metrics.checkin_days * cfg.perCheckin +
+          metrics.referrals_active * cfg.perReferral,
+        );
+        const storedXp = Math.max(0, Number((u as any).xp || 0));
+        const newXp = Math.max(storedXp, computedXp);
+        const oldLevel = Math.max(1, Number(u.level || 1));
+        const newLevel = Math.max(oldLevel, levelFromXp(newXp, cfg.thresholds));
+
+        let creditedThisTx = 0;
+        if (newLevel > oldLevel) {
+          for (let lvl = oldLevel + 1; lvl <= newLevel; lvl++) {
+            const def = cfg.levelRewards.find(r => r.level === lvl);
+            if (!def || def.usd <= 0) continue;
+            const inserted = await tx.insert(userLevelRewards)
+              .values({ userId, level: lvl, amountUsd: def.usd.toFixed(8) })
+              .onConflictDoNothing({ target: [userLevelRewards.userId, userLevelRewards.level] })
+              .returning({ id: userLevelRewards.id });
+            if (inserted.length) {
+              creditedThisTx += await creditUsd(tx, userId, def.usd, 'level_up', `Level ${lvl} reward`);
+              await notifyUser(tx, userId, 'level_up', `Level ${lvl} reached`, `+$${def.usd.toFixed(4)} credited to your balance.`);
+            }
+          }
+        }
+        metrics.total_earned_usd += creditedThisTx;
+
+        for (const def of cfg.achievements) {
+          if ((metrics[def.metric] ?? 0) < def.target) continue;
+          const inserted = await tx.insert(userAchievements)
+            .values({ userId, achievementKey: def.key, rewardUsd: def.rewardUsd.toFixed(8) })
+            .onConflictDoNothing({ target: [userAchievements.userId, userAchievements.achievementKey] })
+            .returning({ id: userAchievements.id });
+          if (inserted.length) {
+            creditedThisTx += await creditUsd(tx, userId, def.rewardUsd, 'achievement', `Achievement: ${def.label}`);
+            await notifyUser(tx, userId, 'achievement', `Achievement unlocked: ${def.label}`, `+$${def.rewardUsd.toFixed(4)} credited to your balance.`);
+          }
+        }
+        metrics.total_earned_usd += 0; // achievement credits counted above via creditedThisTx for display totals
+
+        if (newXp !== storedXp || newLevel !== oldLevel) {
+          await tx.update(users).set({ xp: newXp, level: newLevel, updatedAt: new Date() }).where(eq(users.id, userId));
+        }
+        return { xp: newXp, level: newLevel, metrics, creditedThisTx };
+      });
+
+      if (!payload) return res.status(404).json({ success: false, message: "User not found" });
+      const [unlockedRows, levelRows] = await Promise.all([
+        db.select({ achievementKey: userAchievements.achievementKey }).from(userAchievements).where(eq(userAchievements.userId, userId)),
+        db.select({ level: userLevelRewards.level, amountUsd: userLevelRewards.amountUsd }).from(userLevelRewards).where(eq(userLevelRewards.userId, userId)),
+      ]);
+      const unlocked = new Set(unlockedRows.map((r: any) => r.achievementKey));
+      const claimedLevels = new Set(levelRows.map((r: any) => Number(r.level)));
+      const thresholds = cfg.thresholds;
+      const level = payload.level;
+      const currentThreshold = level >= 2 ? thresholds[level - 2] : 0;
+      const nextThreshold = thresholds[level - 1] ?? null;
+      res.json({
+        success: true,
+        enabled: true,
+        xp: payload.xp,
+        level,
+        xpIntoLevel: Math.max(0, payload.xp - (currentThreshold ?? 0)),
+        xpForNext: nextThreshold != null ? Math.max(0, nextThreshold - (currentThreshold ?? 0)) : null,
+        nextLevelAt: nextThreshold,
+        creditedThisCallUsd: payload.creditedThisTx,
+        levelRewards: cfg.levelRewards.map(r => ({ level: r.level, usd: r.usd, claimed: claimedLevels.has(r.level) })),
+        achievements: cfg.achievements.map(a => ({
+          ...a,
+          current: a.metric === 'total_earned_usd' ? payload.metrics[a.metric] : (payload.metrics[a.metric] ?? 0),
+          unlocked: unlocked.has(a.key),
+        })),
+      });
+    } catch (error) {
+      console.error("Error evaluating XP:", error);
+      res.status(500).json({ success: false, message: "Failed to load progress" });
+    }
+  });
+
+  app.get('/api/notifications', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const limit = Math.min(50, Math.max(1, parseInt(String(req.query.limit || '30'), 10) || 30));
+      const rows = await db.select().from(userNotifications)
+        .where(eq(userNotifications.userId, userId))
+        .orderBy(desc(userNotifications.createdAt)).limit(limit);
+      const [unread] = await db.select({ c: sql<number>`COUNT(*)::int` }).from(userNotifications)
+        .where(and(eq(userNotifications.userId, userId), eq(userNotifications.isRead, false)));
+      res.json({ success: true, notifications: rows, unreadCount: Number(unread?.c || 0) });
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ success: false, message: "Failed to load notifications" });
+    }
+  });
+
+  app.post('/api/notifications/read', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const id = req.body?.id ? String(req.body.id) : null;
+      if (id) {
+        await db.update(userNotifications).set({ isRead: true })
+          .where(and(eq(userNotifications.id, id), eq(userNotifications.userId, userId)));
+      } else {
+        await db.update(userNotifications).set({ isRead: true })
+          .where(and(eq(userNotifications.userId, userId), eq(userNotifications.isRead, false)));
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking notifications read:", error);
+      res.status(500).json({ success: false, message: "Failed to update notifications" });
+    }
+  });
+
+  app.post('/api/profile/update', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const updates: Record<string, any> = { updatedAt: new Date() };
+      if (req.body?.displayName !== undefined) {
+        const name = String(req.body.displayName ?? '').trim();
+        if (name === '') updates.displayName = null;
+        else {
+          if (name.length > 40 || !/^[\p{L}][\p{L}\s.'-]*$/u.test(name)) {
+            return res.status(400).json({ success: false, message: "Display name must be 1-40 letters, spaces, dots, apostrophes or hyphens." });
+          }
+          updates.displayName = name.slice(0, 64);
+        }
+      }
+      if (req.body?.displayPhotoUrl !== undefined) {
+        const url = String(req.body.displayPhotoUrl ?? '').trim();
+        if (url === '') updates.displayPhotoUrl = null;
+        else {
+          if (url.length > 500) return res.status(400).json({ success: false, message: "Photo URL is too long." });
+          let parsed: URL;
+          try { parsed = new URL(url); } catch { return res.status(400).json({ success: false, message: "Photo URL must be a valid https URL." }); }
+          if (parsed.protocol !== 'https:') return res.status(400).json({ success: false, message: "Photo URL must be a valid https URL." });
+          updates.displayPhotoUrl = url;
+        }
+      }
+      if (Object.keys(updates).length <= 1) return res.status(400).json({ success: false, message: "Nothing to update" });
+      await db.update(users).set(updates).where(eq(users.id, userId));
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ success: false, message: "Failed to update profile" });
     }
   });
 
@@ -5577,6 +5869,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         spinSegmentsJson: getSetting('spin_segments_json', ''),
         boostersEnabled: getSetting('boosters_enabled', 'false') === 'true',
         boostersJson: getSetting('boosters_json', ''),
+        xpEnabled: getSetting('xp_enabled', 'false') === 'true',
+        xpPerAd: parseFloat(getSetting('xp_per_ad', '1')),
+        xpPerTask: parseFloat(getSetting('xp_per_task', '5')),
+        xpPerCheckin: parseFloat(getSetting('xp_per_checkin', '10')),
+        xpPerReferralActive: parseFloat(getSetting('xp_per_referral_active', '25')),
+        levelThresholdsJson: getSetting('level_thresholds_json', ''),
+        levelRewardsJson: getSetting('level_rewards_json', ''),
+        achievementsJson: getSetting('achievements_json', ''),
         gameNavigationEnabled: getSetting('game_navigation_enabled', 'true') === 'true',
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
         rewardPerAd: getUsdReward('reward_per_ad_usd',  '0.00002'),
@@ -5866,6 +6166,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (boostersRaw !== undefined && boostersRaw !== null && String(boostersRaw).trim() !== '') {
         if (!validateBoosters(boostersRaw)) {
           return res.status(400).json({ message: `Invalid boosters: need 1-8 items, adsRequired 1-20, bonusUsd ≤ $${BOOSTER_MAX_BONUS_USD}, durationHours 1-24.` });
+        }
+      }
+      // XP: validate JSON configs against hard caps before saving.
+      const xpJsonChecks: Array<[string[], (v: any) => boolean, string]> = [
+        [['levelThresholdsJson', 'level_thresholds_json'], (v) => validateThresholds(v) !== null, 'Invalid level thresholds: need 1-50 strictly increasing positive integers.'],
+        [['levelRewardsJson', 'level_rewards_json'], (v) => validateLevelRewards(v) !== null, 'Invalid level rewards: levels 2-100, each reward $0-$0.01.'],
+        [['achievementsJson', 'achievements_json'], (v) => validateAchievements(v) !== null, 'Invalid achievements: check keys, metrics, targets and reward ≤ $0.01.'],
+      ];
+      for (const [keys, ok, msg] of xpJsonChecks) {
+        for (const k of keys) {
+          const v = (settingsData as any)[k];
+          if (v !== undefined && v !== null && String(v).trim() !== '' && !ok(v)) {
+            return res.status(400).json({ message: msg });
+          }
+        }
+      }
+      for (const key of ['xpPerAd', 'xp_per_ad', 'xpPerTask', 'xp_per_task', 'xpPerCheckin', 'xp_per_checkin', 'xpPerReferralActive', 'xp_per_referral_active']) {
+        const v = (settingsData as any)[key];
+        if (v !== undefined && v !== null && String(v).trim() !== '') {
+          const n = Number(v);
+          if (!Number.isFinite(n) || n < 0 || n > 1000) return res.status(400).json({ message: `${key} must be between 0 and 1000.` });
         }
       }
       for (const [key, max] of [['spinFreePerDay', 3], ['spin_free_per_day', 3], ['spinBonusOnReferral', 1], ['spin_bonus_on_referral', 1]] as const) {
