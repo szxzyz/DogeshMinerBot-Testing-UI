@@ -23,6 +23,7 @@ import Mine from "@/pages/Mine";
 import Leaderboard from "@/pages/Leaderboard";
 import Wallet from "@/pages/Wallet";
 import Account from "@/pages/Account";
+import SpinWheel from "@/pages/SpinWheel";
 import Mission from "@/pages/Mission";
 import SwagBux from "@/pages/SwagBux";
 import Ambassador from "@/pages/Ambassador";
@@ -47,6 +48,7 @@ function Router() {
         <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/wallet" component={Wallet} />
         <Route path="/account" component={Account} />
+        <Route path="/spin" component={SpinWheel} />
         <Route path="/ad2cash" component={SwagBux} />
         <Route path="/ambassador" component={Ambassador} />
         <Route path="/statistics" component={LivePayouts} />

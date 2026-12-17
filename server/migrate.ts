@@ -146,6 +146,19 @@ export async function ensureDatabaseSchema(): Promise<void> {
     `);
 
     await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS bonus_spins (
+        id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        spin_date VARCHAR(32) NOT NULL,
+        granted INTEGER NOT NULL DEFAULT 1,
+        used INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW(),
+        CONSTRAINT bonus_spins_user_date_unique UNIQUE (user_id, spin_date)
+      )
+    `);
+
+    await db.execute(sql`
       CREATE TABLE IF NOT EXISTS transactions (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id VARCHAR NOT NULL REFERENCES users(id),

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { Clock, LogIn, Play, ListChecks, ChevronRight } from "lucide-react";
+import { Clock, Dices, LogIn, Play, ListChecks, ChevronRight } from "lucide-react";
 import { formatUserReward } from "@/lib/rewardFormat";
 
 // S3 Tasks header (reference layout): progress + reset countdown + quick rows
@@ -41,6 +41,11 @@ export default function TasksProgressCard() {
   const total = states.length;
   const done = states.filter((m: any) => m.claimed).length;
   const ready = states.filter((m: any) => m.completed && !m.claimed).length;
+  const { data: spinStatus } = useQuery<any>({
+    queryKey: ["/api/bonus/spin/status"],
+    queryFn: async () => (await fetch("/api/bonus/spin/status", { credentials: "include" })).json(),
+    retry: false, staleTime: 30_000,
+  });
   const perAd = Math.max(0, Number(appSettings?.adsgramRewardPerAd ?? 0));
   const checkinDone = !!missions?.dailyCheckin?.claimed;
   const checkinReady = !!missions?.dailyCheckin?.completed && !missions?.dailyCheckin?.claimed;
@@ -68,6 +73,15 @@ export default function TasksProgressCard() {
       disabled: false,
       onClick: () => setLocation("/mine"),
     },
+    ...(spinStatus?.enabled ? [{
+      icon: <Dices size={18} />,
+      title: "Spin Wheel Once",
+      sub: `${Math.max(0, Number(spinStatus.spinsLeft ?? 0))} spin(s) ready today`,
+      amount: null as string | null,
+      cta: "Spin",
+      disabled: false,
+      onClick: () => setLocation("/spin"),
+    }] : []),
     {
       icon: <ListChecks size={18} />,
       title: "Daily quests",

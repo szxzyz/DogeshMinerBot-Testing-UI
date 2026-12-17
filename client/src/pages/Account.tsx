@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { ArrowLeft, ChevronRight, Copy, Flame, Trophy, Wallet as WalletIcon, ListChecks, Users } from "lucide-react";
+import { ArrowLeft, ChevronRight, Copy, Dices, Flame, Trophy, Wallet as WalletIcon, ListChecks, Users } from "lucide-react";
 import Layout from "@/components/Layout";
 import { formatUserReward } from "@/lib/rewardFormat";
 
@@ -38,6 +38,7 @@ export default function Account() {
     { icon: <ListChecks size={18} />, title: "Tasks", sub: "Challenges and rewards", onClick: () => setLocation("/mission") },
     { icon: <Trophy size={18} />, title: "Leaderboard", sub: "See where you rank", onClick: () => setLocation("/leaderboard") },
     { icon: <WalletIcon size={18} />, title: "Wallet & payouts", sub: "Balance, activity and withdrawals", onClick: () => setLocation("/wallet") },
+    { icon: <Dices size={18} />, title: "Bonus Spin Wheel", sub: "Free daily spins for USD rewards", onClick: () => setLocation("/spin") },
   ];
 
   return (

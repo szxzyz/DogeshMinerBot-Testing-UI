@@ -2502,6 +2502,10 @@ function SettingsSection() {
     autumnEventEnabled: false,
     turnstileEnabled: true,
     mandatoryMembershipEnabled: false,
+    spinEnabled: false,
+    spinFreePerDay: '1',
+    spinBonusOnReferral: '0',
+    spinSegmentsJson: '',
     gameNavigationEnabled: true,
     referralJoinRewardGRAM: '0.005',
     referralActiveRewardGRAM: '0.02',
@@ -2564,6 +2568,10 @@ function SettingsSection() {
         autumnEventEnabled: settingsData.autumnEventEnabled === true,
         turnstileEnabled: settingsData.turnstileEnabled !== false,
         mandatoryMembershipEnabled: settingsData.mandatoryMembershipEnabled === true,
+        spinEnabled: settingsData.spinEnabled === true,
+        spinFreePerDay: settingsData.spinFreePerDay?.toString() ?? '1',
+        spinBonusOnReferral: settingsData.spinBonusOnReferral?.toString() ?? '0',
+        spinSegmentsJson: typeof settingsData.spinSegmentsJson === 'string' ? settingsData.spinSegmentsJson : '',
         gameNavigationEnabled: settingsData.gameNavigationEnabled !== false,
         referralJoinRewardGRAM: settingsData.referralJoinRewardGRAM?.toString() ?? '0.005',
         referralActiveRewardGRAM: settingsData.referralActiveRewardGRAM?.toString() ?? '0.02',
@@ -2726,6 +2734,10 @@ function SettingsSection() {
         autumnEventEnabled: settings.autumnEventEnabled,
         turnstileEnabled: settings.turnstileEnabled,
         mandatoryMembershipEnabled: settings.mandatoryMembershipEnabled,
+        spinEnabled: settings.spinEnabled,
+        spinFreePerDay: settings.spinFreePerDay,
+        spinBonusOnReferral: settings.spinBonusOnReferral,
+        spinSegmentsJson: settings.spinSegmentsJson,
         gameNavigationEnabled: settings.gameNavigationEnabled,
         referralRewardJoinUsd,
         referralRewardActiveUsd,
@@ -3526,6 +3538,42 @@ function SettingsSection() {
               <p className="text-xs text-muted-foreground">
                 {settings.mandatoryMembershipEnabled === true ? 'Enabled — users must join the official channel and payment group.' : 'Disabled (default) — all authenticated users can access the app.'} Save Settings to apply immediately.
               </p>
+            </div>
+            <div className="space-y-2 p-3 border border-[#E9B64D]/30 rounded-lg bg-[#E9B64D]/5">
+              <div className="flex items-center justify-between gap-3">
+                <Label className="text-sm font-semibold">
+                  <i className="fas fa-dharmachakra mr-2 text-[#E9B64D]"></i>
+                  Bonus Spin Wheel
+                </Label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.spinEnabled === true}
+                  aria-label="Enable bonus spin wheel"
+                  onClick={() => setSettings({ ...settings, spinEnabled: !settings.spinEnabled })}
+                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.spinEnabled === true ? 'bg-[#25527C]' : 'bg-[#1E2A36]'}`}
+                >
+                  <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${settings.spinEnabled === true ? 'translate-x-5' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {settings.spinEnabled === true ? 'Enabled — users can spin the bonus wheel for USD rewards.' : 'Disabled (default) — the wheel is hidden from earning.'} Server caps: segment ≤ $0.0025, expected value ≤ $0.0005/spin.
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs">Free spins / day (0–3)</Label>
+                  <Input type="number" min={0} max={3} value={settings.spinFreePerDay} onChange={(e) => setSettings({ ...settings, spinFreePerDay: e.target.value })} />
+                </div>
+                <div>
+                  <Label className="text-xs">Bonus spin with active referral (0–1)</Label>
+                  <Input type="number" min={0} max={1} value={settings.spinBonusOnReferral} onChange={(e) => setSettings({ ...settings, spinBonusOnReferral: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <Label className="text-xs">Segments JSON (leave empty for built-in defaults)</Label>
+                <textarea className="w-full rounded-md border bg-transparent px-3 py-2 text-xs font-mono" rows={5} value={settings.spinSegmentsJson} placeholder='[{"label":"$0.0005","type":"cash","amountUsd":0.0005,"weight":10,"rarity":"RARE","color":"#38bdf8"}]' onChange={(e) => setSettings({ ...settings, spinSegmentsJson: e.target.value })} />
+                <p className="text-[11px] text-muted-foreground mt-1">Types: cash (amountUsd), lucky (minUsd/maxUsd), miss, extra_spin. Weights must be &gt; 0.</p>
+              </div>
             </div>
             <div className="space-y-2 p-3 border border-[#326B9C]/30 rounded-lg bg-[#25527C]/5">
               <div className="flex items-center justify-between gap-3">

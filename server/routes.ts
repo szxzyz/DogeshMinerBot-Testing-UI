@@ -8,6 +8,7 @@ import {
   insertEarningSchema,
   users,
   earnings,
+  bonusSpins,
   referrals,
   referralCommissions,
   withdrawals,
@@ -3646,6 +3647,174 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ── Bonus Spin Wheel (admin-configurable, USD-only, server-validated caps) ──
+  type SpinSegment = { label: string; type: 'cash' | 'miss' | 'extra_spin' | 'lucky'; amountUsd?: number; minUsd?: number; maxUsd?: number; weight: number; rarity: string; color: string };
+  const SPIN_MAX_SEGMENT_USD = 0.0025;
+  const SPIN_MAX_EV_USD = 0.0005;
+  const SPIN_DEFAULT_SEGMENTS: SpinSegment[] = [
+    { label: 'LUCKY', type: 'lucky', minUsd: 0.0002, maxUsd: 0.0025, weight: 2, rarity: 'LEGENDARY', color: '#f5c542' },
+    { label: 'MISS', type: 'miss', weight: 20, rarity: 'COMMON', color: '#64748b' },
+    { label: '$0.0001', type: 'cash', amountUsd: 0.0001, weight: 18, rarity: 'COMMON', color: '#5eead4' },
+    { label: '$0.0003', type: 'cash', amountUsd: 0.0003, weight: 14, rarity: 'COMMON', color: '#f472b6' },
+    { label: '$0.0008', type: 'cash', amountUsd: 0.0008, weight: 10, rarity: 'RARE', color: '#a3e635' },
+    { label: '$0.0012', type: 'cash', amountUsd: 0.0012, weight: 7, rarity: 'RARE', color: '#a78bfa' },
+    { label: '$0.0025', type: 'cash', amountUsd: 0.0025, weight: 5, rarity: 'RARE', color: '#38bdf8' },
+    { label: '+1 SPIN', type: 'extra_spin', weight: 8, rarity: 'COMMON', color: '#fb923c' },
+    { label: '$0.0002', type: 'cash', amountUsd: 0.0002, weight: 16, rarity: 'COMMON', color: '#fb7185' },
+  ];
+
+  function validateSpinSegments(raw: unknown): SpinSegment[] | null {
+    let arr: any;
+    try { arr = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+    if (!Array.isArray(arr) || arr.length < 3 || arr.length > 12) return null;
+    const segs: SpinSegment[] = [];
+    let totalWeight = 0;
+    let evNumerator = 0;
+    for (const s of arr) {
+      if (!s || typeof s.label !== 'string' || !s.label.trim()) return null;
+      const weight = Number(s.weight);
+      if (!Number.isFinite(weight) || weight <= 0) return null;
+      const rarity = typeof s.rarity === 'string' && s.rarity.trim() ? s.rarity.trim().toUpperCase().slice(0, 16) : 'COMMON';
+      const color = typeof s.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(s.color) ? s.color : '#326B9C';
+      const base = { label: s.label.trim().slice(0, 24), weight, rarity, color };
+      if (s.type === 'miss') segs.push({ ...base, type: 'miss' });
+      else if (s.type === 'extra_spin') segs.push({ ...base, type: 'extra_spin' });
+      else if (s.type === 'lucky') {
+        const minUsd = Number(s.minUsd); const maxUsd = Number(s.maxUsd);
+        if (!Number.isFinite(minUsd) || !Number.isFinite(maxUsd) || minUsd < 0 || maxUsd <= minUsd || maxUsd > SPIN_MAX_SEGMENT_USD) return null;
+        segs.push({ ...base, type: 'lucky', minUsd, maxUsd });
+        evNumerator += weight * ((minUsd + maxUsd) / 2);
+      } else if (s.type === 'cash') {
+        const amountUsd = Number(s.amountUsd);
+        if (!Number.isFinite(amountUsd) || amountUsd <= 0 || amountUsd > SPIN_MAX_SEGMENT_USD) return null;
+        segs.push({ ...base, type: 'cash', amountUsd });
+        evNumerator += weight * amountUsd;
+      } else return null;
+      totalWeight += weight;
+    }
+    if (totalWeight <= 0 || evNumerator / totalWeight > SPIN_MAX_EV_USD) return null;
+    return segs;
+  }
+
+  async function getSpinConfig() {
+    const rows = await db.select({ settingKey: adminSettings.settingKey, settingValue: adminSettings.settingValue })
+      .from(adminSettings)
+      .where(inArray(adminSettings.settingKey, ['spin_enabled', 'spin_free_per_day', 'spin_bonus_on_referral', 'spin_segments_json']));
+    const map = new Map(rows.map((r: any) => [r.settingKey, r.settingValue]));
+    const clampInt = (v: string | undefined, dflt: number, max: number) => {
+      const n = parseInt(String(v ?? ''), 10);
+      return Number.isFinite(n) ? Math.min(max, Math.max(0, n)) : dflt;
+    };
+    const segments = validateSpinSegments(map.get('spin_segments_json')) ?? SPIN_DEFAULT_SEGMENTS;
+    return {
+      enabled: String(map.get('spin_enabled') ?? 'false').trim() === 'true',
+      freePerDay: clampInt(map.get('spin_free_per_day'), 1, 3),
+      bonusOnReferral: clampInt(map.get('spin_bonus_on_referral'), 0, 1),
+      segments,
+    };
+  }
+
+  async function ensureSpinRow(userId: string, grant: number) {
+    const spinDate = getResetPeriodKey();
+    await db.insert(bonusSpins)
+      .values({ userId, spinDate, granted: grant, used: 0 })
+      .onConflictDoNothing({ target: [bonusSpins.userId, bonusSpins.spinDate] });
+    const [row] = await db.select().from(bonusSpins)
+      .where(and(eq(bonusSpins.userId, userId), eq(bonusSpins.spinDate, spinDate))).limit(1);
+    return row;
+  }
+
+  async function spinDailyGrant(userId: string, cfg: Awaited<ReturnType<typeof getSpinConfig>>) {
+    let grant = cfg.freePerDay;
+    if (cfg.bonusOnReferral > 0) {
+      const [ref] = await db.select({ id: referrals.id }).from(referrals)
+        .where(and(eq(referrals.referrerId, userId), inArray(referrals.status, ['completed', 'active']))).limit(1);
+      if (ref) grant += cfg.bonusOnReferral;
+    }
+    return grant;
+  }
+
+  app.get('/api/bonus/spin/status', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const cfg = await getSpinConfig();
+      const row = cfg.enabled ? await ensureSpinRow(userId, await spinDailyGrant(userId, cfg)) : null;
+      const spinsLeft = row ? Math.max(0, row.granted - row.used) : 0;
+      const jackpotMax = Math.max(0, ...cfg.segments.map(s => s.type === 'cash' ? (s.amountUsd ?? 0) : s.type === 'lucky' ? (s.maxUsd ?? 0) : 0));
+      res.json({
+        success: true,
+        enabled: cfg.enabled,
+        spinsLeft,
+        jackpotMax,
+        segments: cfg.segments.map(({ label, type, rarity, color, amountUsd, minUsd, maxUsd }) => ({ label, type, rarity, color, amountUsd, minUsd, maxUsd })),
+      });
+    } catch (error) {
+      console.error("Error fetching spin status:", error);
+      res.status(500).json({ success: false, message: "Failed to load bonus wheel" });
+    }
+  });
+
+  app.post('/api/bonus/spin', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const cfg = await getSpinConfig();
+      if (!cfg.enabled) return res.status(403).json({ success: false, message: "Bonus wheel is turned off" });
+      const spinDate = getResetPeriodKey();
+      const outcome = await db.transaction(async (tx) => {
+        await tx.insert(bonusSpins)
+          .values({ userId, spinDate, granted: await spinDailyGrant(userId, cfg), used: 0 })
+          .onConflictDoNothing({ target: [bonusSpins.userId, bonusSpins.spinDate] });
+        const [row] = await tx.select().from(bonusSpins)
+          .where(and(eq(bonusSpins.userId, userId), eq(bonusSpins.spinDate, spinDate)))
+          .for('update').limit(1);
+        if (!row) return { error: 'spin_unavailable' as const };
+        if (row.used >= row.granted) return { error: 'no_spins_left' as const };
+
+        const totalWeight = cfg.segments.reduce((s, x) => s + x.weight, 0);
+        let pick = Math.random() * totalWeight;
+        let segmentIndex = 0;
+        for (let i = 0; i < cfg.segments.length; i++) {
+          pick -= cfg.segments[i].weight;
+          if (pick <= 0) { segmentIndex = i; break; }
+          if (i === cfg.segments.length - 1) segmentIndex = i;
+        }
+        const seg = cfg.segments[segmentIndex];
+        let amount = 0;
+        if (seg.type === 'cash') amount = seg.amountUsd ?? 0;
+        else if (seg.type === 'lucky') amount = Math.round(((seg.minUsd ?? 0) + Math.random() * ((seg.maxUsd ?? 0) - (seg.minUsd ?? 0))) * 100000000) / 100000000;
+        amount = Math.round(amount * 100000000) / 100000000;
+
+        if (amount > 0) {
+          await tx.update(users).set({
+            gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${amount}`,
+            totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${amount}`,
+            totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${amount}`,
+            updatedAt: new Date(),
+          }).where(eq(users.id, userId));
+          await tx.insert(earnings).values({
+            userId,
+            amount: amount.toFixed(8),
+            source: 'bonus_spin',
+            description: `Bonus wheel: ${seg.label}`,
+            currency: 'GRAM',
+          });
+        }
+        const granted = row.granted + (seg.type === 'extra_spin' ? 1 : 0);
+        await tx.update(bonusSpins)
+          .set({ used: row.used + 1, granted, updatedAt: new Date() })
+          .where(eq(bonusSpins.id, row.id));
+        return { segmentIndex, label: seg.label, type: seg.type, amountUsd: amount, spinsLeft: granted - (row.used + 1) };
+      });
+      if ('error' in outcome) {
+        return res.status(outcome.error === 'no_spins_left' ? 409 : 500).json({ success: false, message: outcome.error === 'no_spins_left' ? "No spins left today" : "Bonus wheel unavailable" });
+      }
+      res.json({ success: true, ...outcome });
+    } catch (error) {
+      console.error("Error spinning bonus wheel:", error);
+      res.status(500).json({ success: false, message: "Spin failed, please try again" });
+    }
+  });
+
   // Earnings chart data endpoint - returns daily totals grouped by date
   app.get('/api/earnings/chart', authenticateTelegram, async (req: any, res) => {
     try {
@@ -5249,6 +5418,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         turnstileEnabled: getSetting('turnstile_enabled', 'true') === 'true',
         mandatoryMembershipEnabled: getSetting('mandatory_membership_enabled', 'false') === 'true',
+        spinEnabled: getSetting('spin_enabled', 'false') === 'true',
+        spinFreePerDay: parseInt(getSetting('spin_free_per_day', '1')),
+        spinBonusOnReferral: parseInt(getSetting('spin_bonus_on_referral', '0')),
+        spinSegmentsJson: getSetting('spin_segments_json', ''),
         gameNavigationEnabled: getSetting('game_navigation_enabled', 'true') === 'true',
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
         rewardPerAd: getUsdReward('reward_per_ad_usd',  '0.00002'),
@@ -5526,6 +5699,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if ('mandatoryMembershipEnabled' in settingsData || 'mandatory_membership_enabled' in settingsData) {
         // Apply the new membership requirement immediately, no restart.
         invalidateMembershipSettingCache();
+      }
+      // Bonus wheel: validate segments/limits against hard caps before saving.
+      const spinSegRaw = settingsData.spinSegmentsJson ?? settingsData.spin_segments_json;
+      if (spinSegRaw !== undefined && spinSegRaw !== null && String(spinSegRaw).trim() !== '') {
+        if (!validateSpinSegments(spinSegRaw)) {
+          return res.status(400).json({ message: `Invalid spin segments: need 3-12 segments, cash/lucky amounts ≤ $${SPIN_MAX_SEGMENT_USD}, expected value ≤ $${SPIN_MAX_EV_USD} per spin.` });
+        }
+      }
+      for (const [key, max] of [['spinFreePerDay', 3], ['spin_free_per_day', 3], ['spinBonusOnReferral', 1], ['spin_bonus_on_referral', 1]] as const) {
+        const v = (settingsData as any)[key];
+        if (v !== undefined && v !== null && String(v).trim() !== '') {
+          const n = parseInt(String(v), 10);
+          if (!Number.isFinite(n) || n < 0 || n > max) {
+            return res.status(400).json({ message: `${key} must be between 0 and ${max}.` });
+          }
+        }
       }
       const updatePromises = Object.entries(settingsData).map(async ([key, value]) => {
         if (value === undefined || value === null) return;

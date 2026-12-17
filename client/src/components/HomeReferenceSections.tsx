@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { ChevronRight, Copy, Flame, ListChecks, Share2, Trophy, Users, Zap, HandCoins, Repeat } from "lucide-react";
+import { ChevronRight, Copy, Dices, Flame, ListChecks, Share2, Trophy, Users, Zap, HandCoins, Repeat } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
 import { formatUserReward } from "@/lib/rewardFormat";
 
@@ -47,6 +47,11 @@ export default function HomeReferenceSections() {
     retry: false, staleTime: 60_000,
   });
 
+  const { data: spinStatus } = useQuery<any>({
+    queryKey: ["/api/bonus/spin/status"],
+    queryFn: async () => (await fetch("/api/bonus/spin/status", { credentials: "include" })).json(),
+    retry: false, staleTime: 30_000,
+  });
   const counts = missionCounts(missions);
   const streak = Math.max(0, Number(user?.currentStreak ?? 0));
   const adsToday = Math.max(0, Number(user?.adsWatchedToday ?? 0));
@@ -137,6 +142,18 @@ export default function HomeReferenceSections() {
           <span style={{ display: "inline-flex", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 850, color: "#55A8E8", marginTop: 6 }}>Open <ChevronRight size={13} /></span>
         </button>
       </div>
+
+      {/* Bonus spins (only when the wheel is enabled in admin settings) */}
+      {spinStatus?.enabled && (
+        <button type="button" onClick={() => setLocation("/spin")} className="angular-page-card home-card-surface" aria-label="Open bonus wheel" style={{ ...cardStyle, width: "100%", textAlign: "left", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ width: 42, height: 42, borderRadius: 13, background: "#1E2A36", color: "#E9B64D", display: "grid", placeItems: "center", flexShrink: 0 }}><Dices size={20} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 13.5, fontWeight: 850 }}>Bonus Wheel</span>
+            <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>{Math.max(0, Number(spinStatus.spinsLeft ?? 0))} spin(s) ready · win up to ${formatUserReward(spinStatus.jackpotMax ?? 0)}</span>
+          </span>
+          <ChevronRight size={17} color="#9AA8B6" />
+        </button>
+      )}
 
       {/* Invite & earn */}
       <section className="angular-page-card home-card-surface" aria-label="Invite and earn" style={cardStyle}>

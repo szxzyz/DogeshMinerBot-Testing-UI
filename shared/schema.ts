@@ -140,6 +140,18 @@ export const users = pgTable("users", {
 });
 
 // Earnings table
+export const bonusSpins = pgTable("bonus_spins", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  spinDate: varchar("spin_date", { length: 32 }).notNull(),
+  granted: integer("granted").notNull().default(1),
+  used: integer("used").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  unique("bonus_spins_user_date_unique").on(table.userId, table.spinDate),
+]);
+
 export const earnings = pgTable("earnings", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),

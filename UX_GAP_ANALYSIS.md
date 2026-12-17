@@ -3,7 +3,7 @@
 Date: 2026-12-17. Companion to `REFERENCE_MAP.md` (screen inventory) and
 `PHASE3_PLAN.md` (backend/reward plan). **Planning only — no code changed.**
 
-**Progress:** S1 implemented 2026-12-17 (header tasks/trophy icons + ready badge, offline toast, Home streak/tasks/today-ads/invite/leaderboard-preview/recent-activity/reward-loop sections, Farm tab label). S2 implemented 2026-12-17 (Farm page: today stats + ad-slot squares, claim card, session overview from earnings chart, how-to-earn stepper, activity/telemetry from real fields). S3 implemented 2026-12-17 (Tasks progress header + reset countdown + quick rows over Mission data). S4–S9 pending.
+**Progress:** S1 implemented 2026-12-17 (header tasks/trophy icons + ready badge, offline toast, Home streak/tasks/today-ads/invite/leaderboard-preview/recent-activity/reward-loop sections, Farm tab label). S2 implemented 2026-12-17 (Farm page: today stats + ad-slot squares, claim card, session overview from earnings chart, how-to-earn stepper, activity/telemetry from real fields). S3 implemented 2026-12-17 (Tasks progress header + reset countdown + quick rows over Mission data). S4 implemented 2026-12-17 (Bonus Wheel page matching the additional reference screenshots: jackpot banner, animated wheel, credits/SPIN, prize table; `bonus_spins` table, admin settings with server-side caps, Home spins card, Tasks spin row, Account row). S5–S9 pending.
 
 Method: the 31 unique screenshots group into 9 reference pages/flows
 (overlap = long pages captured in scroll fragments). Every visible section,

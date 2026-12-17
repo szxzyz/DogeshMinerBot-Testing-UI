@@ -1,5 +1,10 @@
 # Changelog
 
+## Slice S4 — Bonus Spin Wheel (2026-12-17)
+- **Backend:** new `bonus_spins` table (schema + migration, unique user+period). `GET /api/bonus/spin/status`, `POST /api/bonus/spin` (transaction with row lock; weighted server-side pick; USD credit + `earnings` row `source='bonus_spin'` in the same tx; extra_spin grants +1). Admin settings `spin_enabled` (default false), `spin_free_per_day` (0–3), `spin_bonus_on_referral` (0–1), `spin_segments_json` — validated on save: 3–12 segments, segment ≤ $0.0025, expected value ≤ $0.0005/spin. Admin UI section added.
+- **UX:** `/spin` page matching the Bonus Wheel reference screenshots (jackpot banner, animated SVG wheel, credits card, SPIN button, prize table with rarities) in Balance Dashboard chrome; Home spins card, Tasks "Spin Wheel Once" row and Account row appear/link when enabled. Disabled state is an honest off-card, not a dead button.
+- **Tests:** `pnpm check` pass, `pnpm build` pass, `pnpm test:security` 15/15 pass.
+
 ## Slices S2–S3 — Farm page + Tasks header (2026-12-17)
 - **S2 Farm (`/mine`):** today-stats card (ad-slot squares from `adsWatchedToday` vs hourly limit, per-hour earning, next UTC reset), existing claim card unchanged, Session Overview (7-day bars from `/api/earnings/chart`, week/total earned, ads today, last payout date from `/api/withdrawals`, History → Wallet), How-to-earn stepper derived from real ad counters/limits, Activity card (per-hour/per-ad/streak/tasks-ready). No fake session/hash-rate.
 - **S3 Tasks (`/mission`, `/tasks`):** reference progress header (complete/total + ready counts and dots from `/api/missions/status`, reset countdown to next 06:30/18:30 UTC) and quick rows (Daily login, Watch rewarded ad with settings amount, Daily quests) linking to the real flows. Existing Mission content below unchanged.
