@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSeasonEnd } from "@/lib/SeasonEndContext";
 import BanScreen from "@/components/BanScreen";
 import BottomNav from "@/components/BottomNav";
+import GameHeader from "@/components/GameHeader";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -84,12 +85,13 @@ function LayoutShell({ children }: LayoutProps) {
     <SharedLayoutContext.Provider value={true}>
       <div className="app-theme-background relative h-[100dvh] w-full flex flex-col overflow-hidden">
       <div className="relative z-[3] flex h-full min-h-0 w-full flex-col">
+      <GameHeader />
       <div
         ref={scrollContainerRef}
         className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide"
         style={{
           paddingBottom: "env(safe-area-inset-bottom, 0px)", // Keep the shared layout unchanged for all pages
-          paddingTop: "max(var(--tg-content-safe-area-inset-top, env(safe-area-inset-top, 0px)), 0px)",
+          paddingTop: "var(--header-height, max(var(--tg-content-safe-area-inset-top, env(safe-area-inset-top, 0px)), 0px))",
           WebkitOverflowScrolling: 'touch',
         }}
       >
