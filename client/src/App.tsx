@@ -19,6 +19,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
+import Mine from "@/pages/Mine";
 import Mission from "@/pages/Mission";
 import SwagBux from "@/pages/SwagBux";
 import Ambassador from "@/pages/Ambassador";
@@ -37,6 +38,7 @@ function Router() {
     <Suspense fallback={null}>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/mine" component={Mine} />
         <Route path="/mission" component={Mission} />
         <Route path="/ad2cash" component={SwagBux} />
         <Route path="/ambassador" component={Ambassador} />

@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
-import GameFarmingSection from '@/components/GameFarmingSection';
 import Layout from '@/components/Layout';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
@@ -29,7 +28,6 @@ export default function Home() {
   return (
     <Layout>
       <main className="home-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
-        <GameFarmingSection />
         <div style={{ marginBottom: 10 }}>
           <BalanceDashboard showEarnings={false} />
         </div>
