@@ -1,5 +1,10 @@
 # Changelog
 
+## Slice S5 — Boosters (fixed USD bonus) (2026-12-17)
+- **Backend:** new `user_boosters` table. Settings `boosters_enabled` (default false) + `boosters_json` (validated: 1–8 items, adsRequired 1–20, bonus ≤ $0.0025, duration 1–24h). Endpoints: `GET /api/boosters/status` (progress computed live from verified `ad_watch` earnings since cycle start; today-bonus total), `POST /api/boosters/select` (one target at a time), `POST /api/boosters/evaluate` (24h partial-progress expiry; completion credits the fixed bonus once per cycle in a transaction, `earnings` source `booster_bonus`). The existing ad-watch path was not modified. Admin UI section added.
+- **UX:** `/boosters` page (state card, Ad Boosts/Power Packs tabs — packs tab honestly routes to Shop slice with a real Deposit action, boost cards with progress/bonus/duration, how-it-works), Home + Farm entry cards shown only when enabled.
+- **Tests:** `pnpm check` pass, `pnpm build` pass, `pnpm test:security` 15/15 pass.
+
 ## Slice S4 — Bonus Spin Wheel (2026-12-17)
 - **Backend:** new `bonus_spins` table (schema + migration, unique user+period). `GET /api/bonus/spin/status`, `POST /api/bonus/spin` (transaction with row lock; weighted server-side pick; USD credit + `earnings` row `source='bonus_spin'` in the same tx; extra_spin grants +1). Admin settings `spin_enabled` (default false), `spin_free_per_day` (0–3), `spin_bonus_on_referral` (0–1), `spin_segments_json` — validated on save: 3–12 segments, segment ≤ $0.0025, expected value ≤ $0.0005/spin. Admin UI section added.
 - **UX:** `/spin` page matching the Bonus Wheel reference screenshots (jackpot banner, animated SVG wheel, credits card, SPIN button, prize table with rarities) in Balance Dashboard chrome; Home spins card, Tasks "Spin Wheel Once" row and Account row appear/link when enabled. Disabled state is an honest off-card, not a dead button.

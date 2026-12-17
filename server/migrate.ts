@@ -159,6 +159,21 @@ export async function ensureDatabaseSchema(): Promise<void> {
     `);
 
     await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS user_boosters (
+        id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        boost_key VARCHAR(32) NOT NULL,
+        selected BOOLEAN NOT NULL DEFAULT false,
+        cycle_started_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        last_ad_at TIMESTAMP,
+        credited_at TIMESTAMP,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW(),
+        CONSTRAINT user_boosters_user_key_unique UNIQUE (user_id, boost_key)
+      )
+    `);
+
+    await db.execute(sql`
       CREATE TABLE IF NOT EXISTS transactions (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id VARCHAR NOT NULL REFERENCES users(id),

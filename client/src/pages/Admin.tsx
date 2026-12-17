@@ -2506,6 +2506,8 @@ function SettingsSection() {
     spinFreePerDay: '1',
     spinBonusOnReferral: '0',
     spinSegmentsJson: '',
+    boostersEnabled: false,
+    boostersJson: '',
     gameNavigationEnabled: true,
     referralJoinRewardGRAM: '0.005',
     referralActiveRewardGRAM: '0.02',
@@ -2572,6 +2574,8 @@ function SettingsSection() {
         spinFreePerDay: settingsData.spinFreePerDay?.toString() ?? '1',
         spinBonusOnReferral: settingsData.spinBonusOnReferral?.toString() ?? '0',
         spinSegmentsJson: typeof settingsData.spinSegmentsJson === 'string' ? settingsData.spinSegmentsJson : '',
+        boostersEnabled: settingsData.boostersEnabled === true,
+        boostersJson: typeof settingsData.boostersJson === 'string' ? settingsData.boostersJson : '',
         gameNavigationEnabled: settingsData.gameNavigationEnabled !== false,
         referralJoinRewardGRAM: settingsData.referralJoinRewardGRAM?.toString() ?? '0.005',
         referralActiveRewardGRAM: settingsData.referralActiveRewardGRAM?.toString() ?? '0.02',
@@ -2738,6 +2742,8 @@ function SettingsSection() {
         spinFreePerDay: settings.spinFreePerDay,
         spinBonusOnReferral: settings.spinBonusOnReferral,
         spinSegmentsJson: settings.spinSegmentsJson,
+        boostersEnabled: settings.boostersEnabled,
+        boostersJson: settings.boostersJson,
         gameNavigationEnabled: settings.gameNavigationEnabled,
         referralRewardJoinUsd,
         referralRewardActiveUsd,
@@ -3573,6 +3579,31 @@ function SettingsSection() {
                 <Label className="text-xs">Segments JSON (leave empty for built-in defaults)</Label>
                 <textarea className="w-full rounded-md border bg-transparent px-3 py-2 text-xs font-mono" rows={5} value={settings.spinSegmentsJson} placeholder='[{"label":"$0.0005","type":"cash","amountUsd":0.0005,"weight":10,"rarity":"RARE","color":"#38bdf8"}]' onChange={(e) => setSettings({ ...settings, spinSegmentsJson: e.target.value })} />
                 <p className="text-[11px] text-muted-foreground mt-1">Types: cash (amountUsd), lucky (minUsd/maxUsd), miss, extra_spin. Weights must be &gt; 0.</p>
+              </div>
+            </div>
+            <div className="space-y-2 p-3 border border-[#E9B64D]/30 rounded-lg bg-[#E9B64D]/5">
+              <div className="flex items-center justify-between gap-3">
+                <Label className="text-sm font-semibold">
+                  <i className="fas fa-rocket mr-2 text-[#E9B64D]"></i>
+                  Boosters (fixed USD bonus)
+                </Label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.boostersEnabled === true}
+                  aria-label="Enable boosters"
+                  onClick={() => setSettings({ ...settings, boostersEnabled: !settings.boostersEnabled })}
+                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${settings.boostersEnabled === true ? 'bg-[#25527C]' : 'bg-[#1E2A36]'}`}
+                >
+                  <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${settings.boostersEnabled === true ? 'translate-x-5' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {settings.boostersEnabled === true ? 'Enabled — completing a booster\'s ads pays its fixed USD bonus.' : 'Disabled (default).'} Bonus cap $0.0025 each; progress only counts verified rewarded ads.
+              </p>
+              <div>
+                <Label className="text-xs">Boosters JSON (leave empty for built-in defaults)</Label>
+                <textarea className="w-full rounded-md border bg-transparent px-3 py-2 text-xs font-mono" rows={5} value={settings.boostersJson} placeholder='[{"key":"surge","label":"Surge","description":"...","adsRequired":3,"bonusUsd":0.0005,"durationHours":4}]' onChange={(e) => setSettings({ ...settings, boostersJson: e.target.value })} />
               </div>
             </div>
             <div className="space-y-2 p-3 border border-[#326B9C]/30 rounded-lg bg-[#25527C]/5">

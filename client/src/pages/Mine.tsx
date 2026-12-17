@@ -1,6 +1,6 @@
 import Layout from "@/components/Layout";
 import GameFarmingSection from "@/components/GameFarmingSection";
-import { FarmTopStats, SessionOverview, HowToMine, FarmTelemetry } from "@/components/FarmSections";
+import { FarmTopStats, SessionOverview, HowToMine, FarmTelemetry, BoosterEntryCard } from "@/components/FarmSections";
 
 // Farm page (reference structure, UX_GAP_ANALYSIS §3): today stats on top,
 // the real ad-claim card in the middle, then overview / how-to-earn /
@@ -14,6 +14,7 @@ export default function Mine() {
         <SessionOverview />
         <HowToMine />
         <FarmTelemetry />
+        <BoosterEntryCard />
       </main>
     </Layout>
   );

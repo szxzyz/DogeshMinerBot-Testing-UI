@@ -152,6 +152,20 @@ export const bonusSpins = pgTable("bonus_spins", {
   unique("bonus_spins_user_date_unique").on(table.userId, table.spinDate),
 ]);
 
+export const userBoosters = pgTable("user_boosters", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  boostKey: varchar("boost_key", { length: 32 }).notNull(),
+  selected: boolean("selected").notNull().default(false),
+  cycleStartedAt: timestamp("cycle_started_at").defaultNow().notNull(),
+  lastAdAt: timestamp("last_ad_at"),
+  creditedAt: timestamp("credited_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  unique("user_boosters_user_key_unique").on(table.userId, table.boostKey),
+]);
+
 export const earnings = pgTable("earnings", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),

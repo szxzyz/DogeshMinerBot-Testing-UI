@@ -9,6 +9,7 @@ import {
   users,
   earnings,
   bonusSpins,
+  userBoosters,
   referrals,
   referralCommissions,
   withdrawals,
@@ -3815,6 +3816,158 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ── Boosters (fixed USD bonus model; progress from verified ad_watch earnings) ──
+  type BoosterDef = { key: string; label: string; description: string; adsRequired: number; bonusUsd: number; durationHours: number };
+  const BOOSTER_MAX_BONUS_USD = 0.0025;
+  const BOOSTER_DEFAULTS: BoosterDef[] = [
+    { key: 'surge', label: 'Surge', description: 'A quick lift — bank 3 rewarded ads for a bonus.', adsRequired: 3, bonusUsd: 0.0005, durationHours: 4 },
+    { key: 'overdrive', label: 'Overdrive', description: 'More value, for one extra ad.', adsRequired: 4, bonusUsd: 0.0008, durationHours: 4 },
+    { key: 'hyperdrive', label: 'Hyperdrive', description: 'The strongest bonus, and it runs twice as long.', adsRequired: 5, bonusUsd: 0.0015, durationHours: 8 },
+    { key: 'allday', label: 'All-day session', description: 'One bonus for a full day of watching.', adsRequired: 5, bonusUsd: 0.001, durationHours: 24 },
+  ];
+
+  function validateBoosters(raw: unknown): BoosterDef[] | null {
+    let arr: any;
+    try { arr = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+    if (!Array.isArray(arr) || arr.length < 1 || arr.length > 8) return null;
+    const seen = new Set<string>();
+    const out: BoosterDef[] = [];
+    for (const b of arr) {
+      if (!b || typeof b.key !== 'string' || !/^[a-z0-9_-]{1,32}$/.test(b.key) || seen.has(b.key)) return null;
+      seen.add(b.key);
+      const adsRequired = parseInt(String(b.adsRequired), 10);
+      const bonusUsd = Number(b.bonusUsd);
+      const durationHours = parseInt(String(b.durationHours), 10);
+      if (!Number.isFinite(adsRequired) || adsRequired < 1 || adsRequired > 20) return null;
+      if (!Number.isFinite(bonusUsd) || bonusUsd <= 0 || bonusUsd > BOOSTER_MAX_BONUS_USD) return null;
+      if (!Number.isFinite(durationHours) || durationHours < 1 || durationHours > 24) return null;
+      out.push({
+        key: b.key,
+        label: typeof b.label === 'string' && b.label.trim() ? b.label.trim().slice(0, 32) : b.key,
+        description: typeof b.description === 'string' ? b.description.trim().slice(0, 160) : '',
+        adsRequired, bonusUsd, durationHours,
+      });
+    }
+    return out;
+  }
+
+  async function getBoostersConfig() {
+    const rows = await db.select({ settingKey: adminSettings.settingKey, settingValue: adminSettings.settingValue })
+      .from(adminSettings)
+      .where(inArray(adminSettings.settingKey, ['boosters_enabled', 'boosters_json']));
+    const map = new Map(rows.map((r: any) => [r.settingKey, r.settingValue]));
+    return {
+      enabled: String(map.get('boosters_enabled') ?? 'false').trim() === 'true',
+      boosts: validateBoosters(map.get('boosters_json')) ?? BOOSTER_DEFAULTS,
+    };
+  }
+
+  async function boosterProgress(userId: string, cycleStart: Date) {
+    const [row] = await db.select({ c: sql<number>`COUNT(*)::int` }).from(earnings)
+      .where(and(eq(earnings.userId, userId), eq(earnings.source, 'ad_watch'), gte(earnings.createdAt, cycleStart)));
+    return Number(row?.c || 0);
+  }
+
+  app.get('/api/boosters/status', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const cfg = await getBoostersConfig();
+      if (!cfg.enabled) return res.json({ success: true, enabled: false, boosts: [], selectedKey: null });
+      const rows = await db.select().from(userBoosters).where(eq(userBoosters.userId, userId));
+      const byKey = new Map(rows.map((r: any) => [r.boostKey, r]));
+      const selected = rows.find((r: any) => r.selected) ?? null;
+      const boosts = await Promise.all(cfg.boosts.map(async (b) => {
+        const row: any = byKey.get(b.key);
+        const isSelected = !!row?.selected;
+        const progress = isSelected && row ? await boosterProgress(userId, row.cycleStartedAt) : 0;
+        return { ...b, progress: Math.min(progress, b.adsRequired), selected: isSelected, creditedAt: row?.creditedAt ?? null, lastAdAt: row?.lastAdAt ?? null };
+      }));
+      let todayBonus = 0;
+      const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+      const [sumRow] = await db.select({ s: sql<string>`COALESCE(SUM(amount),0)` }).from(earnings)
+        .where(and(eq(earnings.userId, userId), eq(earnings.source, 'booster_bonus'), gte(earnings.createdAt, startOfToday)));
+      todayBonus = Number(sumRow?.s || 0);
+      res.json({ success: true, enabled: true, boosts, selectedKey: selected?.boostKey ?? null, todayBonusUsd: todayBonus });
+    } catch (error) {
+      console.error("Error fetching boosters:", error);
+      res.status(500).json({ success: false, message: "Failed to load boosters" });
+    }
+  });
+
+  app.post('/api/boosters/select', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const cfg = await getBoostersConfig();
+      if (!cfg.enabled) return res.status(403).json({ success: false, message: "Boosters are turned off" });
+      const key = String(req.body?.boostKey || '');
+      if (!cfg.boosts.some(b => b.key === key)) return res.status(400).json({ success: false, message: "Unknown booster" });
+      await db.transaction(async (tx) => {
+        await tx.update(userBoosters).set({ selected: false, updatedAt: new Date() }).where(eq(userBoosters.userId, userId));
+        const [existing] = await tx.select().from(userBoosters)
+          .where(and(eq(userBoosters.userId, userId), eq(userBoosters.boostKey, key))).limit(1);
+        if (existing) {
+          await tx.update(userBoosters).set({ selected: true, updatedAt: new Date() }).where(eq(userBoosters.id, existing.id));
+        } else {
+          await tx.insert(userBoosters).values({ userId, boostKey: key, selected: true, cycleStartedAt: new Date() });
+        }
+      });
+      res.json({ success: true, selectedKey: key });
+    } catch (error) {
+      console.error("Error selecting booster:", error);
+      res.status(500).json({ success: false, message: "Could not select booster" });
+    }
+  });
+
+  app.post('/api/boosters/evaluate', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const cfg = await getBoostersConfig();
+      if (!cfg.enabled) return res.json({ success: true, enabled: false, creditedBonusUsd: 0 });
+      const result = await db.transaction(async (tx) => {
+        const [row] = await tx.select().from(userBoosters)
+          .where(and(eq(userBoosters.userId, userId), eq(userBoosters.selected, true)))
+          .for('update').limit(1);
+        if (!row) return { creditedBonusUsd: 0 };
+        const def = cfg.boosts.find(b => b.key === row.boostKey);
+        if (!def) return { creditedBonusUsd: 0 };
+        const countRow = await tx.select({ c: sql<number>`COUNT(*)::int` }).from(earnings)
+          .where(and(eq(earnings.userId, userId), eq(earnings.source, 'ad_watch'), gte(earnings.createdAt, row.cycleStartedAt)));
+        const progress = Number(countRow[0]?.c || 0);
+        const [lastAd] = await tx.select({ createdAt: earnings.createdAt }).from(earnings)
+          .where(and(eq(earnings.userId, userId), eq(earnings.source, 'ad_watch'), gte(earnings.createdAt, row.cycleStartedAt)))
+          .orderBy(desc(earnings.createdAt)).limit(1);
+        // Already credited for the current cycle? (credit sets cycleStartedAt = creditedAt,
+        // so a fresh cycle after a credit has cycleStartedAt >= creditedAt and may earn again.)
+        const alreadyCreditedThisCycle = !!row.creditedAt && new Date(row.cycleStartedAt).getTime() < new Date(row.creditedAt).getTime();
+        // 24h hold: partial progress expires if the last ad is older than 24h.
+        if (!alreadyCreditedThisCycle && progress > 0 && progress < def.adsRequired && lastAd?.createdAt && Date.now() - new Date(lastAd.createdAt).getTime() > 24 * 3600 * 1000) {
+          await tx.update(userBoosters).set({ cycleStartedAt: new Date(), lastAdAt: null, updatedAt: new Date() }).where(eq(userBoosters.id, row.id));
+          return { creditedBonusUsd: 0 };
+        }
+        if (progress >= def.adsRequired && !alreadyCreditedThisCycle) {
+          const amount = Math.round(def.bonusUsd * 100000000) / 100000000;
+          await tx.update(users).set({
+            gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${amount}`,
+            totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${amount}`,
+            totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${amount}`,
+            updatedAt: new Date(),
+          }).where(eq(users.id, userId));
+          await tx.insert(earnings).values({ userId, amount: amount.toFixed(8), source: 'booster_bonus', description: `Booster bonus: ${def.label}`, currency: 'GRAM' });
+          await tx.update(userBoosters).set({ creditedAt: new Date(), lastAdAt: lastAd?.createdAt ?? null, cycleStartedAt: new Date(), updatedAt: new Date() }).where(eq(userBoosters.id, row.id));
+          return { creditedBonusUsd: amount, boostKey: def.key };
+        }
+        if (lastAd?.createdAt && (!row.lastAdAt || new Date(lastAd.createdAt).getTime() !== new Date(row.lastAdAt).getTime())) {
+          await tx.update(userBoosters).set({ lastAdAt: lastAd.createdAt, updatedAt: new Date() }).where(eq(userBoosters.id, row.id));
+        }
+        return { creditedBonusUsd: 0 };
+      });
+      res.json({ success: true, enabled: true, ...result });
+    } catch (error) {
+      console.error("Error evaluating booster:", error);
+      res.status(500).json({ success: false, message: "Could not check booster progress" });
+    }
+  });
+
   // Earnings chart data endpoint - returns daily totals grouped by date
   app.get('/api/earnings/chart', authenticateTelegram, async (req: any, res) => {
     try {
@@ -5422,6 +5575,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         spinFreePerDay: parseInt(getSetting('spin_free_per_day', '1')),
         spinBonusOnReferral: parseInt(getSetting('spin_bonus_on_referral', '0')),
         spinSegmentsJson: getSetting('spin_segments_json', ''),
+        boostersEnabled: getSetting('boosters_enabled', 'false') === 'true',
+        boostersJson: getSetting('boosters_json', ''),
         gameNavigationEnabled: getSetting('game_navigation_enabled', 'true') === 'true',
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
         rewardPerAd: getUsdReward('reward_per_ad_usd',  '0.00002'),
@@ -5705,6 +5860,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (spinSegRaw !== undefined && spinSegRaw !== null && String(spinSegRaw).trim() !== '') {
         if (!validateSpinSegments(spinSegRaw)) {
           return res.status(400).json({ message: `Invalid spin segments: need 3-12 segments, cash/lucky amounts ≤ $${SPIN_MAX_SEGMENT_USD}, expected value ≤ $${SPIN_MAX_EV_USD} per spin.` });
+        }
+      }
+      const boostersRaw = settingsData.boostersJson ?? settingsData.boosters_json;
+      if (boostersRaw !== undefined && boostersRaw !== null && String(boostersRaw).trim() !== '') {
+        if (!validateBoosters(boostersRaw)) {
+          return res.status(400).json({ message: `Invalid boosters: need 1-8 items, adsRequired 1-20, bonusUsd ≤ $${BOOSTER_MAX_BONUS_USD}, durationHours 1-24.` });
         }
       }
       for (const [key, max] of [['spinFreePerDay', 3], ['spin_free_per_day', 3], ['spinBonusOnReferral', 1], ['spin_bonus_on_referral', 1]] as const) {
