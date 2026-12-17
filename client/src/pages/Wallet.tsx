@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Eye, EyeOff, ArrowUpRight, Plus, ReceiptText } from "lucide-react";
+import { Eye, EyeOff, ArrowUpRight, Plus, ReceiptText, WalletCards, History, Zap } from "lucide-react";
 import Layout from "@/components/Layout";
 import DepositPopup from "@/components/DepositPopup";
 import GameWithdrawPopup from "@/components/GameWithdrawPopup";
@@ -26,10 +26,30 @@ export default function Wallet() {
   const { data: user } = useQuery<any>({ queryKey: ["/api/auth/user"], retry: false, staleTime: 15_000 });
   const { data: earningsData } = useQuery<any>({ queryKey: ["/api/earnings", "wallet"], queryFn: async () => (await fetch("/api/earnings?category=all&limit=30", { credentials: "include" })).json(), retry: false, staleTime: 30_000 });
   const { data: withdrawalsData } = useQuery<any>({ queryKey: ["/api/withdrawals"], retry: false, staleTime: 30_000 });
+  const { data: chart } = useQuery<Array<{ date: string; amount: number }>>({
+    queryKey: ["/api/earnings/chart", "wallet-week"],
+    queryFn: async () => {
+      const r = await fetch("/api/earnings/chart?period=week", { credentials: "include" });
+      return r.ok ? r.json() : [];
+    },
+    retry: false, staleTime: 30_000,
+  });
 
   const balance = Math.max(0, Number(user?.gramBalance ?? 0));
   const earnings: any[] = earningsData?.earnings ?? (Array.isArray(earningsData) ? earningsData : []);
   const withdrawals: any[] = withdrawalsData?.withdrawals ?? [];
+  const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+  const todayEarned = earnings.reduce((s: number, e: any) => {
+    const t = e.createdAt ? new Date(e.createdAt).getTime() : 0;
+    return t >= startOfToday.getTime() ? s + Math.max(0, Number(e.amount || 0)) : s;
+  }, 0);
+  const weekTotal = (chart ?? []).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+  const weekMax = Math.max(1, ...(chart ?? []).map(d => Number(d.amount) || 0));
+  const savedAddress = String(user?.payoutWalletAddress || user?.usdtWalletAddress || "");
+  const goHistory = () => {
+    setTab("activity");
+    document.getElementById("wallet-history")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <Layout>
@@ -61,6 +81,24 @@ export default function Wallet() {
           </div>
         </section>
 
+        {/* Reference action tiles: Withdraw / Address / History (+ Deposit) */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
+          <WalletTile icon={<ArrowUpRight size={19} />} label="Withdraw" sub="Payout" onClick={() => setWithdrawOpen(true)} />
+          <WalletTile icon={<WalletCards size={19} />} label="Address" sub={savedAddress ? `${savedAddress.slice(0, 6)}…${savedAddress.slice(-4)}` : "Not saved"} onClick={() => setWithdrawOpen(true)} />
+          <WalletTile icon={<History size={19} />} label="History" sub="Activity" onClick={goHistory} />
+          <WalletTile icon={<Plus size={19} />} label="Deposit" sub="TON" onClick={() => setDepositOpen(true)} />
+        </div>
+
+        {/* Today's earnings row (real, from /api/earnings) */}
+        <section className="angular-page-card home-card-surface" aria-label="Today earnings" style={{ ...cardStyle, marginTop: 10, display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={iconChip}><Zap size={18} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 13, fontWeight: 850 }}>Today's earnings</span>
+            <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>{Math.max(0, Number(user?.adsWatchedToday ?? 0))} rewarded ads today</span>
+          </span>
+          <span className="card-reward-amount">+${formatUserReward(todayEarned)}</span>
+        </section>
+
         <div className="filter-button-group" role="tablist" aria-label="Wallet history" style={{ display: "flex", gap: 6, marginTop: 10 }}>
           {(["activity", "payouts"] as const).map(t => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className="angular-cut-control" style={{ flex: 1, minHeight: 34, border: 0, cursor: "pointer", fontWeight: 800, fontSize: 12, ...(tab === t ? activeTab : { background: "#1E2A36", color: "rgba(255,255,255,0.68)" }) }}>
@@ -69,7 +107,7 @@ export default function Wallet() {
           ))}
         </div>
 
-        <section className="angular-page-card home-card-surface" aria-label={tab === "activity" ? "Earning activity" : "Payout history"} style={{ ...cardStyle, marginTop: 10, padding: "2px 12px" }}>
+        <section id="wallet-history" className="angular-page-card home-card-surface" aria-label={tab === "activity" ? "Earning activity" : "Payout history"} style={{ ...cardStyle, marginTop: 10, padding: "2px 12px", scrollMarginTop: 12 }}>
           {tab === "activity" ? (
             earnings.length === 0 ? (
               <EmptyState title="No transactions yet" text="Rewards you earn from ads and tasks will appear here." />
@@ -97,10 +135,32 @@ export default function Wallet() {
           ))}
         </section>
 
+        {/* Earned this week (real chart data) */}
+        <section className="angular-page-card home-card-surface" aria-label="Earned this week" style={{ ...cardStyle, marginTop: 10 }}>
+          <span style={labelStyle}>EARNED THIS WEEK</span>
+          <div style={{ fontSize: 22, fontWeight: 950, marginTop: 4, fontVariantNumeric: "tabular-nums" }}>+${formatUserReward(weekTotal)} <span style={{ fontSize: 12, color: "#9AA8B6" }}>USD</span></div>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 58, marginTop: 12 }}>
+            {(chart ?? []).map((d: any, i: number) => (
+              <span key={i} style={{ flex: 1, height: Math.max(6, (Number(d.amount) / weekMax) * 46), borderRadius: 7, background: i === (chart?.length ?? 0) - 1 ? "#E9B64D" : "#326B9C" }} />
+            ))}
+            {(chart ?? []).length === 0 && <span style={{ fontSize: 11.5, color: "#9AA8B6", fontWeight: 600 }}>No earnings in the last 7 days yet.</span>}
+          </div>
+        </section>
+
         <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />
         <GameWithdrawPopup open={withdrawOpen} onClose={() => setWithdrawOpen(false)} userBalance={balance} />
       </main>
     </Layout>
+  );
+}
+
+function WalletTile({ icon, label, sub, onClick }: { icon: React.ReactNode; label: string; sub: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="angular-page-card home-card-surface" style={{ padding: "12px 4px 10px", color: "#fff", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
+      <span style={{ width: 40, height: 40, borderRadius: 13, background: "#1E2A36", color: "#55A8E8", display: "grid", placeItems: "center" }}>{icon}</span>
+      <span style={{ fontSize: 12, fontWeight: 850 }}>{label}</span>
+      <span style={{ fontSize: 9.5, color: "#9AA8B6", fontWeight: 700, maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{sub}</span>
+    </button>
   );
 }
 

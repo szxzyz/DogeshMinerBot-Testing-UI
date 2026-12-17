@@ -1,5 +1,9 @@
 # Changelog
 
+## Slice S8 — Wallet completion (2026-12-17)
+- Wallet tiles (Withdraw / Address with saved-address preview / History scroll / Deposit), Today's-earnings row, Earned-this-week chart from `/api/earnings/chart`, history anchor. Withdraw popup gains numbered step labels (1 Payout method, 2 Address, 3 Amount); all validation/eligibility logic unchanged. Market tile deferred to S9 (needs live price API).
+- **Tests:** `pnpm check` pass, `pnpm build` pass.
+
 ## Slice S7 — Shop, Rigs, Power Packs, Membership (2026-12-17)
 - **Backend:** new `user_plans` table. Settings `shop_enabled` (default false), `shop_plans_json`, `shop_per_user_daily_cap_usd` (default $0.02), `shop_global_daily_cap_usd` (default $5) — validated on save (effective rate ≤ $0.05/day/plan). `GET /api/shop/catalogue` (plans, active plans with live accrual, TON balance, caps), `POST /api/shop/purchase` (TON debit in tx with row locks, timed-plan extension, forever duplicate guard, notification), `POST /api/shop/claim` (accrual computed server-side from elapsed days, per-user + global daily caps enforced, credits USD with `shop_accrual` earnings). Admin UI section added.
 - **UX:** `/shop` page (your-plans claim card, Miners/Membership tabs, forever highlight card, plan cards with confirm-before-buy and no-refund terms, active-boosts list), Boosters Power Packs tab now lists real purchasable packs, Account PREMIUM chip for active memberships. Bottom navigation is now the reference set: **Home · Farm · Shop · Boosters · Wallet** (Tasks/Account remain reachable via header avatar, quick actions and Home cards).

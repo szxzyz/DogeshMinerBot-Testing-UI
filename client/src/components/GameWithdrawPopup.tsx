@@ -113,7 +113,12 @@ export default function GameWithdrawPopup({ open, onClose }: Props) {
             <button type="button" onClick={onClose} aria-label="Close" style={{ position: 'absolute', top: 10, right: 12, display: 'grid', placeItems: 'center', width: 32, height: 32, padding: 0, border: 0, borderRadius: 999, background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.75)', cursor: 'pointer' }}><X size={20} /></button>
           </header>
 
-          <label htmlFor="withdraw-usdt-address" style={{ display: 'block', margin: '0 2px 5px', color: 'rgba(255,255,255,0.68)', fontSize: 12, fontWeight: 750 }}>GRAM payout address</label>
+          <div style={{ margin: '0 2px 10px', padding: '9px 11px', borderRadius: 12, background: 'rgba(32,217,135,0.08)', border: '1px solid rgba(32,217,135,0.25)' }}>
+            <div style={{ fontSize: 12, fontWeight: 850 }}>1 · Payout method</div>
+            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)', marginTop: 2 }}>GRAM payout via admin review · up to 24 hours</div>
+          </div>
+
+          <label htmlFor="withdraw-usdt-address" style={{ display: 'block', margin: '0 2px 5px', color: 'rgba(255,255,255,0.68)', fontSize: 12, fontWeight: 750 }}>2 · GRAM payout address</label>
           <div style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
             <input id="withdraw-usdt-address" className="withdraw-input" type="text" autoComplete="off" spellCheck={false} value={walletAddress} onChange={event => { setWalletAddress(event.target.value); setWalletAddressDirty(true); }} placeholder="Enter your GRAM (Optimism) address" aria-label="GRAM payout address" style={{ flex: 1, minWidth: 0, height: 40, boxSizing: 'border-box', padding: '0 12px', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, outline: 'none', background: '#1E2A36', color: '#fff', fontSize: 12 }} />
             <button type="button" onClick={() => saveWallet.mutate()} disabled={!canSaveWallet} style={{ flexShrink: 0, height: 40, padding: '0 14px', border: 0, borderRadius: 999, background: canSaveWallet ? 'linear-gradient(90deg, #25527C, #326B9C)' : 'rgba(255,255,255,0.08)', color: canSaveWallet ? '#fff' : 'rgba(255,255,255,0.38)', fontSize: 11, fontWeight: 850, cursor: canSaveWallet ? 'pointer' : 'not-allowed' }}>{saveWallet.isPending ? 'Saving…' : 'Save'}</button>
@@ -122,7 +127,7 @@ export default function GameWithdrawPopup({ open, onClose }: Props) {
 
           {secondaryAccountBlocked && <div role="alert" style={{ padding: '9px 11px', marginBottom: 10, borderRadius: 12, border: '1px solid rgba(248,113,113,0.3)', background: 'rgba(248,113,113,0.1)', color: '#fee2e2', fontSize: 11, lineHeight: 1.4 }}>This is not your active account. Your original account is <b>{user?.primaryAccountName || 'the first account created on this device'}</b>. Withdrawals are disabled here.</div>}
 
-          <label htmlFor="withdraw-amount-usd" style={{ display: 'block', margin: '10px 2px 5px', color: 'rgba(255,255,255,0.68)', fontSize: 12, fontWeight: 750 }}>GRAM amount</label>
+          <label htmlFor="withdraw-amount-usd" style={{ display: 'block', margin: '10px 2px 5px', color: 'rgba(255,255,255,0.68)', fontSize: 12, fontWeight: 750 }}>3 · GRAM amount</label>
           <input id="withdraw-amount-usd" className="withdraw-input" type="number" inputMode="decimal" min={minimumUsd} max={availableUsd} step="0.0001" value={amountUsd} onChange={event => setAmountUsd(event.target.value)} placeholder="Enter the amount" style={{ width: '100%', height: 40, boxSizing: 'border-box', padding: '0 12px', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, outline: 'none', background: '#1E2A36', color: '#fff', fontSize: 13, fontVariantNumeric: 'tabular-nums' }} />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6, margin: '9px 0' }}>
             {amountPresets.map(percent => <button key={percent} type="button" onClick={() => fillPercent(percent)} style={{ height: 34, border: border, borderRadius: 999, background: 'rgba(255,255,255,0.06)', color: '#f5f6fa', fontSize: 12, fontWeight: 850 }}>{percent}%</button>)}
