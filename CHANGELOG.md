@@ -1,5 +1,10 @@
 # Changelog
 
+## Slices S2–S3 — Farm page + Tasks header (2026-12-17)
+- **S2 Farm (`/mine`):** today-stats card (ad-slot squares from `adsWatchedToday` vs hourly limit, per-hour earning, next UTC reset), existing claim card unchanged, Session Overview (7-day bars from `/api/earnings/chart`, week/total earned, ads today, last payout date from `/api/withdrawals`, History → Wallet), How-to-earn stepper derived from real ad counters/limits, Activity card (per-hour/per-ad/streak/tasks-ready). No fake session/hash-rate.
+- **S3 Tasks (`/mission`, `/tasks`):** reference progress header (complete/total + ready counts and dots from `/api/missions/status`, reset countdown to next 06:30/18:30 UTC) and quick rows (Daily login, Watch rewarded ad with settings amount, Daily quests) linking to the real flows. Existing Mission content below unchanged.
+- **Tests:** `pnpm check` pass, `pnpm build` pass (per slice).
+
 ## Slice S1 — Home completion (2026-12-17)
 - **Header (per reference):** payouts shortcut replaced with Tasks button (live ready-count badge from `/api/missions/status`) and Trophy → `/leaderboard`; balance pill and avatar→Account kept. Payout Proof remains reachable from BalanceDashboard/Wallet.
 - **Offline toast:** new `NetworkToast` (navigator online/offline, Retry reloads), mounted in `Layout`.

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import AutumnEventCard from '@/components/AutumnEventCard';
 import Layout from '@/components/Layout';
 import DailyMissionTasks, { StarterTasksSection } from '@/components/DailyMissionTasks';
+import TasksProgressCard from '@/components/TasksProgressCard';
 import DailyCheckinCard from '@/components/DailyCheckinCard';
 import CreatePanel from '@/components/CreatePanel';
 import PromoCodeInput from '@/components/PromoCodeInput';
@@ -44,6 +45,8 @@ export default function Mission() {
             <span style={{ background: 'linear-gradient(90deg,#326B9C,#55A8E8)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Earn rewards every day</span>
           </h1>
         </header>
+
+        <TasksProgressCard />
 
         <PromoCodeInput />
 
