@@ -235,15 +235,109 @@ no changes to existing balances/history; additive DB changes only.
 - **Data safety:** all DB changes additive; existing balances, earnings,
   referrals and withdrawals untouched.
 
-## 7. Approvals needed before implementation
+## 7. Recommended default configurations & safe limits (all admin-configurable)
 
-1. Spin segments + daily spins (amounts/weights) — or approve admin-managed
-   defaults shipped disabled.
-2. Booster model: fixed bonus vs capped multiplier (§2.2), and per-boost numbers.
-3. XP sources/thresholds, level rewards, achievement list + USD rewards.
-4. Shop: catalogue items, TON prices, daily USD rates, refund policy,
-   liability cap; confirm Remove Ads is dropped/cosmetic-only.
-5. Live stats: price/news provider choices (and API key ownership).
-6. Delete-account/app-lock: confirm skip for now.
+Anchors from current settings: AdsGram reward $0.0005/ad, other providers
+$0.0003/ad, minimum withdrawal $1.00, affiliate commission 10%. Every default
+below ships **disabled** (`*_enabled=false`) until an admin sets values; the
+server additionally **clamps/validates** saved values against the hard caps so
+a typo in Admin settings cannot create unlimited liability.
+
+### 7.1 Spin Wheel
+- Settings: `spin_enabled=false`, `spin_free_per_day=1` (hard max 3),
+  `spin_bonus_on_referral=0` (hard max 1), `spin_segments_json`.
+- Recommended segments (USD, weight): 0×30, 0.0001×25, 0.0002×20,
+  0.0003×12, 0.0005×7, 0.0008×4, 0.0012×1.5, 0.0025×0.5 → expected value
+  ≈ $0.00022/spin (below one AdsGram reward).
+- Hard caps (server-validated on save): segment ≤ $0.0025, expected value
+  ≤ $0.0005, daily liability ≤ $0.0075/user/day at defaults.
+- No referral commission on spin rewards.
+
+### 7.2 Boosters (fixed USD bonus model — recommended)
+- Model: completing a booster's required verified ads credits a **fixed USD
+  bonus** (no multiplier on ad rewards, no multiplier feature in v1). The bonus
+  is funded by the ads watched to unlock it.
+- Settings: `boosters_enabled=false`; per boost `*_ads_required`,
+  `*_bonus_usd`: Surge 3 ads → $0.0005; Overdrive 4 → $0.0008;
+  Hyperdrive 5 → $0.0015; All-day 5 → $0.0010 (convenience label only — in this
+  app it pays the same fixed bonus, it does not extend any session).
+- Hard caps: bonus ≤ $0.0025 each; per-user booster bonuses ≤ $0.01/day;
+  progress resets after 24h (matches reference rule).
+- Booster bonuses follow the ad path for commissions (they are earned from
+  real verified ads), unlike spin/pack rewards.
+
+### 7.3 XP, Levels, Achievements
+- Settings: `xp_enabled=false`, `xp_per_ad=1`, `xp_per_task=5`,
+  `xp_per_checkin=10`, `xp_per_referral_active=25`.
+- Level thresholds (cumulative XP): L2=180 (reference), then ×1.5 growth
+  (270, 405, 610, 915, 1370, 2060, 3090, 4630, 6950, …) — stored as
+  `level_thresholds_json` so an admin can edit without code.
+- Level-up rewards (USD, once per level): L2 $0.002, then +$0.001 per level,
+  hard cap $0.01/level; total liability to L20 ≈ $0.11/user worst case.
+- Starter achievements (8, admin-editable JSON; reward USD, hard cap $0.01):
+  First Ad (1 ad, $0.0005), 10 Ads ($0.001), 100 Ads ($0.003),
+  First Task ($0.0005), 7-Day Streak ($0.002), First Referral ($0.002),
+  10 Referrals ($0.005), First Withdrawal ($0.002).
+- XP is never purchasable; no TON involvement.
+
+### 7.4 Shop / Rigs / Power Packs
+- Payment: **TON balance only** (`tonBalance`, debited atomically at purchase;
+  price stored in TON, locked at purchase). No USD-balance purchases.
+- Recommended starter catalogue (all `shop_enabled=false` until approved;
+  daily USD rate is what the plan accrues, claimable per §2.4):
+
+  | Plan | Duration | Price (TON) | Accrual (USD/day) | Notes |
+  |---|---|---|---|---|
+  | Starter Rig | 7 days | 0.2 | $0.001 | entry plan |
+  | Turbo Pack | 30 days | 1.0 | $0.004 | power-pack equivalent |
+  | Burst Pack | 30 days | 2.0 | $0.006 | |
+  | Pro Miner | 90 days | 4.0 | $0.008 | |
+  | Omega Pack | 30 days | 3.0 | $0.009 | "best value" label off unless approved |
+  | Forever Miner | forever | 10.0 | $0.010 | daily caps below still apply |
+
+- **Liability controls (server-enforced):**
+  - Per-user daily accrual cap across all active plans: **$0.02/day** default.
+  - Global daily accrual cap: **$5/day** default — claims beyond the cap pause
+    (return 429 with retry message) instead of overpaying; admin kill switch
+    `shop_enabled` stops new purchases instantly.
+  - Sanity rule shown in Admin: total payout over a plan's term should stay
+    below its TON price converted at the current TON/USD rate; Admin UI warns
+    when a plan violates it (rates are the owner's responsibility).
+  - Stacking: strongest daily rate wins; re-buying the same plan extends days
+    (reference rules). No refunds (to be confirmed, §8).
+- Remove Ads: **dropped** (cannot honour it for rewarded ads; see §3/P2).
+
+### 7.5 Live statistics (verified live 2026-12-17 during planning)
+- Prices/market cap: **CoinGecko** `GET /api/v3/simple/price` (verified working
+  without a key for kaspa/bitcoin/ethereum/usd-coin/binancecoin in USD+INR;
+  free tier rate-limits, so the server caches ≥60s and never exposes the key).
+  Chart: CoinGecko `market_chart` with the same caching.
+- Kaspa network: **api.kaspa.org** verified live — `/info/hashrate`
+  (≈220,001 TH/s at check time), `/info/blockreward` (1.8354048 — matches the
+  reference screenshot exactly). Difficulty/DAA endpoints from the same API;
+  next reward cut computed server-side from DAA score + Kaspa emission
+  schedule, verified against live values before shipping.
+- News: RSS from a single owner-chosen source (candidates: CoinDesk,
+  Cointelegraph) fetched server-side with cache; no source is scraped without
+  approval of the source itself.
+- Failure mode everywhere: card shows "unavailable"; stale reference values
+  are never displayed.
+
+## 8. Exact decisions still requiring approval
+
+Numbers above are recommendations anchored to today's settings — approve,
+adjust, or reject each:
+
+1. **Spin:** segment table + EV cap (§7.1), 1 free spin/day, referral bonus 0.
+2. **Boosters:** fixed-bonus model (no multipliers in v1) and bonus amounts (§7.2).
+3. **XP/Levels/Achievements:** XP sources/values, threshold curve, level
+   rewards, starter 8 achievements (§7.3).
+4. **Shop:** catalogue above (items, TON prices, daily USD rates), per-user
+   $0.02/day and global $5/day caps, **no-refund policy**, Remove Ads dropped.
+5. **Live stats:** CoinGecko (free, cached) + api.kaspa.org approved as-is;
+   news source choice (CoinDesk / Cointelegraph / none).
+6. **Skips:** delete-account and app-lock deferred (no backend/policy yet).
+7. **Defaults shipped disabled:** confirm every new feature launches with
+   `*_enabled=false` and is switched on by an admin after review.
 
 — End of plan. No code was changed for this document.

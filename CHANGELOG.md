@@ -1,5 +1,8 @@
 # Changelog
 
+## Phase 3 plan refinement (2026-12-17)
+- `PHASE3_PLAN.md` §7–8: recommended admin-configurable defaults + hard server-side caps for Spin (segments/EV), Boosters (fixed USD bonuses, no multipliers in v1), XP/Levels/Achievements, and Shop/Rigs/Power Packs (TON prices, per-user $0.02/day and global $5/day accrual caps, kill switches). All features default disabled. Live-stats providers verified during planning (CoinGecko simple/price, api.kaspa.org hashrate/blockreward). §8 lists the exact decisions still requiring approval. Docs only — no code/schema changes.
+
 ## Phase 3 planning (2026-12-17)
 - Added `PHASE3_PLAN.md`: research-backed plan for all remaining reference features (Spin Wheel P0; Boosters, XP/Levels/Achievements P1; Shop/Rigs + Power Packs P2; live stats/block ledger, notifications P3) with reward calculations, additive DB/API proposals, admin controls, conflicts with ads/withdrawals/referrals, risks and per-feature test requirements. **Planning only — no code, schema or deployment changes made; awaiting approval.**
 
