@@ -6,11 +6,12 @@ import Layout from "@/components/Layout";
 import DepositPopup from "@/components/DepositPopup";
 import GameWithdrawPopup from "@/components/GameWithdrawPopup";
 import { formatUserReward } from "@/lib/rewardFormat";
+import { formatDogs } from "@/lib/currency";
 
 // Reference Wallet features (balance card, withdraw/deposit actions,
 // Activity/Payouts tabs) in the app's Balance Dashboard design language
 // (angular-page-card / angular-cut-control, #17212C surfaces, blue gradient
-// active tab like EarningsPeriodCard), using real USD APIs: balance from
+// active tab like EarningsPeriodCard), using real DOGS APIs: balance from
 // /api/auth/user, rewards from /api/earnings, payouts from /api/withdrawals.
 // TON is only for deposits/task fees (DepositPopup).
 const labelStyle: React.CSSProperties = { fontSize: 11, letterSpacing: "0.16em", fontWeight: 850, color: "#9AA8B6" };
@@ -67,10 +68,10 @@ export default function Wallet() {
             </button>
           </div>
           <div style={{ fontSize: "clamp(34px, 10vw, 44px)", lineHeight: 1, fontWeight: 950, letterSpacing: "-0.065em", fontVariantNumeric: "tabular-nums", marginBottom: 6 }}>
-            {hidden ? "$••••" : `$${formatUserReward(balance)}`} <span style={{ fontSize: 15, letterSpacing: 0, color: "#9AA8B6" }}>USD</span>
+            {hidden ? "••••" : `${formatDogs(balance)}`}
           </div>
           <div style={{ color: "#9AA8B6", fontSize: 11, lineHeight: 1.3, fontWeight: 600 }}>
-            Lifetime earned <strong style={{ color: "#fff" }}>{hidden ? "$••••" : `$${formatUserReward(user?.totalEarned ?? 0)}`}</strong>
+            Lifetime earned <strong style={{ color: "#fff" }}>{hidden ? "••••" : `${formatDogs(user?.totalEarned ?? 0)}`}</strong>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
             <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ minHeight: 42, border: 0, background: "#17212C", color: "#fff", fontSize: 13, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, cursor: "pointer" }}>
@@ -98,7 +99,7 @@ export default function Wallet() {
             <span style={{ display: "block", fontSize: 13, fontWeight: 850 }}>Today's earnings</span>
             <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>{Math.max(0, Number(user?.adsWatchedToday ?? 0))} rewarded ads today</span>
           </span>
-          <span className="card-reward-amount">+${formatUserReward(todayEarned)}</span>
+          <span className="card-reward-amount">+{formatDogs(todayEarned)}</span>
         </section>
 
         <div className="filter-button-group" role="tablist" aria-label="Wallet history" style={{ display: "flex", gap: 6, marginTop: 10 }}>
@@ -120,7 +121,7 @@ export default function Wallet() {
                   <span style={{ display: "block", fontSize: 13, fontWeight: 750, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{String(e.source || "Earning").replace(/_/g, " ")}</span>
                   <span style={{ fontSize: 11, color: "#9AA8B6" }}>{e.createdAt ? new Date(e.createdAt).toLocaleString() : ""}</span>
                 </span>
-                <span className="card-reward-amount">+${formatUserReward(e.amount ?? 0)}</span>
+                <span className="card-reward-amount">+{formatDogs(e.amount ?? 0)}</span>
               </div>
             ))
           ) : withdrawals.length === 0 ? (
@@ -132,7 +133,7 @@ export default function Wallet() {
                 <span style={{ display: "block", fontSize: 13, fontWeight: 750 }}>Withdrawal · {String(w.status || "pending")}</span>
                 <span style={{ fontSize: 11, color: "#9AA8B6" }}>{w.createdAt ? new Date(w.createdAt).toLocaleString() : ""}</span>
               </span>
-              <span style={{ fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>${formatUserReward(w.usdValue ?? w.amount ?? 0)}</span>
+              <span style={{ fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{formatDogs(w.usdValue ?? w.amount ?? 0)}</span>
             </div>
           ))}
         </section>
@@ -140,7 +141,7 @@ export default function Wallet() {
         {/* Earned this week (real chart data) */}
         <section className="angular-page-card home-card-surface" aria-label="Earned this week" style={{ ...cardStyle, marginTop: 10 }}>
           <span style={labelStyle}>EARNED THIS WEEK</span>
-          <div style={{ fontSize: 22, fontWeight: 950, marginTop: 4, fontVariantNumeric: "tabular-nums" }}>+${formatUserReward(weekTotal)} <span style={{ fontSize: 12, color: "#9AA8B6" }}>USD</span></div>
+          <div style={{ fontSize: 22, fontWeight: 950, marginTop: 4, fontVariantNumeric: "tabular-nums" }}>+{formatDogs(weekTotal)}</div>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 58, marginTop: 12 }}>
             {(chart ?? []).map((d: any, i: number) => (
               <span key={i} style={{ flex: 1, height: Math.max(6, (Number(d.amount) / weekMax) * 46), borderRadius: 7, background: i === (chart?.length ?? 0) - 1 ? "#E9B64D" : "#326B9C" }} />

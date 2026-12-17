@@ -43,7 +43,7 @@ function timeAgo(value?: string | null) {
   return `${months} month${months === 1 ? "" : "s"} ago`;
 }
 
-const money = (amount: number) => `${(Number.isFinite(amount) ? amount : 0).toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 })} GRAM`;
+const money = (amount: number) => `${(Number.isFinite(amount) ? amount : 0).toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 })} DOGS`;
 export default function LivePayouts() {
   const [activeTab, setActiveTab] = useState<PayoutTab>(getPayoutTab);
   const [hours, setHours] = useState<"all" | 12 | 48>("all");
@@ -142,7 +142,7 @@ export default function LivePayouts() {
               </article>;
             })}
         </section>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 10, color: "rgba(255,255,255,.35)", fontSize: 10 }}><BarChart3 size={12} /><span>Showing approved GRAM payouts</span><UsersRound size={12} /></div>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 10, color: "rgba(255,255,255,.35)", fontSize: 10 }}><BarChart3 size={12} /><span>Showing approved DOGS payouts</span><UsersRound size={12} /></div>
         </> : <><EarningsPeriodCard /><WithdrawHistorySection /></>}
       </main>
     </Layout>

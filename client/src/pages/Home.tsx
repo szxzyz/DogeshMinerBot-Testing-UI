@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
-import UsdFarmingCard from '@/components/UsdFarmingCard';
+import DogsMiningCard from '@/components/DogsMiningCard';
 import HomeReferenceSections from '@/components/HomeReferenceSections';
 import MarketHomeCards from '@/components/MarketSections';
 import Layout from '@/components/Layout';
@@ -34,7 +34,7 @@ export default function Home() {
         <div style={{ marginBottom: 10 }}>
           <BalanceDashboard showEarnings={false} />
         </div>
-        <UsdFarmingCard />
+        <DogsMiningCard />
         <HomeReferenceSections />
         <MarketHomeCards />
         <LiveWithdrawalsTicker />

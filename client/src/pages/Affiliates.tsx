@@ -7,7 +7,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { CommissionIcon, CopyActionIcon, FriendActiveIcon, FriendJoinIcon, InviteFriendsIcon } from '@/components/TaskRewardIcons';
 
 const FRIENDS_CARD_BACKGROUND = 'var(--giveaway-card-surface)';
-const formatReward = (value: number) => `${Math.max(0, value).toFixed(4)} GRAM`;
+const formatReward = (value: number) => `${Math.max(0, value).toFixed(4)} DOGS`;
 type FriendStatus = 'active' | 'pending';
 type FriendTab = 'all' | 'working';
 interface ReferralFriend {

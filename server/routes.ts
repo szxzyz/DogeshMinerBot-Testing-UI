@@ -98,6 +98,7 @@ import { computeRiskScore, analyzeAdBehavior, checkRateLimit, checkKnownBotSigna
 import { config, getChannelConfig, getAppConfig } from "./config";
 import { createBackup, listBackups, deleteBackup, restoreBackup, getBackupPath } from "./backup";
 import { getResetPeriodKey, getPeriodStart, getNextResetTime } from "./resetPeriod";
+import { accruedDogs, hourlyDogs, sessionDogs, round8, withdrawalQuote, DOGS_MIN_WITHDRAWAL, DOGS_MAX_WITHDRAWAL, DOGS_WITHDRAWAL_FEE_PERCENT, DOGS_CHANNEL_BOT_TASK_REWARD, MINING_SESSION_SECONDS, MINING_DAILY_BONUS_GH, MINING_BONUS_COOLDOWN_SECONDS } from "../shared/miningCalc";
 import { registerMiniGameRoutes } from "./miniGameRoutes";
 import { getMembershipSnapshot, invalidateMembershipSettingCache, resolveTelegramUserId } from './membership';
 
@@ -1605,11 +1606,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Parse all settings with GRAM defaults
       const dailyAdLimit = parseInt(getSetting('daily_ad_limit', '510'));
       const hourlyAdLimit = parseInt(getSetting('hourly_ad_limit', '63'));
-      const rewardPerAd = getUsdSetting('reward_per_ad_usd',  '0.00003');
+      const rewardPerAd = getUsdSetting('reward_per_ad_usd',  '0.01');
       const seasonBroadcastActive = getSetting('season_broadcast_active', 'false') === 'true';
       const affiliateCommission = parseFloat(getSetting('affiliate_commission', '10'));
-      const minimumWithdrawalGRAM = parseFloat(getSetting('minimum_withdrawal_usd', '1.00')); // Minimum GRAM withdrawal
-      const withdrawalFeeGRAM = parseFloat(getSetting('withdrawal_fee_usd', '3')); // GRAM withdrawal fee %
+      const minimumWithdrawalGRAM = parseFloat(getSetting('minimum_withdrawal_usd', '500')); // Minimum GRAM withdrawal
+      const withdrawalFeeGRAM = parseFloat(getSetting('withdrawal_fee_usd', '7')); // GRAM withdrawal fee %
 
       // Separate channel and bot task costs (in GRAM for admin, TON for users)
       const channelTaskCostGRAM = parseFloat(getSetting('channel_task_cost_usd', '0.003')); // Default 0.003 per click
@@ -1656,16 +1657,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Per-provider ad limits and rewards
       const adsgramAdLimit        = parseInt(getSetting('adsgram_ad_limit',        '40'));
-      const adsgramRewardPerAd = getUsdSetting('adsgram_reward_per_ad_usd',  '0.0005');
+      const adsgramRewardPerAd = getUsdSetting('adsgram_reward_per_ad_usd',  '0.02');
       const adsgramEnabled        = getSetting('adsgram_enabled', 'true') === 'true';
       const monetagAdLimit        = parseInt(getSetting('monetag_ad_limit',         '30'));
-      const monetagRewardPerAd = getUsdSetting('monetag_reward_per_ad_usd',  '0.0003');
+      const monetagRewardPerAd = getUsdSetting('monetag_reward_per_ad_usd',  '0.01');
       const monetagEnabled        = getSetting('monetag_enabled', 'true') === 'true' && hasTrustedRewardCallback('monetag');
       const gigapubAdLimit        = parseInt(getSetting('gigapub_ad_limit',         '30'));
-      const gigapubRewardPerAd = getUsdSetting('gigapub_reward_per_ad_usd',  '0.0003');
+      const gigapubRewardPerAd = getUsdSetting('gigapub_reward_per_ad_usd',  '0.01');
       const gigapubEnabled        = getSetting('gigapub_enabled', 'true') === 'true' && hasTrustedRewardCallback('gigapub');
       const usladsAdLimit         = parseInt(getSetting('uslads_ad_limit',          '20'));
-      const usladsRewardPerAd = getUsdSetting('uslads_reward_per_ad_usd',  '0.0003');
+      const usladsRewardPerAd = getUsdSetting('uslads_reward_per_ad_usd',  '0.01');
       const usladsEnabled         = getSetting('uslads_enabled', 'true') === 'true' && hasTrustedRewardCallback('uslads');
 
       // Legacy compatibility - keep old values for backwards compatibility
@@ -3655,18 +3656,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ── Bonus Spin Wheel (admin-configurable, USD-only, server-validated caps) ──
   type SpinSegment = { label: string; type: 'cash' | 'miss' | 'extra_spin' | 'lucky'; amountUsd?: number; minUsd?: number; maxUsd?: number; weight: number; rarity: string; color: string };
-  const SPIN_MAX_SEGMENT_USD = 0.0025;
-  const SPIN_MAX_EV_USD = 0.0005;
+  const SPIN_MAX_SEGMENT_USD = 0.10;
+  const SPIN_MAX_EV_USD = 0.02;
   const SPIN_DEFAULT_SEGMENTS: SpinSegment[] = [
-    { label: 'LUCKY', type: 'lucky', minUsd: 0.0002, maxUsd: 0.0025, weight: 2, rarity: 'LEGENDARY', color: '#f5c542' },
+    { label: 'LUCKY', type: 'lucky', minUsd: 0.008, maxUsd: 0.10, weight: 2, rarity: 'LEGENDARY', color: '#f5c542' },
     { label: 'MISS', type: 'miss', weight: 20, rarity: 'COMMON', color: '#64748b' },
-    { label: '$0.0001', type: 'cash', amountUsd: 0.0001, weight: 18, rarity: 'COMMON', color: '#5eead4' },
-    { label: '$0.0003', type: 'cash', amountUsd: 0.0003, weight: 14, rarity: 'COMMON', color: '#f472b6' },
-    { label: '$0.0008', type: 'cash', amountUsd: 0.0008, weight: 10, rarity: 'RARE', color: '#a3e635' },
-    { label: '$0.0012', type: 'cash', amountUsd: 0.0012, weight: 7, rarity: 'RARE', color: '#a78bfa' },
-    { label: '$0.0025', type: 'cash', amountUsd: 0.0025, weight: 5, rarity: 'RARE', color: '#38bdf8' },
+    { label: '$0.01', type: 'cash', amountUsd: 0.01, weight: 18, rarity: 'COMMON', color: '#5eead4' },
+    { label: '$0.01', type: 'cash', amountUsd: 0.012, weight: 14, rarity: 'COMMON', color: '#f472b6' },
+    { label: '$0.03', type: 'cash', amountUsd: 0.032, weight: 10, rarity: 'RARE', color: '#a3e635' },
+    { label: '$0.05', type: 'cash', amountUsd: 0.048, weight: 7, rarity: 'RARE', color: '#a78bfa' },
+    { label: '$0.10', type: 'cash', amountUsd: 0.10, weight: 5, rarity: 'RARE', color: '#38bdf8' },
     { label: '+1 SPIN', type: 'extra_spin', weight: 8, rarity: 'COMMON', color: '#fb923c' },
-    { label: '$0.0002', type: 'cash', amountUsd: 0.0002, weight: 16, rarity: 'COMMON', color: '#fb7185' },
+    { label: '$0.01', type: 'cash', amountUsd: 0.008, weight: 16, rarity: 'COMMON', color: '#fb7185' },
   ];
 
   function validateSpinSegments(raw: unknown): SpinSegment[] | null {
@@ -3804,7 +3805,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             description: `Bonus wheel: ${seg.label}`,
             currency: 'GRAM',
           });
-          await tx.insert(userNotifications).values({ userId, type: 'spin_win', title: `Bonus wheel: +$${amount.toFixed(4)}`, body: seg.label });
+          await tx.insert(userNotifications).values({ userId, type: 'spin_win', title: `Bonus wheel: +${amount.toFixed(2)} DOGS`, body: seg.label });
         }
         const granted = row.granted + (seg.type === 'extra_spin' ? 1 : 0);
         await tx.update(bonusSpins)
@@ -3824,12 +3825,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ── Boosters (fixed USD bonus model; progress from verified ad_watch earnings) ──
   type BoosterDef = { key: string; label: string; description: string; adsRequired: number; bonusUsd: number; durationHours: number };
-  const BOOSTER_MAX_BONUS_USD = 0.0025;
+  const BOOSTER_MAX_BONUS_USD = 0.10;
   const BOOSTER_DEFAULTS: BoosterDef[] = [
-    { key: 'surge', label: 'Surge', description: 'A quick lift — bank 3 rewarded ads for a bonus.', adsRequired: 3, bonusUsd: 0.0005, durationHours: 4 },
-    { key: 'overdrive', label: 'Overdrive', description: 'More value, for one extra ad.', adsRequired: 4, bonusUsd: 0.0008, durationHours: 4 },
-    { key: 'hyperdrive', label: 'Hyperdrive', description: 'The strongest bonus, and it runs twice as long.', adsRequired: 5, bonusUsd: 0.0015, durationHours: 8 },
-    { key: 'allday', label: 'All-day session', description: 'One bonus for a full day of watching.', adsRequired: 5, bonusUsd: 0.001, durationHours: 24 },
+    { key: 'surge', label: 'Surge', description: 'A quick lift — bank 3 rewarded ads for a bonus.', adsRequired: 3, bonusUsd: 0.02, durationHours: 4 },
+    { key: 'overdrive', label: 'Overdrive', description: 'More value, for one extra ad.', adsRequired: 4, bonusUsd: 0.032, durationHours: 4 },
+    { key: 'hyperdrive', label: 'Hyperdrive', description: 'The strongest bonus, and it runs twice as long.', adsRequired: 5, bonusUsd: 0.06, durationHours: 8 },
+    { key: 'allday', label: 'All-day session', description: 'One bonus for a full day of watching.', adsRequired: 5, bonusUsd: 0.04, durationHours: 24 },
   ];
 
   function validateBoosters(raw: unknown): BoosterDef[] | null {
@@ -3959,7 +3960,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             updatedAt: new Date(),
           }).where(eq(users.id, userId));
           await tx.insert(earnings).values({ userId, amount: amount.toFixed(8), source: 'booster_bonus', description: `Booster bonus: ${def.label}`, currency: 'GRAM' });
-          await tx.insert(userNotifications).values({ userId, type: 'booster', title: `Booster complete: ${def.label}`, body: `+$${amount.toFixed(4)} credited to your balance.` });
+          await tx.insert(userNotifications).values({ userId, type: 'booster', title: `Booster complete: ${def.label}`, body: `+${amount.toFixed(2)} DOGS credited to your balance.` });
           await tx.update(userBoosters).set({ creditedAt: new Date(), lastAdAt: lastAd?.createdAt ?? null, cycleStartedAt: new Date(), updatedAt: new Date() }).where(eq(userBoosters.id, row.id));
           return { creditedBonusUsd: amount, boostKey: def.key };
         }
@@ -3990,16 +3991,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     for (let i = 0; i < 20; i++) { out.push(Math.round(v)); v *= 1.5; }
     return out;
   })();
-  const XP_DEFAULT_LEVEL_REWARDS = Array.from({ length: 20 }, (_, i) => ({ level: i + 2, usd: Math.min(0.01, 0.002 + i * 0.0005) }));
+  const XP_DEFAULT_LEVEL_REWARDS = Array.from({ length: 20 }, (_, i) => ({ level: i + 2, usd: Math.min(0.40, 0.08 + i * 0.02) }));
   const XP_DEFAULT_ACHIEVEMENTS: XpConfig['achievements'] = [
-    { key: 'first_ad', label: 'First Ad', metric: 'ads_watched', target: 1, rewardUsd: 0.0005 },
-    { key: 'ads_10', label: '10 Ads Watched', metric: 'ads_watched', target: 10, rewardUsd: 0.001 },
-    { key: 'ads_100', label: '100 Ads Watched', metric: 'ads_watched', target: 100, rewardUsd: 0.003 },
-    { key: 'first_task', label: 'First Task', metric: 'tasks_completed', target: 1, rewardUsd: 0.0005 },
-    { key: 'checkin_7', label: '7-Day Streak', metric: 'checkin_days', target: 7, rewardUsd: 0.002 },
-    { key: 'first_referral', label: 'First Referral', metric: 'referrals_active', target: 1, rewardUsd: 0.002 },
-    { key: 'referrals_10', label: '10 Referrals', metric: 'referrals_active', target: 10, rewardUsd: 0.005 },
-    { key: 'first_withdrawal', label: 'First Withdrawal', metric: 'withdrawals_completed', target: 1, rewardUsd: 0.002 },
+    { key: 'first_ad', label: 'First Ad', metric: 'ads_watched', target: 1, rewardUsd: 0.02 },
+    { key: 'ads_10', label: '10 Ads Watched', metric: 'ads_watched', target: 10, rewardUsd: 0.04 },
+    { key: 'ads_100', label: '100 Ads Watched', metric: 'ads_watched', target: 100, rewardUsd: 0.12 },
+    { key: 'first_task', label: 'First Task', metric: 'tasks_completed', target: 1, rewardUsd: 0.02 },
+    { key: 'checkin_7', label: '7-Day Streak', metric: 'checkin_days', target: 7, rewardUsd: 0.08 },
+    { key: 'first_referral', label: 'First Referral', metric: 'referrals_active', target: 1, rewardUsd: 0.08 },
+    { key: 'referrals_10', label: '10 Referrals', metric: 'referrals_active', target: 10, rewardUsd: 0.20 },
+    { key: 'first_withdrawal', label: 'First Withdrawal', metric: 'withdrawals_completed', target: 1, rewardUsd: 0.08 },
   ];
   const XP_TASK_SOURCES = ['mission_ad', 'task_completion', 'daily_task_completion', 'task_share', 'task_channel', 'task_community', 'task_claim', 'gigapub_short_link', 'mission_daily_checkin', 'mission_share_story', 'mission_share_referral', 'mission_check_for_updates', 'mission_name_tag', 'mission_referral_bio'];
   const XP_METRICS = new Set(['ads_watched', 'tasks_completed', 'checkin_days', 'referrals_active', 'withdrawals_completed', 'total_earned_usd']);
@@ -4021,7 +4022,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     for (const r of arr) {
       const level = parseInt(String(r?.level), 10); const usd = Number(r?.usd);
       if (!Number.isFinite(level) || level < 2 || level > 100 || seen.has(level)) return null;
-      if (!Number.isFinite(usd) || usd < 0 || usd > 0.01) return null;
+      if (!Number.isFinite(usd) || usd < 0 || usd > 0.40) return null;
       seen.add(level); out.push({ level, usd });
     }
     return out.sort((a, b) => a.level - b.level);
@@ -4037,7 +4038,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const target = Number(a.target); const rewardUsd = Number(a.rewardUsd);
       if (!XP_METRICS.has(String(a.metric))) return null;
       if (!Number.isFinite(target) || target <= 0) return null;
-      if (!Number.isFinite(rewardUsd) || rewardUsd <= 0 || rewardUsd > 0.01) return null;
+      if (!Number.isFinite(rewardUsd) || rewardUsd <= 0 || rewardUsd > 0.40) return null;
       out.push({ key: a.key, label: typeof a.label === 'string' && a.label.trim() ? a.label.trim().slice(0, 64) : a.key, metric: String(a.metric), target, rewardUsd });
     }
     return out;
@@ -4135,7 +4136,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               .returning({ id: userLevelRewards.id });
             if (inserted.length) {
               creditedThisTx += await creditUsd(tx, userId, def.usd, 'level_up', `Level ${lvl} reward`);
-              await notifyUser(tx, userId, 'level_up', `Level ${lvl} reached`, `+$${def.usd.toFixed(4)} credited to your balance.`);
+              await notifyUser(tx, userId, 'level_up', `Level ${lvl} reached`, `+${def.usd.toFixed(2)} DOGS credited to your balance.`);
             }
           }
         }
@@ -4149,7 +4150,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             .returning({ id: userAchievements.id });
           if (inserted.length) {
             creditedThisTx += await creditUsd(tx, userId, def.rewardUsd, 'achievement', `Achievement: ${def.label}`);
-            await notifyUser(tx, userId, 'achievement', `Achievement unlocked: ${def.label}`, `+$${def.rewardUsd.toFixed(4)} credited to your balance.`);
+            await notifyUser(tx, userId, 'achievement', `Achievement unlocked: ${def.label}`, `+${def.rewardUsd.toFixed(2)} DOGS credited to your balance.`);
           }
         }
         metrics.total_earned_usd += 0; // achievement credits counted above via creditedThisTx for display totals
@@ -4264,12 +4265,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ── Shop: TON-purchased plans with capped USD accrual claims ──
   type ShopPlan = { key: string; label: string; kind: 'rig' | 'pack' | 'forever' | 'membership'; thsLabel?: string; durationDays: number | null; priceTon: number; dailyUsdRate: number; purchaseBonusPct: number; perks: string[] };
   const SHOP_DEFAULT_PLANS: ShopPlan[] = [
-    { key: 'starter_rig', label: 'Starter Rig', kind: 'rig', thsLabel: '3.0 TH/s', durationDays: 7, priceTon: 0.2, dailyUsdRate: 0.001, purchaseBonusPct: 0, perks: [] },
-    { key: 'turbo_pack', label: 'Turbo Pack', kind: 'pack', durationDays: 30, priceTon: 1, dailyUsdRate: 0.004, purchaseBonusPct: 5, perks: [] },
-    { key: 'burst_pack', label: 'Burst Pack', kind: 'pack', durationDays: 30, priceTon: 2, dailyUsdRate: 0.006, purchaseBonusPct: 7, perks: [] },
-    { key: 'pro_miner', label: 'Pro Miner', kind: 'rig', thsLabel: '21 TH/s', durationDays: 90, priceTon: 4, dailyUsdRate: 0.008, purchaseBonusPct: 7, perks: [] },
-    { key: 'omega_pack', label: 'Omega Pack', kind: 'pack', durationDays: 30, priceTon: 3, dailyUsdRate: 0.009, purchaseBonusPct: 9, perks: [] },
-    { key: 'forever_miner', label: 'Forever Miner', kind: 'forever', thsLabel: '20 TH/s', durationDays: null, priceTon: 10, dailyUsdRate: 0.01, purchaseBonusPct: 8, perks: ['Runs forever. No renewals.'] },
+    { key: 'starter_rig', label: 'Starter Rig', kind: 'rig', thsLabel: '3.0 TH/s', durationDays: 7, priceTon: 0.2, dailyUsdRate: 0.04, purchaseBonusPct: 0, perks: [] },
+    { key: 'turbo_pack', label: 'Turbo Pack', kind: 'pack', durationDays: 30, priceTon: 1, dailyUsdRate: 0.16, purchaseBonusPct: 5, perks: [] },
+    { key: 'burst_pack', label: 'Burst Pack', kind: 'pack', durationDays: 30, priceTon: 2, dailyUsdRate: 0.24, purchaseBonusPct: 7, perks: [] },
+    { key: 'pro_miner', label: 'Pro Miner', kind: 'rig', thsLabel: '21 TH/s', durationDays: 90, priceTon: 4, dailyUsdRate: 0.32, purchaseBonusPct: 7, perks: [] },
+    { key: 'omega_pack', label: 'Omega Pack', kind: 'pack', durationDays: 30, priceTon: 3, dailyUsdRate: 0.36, purchaseBonusPct: 9, perks: [] },
+    { key: 'forever_miner', label: 'Forever Miner', kind: 'forever', thsLabel: '20 TH/s', durationDays: null, priceTon: 10, dailyUsdRate: 0.40, purchaseBonusPct: 8, perks: ['Runs forever. No renewals.'] },
     { key: 'member_30', label: 'Premium Membership', kind: 'membership', durationDays: 30, priceTon: 2.5, dailyUsdRate: 0, purchaseBonusPct: 0, perks: ['Premium badge on your account', 'Priority rewards label'] },
   ];
   const SHOP_KINDS = new Set(['rig', 'pack', 'forever', 'membership']);
@@ -4289,9 +4290,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const purchaseBonusPctRaw = Number(p.purchaseBonusPct ?? 0);
       const durationDays = p.durationDays == null ? null : parseInt(String(p.durationDays), 10);
       if (!Number.isFinite(priceTon) || priceTon <= 0 || priceTon > 1000) return null;
-      if (!Number.isFinite(dailyUsdRate) || dailyUsdRate < 0 || dailyUsdRate > 0.05) return null;
+      if (!Number.isFinite(dailyUsdRate) || dailyUsdRate < 0 || dailyUsdRate > 2) return null;
       if (!Number.isFinite(purchaseBonusPctRaw) || purchaseBonusPctRaw < 0 || purchaseBonusPctRaw > 50) return null;
-      if (dailyUsdRate * (1 + purchaseBonusPctRaw / 100) > 0.05) return null;
+      if (dailyUsdRate * (1 + purchaseBonusPctRaw / 100) > 2) return null;
       if (durationDays !== null && (!Number.isFinite(durationDays) || durationDays < 1 || durationDays > 3650)) return null;
       if (p.kind === 'forever' && durationDays !== null) return null;
       if (p.kind !== 'forever' && durationDays === null) return null;
@@ -4323,8 +4324,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return {
       enabled: String(map.get('shop_enabled') ?? 'false').trim() === 'true',
       plans: validateShopPlans(map.get('shop_plans_json')) ?? SHOP_DEFAULT_PLANS,
-      perUserDailyCapUsd: cap('shop_per_user_daily_cap_usd', 0.02, 0.1),
-      globalDailyCapUsd: cap('shop_global_daily_cap_usd', 5, 10000),
+      perUserDailyCapUsd: cap('shop_per_user_daily_cap_usd', 0.80, 4),
+      globalDailyCapUsd: cap('shop_global_daily_cap_usd', 200, 100000),
     };
   }
 
@@ -4407,7 +4408,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             lastClaimAt: now,
           });
         }
-        await tx.insert(userNotifications).values({ userId, type: 'shop_purchase', title: `Activated: ${plan.label}`, body: `${plan.priceTon} TON spent. Daily accrual $${effectiveRate.toFixed(4)} USD.` });
+        await tx.insert(userNotifications).values({ userId, type: 'shop_purchase', title: `Activated: ${plan.label}`, body: `${plan.priceTon} TON spent. Daily accrual ${effectiveRate.toFixed(2)} DOGS.` });
         return { ok: true as const, effectiveRate };
       });
       if ('error' in result) {
@@ -4456,7 +4457,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           userRemaining -= due; globalRemaining -= due;
           await tx.update(userPlans).set({ lastClaimAt: new Date(new Date(row.lastClaimAt).getTime() + creditedDays * 86400000) }).where(eq(userPlans.id, row.id));
         }
-        if (totalCredited > 0) await notifyUser(tx, userId, 'shop_accrual', `Plan rewards claimed`, `+$${totalCredited.toFixed(4)} USD credited.`);
+        if (totalCredited > 0) await notifyUser(tx, userId, 'shop_accrual', `Plan rewards claimed`, `+${totalCredited.toFixed(2)} DOGS credited.`);
         return { creditedUsd: totalCredited };
       });
       if ('error' in result) return res.status(429).json({ success: false, message: "Daily plan payout cap reached. Try again tomorrow." });
@@ -4574,131 +4575,153 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ── USD Farming (1-hour cycle, ported from szxzyz/cloverbounty main) ──
-  // Cycle state lives on the user record (mining_* columns) so progress
-  // survives reloads/restarts. Claim reset is conditional on the exact
-  // startedAt value, making double-claims impossible.
-  const MINING_DURATION_SECONDS = 60 * 60;
-  const MINING_CYCLE_REWARD_USD = 0.0015;
-  const MINING_BASE_RATE_PER_HOUR = MINING_CYCLE_REWARD_USD;
+  // ── DOGS Mining (GH-based, 6-hour sessions; ported column: mining_started_at) ──
+  // Rewards are computed server-side from elapsed time and mining power.
+  // Referral GH is granted lazily idempotently: every active referral beyond
+  // miningReferralGhGranted adds +1 GH exactly once.
+  async function applyReferralGh(tx: any, userId: string): Promise<number> {
+    const [u] = await tx.select({ power: users.miningPowerGh, granted: users.miningReferralGhGranted })
+      .from(users).where(eq(users.id, userId)).for('update').limit(1);
+    if (!u) return 1;
+    const [ref] = await tx.select({ c: sql<number>`COUNT(*)::int` }).from(referrals)
+      .where(and(eq(referrals.referrerId, userId), inArray(referrals.status, ['completed', 'active'])));
+    const activeRefs = Number(ref?.c || 0);
+    const already = Number(u.granted || 0);
+    let power = Number(u.power ?? 1);
+    if (activeRefs > already) {
+      power = round8(power + (activeRefs - already));
+      await tx.update(users).set({ miningPowerGh: power.toFixed(4), miningReferralGhGranted: activeRefs, updatedAt: new Date() }).where(eq(users.id, userId));
+    }
+    return power;
+  }
 
-  app.get('/api/farming/state', authenticateTelegram, async (req: any, res: any) => {
+  app.get('/api/mining/state', authenticateTelegram, async (req: any, res: any) => {
     try {
       const userId = req.session?.user?.user?.id || req.user?.user?.id;
       if (!userId) return res.status(401).json({ message: 'Authentication required' });
-      const [user] = await db.select({
-        miningStartedAt: users.miningStartedAt,
-        miningBoostMultiplier: users.miningBoostMultiplier,
-        miningBoostStep: users.miningBoostStep,
-        miningAccruedGold: users.miningAccruedGold,
-        miningLastAccrualAt: users.miningLastAccrualAt,
-      }).from(users).where(eq(users.id, userId)).limit(1);
-      if (!user) return res.status(404).json({ message: 'User not found' });
-
-      const now = Date.now();
-      const startedAt = user.miningStartedAt ? new Date(user.miningStartedAt).getTime() : 0;
-      const elapsedSeconds = startedAt ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0;
-      const remainingSeconds = startedAt ? Math.max(0, MINING_DURATION_SECONDS - elapsedSeconds) : 0;
-      const lastAccrualAt = user.miningLastAccrualAt ? new Date(user.miningLastAccrualAt).getTime() : startedAt;
-      const segmentSeconds = startedAt
-        ? Math.max(0, Math.min(now, startedAt + MINING_DURATION_SECONDS * 1000) - lastAccrualAt) / 1000
-        : 0;
-      const minedUSD = startedAt
-        ? Math.min(MINING_CYCLE_REWARD_USD, Number(user.miningAccruedGold || 0) + (segmentSeconds / MINING_DURATION_SECONDS) * MINING_CYCLE_REWARD_USD)
-        : 0;
-
-      return res.json({
-        isActive: Boolean(startedAt),
-        isComplete: Boolean(startedAt && remainingSeconds === 0),
-        startedAt: startedAt ? new Date(startedAt).toISOString() : null,
-        remainingSeconds,
-        durationSeconds: MINING_DURATION_SECONDS,
-        minedUSD: Number(minedUSD.toFixed(8)),
-        cycleRewardUSD: MINING_CYCLE_REWARD_USD,
-        baseRatePerHour: MINING_BASE_RATE_PER_HOUR,
-        effectiveRate: MINING_BASE_RATE_PER_HOUR,
-        multiplier: 1,
-        boostStep: Number(user.miningBoostStep || 0),
+      const data = await db.transaction(async (tx) => {
+        const power = await applyReferralGh(tx, userId);
+        const [u] = await tx.select({
+          miningStartedAt: users.miningStartedAt,
+          miningBonusLastAt: users.miningBonusLastAt,
+        }).from(users).where(eq(users.id, userId)).limit(1);
+        if (!u) return null;
+        const now = Date.now();
+        const startedAt = u.miningStartedAt ? new Date(u.miningStartedAt).getTime() : 0;
+        const elapsed = startedAt ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0;
+        const bonusNextAt = u.miningBonusLastAt ? new Date(u.miningBonusLastAt).getTime() + MINING_BONUS_COOLDOWN_SECONDS * 1000 : 0;
+        return {
+          powerGh: power,
+          perHourDogs: hourlyDogs(power),
+          perSessionDogs: sessionDogs(power),
+          isActive: Boolean(startedAt),
+          isComplete: Boolean(startedAt && elapsed >= MINING_SESSION_SECONDS),
+          startedAt: startedAt ? new Date(startedAt).toISOString() : null,
+          elapsedSeconds: Math.min(elapsed, MINING_SESSION_SECONDS),
+          remainingSeconds: startedAt ? Math.max(0, MINING_SESSION_SECONDS - elapsed) : MINING_SESSION_SECONDS,
+          accruedDogs: startedAt ? accruedDogs(power, elapsed) : 0,
+          sessionSeconds: MINING_SESSION_SECONDS,
+          bonusAvailable: !bonusNextAt || now >= bonusNextAt,
+          bonusNextAt: bonusNextAt && now < bonusNextAt ? new Date(bonusNextAt).toISOString() : null,
+          bonusGh: MINING_DAILY_BONUS_GH,
+        };
       });
+      if (!data) return res.status(404).json({ message: 'User not found' });
+      res.json({ success: true, ...data });
     } catch (error) {
-      console.error('Farming state error:', error);
-      return res.status(500).json({ message: 'Could not load Farming state' });
+      console.error('Mining state error:', error);
+      res.status(500).json({ message: 'Could not load mining state' });
     }
   });
 
-  app.post('/api/farming/start', authenticateTelegram, async (req: any, res: any) => {
+  app.post('/api/mining/start', authenticateTelegram, async (req: any, res: any) => {
     try {
       const userId = req.session?.user?.user?.id || req.user?.user?.id;
       if (!userId) return res.status(401).json({ message: 'Authentication required' });
-      const [user] = await db.select({ miningStartedAt: users.miningStartedAt }).from(users).where(eq(users.id, userId)).limit(1);
-      if (!user) return res.status(404).json({ message: 'User not found' });
-      if (user.miningStartedAt) {
-        const elapsedSeconds = Math.floor((Date.now() - new Date(user.miningStartedAt).getTime()) / 1000);
-        return res.status(409).json({ message: elapsedSeconds < MINING_DURATION_SECONDS ? 'Farming is already active' : 'Claim the completed Farming cycle before starting another one' });
-      }
-
-      const startedAt = new Date();
-      const started = await db.update(users).set({
-        miningStartedAt: startedAt,
-        miningBoostMultiplier: '1',
-        miningBoostStep: 0,
-        miningAccruedGold: '0',
-        miningLastAccrualAt: startedAt,
-        updatedAt: startedAt,
-      }).where(and(eq(users.id, userId), sql`${users.miningStartedAt} IS NULL`)).returning({ id: users.id });
-      if (!started.length) return res.status(409).json({ message: 'Farming is already active; refresh and try again' });
-
-      return res.json({ success: true, startedAt: startedAt.toISOString(), durationSeconds: MINING_DURATION_SECONDS, multiplier: 1 });
-    } catch (error) {
-      console.error('Farming start error:', error);
-      return res.status(500).json({ message: 'Could not start Farming' });
+      const startedAt = await db.transaction(async (tx) => {
+        await applyReferralGh(tx, userId);
+        const [u] = await tx.select({ miningStartedAt: users.miningStartedAt }).from(users).where(eq(users.id, userId)).for('update').limit(1);
+        if (!u) return null;
+        if (u.miningStartedAt) {
+          const elapsed = Math.floor((Date.now() - new Date(u.miningStartedAt).getTime()) / 1000);
+          if (elapsed < MINING_SESSION_SECONDS) throw new Error('MINING_ACTIVE');
+          throw new Error('CLAIM_FIRST');
+        }
+        const now = new Date();
+        await tx.update(users).set({ miningStartedAt: now, miningLastAccrualAt: now, miningAccruedGold: '0', updatedAt: now }).where(eq(users.id, userId));
+        return now;
+      }).catch((e: any) => { throw e; });
+      if (!startedAt) return res.status(404).json({ message: 'User not found' });
+      res.json({ success: true, startedAt: startedAt.toISOString(), sessionSeconds: MINING_SESSION_SECONDS });
+    } catch (error: any) {
+      if (error?.message === 'MINING_ACTIVE') return res.status(409).json({ message: 'Mining session is already active' });
+      if (error?.message === 'CLAIM_FIRST') return res.status(409).json({ message: 'Claim the completed session before starting another one' });
+      console.error('Mining start error:', error);
+      return res.status(500).json({ message: 'Could not start mining' });
     }
   });
 
-  app.post('/api/farming/claim', authenticateTelegram, async (req: any, res: any) => {
+  app.post('/api/mining/claim', authenticateTelegram, async (req: any, res: any) => {
     try {
       const userId = req.session?.user?.user?.id || req.user?.user?.id;
       if (!userId) return res.status(401).json({ message: 'Authentication required' });
-      const [user] = await db.select({
-        miningStartedAt: users.miningStartedAt,
-      }).from(users).where(eq(users.id, userId)).limit(1);
-      if (!user?.miningStartedAt) return res.status(400).json({ message: 'No completed Farming cycle to claim' });
-
-      const startedAt = new Date(user.miningStartedAt).getTime();
-      const elapsedSeconds = Math.floor((Date.now() - startedAt) / 1000);
-      if (elapsedSeconds < MINING_DURATION_SECONDS) {
-        return res.status(400).json({ message: `Farming is still running. Claim available in ${Math.ceil((MINING_DURATION_SECONDS - elapsedSeconds) / 60)} minutes.` });
-      }
-
-      const reward = MINING_CYCLE_REWARD_USD;
-      const claimedBalance = await db.transaction(async (tx) => {
+      const outcome = await db.transaction(async (tx) => {
+        const power = await applyReferralGh(tx, userId);
+        const [u] = await tx.select({ miningStartedAt: users.miningStartedAt }).from(users).where(eq(users.id, userId)).for('update').limit(1);
+        if (!u?.miningStartedAt) return { error: 'no_session' as const };
+        const elapsed = Math.max(0, Math.floor((Date.now() - new Date(u.miningStartedAt).getTime()) / 1000));
+        const reward = accruedDogs(power, elapsed);
+        if (reward <= 0) return { error: 'nothing_to_claim' as const };
         const updated = await tx.update(users).set({
           gramBalance: sql`COALESCE(${users.gramBalance}, 0) + ${reward}`,
           totalEarned: sql`COALESCE(${users.totalEarned}, 0) + ${reward}`,
           totalEarnings: sql`COALESCE(${users.totalEarnings}, 0) + ${reward}`,
           miningStartedAt: null,
-          miningBoostMultiplier: '1',
-          miningBoostStep: 0,
-          miningAccruedGold: '0',
           miningLastAccrualAt: null,
           updatedAt: new Date(),
-        }).where(and(eq(users.id, userId), eq(users.miningStartedAt, user.miningStartedAt!))).returning({ id: users.id, gramBalance: users.gramBalance });
-        if (!updated.length) return null;
-        await tx.insert(earnings).values({
-          userId,
-          amount: reward.toFixed(8),
-          source: 'farming',
-          description: 'One-hour Farming cycle reward',
-          currency: 'GRAM',
-        });
-        await tx.insert(userNotifications).values({ userId, type: 'farming', title: 'Farming reward claimed', body: `+$${reward.toFixed(4)} USD credited to your balance.` });
-        return Number(updated[0].gramBalance || 0);
+        }).where(and(eq(users.id, userId), eq(users.miningStartedAt, u.miningStartedAt))).returning({ id: users.id, gramBalance: users.gramBalance });
+        if (!updated.length) return { error: 'already_claimed' as const };
+        await tx.insert(earnings).values({ userId, amount: reward.toFixed(8), source: 'mining', description: 'DOGS mining session reward', currency: 'GRAM' });
+        await tx.insert(userNotifications).values({ userId, type: 'mining', title: 'Mining reward claimed', body: `+${reward.toFixed(2)} DOGS credited to your balance.` });
+        return { reward, balance: Number(updated[0].gramBalance || 0) };
       });
-      if (claimedBalance === null) return res.status(409).json({ message: 'This Farming reward was already claimed. Refresh your balance.' });
-      return res.json({ success: true, amount: reward, currency: 'USD', multiplier: 1, usdBalance: claimedBalance });
+      if ('error' in outcome) {
+        const msg = outcome.error === 'no_session' ? 'No active mining session to claim' : outcome.error === 'already_claimed' ? 'This session was already claimed' : 'Nothing to claim yet';
+        return res.status(outcome.error === 'already_claimed' ? 409 : 400).json({ message: msg });
+      }
+      res.json({ success: true, amountDogs: outcome.reward, balanceDogs: outcome.balance });
     } catch (error) {
-      console.error('Farming claim error:', error);
-      return res.status(500).json({ message: 'Could not claim Farming reward' });
+      console.error('Mining claim error:', error);
+      res.status(500).json({ message: 'Could not claim mining reward' });
+    }
+  });
+
+  app.post('/api/mining/daily-bonus', authenticateTelegram, async (req: any, res: any) => {
+    try {
+      const userId = req.session?.user?.user?.id || req.user?.user?.id;
+      if (!userId) return res.status(401).json({ message: 'Authentication required' });
+      const result = await db.transaction(async (tx) => {
+        await applyReferralGh(tx, userId);
+        const [u] = await tx.select({ miningPowerGh: users.miningPowerGh, miningBonusLastAt: users.miningBonusLastAt })
+          .from(users).where(eq(users.id, userId)).for('update').limit(1);
+        if (!u) return { error: 'not_found' as const };
+        const now = Date.now();
+        if (u.miningBonusLastAt && now - new Date(u.miningBonusLastAt).getTime() < MINING_BONUS_COOLDOWN_SECONDS * 1000) {
+          return { error: 'cooldown' as const, nextAt: new Date(new Date(u.miningBonusLastAt).getTime() + MINING_BONUS_COOLDOWN_SECONDS * 1000).toISOString() };
+        }
+        const power = round8(Number(u.miningPowerGh ?? 1) + MINING_DAILY_BONUS_GH);
+        await tx.update(users).set({ miningPowerGh: power.toFixed(4), miningBonusLastAt: new Date(now), updatedAt: new Date(now) }).where(eq(users.id, userId));
+        await tx.insert(userNotifications).values({ userId, type: 'mining_bonus', title: 'Daily bonus claimed', body: `+${MINING_DAILY_BONUS_GH} GH added to your mining power.` });
+        return { powerGh: power };
+      });
+      if ('error' in result) {
+        if (result.error === 'cooldown') return res.status(429).json({ success: false, message: 'Daily bonus available again after the 24-hour cooldown', nextAt: (result as any).nextAt });
+        return res.status(404).json({ success: false, message: 'User not found' });
+      }
+      res.json({ success: true, powerGh: result.powerGh, bonusGh: MINING_DAILY_BONUS_GH });
+    } catch (error) {
+      console.error('Mining daily bonus error:', error);
+      res.status(500).json({ success: false, message: 'Could not claim daily bonus' });
     }
   });
 
@@ -5131,9 +5154,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (explicit !== '') return Number(explicit) || 0;
         return Number(fallback);
       };
-      const partnerTaskReward = await taskRewardSettingUsd('partner_task_reward_usd',  '0.002');
-      const taskRewardWithVerify = await taskRewardSettingUsd('task_reward_with_verify_usd',  '0.005');
-      const taskRewardNoVerify = await taskRewardSettingUsd('task_reward_no_verify_usd',  '0.001');
+      const partnerTaskReward = await taskRewardSettingUsd('partner_task_reward_usd',  '0.08');
+      const taskRewardWithVerify = await taskRewardSettingUsd('task_reward_with_verify_usd',  '0.20');
+      const taskRewardNoVerify = await taskRewardSettingUsd('task_reward_no_verify_usd',  '0.04');
       // Get ALL approved public tasks (admin-created AND user-created after admin approval)
       // Task eligibility: status = 'running' (approved/active), user hasn't completed, not their own task
       const advertiserTasks = await storage.getActiveTasksForUser(userId);
@@ -5156,7 +5179,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Format advertiser tasks — reward calculation mirrors recordTaskClick exactly
       const formattedTasks = advertiserTasks.map(task => {
         let rewardGRAM = 0;
-        if (task.taskType === 'partner') {
+        if (task.taskType === 'channel' || task.taskType === 'bot') {
+          rewardGRAM = DOGS_CHANNEL_BOT_TASK_REWARD;
+        } else if (task.taskType === 'partner') {
           rewardGRAM = partnerTaskReward;
         } else if (task.verificationRequired) {
           rewardGRAM = taskRewardWithVerify;
@@ -6325,11 +6350,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         shopGlobalDailyCapUsd: parseFloat(getSetting('shop_global_daily_cap_usd', '5')),
         gameNavigationEnabled: getSetting('game_navigation_enabled', 'true') === 'true',
         dailyAdLimit: parseInt(getSetting('daily_ad_limit', '50')),
-        rewardPerAd: getUsdReward('reward_per_ad_usd',  '0.00002'),
+        rewardPerAd: getUsdReward('reward_per_ad_usd',  '0.01'),
         affiliateCommission: parseFloat(getSetting('affiliate_commission', '10')),
         l1CommissionPercent: Math.min(100, Math.max(0, parseFloat(getSetting('l1_commission_percent', '5')) || 0)),
-        minimumWithdrawalGRAM: parseFloat(getSetting('minimum_withdrawal_usd', '1.00')), // Min GRAM withdrawal
-        withdrawalFeeGRAM: parseFloat(getSetting('withdrawal_fee_usd', '3')), // GRAM withdrawal fee %
+        minimumWithdrawalGRAM: parseFloat(getSetting('minimum_withdrawal_usd', '500')), // Min GRAM withdrawal
+        withdrawalFeeGRAM: parseFloat(getSetting('withdrawal_fee_usd', '7')), // GRAM withdrawal fee %
         channelTaskCost: parseFloat(getSetting('channel_task_cost_usd', '0.003')), // NEW: Channel cost in GRAM (admin only)
         botTaskCost: parseFloat(getSetting('bot_task_cost_usd', '0.003')), // NEW: Bot cost in GRAM (admin only)
         channelTaskCostTON: parseFloat(getSetting('channel_task_cost_ton', '0.0003')), // TON cost for regular users
@@ -6384,16 +6409,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ads30Reward: getUsdReward('ads_30_reward_usd',  '0'),
         // Per-provider ad card settings (with enabled/disabled status)
         adsgramAdLimit: parseInt(getSetting('adsgram_ad_limit', '40')),
-        adsgramRewardPerAd: getUsdReward('adsgram_reward_per_ad_usd',  '0.0005'),
+        adsgramRewardPerAd: getUsdReward('adsgram_reward_per_ad_usd',  '0.02'),
         adsgramEnabled: getSetting('adsgram_enabled', 'true') === 'true',
         monetagAdLimit: parseInt(getSetting('monetag_ad_limit', '30')),
-        monetagRewardPerAd: getUsdReward('monetag_reward_per_ad_usd',  '0.0003'),
+        monetagRewardPerAd: getUsdReward('monetag_reward_per_ad_usd',  '0.01'),
         monetagEnabled: getSetting('monetag_enabled', 'true') === 'true',
         gigapubAdLimit: parseInt(getSetting('gigapub_ad_limit', '30')),
-        gigapubRewardPerAd: getUsdReward('gigapub_reward_per_ad_usd',  '0.0003'),
+        gigapubRewardPerAd: getUsdReward('gigapub_reward_per_ad_usd',  '0.01'),
         gigapubEnabled: getSetting('gigapub_enabled', 'true') === 'true',
         usladsAdLimit: parseInt(getSetting('uslads_ad_limit', '20')),
-        usladsRewardPerAd: getUsdReward('uslads_reward_per_ad_usd',  '0.0003'),
+        usladsRewardPerAd: getUsdReward('uslads_reward_per_ad_usd',  '0.01'),
         usladsEnabled: getSetting('uslads_enabled', 'true') === 'true',
       });
     } catch (error) {
@@ -8180,7 +8205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userId) return res.status(401).json({ success: false, message: 'Authentication required' });
       const requestedUsd = req.body?.usdAmount === undefined || req.body?.usdAmount === '' ? NaN : Number(req.body.usdAmount);
       const usdAmount = Number.isFinite(requestedUsd) ? Number(requestedUsd.toFixed(8)) : NaN;
-      if (!Number.isFinite(usdAmount) || usdAmount <= 0) return res.status(400).json({ success: false, message: 'Enter a valid GRAM amount to withdraw' });
+      if (!Number.isFinite(usdAmount) || usdAmount <= 0) return res.status(400).json({ success: false, message: 'Enter a valid DOGS amount to withdraw' });
 
       const settingsRows = await db.select().from(adminSettings);
       const setting = (key: string, alias: string, fallback: string) =>
@@ -8193,15 +8218,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       const enabled = (key: string) => setting(key, key, 'true') === 'true';
       const maxWithdrawalsPerDay = Math.max(1, safeInt('max_withdrawals_per_day', 'maxWithdrawalsPerDay', 1));
-      const minimumCashoutUsd = Math.max(0.0001, Number.parseFloat(setting('minimum_withdrawal_usd', 'minimumWithdrawalGRAM', '1.00')) || 1.00);
+      // DOGS-only withdrawal rules (spec): min 500, max 1000, fee 7% — enforced server-side.
+      const minimumCashoutUsd = DOGS_MIN_WITHDRAWAL;
       const minimumAds = safeInt('minimum_ads_for_withdrawal', 'minimumAdsForWithdrawal', 100);
       const minimumTasks = safeInt('minimum_tasks_for_withdrawal', 'minimumTasksForWithdrawal', 10);
       const minimumInvites = safeInt('minimum_invites_for_withdrawal', 'minimumInvitesForWithdrawal', 3);
       const adRequirementEnabled = enabled('withdrawal_ad_requirement_enabled');
       const taskRequirementEnabled = enabled('withdrawal_task_requirement_enabled');
       const inviteRequirementEnabled = enabled('withdrawal_invite_requirement_enabled');
-      const parsedFeePercent = Number.parseFloat(setting('withdrawal_fee_usd', 'withdrawalFeeGRAM', '3'));
-      const feePercent = Number.isFinite(parsedFeePercent) ? Math.max(0, Math.min(100, parsedFeePercent)) : 3;
+      const feePercent = DOGS_WITHDRAWAL_FEE_PERCENT;
 
 
       const outcome = await db.transaction(async (tx) => {
@@ -8210,7 +8235,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!user) throw new Error('User not found');
         if (user.banned) throw new Error('Account is banned and cannot withdraw');
         const payoutAddress = String((user.payoutCurrency?.toUpperCase() === 'GRAM' ? user.payoutWalletAddress : '') || user.usdtWalletAddress || '').trim();
-        if (payoutAddress.length < 8 || payoutAddress.length > 180) throw new Error('Add your GRAM wallet address before withdrawing');
+        if (payoutAddress.length < 8 || payoutAddress.length > 180) throw new Error('Add your TON wallet address before withdrawing');
 
         const todayStart = new Date();
         todayStart.setUTCHours(0, 0, 0, 0);
@@ -8233,8 +8258,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (pending) throw new Error('A payout is already awaiting admin approval or processing');
 
         const currentBalance = Number(user.gramBalance || 0);
-        if (usdAmount < minimumCashoutUsd) throw new Error(`Minimum withdrawal is ${minimumCashoutUsd.toFixed(4)}`);
-        if (usdAmount > currentBalance) throw new Error('Insufficient GRAM balance');
+        if (usdAmount < minimumCashoutUsd) throw new Error(`Minimum withdrawal is ${minimumCashoutUsd.toFixed(2)} DOGS`);
+        if (usdAmount > DOGS_MAX_WITHDRAWAL) throw new Error(`Maximum withdrawal is ${DOGS_MAX_WITHDRAWAL.toFixed(2)} DOGS`);
+        if (usdAmount > currentBalance) throw new Error('Insufficient DOGS balance');
 
         // Ads reset after each submitted (non-rejected) withdrawal request.
         const [lastWithdrawal] = await tx.select({ createdAt: withdrawals.createdAt }).from(withdrawals)
@@ -10076,14 +10102,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .from(adminSettings)
           .where(eq(adminSettings.settingKey, 'minimum_withdrawal_usd'))
           .limit(1);
-        const minimumWithdrawalGRAM = parseFloat(minWithdrawalSetting?.settingValue || '1.00');
+        const minimumWithdrawalGRAM = parseFloat(minWithdrawalSetting?.settingValue || '500');
 
         const [feePercentGRAMSetting] = await tx
           .select({ settingValue: adminSettings.settingValue })
           .from(adminSettings)
           .where(eq(adminSettings.settingKey, 'withdrawal_fee_usd'))
           .limit(1);
-        const feePercentGRAM = parseFloat(feePercentGRAMSetting?.settingValue || '3') / 100;
+        const feePercentGRAM = parseFloat(feePercentGRAMSetting?.settingValue || '7') / 100;
 
         // Calculate withdrawal amount and fee (ALL IN GRAM ONLY)
         let withdrawalAmount: number; // Always in GRAM

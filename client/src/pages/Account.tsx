@@ -5,6 +5,7 @@ import { ArrowLeft, Bell, ChevronRight, Copy, Dices, Eraser, Flame, Globe, ListC
 import Layout from "@/components/Layout";
 import { showNotification } from "@/components/AppNotification";
 import { formatUserReward } from "@/lib/rewardFormat";
+import { formatDogs } from "@/lib/currency";
 import { useLanguage, SUPPORTED_LANGUAGES } from "@/hooks/useLanguage";
 
 // Account page (reference sections, Balance Dashboard style): profile header
@@ -125,7 +126,7 @@ export default function Account() {
     { icon: <ListChecks size={18} />, title: "Tasks", sub: "Challenges and rewards", onClick: () => setLocation("/mission") },
     { icon: <Trophy size={18} />, title: "Leaderboard", sub: "See where you rank", onClick: () => setLocation("/leaderboard") },
     { icon: <WalletIcon size={18} />, title: "Wallet & payouts", sub: "Balance, activity and withdrawals", onClick: () => setLocation("/wallet") },
-    { icon: <Dices size={18} />, title: "Bonus Spin Wheel", sub: "Free daily spins for USD rewards", onClick: () => setLocation("/spin") },
+    { icon: <Dices size={18} />, title: "Bonus Spin Wheel", sub: "Free daily spins for DOGS rewards", onClick: () => setLocation("/spin") },
     { icon: <Bell size={18} />, title: "Notification Center", sub: "Open your alerts", onClick: () => setLocation("/notifications"), badge: unread },
     ...(xpEnabled ? [
       { icon: <Flame size={18} />, title: "Level Progress", sub: "Roadmap and next rewards", onClick: () => scrollTo("xp-section") },
@@ -193,7 +194,7 @@ export default function Account() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 14, paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.08)" }}>
             <Stat label="LEVEL" value={String(xpEnabled ? xp.level : (user?.level ?? 1))} />
             <Stat label="STREAK" value={`${user?.currentStreak ?? 0}d`} icon={<Flame size={14} color="#E9B64D" />} />
-            <Stat label="BALANCE" value={`$${formatUserReward(user?.gramBalance ?? 0)}`} />
+            <Stat label="BALANCE" value={`${formatDogs(user?.gramBalance ?? 0)}`} />
           </div>
         </section>
 
@@ -224,7 +225,7 @@ export default function Account() {
                   <span style={{ ...iconChip, color: a.unlocked ? "#E9B64D" : "#9AA8B6" }}>{a.unlocked ? <Check size={18} /> : <Trophy size={18} />}</span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 13, fontWeight: 800 }}>{a.label}</span>
-                    <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>{Math.min(Number(a.current || 0), Number(a.target))} / {a.target} · +${formatUserReward(a.rewardUsd)}</span>
+                    <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>{Math.min(Number(a.current || 0), Number(a.target))} / {a.target} · +{formatDogs(a.rewardUsd)}</span>
                   </span>
                   <span className="angular-cut-control" style={{ fontSize: 10, fontWeight: 900, padding: "3px 8px", color: a.unlocked ? "#17212C" : "#9AA8B6", background: a.unlocked ? "#E9B64D" : "rgba(255,255,255,0.08)" }}>
                     {a.unlocked ? "UNLOCKED" : "LOCKED"}
@@ -268,7 +269,7 @@ export default function Account() {
             <span style={iconChip}><WalletIcon size={18} /></span>
             <span style={{ flex: 1 }}>
               <span style={{ display: "block", fontSize: 13.5, fontWeight: 800 }}>Currency</span>
-              <span style={{ fontSize: 11, color: "#9AA8B6" }}>USD · $ · Automatic (all earnings)</span>
+              <span style={{ fontSize: 11, color: "#9AA8B6" }}>DOGS · Automatic (all earnings)</span>
             </span>
           </div>
           <button type="button" onClick={clearCache} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 0", background: "none", border: "none", borderTop: "1px solid rgba(255,255,255,0.07)", color: "#fff", cursor: "pointer", textAlign: "left" }}>
@@ -307,7 +308,7 @@ export default function Account() {
             <span style={{ flex: 1, fontSize: 13.5, fontWeight: 900, color: "#f87171" }}>Sign Out</span>
           </button>
         </section>
-        <p style={{ textAlign: "center", color: "#9AA8B6", fontSize: 11, fontWeight: 600, marginTop: 14 }}>Earnings currency: USD · TON is for deposits only</p>
+        <p style={{ textAlign: "center", color: "#9AA8B6", fontSize: 11, fontWeight: 600, marginTop: 14 }}>Earnings currency: DOGS · TON is for deposits only</p>
       </main>
     </Layout>
   );

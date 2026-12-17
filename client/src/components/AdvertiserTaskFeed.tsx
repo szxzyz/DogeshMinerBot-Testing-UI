@@ -105,7 +105,7 @@ function TaskCard({
           {task.title}
         </p>
         <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", color: "#20D987" }}>
-          +{formatUserReward(reward)} GRAM
+          +{formatUserReward(reward)} DOGS
         </span>
       </div>
       <button

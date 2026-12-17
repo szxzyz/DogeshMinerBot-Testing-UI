@@ -6,18 +6,18 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Format GRAM currency values.
- * Examples: 0.0003 → "0.0003 GRAM", 12.5 → "12.50 GRAM"
+ * Format DOGS currency values.
+ * Examples: 0.0003 → "0.0003 DOGS", 12.5 → "12.50 DOGS"
  */
 export function formatCurrency(value: string | number, includeSymbol: boolean = true): string {
   const numValue = parseFloat(typeof value === 'string' ? value : value.toString());
 
   if (isNaN(numValue) || !isFinite(numValue)) {
-    return includeSymbol ? '0.00 GRAM' : '0';
+    return includeSymbol ? '0.00 DOGS' : '0';
   }
 
   const formatted = numValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 8 });
-  return includeSymbol ? `${formatted} GRAM` : formatted;
+  return includeSymbol ? `${formatted} DOGS` : formatted;
 }
 
 /**

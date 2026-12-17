@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { ChevronRight, Copy, Dices, Flame, ListChecks, Rocket, Share2, Trophy, Users, Zap, HandCoins, Repeat } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
 import { formatUserReward } from "@/lib/rewardFormat";
+import { formatDogs } from "@/lib/currency";
 
 // S1 Home completion sections (UX_GAP_ANALYSIS §2): today-ads/earning-rate,
 // streak, tasks summary, invite & earn, leaderboard preview, recent activity
@@ -92,7 +93,7 @@ export default function HomeReferenceSections() {
     try { await navigator.clipboard.writeText(String(user.referralCode)); showNotification("Referral code copied", "success"); } catch { showNotification("Could not copy code", "error"); }
   };
   const shareCode = async () => {
-    const text = `Join me and earn USD rewards. My code: ${user?.referralCode || ""}`;
+    const text = `Join me and earn DOGS rewards. My code: ${user?.referralCode || ""}`;
     try {
       if ((navigator as any).share) { await (navigator as any).share({ text }); return; }
       throw new Error("no-share");
@@ -114,8 +115,8 @@ export default function HomeReferenceSections() {
         </section>
         <section className="angular-page-card home-card-surface" aria-label="Earning rate" style={{ ...cardStyle, marginBottom: 0 }}>
           <span style={labelStyle}>EARNING RATE</span>
-          <div style={{ fontSize: 22, fontWeight: 950, letterSpacing: "-0.04em", marginTop: 4, fontVariantNumeric: "tabular-nums" }}>${formatUserReward(perAd * hourlyLimit)}<span style={{ fontSize: 12, color: "#9AA8B6" }}> /hr max</span></div>
-          <div style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600, marginTop: 8 }}>${formatUserReward(perAd)} per rewarded ad</div>
+          <div style={{ fontSize: 22, fontWeight: 950, letterSpacing: "-0.04em", marginTop: 4, fontVariantNumeric: "tabular-nums" }}>{formatDogs(perAd * hourlyLimit)}<span style={{ fontSize: 12, color: "#9AA8B6" }}> /hr max</span></div>
+          <div style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600, marginTop: 8 }}>{formatDogs(perAd)} per rewarded ad</div>
         </section>
       </div>
 
@@ -159,7 +160,7 @@ export default function HomeReferenceSections() {
           <span style={{ width: 42, height: 42, borderRadius: 13, background: "#1E2A36", color: "#E9B64D", display: "grid", placeItems: "center", flexShrink: 0 }}><Dices size={20} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 13.5, fontWeight: 850 }}>Bonus Wheel</span>
-            <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>{Math.max(0, Number(spinStatus.spinsLeft ?? 0))} spin(s) ready · win up to ${formatUserReward(spinStatus.jackpotMax ?? 0)}</span>
+            <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>{Math.max(0, Number(spinStatus.spinsLeft ?? 0))} spin(s) ready · win up to {formatDogs(spinStatus.jackpotMax ?? 0)}</span>
           </span>
           <ChevronRight size={17} color="#9AA8B6" />
         </button>
@@ -171,7 +172,7 @@ export default function HomeReferenceSections() {
           <span style={{ width: 42, height: 42, borderRadius: 13, background: "#1E2A36", color: "#E9B64D", display: "grid", placeItems: "center", flexShrink: 0 }}><Rocket size={20} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 13.5, fontWeight: 850 }}>Boosters</span>
-            <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>Watch ads to bank a fixed USD bonus</span>
+            <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>Watch ads to bank a fixed DOGS bonus</span>
           </span>
           <ChevronRight size={17} color="#9AA8B6" />
         </button>
@@ -204,8 +205,8 @@ export default function HomeReferenceSections() {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)", textAlign: "left" }}>
           <MiniStat label="INVITES" value={String(user?.friendsInvited ?? 0)} />
-          <MiniStat label="EARNED" value={`$${formatUserReward(friendEarned)}`} />
-          <MiniStat label="TODAY" value={`$${formatUserReward(friendToday)}`} />
+          <MiniStat label="EARNED" value={`${formatDogs(friendEarned)}`} />
+          <MiniStat label="TODAY" value={`${formatDogs(friendToday)}`} />
         </div>
       </section>
 
@@ -221,14 +222,14 @@ export default function HomeReferenceSections() {
               <div key={u.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? "1px solid rgba(255,255,255,0.07)" : "none" }}>
                 <span style={{ width: 20, fontWeight: 950, color: i === 0 ? "#E9B64D" : "#9AA8B6" }}>{i + 1}</span>
                 <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 750, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.name}{u.isMe ? " (You)" : ""}</span>
-                <span style={{ fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>${formatUserReward(u.totalEarned)}</span>
+                <span style={{ fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{formatDogs(u.totalEarned)}</span>
               </div>
             ))}
           </div>
           {board.me && (
             <div style={{ marginTop: 8, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 800 }}>
               <span style={{ color: "#E9B64D" }}>#{board.me.rank} YOU</span>
-              <span style={{ color: "#9AA8B6", fontWeight: 700 }}>{board.me.toPass != null && board.me.rank > 1 ? `+$${formatUserReward(board.me.toPass)} to pass #${board.me.rank - 1}` : "Top earner"}</span>
+              <span style={{ color: "#9AA8B6", fontWeight: 700 }}>{board.me.toPass != null && board.me.rank > 1 ? `+${formatDogs(board.me.toPass)} to pass #${board.me.rank - 1}` : "Top earner"}</span>
             </div>
           )}
         </section>
@@ -246,7 +247,7 @@ export default function HomeReferenceSections() {
           <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
             <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{String(e.source || "Earning").replace(/_/g, " ")}</span>
             <span style={{ fontSize: 11, color: "#9AA8B6" }}>{e.createdAt ? new Date(e.createdAt).toLocaleDateString() : ""}</span>
-            <span className="card-reward-amount">+${formatUserReward(e.amount ?? 0)}</span>
+            <span className="card-reward-amount">+{formatDogs(e.amount ?? 0)}</span>
           </div>
         ))}
       </section>
@@ -255,7 +256,7 @@ export default function HomeReferenceSections() {
       <section className="angular-page-card home-card-surface" aria-label="How rewards work" style={cardStyle}>
         <span style={labelStyle}>HOW REWARDS WORK</span>
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr auto 1fr", gap: 6, alignItems: "center", marginTop: 12, textAlign: "center" }}>
-          <LoopStep icon={<Zap size={18} />} title="Watch ad" sub={`$${formatUserReward(perAd)}`} />
+          <LoopStep icon={<Zap size={18} />} title="Watch ad" sub={`${formatDogs(perAd)}`} />
           <ChevronRight size={16} color="#9AA8B6" />
           <LoopStep icon={<HandCoins size={18} />} title="Claim" sub="Instant credit" />
           <ChevronRight size={16} color="#9AA8B6" />
@@ -263,7 +264,7 @@ export default function HomeReferenceSections() {
         </div>
         <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", fontSize: 11.5, fontWeight: 700, color: "#9AA8B6" }}>
           <span>Daily earning potential</span>
-          <span style={{ color: "#20D987", fontWeight: 900 }}>up to ${formatUserReward(perAd * adsLimit)}</span>
+          <span style={{ color: "#20D987", fontWeight: 900 }}>up to {formatDogs(perAd * adsLimit)}</span>
         </div>
       </section>
     </div>

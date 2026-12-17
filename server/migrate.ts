@@ -181,6 +181,9 @@ export async function ensureDatabaseSchema(): Promise<void> {
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_boost_step INTEGER DEFAULT 0`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_accrued_gold DECIMAL(30,10) DEFAULT 0`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_last_accrual_at TIMESTAMP`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_power_gh DECIMAL(12,4) DEFAULT 1`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_referral_gh_granted INTEGER NOT NULL DEFAULT 0`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS mining_bonus_last_at TIMESTAMP`);
 
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS user_level_rewards (

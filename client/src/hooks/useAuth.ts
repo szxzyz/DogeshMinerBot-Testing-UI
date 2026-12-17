@@ -425,7 +425,7 @@ export function useAuth() {
       console.log('✅ User authenticated successfully:', userData.username || userData.id);
       // NOTE: Do NOT call setQueryData or cacheUserData here.
       //
-      // Root cause of the GRAM=0 bug:
+      // Root cause of the DOGS=0 bug:
       // POST /api/auth/telegram uses raw SQL RETURNING * → returns snake_case keys
       // (usd_balance, ton_balance, referral_code, etc.), NOT camelCase.
       // Saving this to localStorage via cacheUserData contaminates the persisted cache.

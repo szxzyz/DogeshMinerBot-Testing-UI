@@ -1,5 +1,13 @@
 # Changelog
 
+## DOGS-only currency migration (2026-12-17, PR-GIGA)
+- **Branch:** all work on `PR-GIGA` (fast-forwarded to the previous feature head first; `main` untouched, nothing deployed, no production DB/balances modified).
+- **Mining:** GH-based DOGS mining replaces the 1-hour USD farming cycle — `shared/miningCalc.ts` (1 GH = 0.42 DOGS/hr, 6h sessions, elapsed-time accrual), additive `mining_power_gh`/`mining_referral_gh_granted`/`mining_bonus_last_at` columns, `/api/mining/state|start|claim|daily-bonus` (referral +1 GH lazy-idempotent, daily +0.5 GH with 24h server cooldown, conditional-reset claim), new `DogsMiningCard` on Home. `/api/farming/*` removed.
+- **Tasks:** verified channel/bot tasks pay a fixed 25 DOGS (payout + display mirror); other task defaults rescaled ×40.
+- **Withdrawals:** server-enforced 500–1000 DOGS, 7% fee (constants in `miningCalc`), TON-wallet destination labels; settings display defaults updated to 500/7.
+- **Display sweep:** DOGS 2-decimal formatting everywhere user-facing (`lib/currency.ts`, `formatUserReward` → 2dp); spin/booster/XP/shop reward defaults and caps rescaled ×40 to DOGS scale; server notification texts in DOGS. Market price quotes remain $ (external data, not earnings). Internal storage keys/codes (`usd_balance` column, `earnings.currency='GRAM'`, `*_usd` setting keys) intentionally retained — see `DOGS_MIGRATION_AUDIT.md` for the full audit, prod-settings action list, and the existing-balance decision that still needs owner approval before any production migration.
+- **Tests:** `tests/dogs-mining.test.ts` 6/6 pass (1 GH, 3.1 GH spec example, session cap, withdrawal quote), `pnpm check` pass, `pnpm build` pass, `pnpm test:security` 15/15 pass.
+
 ## Home top restructure + Clover farming card (2026-12-17)
 - **Home:** the reference-style hero (balance section, Earn Center card and the Mine/Tasks/Wallet/Ranks/Invite/News quick-action buttons underneath it) is removed entirely. The Balance Dashboard now sits at the top of Home, with all other sections below it unchanged.
 - **USD Farming card:** the exact farming card from `szxzyz/cloverbounty` (`main`, `GameFarmingSection.tsx` — 1-hour cycle, $0.0015 reward, Start/Claim with progress) is pasted into the app as `UsdFarmingCard` directly below the Balance Dashboard. Its backend was ported with it: `mining_*` user columns (additive migration) and `GET /api/farming/state`, `POST /api/farming/start`, `POST /api/farming/claim` (conditional reset prevents double-claims; earnings row `source='farming'`, currency GRAM for chart compatibility, plus a notification). The Farm page's tone-bucket claim card is unchanged.

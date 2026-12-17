@@ -4,7 +4,7 @@ import { FarmTopStats, SessionOverview, HowToMine, FarmTelemetry, BoosterEntryCa
 
 // Farm page (reference structure, UX_GAP_ANALYSIS §3): today stats on top,
 // the real ad-claim card in the middle, then overview / how-to-earn /
-// activity sections — all in Balance Dashboard style with real USD data.
+// activity sections — all in Balance Dashboard style with real DOGS data.
 export default function Mine() {
   return (
     <Layout>

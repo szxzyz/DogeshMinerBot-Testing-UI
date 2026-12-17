@@ -53,15 +53,20 @@ export default function Help() {
         </header>
 
         <Section id="about" title="About" defaultOpen>
-          This app lets you earn USD rewards by watching rewarded ads, completing daily tasks and inviting friends.
-          Earnings are credited to your in-app USD balance and can be withdrawn once you meet the withdrawal
+          This app lets you earn DOGS rewards by watching rewarded ads, completing daily tasks and inviting friends.
+          Earnings are credited to your in-app DOGS balance and can be withdrawn once you meet the withdrawal
           requirements shown in the Wallet. TON is used only for deposits and task creation, never as an earning reward.
         </Section>
 
-        <Section id="earning" title="How earning works">
-          <p style={{ margin: "0 0 8px" }}>Rewarded ads pay <strong style={{ color: "#fff" }}>${formatUserReward(perAd)} USD</strong> per completed ad (admin-set, may vary by provider), up to <strong style={{ color: "#fff" }}>{dailyLimit} AdsGram ads per day</strong>.</p>
-          <p style={{ margin: "0 0 8px" }}>Daily check-ins, tasks and referrals pay additional USD rewards set by the admin. Spin wins and booster bonuses are also credited in USD. Level-up and achievement rewards are one-time USD credits.</p>
-          <p style={{ margin: 0 }}>Minimum withdrawal: <strong style={{ color: "#fff" }}>${formatUserReward(minWithdrawal)} USD</strong>, plus the ad/invite/task requirements checked in the Wallet before a payout request.</p>
+        <Section id="earning" title="How it works" defaultOpen>
+          <p style={{ margin: "0 0 8px" }}>🔥 <strong style={{ color: "#fff" }}>Mine:</strong> Start a mining session. It runs for 6 hours.</p>
+          <p style={{ margin: "0 0 8px" }}>🔥 <strong style={{ color: "#fff" }}>Power:</strong> Every 1 GH earns 0.42 DOGS per hour.</p>
+          <p style={{ margin: "0 0 8px" }}>🟢 <strong style={{ color: "#fff" }}>Invite:</strong> Every successful friend referral adds +1 GH.</p>
+          <p style={{ margin: "0 0 8px" }}>🔔 <strong style={{ color: "#fff" }}>Bonus:</strong> Claim +0.5 GH every 24 hours.</p>
+          <p style={{ margin: "0 0 8px" }}>💳 <strong style={{ color: "#fff" }}>Withdraw:</strong> Withdraw 500–1000 DOGS to your TON wallet with a 7% fee.</p>
+          <p style={{ margin: "0 0 8px" }}>Rewarded ads pay <strong style={{ color: "#fff" }}>{formatUserReward(perAd)} DOGS</strong> per completed ad (admin-set, may vary by provider), up to <strong style={{ color: "#fff" }}>{dailyLimit} AdsGram ads per day</strong>.</p>
+          <p style={{ margin: "0 0 8px" }}>Daily check-ins, tasks and referrals pay additional DOGS rewards set by the admin. Spin wins and booster bonuses are also credited in DOGS. Level-up and achievement rewards are one-time DOGS credits.</p>
+          <p style={{ margin: 0 }}>Minimum withdrawal: <strong style={{ color: "#fff" }}>{formatUserReward(minWithdrawal)} DOGS</strong>, plus the ad/invite/task requirements checked in the Wallet before a payout request.</p>
         </Section>
 
         <Section id="faq" title="Support & FAQ">

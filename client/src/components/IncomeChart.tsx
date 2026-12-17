@@ -30,7 +30,7 @@ const PERIODS: { key: Period; label: string }[] = [
 ];
 
 function formatGRAM(val: number): string {
-  return `${val.toFixed(4)} GRAM`;
+  return `${val.toFixed(2)} DOGS`;
 }
 function generateDateRange(period: Period): string[] {
   const days = period === "week" ? 7 : period === "2weeks" ? 14 : 31;
@@ -60,7 +60,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
       >
         <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 10, marginBottom: 2 }}>{label}</p>
         <p style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>
-          {formatGRAM(usdVal)} GRAM
+          {formatGRAM(usdVal)} DOGS
         </p>
         <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 10 }}>
           Earnings

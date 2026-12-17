@@ -48,9 +48,6 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
   const balance = Math.max(0, Number(user?.gramBalance ?? user?.earningBalance ?? 0) || 0);
   const withdrawalMinimum = Math.max(0, Number(appSettings?.minimumWithdrawalGRAM ?? 0.1) || 0.1);
   const progress = withdrawalMinimum > 0 ? Math.min(100, (balance / withdrawalMinimum) * 100) : 0;
-  // GRAM is credited 1:1 from USD-denominated rewards (usd_balance column), so
-  // the USD equivalent shown under the balance uses the same numeric value.
-  const balanceUsd = balance;
   const todayRows: any[] = earningsData?.earnings ?? (Array.isArray(earningsData) ? earningsData : []);
   const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
   const todayEarned = todayRows.reduce((s: number, e: any) => {
@@ -68,19 +65,18 @@ export default function BalanceDashboard({ showEarnings = true }: { showEarnings
         </div>
 
         <div style={{ fontSize: 'clamp(34px, 10vw, 44px)', lineHeight: 1, fontWeight: 950, letterSpacing: '-0.065em', fontVariantNumeric: 'tabular-nums', marginBottom: 4 }}>
-          {formatUserReward(balance)} <span style={{ fontSize: 15, letterSpacing: 0, color: '#9AA8B6' }}>GRAM</span>
+          {formatUserReward(balance)} <span style={{ fontSize: 15, letterSpacing: 0, color: '#9AA8B6' }}>DOGS</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 9 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: '#9AA8B6', fontVariantNumeric: 'tabular-nums' }}>= ${balanceUsd.toFixed(2)} USD</span>
           {todayEarned > 0 && (
             <span className="angular-cut-control" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', background: 'rgba(32,217,135,0.1)', color: '#20D987', fontSize: 11, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#20D987' }} />+{formatUserReward(todayEarned)} GRAM accruing
+              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#20D987' }} />+{formatUserReward(todayEarned)} DOGS accruing
             </span>
           )}
         </div>
         <div style={{ height: 7, overflow: 'hidden', background: 'rgba(0,0,0,0.2)', marginBottom: 5, borderRadius: 999 }}><div style={{ width: `${progress}%`, height: '100%', background: '#E9B64D', boxShadow: 'none', borderRadius: 999 }} /></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 10, color: '#9AA8B6', fontSize: 11, lineHeight: 1.3, fontWeight: 600 }}>
-          <span>You can withdraw from <strong style={{ color: '#fff' }}>{formatUserReward(withdrawalMinimum)} GRAM</strong></span>
+          <span>You can withdraw from <strong style={{ color: '#fff' }}>{formatUserReward(withdrawalMinimum)} DOGS</strong></span>
           <span style={{ whiteSpace: 'nowrap' }}><strong style={{ color: '#fff' }}>{formatUserReward(Math.max(0, withdrawalMinimum - balance))}</strong> to go</span>
         </div>
 

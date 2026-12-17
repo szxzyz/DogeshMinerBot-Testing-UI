@@ -22,8 +22,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { useAdSession } from "@/hooks/useAdSession";
 import { cancelRegisteredAdSession, postWithAdVerification } from "@/lib/adRewardClaim";
 
-const formatGram = (value: number) => (Number.isFinite(value) ? value : 0).toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
-const formatGramSix = (value: number) => (Number.isFinite(value) ? value : 0).toFixed(6);
+const formatGram = (value: number) => (Number.isFinite(value) ? value : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const formatGramSix = (value: number) => (Number.isFinite(value) ? value : 0).toFixed(2);
 
 const actionPill: React.CSSProperties = {
   minWidth: 0, height: 42, boxSizing: "border-box", padding: "0 10px", borderRadius: 12,
@@ -55,12 +55,12 @@ export default function GameFarmingSection() {
   const claimMutation = useMutation({
     mutationFn: async (proof: any) => postWithAdVerification("/api/ads/watch", proof),
     onSuccess: (data: any) => {
-      showNotification(`${formatGram(Number(data?.rewardGRAM ?? 0))} GRAM claimed`, "success");
+      showNotification(`${formatGram(Number(data?.rewardGRAM ?? 0))} DOGS claimed`, "success");
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
       queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
     },
-    onError: (error: any) => showNotification(error?.message || "Could not claim GRAM", "error"),
+    onError: (error: any) => showNotification(error?.message || "Could not claim DOGS", "error"),
   });
 
   const showAdsgramAd = (): Promise<{ success: boolean; unavailable: boolean }> =>
@@ -132,7 +132,7 @@ export default function GameFarmingSection() {
 
   const stats = [
     { label: "Power", value: `${adsToday} ads`, color: "#fbbf24", icon: <Gauge size={15} strokeWidth={2.4} /> },
-    { label: "Per hour", value: `${perHourReward.toFixed(4)} GRAM`, color: "#86efac", icon: <TrendingUp size={15} strokeWidth={2.4} /> },
+    { label: "Per hour", value: `${perHourReward.toFixed(4)} DOGS`, color: "#86efac", icon: <TrendingUp size={15} strokeWidth={2.4} /> },
   ];
 
   const claimPending = claimMutation.isPending;
@@ -162,24 +162,24 @@ export default function GameFarmingSection() {
           ))}
         </div>
 
-        <div onPointerDown={tapToken} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") tapToken(); }} role="button" tabIndex={0} aria-label="Tap GRAM token" style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", margin: "5px auto 22px", height: 164, cursor: "pointer" }}>
-          <img className={tokenTapped ? "axn-token tapped" : "axn-token"} src="/assets/axionet-mining.webp" alt="GRAM mining token" style={{ width: 150, height: 150, objectFit: "contain" }} />
+        <div onPointerDown={tapToken} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") tapToken(); }} role="button" tabIndex={0} aria-label="Tap DOGS token" style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", margin: "5px auto 22px", height: 164, cursor: "pointer" }}>
+          <img className={tokenTapped ? "axn-token tapped" : "axn-token"} src="/assets/axionet-mining.webp" alt="DOGS mining token" style={{ width: 150, height: 150, objectFit: "contain" }} />
           {showBurst && <div aria-hidden="true">{[["-56px", "-42px"], ["0px", "-68px"], ["56px", "-42px"], ["68px", "8px"], ["-68px", "8px"], ["-42px", "54px"], ["42px", "54px"]].map(([x, y]) => <span key={`${x}-${y}`} className="axn-point" style={{ "--x": x, "--y": y } as React.CSSProperties} />)}</div>}
         </div>
 
         <div style={{ textAlign: "center", marginBottom: 16 }}>
           <div style={{ color: "rgba(255,255,255,.62)", fontSize: 12, fontWeight: 800, letterSpacing: ".04em", textTransform: "uppercase", marginBottom: 5 }}>Unclaimed reward</div>
-          <div style={{ color: "#fff", fontSize: "clamp(22px, 7vw, 30px)", fontWeight: 900, lineHeight: 1, letterSpacing: ".01em" }}>{formatGramSix(adReward)} <span style={{ fontSize: 14, fontWeight: 800 }}>GRAM</span></div>
+          <div style={{ color: "#fff", fontSize: "clamp(22px, 7vw, 30px)", fontWeight: 900, lineHeight: 1, letterSpacing: ".01em" }}>{formatGramSix(adReward)} <span style={{ fontSize: 14, fontWeight: 800 }}>DOGS</span></div>
         </div>
 
         <button type="button" onClick={handleClaim} disabled={claimDisabled} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "calc(100% - 28px)", margin: "0 auto", height: 46, border: "none", borderRadius: 12, background: "linear-gradient(135deg, #2563eb, #3b82f6)", color: "#fff", fontWeight: 950, fontSize: 13, textTransform: "uppercase", letterSpacing: ".04em", cursor: claimDisabled ? "default" : "pointer", boxShadow: "0 8px 20px rgba(37,99,235,.28)", opacity: claimDisabled ? .62 : 1 }}>
           {isShowingClaimAd || claimPending
-            ? <><Loader2 size={15} className="animate-spin" />{isShowingClaimAd ? "Opening AdsGram…" : "Claiming GRAM…"}</>
+            ? <><Loader2 size={15} className="animate-spin" />{isShowingClaimAd ? "Opening AdsGram…" : "Claiming DOGS…"}</>
             : isLoading
               ? <><Loader2 size={15} className="animate-spin" />Loading your account…</>
               : !adsgramBlockId
                 ? <><Timer size={16} />AdsGram unavailable</>
-                : <><HandCoins size={17} />Watch Ad &amp; Claim {formatGram(adReward)} GRAM</>}
+                : <><HandCoins size={17} />Watch Ad &amp; Claim {formatGram(adReward)} DOGS</>}
         </button>
         <div style={{ color: "rgba(255,255,255,.45)", textAlign: "center", fontSize: 10, fontWeight: 700, marginTop: 7 }}>
           {isLoading ? "Loading your account…" : !adsgramBlockId ? "AdsGram is not configured for this deployment." : "Complete one AdsGram rewarded ad for each mining claim."}
@@ -187,8 +187,8 @@ export default function GameFarmingSection() {
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 16 }}>
           <button type="button" onClick={() => setLocation("/statistics")} style={{ ...actionPill, gridColumn: "1 / -1", height: 42, cursor: "pointer" }}><Compass size={17} color="#60a5fa" /> Explore Miners</button>
-          <button type="button" onClick={() => setDepositOpen(true)} style={{ ...actionPill, height: 44, cursor: "pointer" }}><ShoppingCart size={17} color="#86efac" /> Buy AXN</button>
-          <button type="button" onClick={() => setWithdrawOpen(true)} style={{ ...actionPill, height: 44, cursor: "pointer" }}><ArrowUpFromLine size={17} color="#fca5a5" /> Sell AXN</button>
+          <button type="button" onClick={() => setDepositOpen(true)} style={{ ...actionPill, height: 44, cursor: "pointer" }}><ShoppingCart size={17} color="#86efac" /> Buy DOGS</button>
+          <button type="button" onClick={() => setWithdrawOpen(true)} style={{ ...actionPill, height: 44, cursor: "pointer" }}><ArrowUpFromLine size={17} color="#fca5a5" /> Sell DOGS</button>
         </div>
       </section>
       <DepositPopup open={depositOpen} onClose={() => setDepositOpen(false)} />

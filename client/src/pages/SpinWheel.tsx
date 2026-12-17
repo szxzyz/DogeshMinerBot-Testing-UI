@@ -5,19 +5,20 @@ import { ArrowLeft, Star, Ban, Ticket, PiggyBank, Sparkles } from "lucide-react"
 import Layout from "@/components/Layout";
 import { showNotification } from "@/components/AppNotification";
 import { formatUserReward } from "@/lib/rewardFormat";
+import { formatDogs } from "@/lib/currency";
 
 // Bonus Wheel (reference layout): jackpot banner, animated 9-segment wheel,
 // credits + SPIN controls and a prize table. The outcome is decided entirely
 // server-side (POST /api/bonus/spin); the wheel only animates to the segment
-// index the server returns. Amounts are USD, capped server-side.
+// index the server returns. Amounts are DOGS, capped server-side.
 const labelStyle: React.CSSProperties = { fontSize: 11, letterSpacing: "0.16em", fontWeight: 850, color: "#9AA8B6" };
 const cardStyle: React.CSSProperties = { boxShadow: "0 8px 22px rgba(0,0,0,0.25)" };
 
 type Seg = { label: string; type: string; rarity: string; color: string; amountUsd?: number; minUsd?: number; maxUsd?: number };
 
 function segDisplay(s: Seg): string {
-  if (s.type === "cash") return `$${formatUserReward(s.amountUsd ?? 0)}`;
-  if (s.type === "lucky") return `$${formatUserReward(s.minUsd ?? 0)}–$${formatUserReward(s.maxUsd ?? 0)}`;
+  if (s.type === "cash") return formatDogs(s.amountUsd ?? 0);
+  if (s.type === "lucky") return `${formatDogs(s.minUsd ?? 0)}–${formatDogs(s.maxUsd ?? 0)}`;
   if (s.type === "extra_spin") return "+1 spin";
   return "No reward";
 }
@@ -73,7 +74,7 @@ export default function SpinWheel() {
       setRotation(target);
       window.setTimeout(() => {
         setSpinning(false);
-        if (result.amountUsd > 0) showNotification(`You won $${formatUserReward(result.amountUsd)}`, "success");
+        if (result.amountUsd > 0) showNotification(`You won ${formatDogs(result.amountUsd)}`, "success");
         else if (result.type === "extra_spin") showNotification("+1 spin added", "success");
         else showNotification("No reward this spin — try again", "info");
         queryClient.invalidateQueries({ queryKey: ["/api/bonus/spin/status"] });
@@ -108,7 +109,7 @@ export default function SpinWheel() {
             {jackpotMax > 0 && (
               <section className="angular-page-card home-card-surface" aria-label="Jackpot" style={{ ...cardStyle, padding: "12px", textAlign: "center", marginBottom: 12 }}>
                 <span style={{ color: "#E9B64D", fontSize: 15, fontWeight: 950, letterSpacing: "0.08em" }}>★ JACKPOT</span>
-                <span style={{ color: "#9AA8B6", fontSize: 12.5, fontWeight: 700, marginLeft: 8 }}>up to ${formatUserReward(jackpotMax)}</span>
+                <span style={{ color: "#9AA8B6", fontSize: 12.5, fontWeight: 700, marginLeft: 8 }}>up to {formatDogs(jackpotMax)}</span>
               </section>
             )}
 
@@ -165,7 +166,7 @@ export default function SpinWheel() {
               })}
             </div>
             <p style={{ margin: "12px 4px 0", fontSize: 11, color: "#9AA8B6", fontWeight: 600, lineHeight: 1.5, display: "flex", alignItems: "center", gap: 5 }}>
-              <Star size={12} color="#E9B64D" /> Winnings are credited in USD when the wheel stops. Daily free spins refresh at the UTC reset.
+              <Star size={12} color="#E9B64D" /> Winnings are credited in DOGS when the wheel stops. Daily free spins refresh at the UTC reset.
             </p>
           </>
         )}

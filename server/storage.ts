@@ -3762,12 +3762,15 @@ export class DatabaseStorage implements IStorage {
         return explicit.length && Number.isFinite(raw) && raw >= 0 ? raw : fallback;
       };
       let rewardGRAM: number;
-      if (task.taskType === 'partner') {
-        rewardGRAM = await readUsdReward('partner_task_reward_usd', 0.002);
+      if (task.taskType === 'channel' || task.taskType === 'bot') {
+        // DOGS-only spec: every verified channel/bot task pays 25.00 DOGS.
+        rewardGRAM = 25;
+      } else if (task.taskType === 'partner') {
+        rewardGRAM = await readUsdReward('partner_task_reward_usd', 0.08);
       } else if (task.verificationRequired) {
-        rewardGRAM = await readUsdReward('task_reward_with_verify_usd', 0.005);
+        rewardGRAM = await readUsdReward('task_reward_with_verify_usd', 0.2);
       } else {
-        rewardGRAM = await readUsdReward('task_reward_no_verify_usd', 0.001);
+        rewardGRAM = await readUsdReward('task_reward_no_verify_usd', 0.04);
       }
 
       // FIX: previously "check if already clicked" and "check click limit" were

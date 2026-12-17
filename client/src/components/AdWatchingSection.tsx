@@ -342,7 +342,7 @@ function AdWatchingSection({ user, hideTitle, sectionTitle = "Watch Ads", subtit
                       Reward
                     </p>
                     <span className="card-reward-amount" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#20D987" }}>
-                      +{reward.toFixed(4)} GRAM
+                      +{reward.toFixed(4)} DOGS
                     </span>
                   </div>
 

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Clock, Dices, LogIn, Play, ListChecks, ChevronRight } from "lucide-react";
 import { formatUserReward } from "@/lib/rewardFormat";
+import { formatDogs } from "@/lib/currency";
 
 // S3 Tasks header (reference layout): progress + reset countdown + quick rows
 // over the existing Mission data. Counts come from /api/missions/status
@@ -68,7 +69,7 @@ export default function TasksProgressCard() {
       icon: <Play size={18} />,
       title: "Watch rewarded ad",
       sub: "Watch one full ad on the Farm page",
-      amount: perAd > 0 ? `$${formatUserReward(perAd)}` : null,
+      amount: perAd > 0 ? `${formatDogs(perAd)}` : null,
       cta: "Watch ad",
       disabled: false,
       onClick: () => setLocation("/mine"),

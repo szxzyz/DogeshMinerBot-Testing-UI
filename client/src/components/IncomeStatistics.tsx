@@ -9,8 +9,8 @@ interface UserStats {
 }
 
 function formatGRAM(usd: number): string {
-  if (!Number.isFinite(usd) || usd === 0) return '0.0000';
-  return usd.toFixed(4);
+  if (!Number.isFinite(usd) || usd === 0) return '0.00';
+  return usd.toFixed(2);
 }
 const CARD = '#17212C';
 

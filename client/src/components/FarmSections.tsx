@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { ChevronRight, Gauge, Clock, Flame, ListChecks, Check, Rocket } from "lucide-react";
 import { formatUserReward } from "@/lib/rewardFormat";
+import { formatDogs } from "@/lib/currency";
 import { missionReadyCount } from "@/components/HomeReferenceSections";
 
 // S2 Farm sections around the existing Mine claim flow (GameFarmingSection).
@@ -58,7 +59,7 @@ export function FarmTopStats() {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 12, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)" }}>
         <FarmStat icon={<Gauge size={13} color="#55A8E8" />} label="ADS TODAY" value={`${adsToday} / ${dailyLimit}`} />
-        <FarmStat icon={<Clock size={13} color="#55A8E8" />} label="PER HOUR" value={`$${formatUserReward(perAd * hourlyLimit)}`} />
+        <FarmStat icon={<Clock size={13} color="#55A8E8" />} label="PER HOUR" value={`${formatDogs(perAd * hourlyLimit)}`} />
         <FarmStat icon={<Clock size={13} color="#55A8E8" />} label="RESETS" value={`${nextReset} UTC`} />
       </div>
     </section>
@@ -96,8 +97,8 @@ export function SessionOverview() {
         </div>
       )}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 12, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-        <FarmStat icon={<Clock size={13} color="#55A8E8" />} label="THIS WEEK" value={`$${formatUserReward(weekTotal)}`} />
-        <FarmStat icon={<Gauge size={13} color="#55A8E8" />} label="TOTAL EARNED" value={`$${formatUserReward(user?.totalEarned ?? 0)}`} />
+        <FarmStat icon={<Clock size={13} color="#55A8E8" />} label="THIS WEEK" value={`${formatDogs(weekTotal)}`} />
+        <FarmStat icon={<Gauge size={13} color="#55A8E8" />} label="TOTAL EARNED" value={`${formatDogs(user?.totalEarned ?? 0)}`} />
         <FarmStat icon={<Gauge size={13} color="#55A8E8" />} label="ADS TODAY" value={String(user?.adsWatchedToday ?? 0)} />
         <FarmStat icon={<Clock size={13} color="#55A8E8" />} label="LAST PAYOUT" value={lastPayout?.createdAt ? new Date(lastPayout.createdAt).toLocaleDateString() : "—"} />
       </div>
@@ -109,13 +110,17 @@ export function SessionOverview() {
 }
 
 export function HowToMine() {
-  const { user, appSettings } = useFarmData();
-  const adsToday = Math.max(0, Number(user?.adsWatchedToday ?? 0));
-  const dailyLimit = Math.max(1, Number(appSettings?.dailyAdLimit ?? 40));
+  const { data: mining } = useQuery<any>({
+    queryKey: ["/api/mining/state"],
+    queryFn: async () => (await fetch("/api/mining/state", { credentials: "include" })).json(),
+    retry: false, staleTime: 20_000,
+  });
   const steps = [
-    { title: "Watch a rewarded ad", sub: "Use the claim card above to open one.", state: adsToday > 0 ? "done" : "active" },
-    { title: "Claim your reward", sub: "USD is credited to your balance instantly.", state: adsToday > 0 ? "done" : "todo" },
-    { title: "Repeat daily", sub: `Up to ${dailyLimit} rewarded ads per day (admin limit).`, state: adsToday >= dailyLimit ? "done" : adsToday > 0 ? "active" : "todo" },
+    { title: "Mine", sub: "Start a mining session. It runs for 6 hours.", state: mining?.isActive ? "done" : "active" },
+    { title: "Power", sub: "Every 1 GH earns 0.42 DOGS per hour.", state: mining?.isActive ? "active" : "todo" },
+    { title: "Invite", sub: "Every successful friend referral adds +1 GH.", state: "todo" },
+    { title: "Bonus", sub: "Claim +0.5 GH every 24 hours.", state: mining?.bonusAvailable ? "active" : "todo" },
+    { title: "Withdraw", sub: "Withdraw 500–1000 DOGS to your TON wallet with a 7% fee.", state: "todo" },
   ] as const;
 
   return (
@@ -155,8 +160,8 @@ export function FarmTelemetry() {
         </span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 12 }}>
-        <FarmStat icon={<Gauge size={13} color="#55A8E8" />} label="EST. PER HOUR" value={`$${formatUserReward(perAd * hourlyLimit)}`} />
-        <FarmStat icon={<Clock size={13} color="#55A8E8" />} label="PER AD" value={`$${formatUserReward(perAd)}`} />
+        <FarmStat icon={<Gauge size={13} color="#55A8E8" />} label="EST. PER HOUR" value={`${formatDogs(perAd * hourlyLimit)}`} />
+        <FarmStat icon={<Clock size={13} color="#55A8E8" />} label="PER AD" value={`${formatDogs(perAd)}`} />
         <FarmStat icon={<Flame size={13} color="#E9B64D" />} label="STREAK" value={`${streak} day${streak === 1 ? "" : "s"}`} />
         <FarmStat icon={<ListChecks size={13} color="#55A8E8" />} label="TASKS READY" value={String(ready)} />
       </div>
@@ -182,7 +187,7 @@ export function BoosterEntryCard() {
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block", fontSize: 13.5, fontWeight: 850 }}>Boosters</span>
         <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>
-          {selected ? `${selected.label}: ${selected.progress}/${selected.adsRequired} ads banked` : "Watch ads to bank a fixed USD bonus"}
+          {selected ? `${selected.label}: ${selected.progress}/${selected.adsRequired} ads banked` : "Watch ads to bank a fixed DOGS bonus"}
         </span>
       </span>
       <ChevronRight size={17} color="#9AA8B6" />

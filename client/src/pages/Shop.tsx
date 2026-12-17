@@ -6,8 +6,9 @@ import Layout from "@/components/Layout";
 import DepositPopup from "@/components/DepositPopup";
 import { showNotification } from "@/components/AppNotification";
 import { formatUserReward } from "@/lib/rewardFormat";
+import { formatDogs } from "@/lib/currency";
 
-// Shop (reference Rigs/Membership): TON purchases, capped USD daily accrual.
+// Shop (reference Rigs/Membership): TON purchases, capped DOGS daily accrual.
 // All prices/rates come from the server catalogue (admin-configured); claims
 // are computed and capped server-side. No refunds — stated before purchase.
 const labelStyle: React.CSSProperties = { fontSize: 11, letterSpacing: "0.16em", fontWeight: 850, color: "#9AA8B6" };
@@ -65,7 +66,7 @@ export default function Shop() {
       const res = await fetch("/api/shop/claim", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: "{}" });
       const r = await res.json().catch(() => ({}));
       if (!res.ok || !r.success) throw new Error(r?.message || "Claim failed");
-      showNotification(r.creditedUsd > 0 ? `+$${formatUserReward(r.creditedUsd)} plan rewards claimed` : "No plan rewards accrued yet", r.creditedUsd > 0 ? "success" : "info");
+      showNotification(r.creditedUsd > 0 ? `+${formatDogs(r.creditedUsd)} plan rewards claimed` : "No plan rewards accrued yet", r.creditedUsd > 0 ? "success" : "info");
       await refetch();
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/earnings"] });
@@ -100,15 +101,15 @@ export default function Shop() {
         </div>
         {openInfo === plan.key && (
           <p style={{ margin: "10px 0 0", fontSize: 11.5, color: "#9AA8B6", fontWeight: 600, lineHeight: 1.55 }}>
-            Price: {plan.priceTon} TON (locked at purchase, no refunds). Accrues ${formatUserReward(plan.effectiveRate)} USD/day
+            Price: {plan.priceTon} TON (locked at purchase, no refunds). Accrues {formatDogs(plan.effectiveRate)} DOGS/day
             {plan.purchaseBonusPct > 0 ? ` incl. +${plan.purchaseBonusPct}% bonus rate` : ""}, claimable from this page.
-            Daily claims are capped per-user (${formatUserReward(data?.perUserDailyCapUsd ?? 0.02)}) and globally by the admin.
+            Daily claims are capped per-user ({formatDogs(data?.perUserDailyCapUsd ?? 0.02)}) and globally by the admin.
           </p>
         )}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 12 }}>
           <span>
             <span style={{ display: "block", fontSize: 9.5, letterSpacing: "0.12em", fontWeight: 850, color: "#9AA8B6" }}>EXTRA PER DAY</span>
-            <span className="card-reward-amount" style={{ fontSize: 15 }}>+${formatUserReward(plan.effectiveRate)}</span>
+            <span className="card-reward-amount" style={{ fontSize: 15 }}>+{formatDogs(plan.effectiveRate)}</span>
           </span>
           <span style={{ fontSize: 17, fontWeight: 950, fontVariantNumeric: "tabular-nums" }}>{plan.priceTon} TON</span>
         </div>
@@ -158,17 +159,17 @@ export default function Shop() {
             <section className="angular-page-card home-card-surface balance-dashboard-card" aria-label="Active plans" style={cardStyle}>
               <span style={labelStyle}>YOUR PLANS</span>
               {activePlans.length === 0 ? (
-                <p style={{ margin: "8px 0 2px", color: "#9AA8B6", fontSize: 12, fontWeight: 600, lineHeight: 1.5 }}>No active plan yet — activate a rig or pack below to start accruing USD rewards.</p>
+                <p style={{ margin: "8px 0 2px", color: "#9AA8B6", fontSize: 12, fontWeight: 600, lineHeight: 1.5 }}>No active plan yet — activate a rig or pack below to start accruing DOGS rewards.</p>
               ) : (
                 <>
                   <div style={{ fontSize: 21, fontWeight: 950, letterSpacing: "-0.03em", marginTop: 6 }}>
-                    ${formatUserReward(totalDailyRate)}<span style={{ fontSize: 12, color: "#9AA8B6" }}> /day across {activePlans.length} plan(s)</span>
+                    {formatDogs(totalDailyRate)}<span style={{ fontSize: 12, color: "#9AA8B6" }}> /day across {activePlans.length} plan(s)</span>
                   </div>
                   <div style={{ fontSize: 11.5, color: "#9AA8B6", fontWeight: 700, marginTop: 4 }}>
-                    Accrued ${formatUserReward(totalAccrued)} · claimed today ${formatUserReward(data?.claimedTodayUsd ?? 0)} / ${formatUserReward(data?.perUserDailyCapUsd ?? 0.02)} cap
+                    Accrued {formatDogs(totalAccrued)} · claimed today {formatDogs(data?.claimedTodayUsd ?? 0)} / {formatDogs(data?.perUserDailyCapUsd ?? 0.02)} cap
                   </div>
                   <button type="button" onClick={() => void claim()} disabled={busy || totalAccrued <= 0} className="angular-cut-control" style={{ marginTop: 12, width: "100%", minHeight: 44, border: 0, background: "linear-gradient(90deg, #25527C, #326B9C)", color: "#fff", fontSize: 13.5, fontWeight: 950, cursor: busy || totalAccrued <= 0 ? "default" : "pointer", opacity: busy || totalAccrued <= 0 ? 0.55 : 1 }}>
-                    {busy ? "Claiming…" : `Claim $${formatUserReward(totalAccrued)}`}
+                    {busy ? "Claiming…" : `Claim ${formatDogs(totalAccrued)}`}
                   </button>
                 </>
               )}
@@ -185,7 +186,7 @@ export default function Shop() {
                   <InfinityIcon size={16} color="#E9B64D" />
                   <span style={{ ...labelStyle, color: "#E9B64D" }}>FOREVER</span>
                   <span style={{ flex: 1 }} />
-                  <span style={{ fontSize: 16, fontWeight: 950 }}>+${formatUserReward(forever.effectiveRate)}<span style={{ fontSize: 11, color: "#9AA8B6" }}> USD/day</span></span>
+                  <span style={{ fontSize: 16, fontWeight: 950 }}>+{formatDogs(forever.effectiveRate)}<span style={{ fontSize: 11, color: "#9AA8B6" }}> DOGS/day</span></span>
                 </div>
                 <div style={{ fontSize: 19, fontWeight: 950, marginTop: 8 }}>{forever.label}</div>
                 <div style={{ fontSize: 11.5, color: "#9AA8B6", fontWeight: 700, marginTop: 3 }}>
@@ -215,8 +216,8 @@ export default function Shop() {
                         <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 600 }}>{p.endsAt ? `${Math.max(0, Math.round(p.remainingDays ?? 0))} days left` : "Forever · never expires"}</span>
                       </span>
                       <span style={{ textAlign: "right" }}>
-                        <span style={{ display: "block", fontSize: 13, fontWeight: 900, color: "#20D987" }}>${formatUserReward(p.effectiveRate)}/day</span>
-                        <span style={{ fontSize: 10.5, color: "#9AA8B6", fontWeight: 700 }}>accrued ${formatUserReward(p.accruedUsd)}</span>
+                        <span style={{ display: "block", fontSize: 13, fontWeight: 900, color: "#20D987" }}>{formatDogs(p.effectiveRate)}/day</span>
+                        <span style={{ fontSize: 10.5, color: "#9AA8B6", fontWeight: 700 }}>accrued {formatDogs(p.accruedUsd)}</span>
                       </span>
                     </div>
                   ))}

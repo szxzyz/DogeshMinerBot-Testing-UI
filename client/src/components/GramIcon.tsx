@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
 /**
- * GRAM coin icon. Same artwork everywhere a dollar sign used to sit inside a
+ * DOGS coin icon. Same artwork everywhere a dollar sign used to sit inside a
  * circle (live payouts, contest sections). Accepts color/strokeWidth so it can
  * be a drop-in replacement for the previous lucide icon call sites.
  */

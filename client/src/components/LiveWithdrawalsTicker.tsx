@@ -33,7 +33,7 @@ export default function LiveWithdrawalsTicker() {
       <div className="live-withdrawals-track">
         {[0, 1].map((copy) => <div className="live-withdrawals-group" key={copy} aria-hidden={copy === 1 ? 'true' : undefined}>
           {payouts.map((payout) => <span className="live-withdrawal-item" key={`${copy}-${payout.key}`}>
-            <span>{payout.name || 'User'}</span> withdrew <strong>+{(Number(payout.amountUsd) || 0).toFixed(4)} GRAM</strong>
+            <span>{payout.name || 'User'}</span> withdrew <strong>+{(Number(payout.amountUsd) || 0).toFixed(4)} DOGS</strong>
             <i aria-hidden="true" />
           </span>)}
         </div>)}

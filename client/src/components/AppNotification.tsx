@@ -25,7 +25,7 @@ const MIN_NOTIFICATION_DURATION = 3000; // Keep notifications readable for at le
 
 function renderRewardAmounts(message: string | React.ReactNode): React.ReactNode {
   if (typeof message !== "string") return message;
-  const pattern = /(?:\+\s*)?(?:\$\s*)?\d[\d,]*(?:\.\d+)?\s*(?:GRAM|TON)\b/gi;
+  const pattern = /(?:\+\s*)?(?:\$\s*)?\d[\d,]*(?:\.\d+)?\s*(?:DOGS|TON)\b/gi;
   const parts: React.ReactNode[] = [];
   let cursor = 0;
   let match: RegExpExecArray | null;
@@ -85,11 +85,11 @@ export default function AppNotification() {
       const { message: msg, type: notifType, amount, duration } = event.detail;
       let finalMessage = msg;
       const suppliedUsd = amount !== undefined ? Number(amount) : NaN;
-      const messageIncludesUsdAmount = typeof msg === "string" && /\$\s*\d[\d,]*(?:\.\d+)?\s*GRAM\b/i.test(msg);
+      const messageIncludesUsdAmount = typeof msg === "string" && /\$\s*\d[\d,]*(?:\.\d+)?\s*DOGS\b/i.test(msg);
       if (notifType === "success" && Number.isFinite(suppliedUsd) && suppliedUsd > 0 && !messageIncludesUsdAmount) {
         finalMessage = (
           <span className="inline-flex items-center gap-1 whitespace-nowrap">
-            <span>{msg}</span><span className="reward-amount-green">+{formatUserReward(suppliedUsd)}</span>
+            <span>{msg}</span><span className="reward-amount-green">+{formatUserReward(suppliedUsd)} DOGS</span>
           </span>
         );
       }

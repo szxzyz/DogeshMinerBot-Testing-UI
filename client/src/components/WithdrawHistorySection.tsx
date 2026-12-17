@@ -47,11 +47,11 @@ function getTitle(entry: HistoryEntry) {
 }
 
 function formatAmount(value: string | number | null | undefined, _currency: string | null | undefined, prefix = '') {
-  // Every earning and payout is GRAM-denominated now; legacy stored
+  // Every earning and payout is DOGS-denominated now; legacy stored
   // currency labels are never shown.
   const amount = Number(value);
   const amountText = formatUserReward(Number.isFinite(amount) ? Math.abs(amount) : 0);
-  return `${prefix}${amountText} GRAM`;
+  return `${prefix}${amountText} DOGS`;
 }
 
 type EarningCategory = { id: string; label: string; total: number };
@@ -148,12 +148,12 @@ export default function WithdrawHistorySection() {
                   : <>
                     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
                       <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Total earned</span>
-                      <strong style={{ color: '#20D987', fontSize: 15, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>+{formatUserReward(earningTotal)} GRAM</strong>
+                      <strong style={{ color: '#20D987', fontSize: 15, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>+{formatUserReward(earningTotal)} DOGS</strong>
                     </div>
                     {earningSummary.map((category) => (
                       <div key={category.id} style={{ minHeight: 38, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderTop: '1px solid rgba(255,255,255,0.07)' }}>
                         <span style={{ color: '#f5f5f7', fontSize: 12, fontWeight: 800 }}>{category.label}</span>
-                        <strong style={{ color: '#20D987', fontSize: 12, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>+{formatUserReward(category.total)} GRAM</strong>
+                        <strong style={{ color: '#20D987', fontSize: 12, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>+{formatUserReward(category.total)} DOGS</strong>
                       </div>
                     ))}
                   </>}
@@ -169,7 +169,7 @@ export default function WithdrawHistorySection() {
                   : formatAmount(entry.amount, entry.currency, '+');
                 const status = isPayout ? payoutStatus(entry.status) : null;
                 const payoutId = isPayout && entry.withdrawalNumber != null ? ` #${entry.withdrawalNumber}` : '';
-                const payoutDescription = isPayout ? `${date.date} · GRAM` : (entry.description || date.date);
+                const payoutDescription = isPayout ? `${date.date} · DOGS` : (entry.description || date.date);
                 const transactionUrl = isPayout ? getTransactionUrl(entry.transactionHash) : '';
                 return (
                   <article key={entry.id} style={{ minHeight: 62, display: 'flex', alignItems: 'center', gap: 9, padding: '9px 11px', borderBottom: '1px solid rgba(255,255,255,0.07)', boxSizing: 'border-box' }}>

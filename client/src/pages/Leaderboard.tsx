@@ -2,10 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { ArrowLeft, Trophy } from "lucide-react";
 import Layout from "@/components/Layout";
+import { formatDogs } from "@/lib/currency";
 
 // Reference Leaderboard features (podium top-3, ranked rows, YOU bar), styled
 // with the app's Balance Dashboard design language (angular-page-card
-// surfaces, #17212C, amber #E9B64D accents). Amounts are real USD lifetime
+// surfaces, #17212C, amber #E9B64D accents). Amounts are real DOGS lifetime
 // earnings from GET /api/leaderboard; no country flags (not stored per user).
 const labelStyle: React.CSSProperties = { fontSize: 11, letterSpacing: "0.16em", fontWeight: 850, color: "#9AA8B6" };
 const cardStyle: React.CSSProperties = { boxShadow: "0 8px 22px rgba(0,0,0,0.25)" };
@@ -62,7 +63,7 @@ export default function Leaderboard() {
                         </span>
                       </div>
                       <div style={{ fontSize: 13, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.name}{u.isMe ? " (You)" : ""}</div>
-                      <div style={{ fontSize: 13, fontWeight: 950, color: rankColors[place - 1], fontVariantNumeric: "tabular-nums" }}>${Number(u.totalEarned || 0).toFixed(2)}</div>
+                      <div style={{ fontSize: 13, fontWeight: 950, color: rankColors[place - 1], fontVariantNumeric: "tabular-nums" }}>{formatDogs(u.totalEarned || 0)}</div>
                       <div style={{ marginTop: 8, height: place === 1 ? 56 : place === 2 ? 40 : 30, borderRadius: 14, background: place === 1 ? "#E9B64D" : "#1E2A36", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, fontWeight: 950, color: place === 1 ? "#17212C" : "#fff" }}>
                         {place}
                       </div>
@@ -80,7 +81,7 @@ export default function Leaderboard() {
                   <Avatar name={u.name} url={u.profileImageUrl} size={38} />
                   <span style={{ flex: 1, minWidth: 0, fontWeight: 750, fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.name}{u.isMe ? " (You)" : ""}</span>
                   <span style={{ textAlign: "right" }}>
-                    <span className="card-reward-amount" style={{ display: "block" }}>${Number(u.totalEarned || 0).toFixed(2)}</span>
+                    <span className="card-reward-amount" style={{ display: "block" }}>{formatDogs(u.totalEarned || 0)}</span>
                     <span style={{ fontSize: 9, color: "#9AA8B6", fontWeight: 800, letterSpacing: "0.08em" }}>USD EARNED</span>
                   </span>
                 </div>
@@ -96,10 +97,10 @@ export default function Leaderboard() {
               <div style={{ fontSize: 19, fontWeight: 950, color: "#E9B64D" }}>#{data.me.rank}</div>
             </div>
             <div style={{ flex: 1, minWidth: 0, fontSize: 11.5, fontWeight: 700, color: "#9AA8B6" }}>
-              {data.me.toPass != null && data.me.rank > 1 ? `+$${Number(data.me.toPass).toFixed(4)} to pass #${data.me.rank - 1}` : "Top earner — keep it up"}
+              {data.me.toPass != null && data.me.rank > 1 ? `+${formatDogs(data.me.toPass)} to pass #${data.me.rank - 1}` : "Top earner — keep it up"}
             </div>
             <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: 16, fontWeight: 950, fontVariantNumeric: "tabular-nums" }}>${Number(data.me.totalEarned || 0).toFixed(4)}</div>
+              <div style={{ fontSize: 16, fontWeight: 950, fontVariantNumeric: "tabular-nums" }}>{formatDogs(data.me.totalEarned || 0)}</div>
               <div style={{ fontSize: 9, fontWeight: 800, color: "#9AA8B6", letterSpacing: "0.08em" }}>USD EARNED</div>
             </div>
           </div>

@@ -6,11 +6,12 @@ import Layout from "@/components/Layout";
 import DepositPopup from "@/components/DepositPopup";
 import { showNotification } from "@/components/AppNotification";
 import { formatUserReward } from "@/lib/rewardFormat";
+import { formatDogs } from "@/lib/currency";
 
 // Boosters page (reference layout, Balance Dashboard style): state card,
 // Ad Boosts / Power Packs tabs, boost cards with real progress. Progress is
 // counted server-side from verified ad_watch earnings; completing the ads
-// required credits the fixed USD bonus (PHASE3_PLAN §7.2 — no multipliers).
+// required credits the fixed DOGS bonus (PHASE3_PLAN §7.2 — no multipliers).
 const labelStyle: React.CSSProperties = { fontSize: 11, letterSpacing: "0.16em", fontWeight: 850, color: "#9AA8B6" };
 const cardStyle: React.CSSProperties = { boxShadow: "0 8px 22px rgba(0,0,0,0.25)", padding: "10px 12px 12px", marginBottom: 10 };
 const ACTIVE_TAB: React.CSSProperties = { background: "linear-gradient(90deg, #25527C, #326B9C)", color: "#fff" };
@@ -33,7 +34,7 @@ export default function Boosters() {
       const res = await fetch("/api/boosters/evaluate", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: "{}" });
       const r = await res.json().catch(() => ({}));
       if (r?.creditedBonusUsd > 0) {
-        showNotification(`Booster complete: +$${formatUserReward(r.creditedBonusUsd)} credited`, "success");
+        showNotification(`Booster complete: +${formatDogs(r.creditedBonusUsd)} credited`, "success");
         queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       }
     } catch {}
@@ -100,7 +101,7 @@ export default function Boosters() {
         ) : !enabled ? (
           <section className="angular-page-card home-card-surface" style={{ ...cardStyle, padding: 20, textAlign: "center" }}>
             <p style={{ margin: 0, fontSize: 14, fontWeight: 850 }}>Boosters are turned off</p>
-            <p style={{ margin: "6px 0 0", color: "#9AA8B6", fontSize: 11.5, lineHeight: 1.5 }}>When enabled, watching rewarded ads banks a fixed USD bonus per booster.</p>
+            <p style={{ margin: "6px 0 0", color: "#9AA8B6", fontSize: 11.5, lineHeight: 1.5 }}>When enabled, watching rewarded ads banks a fixed DOGS bonus per booster.</p>
           </section>
         ) : (
           <>
@@ -110,7 +111,7 @@ export default function Boosters() {
                 <>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 6 }}>
                     <strong style={{ fontSize: 24, fontWeight: 950, letterSpacing: "-0.04em" }}>{selected.label}</strong>
-                    <span style={{ fontSize: 12, color: "#9AA8B6", fontWeight: 700 }}>+${formatUserReward(selected.bonusUsd)} on completion</span>
+                    <span style={{ fontSize: 12, color: "#9AA8B6", fontWeight: 700 }}>+{formatDogs(selected.bonusUsd)} on completion</span>
                   </div>
                   <div style={{ height: 7, borderRadius: 999, background: "rgba(0,0,0,0.25)", marginTop: 10, overflow: "hidden" }}>
                     <div style={{ width: `${Math.min(100, (selected.progress / Math.max(1, selected.adsRequired)) * 100)}%`, height: "100%", background: "#E9B64D", borderRadius: 999 }} />
@@ -125,7 +126,7 @@ export default function Boosters() {
                 </p>
               )}
               <div style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 700, marginTop: 8 }}>
-                Booster bonuses today: <strong style={{ color: "#20D987" }}>${formatUserReward(data?.todayBonusUsd ?? 0)}</strong>
+                Booster bonuses today: <strong style={{ color: "#20D987" }}>{formatDogs(data?.todayBonusUsd ?? 0)}</strong>
               </div>
             </section>
 
@@ -147,7 +148,7 @@ export default function Boosters() {
                             <span className="angular-cut-control" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 850, color: "#E9B64D", background: "rgba(233,182,77,0.12)", padding: "2px 8px" }}><Clock size={11} />{b.durationHours}h</span>
                           </span>
                           <span style={{ display: "block", fontSize: 11.5, color: "#9AA8B6", fontWeight: 600, marginTop: 3, lineHeight: 1.45 }}>{b.description}</span>
-                          <span style={{ display: "block", fontSize: 11.5, fontWeight: 800, marginTop: 6, color: "#20D987" }}>+${formatUserReward(b.bonusUsd)} bonus · {b.progress}/{b.adsRequired} ads</span>
+                          <span style={{ display: "block", fontSize: 11.5, fontWeight: 800, marginTop: 6, color: "#20D987" }}>+{formatDogs(b.bonusUsd)} bonus · {b.progress}/{b.adsRequired} ads</span>
                         </span>
                       </div>
                       <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
@@ -172,7 +173,7 @@ export default function Boosters() {
                     <li>Pick one booster at a time — switching keeps its banked progress.</li>
                     <li>Progress counts only verified rewarded ads watched on the Farm page.</li>
                     <li>Partial progress is held for 24 hours from your last ad.</li>
-                    <li>Completing the ads pays the fixed USD bonus shown on the card.</li>
+                    <li>Completing the ads pays the fixed DOGS bonus shown on the card.</li>
                   </ul>
                 </section>
               </div>
@@ -190,7 +191,7 @@ export default function Boosters() {
                           </span>
                         </span>
                         <span style={{ textAlign: "right" }}>
-                          <span className="card-reward-amount" style={{ display: "block" }}>+${formatUserReward(plan.effectiveRate)}/day</span>
+                          <span className="card-reward-amount" style={{ display: "block" }}>+{formatDogs(plan.effectiveRate)}/day</span>
                           <span style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 700 }}>{plan.priceTon} TON</span>
                         </span>
                       </div>
@@ -207,7 +208,7 @@ export default function Boosters() {
                 <section className="angular-page-card home-card-surface" aria-label="How power packs work" style={{ ...cardStyle, marginBottom: 0 }}>
                   <span style={labelStyle}>HOW POWER PACKS WORK</span>
                   <ul style={{ margin: "10px 0 0", paddingLeft: 18, color: "#9AA8B6", fontSize: 12, fontWeight: 600, lineHeight: 1.7 }}>
-                    <li>Packs are bought with TON and accrue USD rewards daily — claim them on the Shop page.</li>
+                    <li>Packs are bought with TON and accrue DOGS rewards daily — claim them on the Shop page.</li>
                     <li>Re-buying a pack extends its days.</li>
                     <li>Daily payouts are capped per user by the admin; purchases are not refundable.</li>
                   </ul>
