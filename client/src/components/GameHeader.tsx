@@ -76,7 +76,7 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
           )}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
-          <div role="img" aria-label="Your profile photo" style={{ width: 40, height: 40, flexShrink: 0, overflow: "hidden", display: "grid", placeItems: "center", borderRadius: "50%", border: "1px solid rgba(255,255,255,0.22)", background: "linear-gradient(145deg, #292a34, #17181f)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 14, fontWeight: 800 }}>
+          <div role="button" tabIndex={0} aria-label="Your profile — open account" title="Account" onClick={() => setLocation("/account")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setLocation("/account"); } }} style={{ width: 40, height: 40, flexShrink: 0, overflow: "hidden", display: "grid", placeItems: "center", borderRadius: "50%", border: "1px solid rgba(255,255,255,0.22)", background: "linear-gradient(145deg, #292a34, #17181f)", color: "#fff", boxShadow: "0 5px 14px rgba(0,0,0,0.22)", fontSize: 14, fontWeight: 800, cursor: "pointer" }}>
             {profilePhotoUrl && !profilePhotoFailed ? (
               <img src={profilePhotoUrl} alt="" onError={() => setProfilePhotoFailed(true)} style={{ width: "100%", height: "100%", display: "block", objectFit: "cover" }} />
             ) : (

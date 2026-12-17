@@ -3601,6 +3601,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Leaderboard (read-only): top earners by lifetime USD earned + caller's rank.
+  app.get('/api/leaderboard', authenticateTelegram, async (req: any, res) => {
+    try {
+      const userId = req.user.user.id;
+      const top = await db.select({
+        id: users.id,
+        firstName: users.firstName,
+        username: users.username,
+        profileImageUrl: users.profileImageUrl,
+        totalEarned: users.totalEarned,
+        level: users.level,
+      }).from(users)
+        .where(eq(users.banned, false))
+        .orderBy(desc(users.totalEarned))
+        .limit(20);
+      const [me] = await db.select({ totalEarned: users.totalEarned }).from(users).where(eq(users.id, userId)).limit(1);
+      const myAmount = Number(me?.totalEarned || 0);
+      const [above] = await db.select({ count: sql<number>`COUNT(*)::int` }).from(users)
+        .where(and(eq(users.banned, false), sql`${users.totalEarned} > ${myAmount}`));
+      const rank = Number(above?.count || 0) + 1;
+      let toPass: number | null = null;
+      if (rank > 1) {
+        const [next] = await db.select({ totalEarned: users.totalEarned }).from(users)
+          .where(eq(users.banned, false))
+          .orderBy(desc(users.totalEarned))
+          .offset(rank - 2).limit(1);
+        if (next) toPass = Math.max(0, Number(next.totalEarned || 0) - myAmount);
+      }
+      res.json({
+        top: top.map((u: any) => ({
+          id: u.id,
+          name: u.firstName || u.username || 'User',
+          profileImageUrl: u.profileImageUrl || null,
+          totalEarned: Number(u.totalEarned || 0),
+          level: u.level ?? 1,
+          isMe: u.id === userId,
+        })),
+        me: { rank, totalEarned: myAmount, toPass },
+      });
+    } catch (error) {
+      console.error("Error fetching leaderboard:", error);
+      res.status(500).json({ message: "Failed to fetch leaderboard" });
+    }
+  });
+
   // Earnings chart data endpoint - returns daily totals grouped by date
   app.get('/api/earnings/chart', authenticateTelegram, async (req: any, res) => {
     try {

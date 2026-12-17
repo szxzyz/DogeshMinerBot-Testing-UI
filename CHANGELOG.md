@@ -1,5 +1,18 @@
 # Changelog
 
+## Reference redesign (Kaspa screenshots) — Phase 1–7 slice (2026-12-17)
+- **Phase 1 (audit):** all 31 unique reference screenshots inspected (62 cached files = duplicates). Full screen-by-screen inventory, conflicts (KAS/INR/Google Play vs USD-only rule) and mapping in `REFERENCE_MAP.md`.
+- **Phase 2 (existing-app audit):** documented in `REFERENCE_MAP.md` — routes, APIs and money fields identified; no schema changes made.
+- **Implemented (real data, USD):**
+  - `GET /api/leaderboard` (new, read-only): top 20 by lifetime USD earned + caller's rank/to-pass. No schema change.
+  - Home reference hero (`HomeReferenceHero`): welcome/balance eye-toggle, Today (summed from `/api/earnings`)/Earned/Rank, earn-center card from `/api/app-settings`, quick actions to real routes. Existing Home sections preserved below.
+  - New pages: `/leaderboard` (podium + rows + YOU bar), `/wallet` (balance, real Withdraw/Deposit popups, Activity from `/api/earnings`, Payouts from `/api/withdrawals`), `/account` (real level/streak/balance/referral code, links to existing pages, locally-persisted reduce-motion/haptics prefs).
+  - `/tasks` route aliases the existing Mission page; Mine page gets the reference teal radial theme; header avatar opens Account.
+  - Bottom navigation is now a 5-tab reference-style pill: Home · Mine · Tasks · Wallet · Account (double-tap Home → Admin preserved).
+- **Not implemented (documented in REFERENCE_MAP.md, not faked):** live Kaspa network/block-race stats, market-cap/news price feeds, Google Play rig/power-pack/membership purchases, booster multipliers, spin-wheel backend, XP/achievements, app lock, account deletion — none have a backend in this fork; reference KAS amounts were not copied into the USD reward system.
+- **Tests:** `pnpm check` (tsc) pass, `pnpm build` pass, `pnpm test:security` 15/15 pass. No browser available here, so visual/mobile screenshot comparison (Phase 8) could not be performed.
+- **Known issues:** legacy components elsewhere still label the USD-balance column `GRAM` (pre-existing); new reference screens show USD. Leaderboard has no flag/country column in this app's schema.
+
 ## UI Migration from tone-bucket
 
 ### Phase 1 — Repository setup (2026-12-16)

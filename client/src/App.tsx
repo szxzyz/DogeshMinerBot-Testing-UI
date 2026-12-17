@@ -20,6 +20,9 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 // Eagerly import frequently-visited pages — no Suspense flash on navigation
 import Home from "@/pages/Home";
 import Mine from "@/pages/Mine";
+import Leaderboard from "@/pages/Leaderboard";
+import Wallet from "@/pages/Wallet";
+import Account from "@/pages/Account";
 import Mission from "@/pages/Mission";
 import SwagBux from "@/pages/SwagBux";
 import Ambassador from "@/pages/Ambassador";
@@ -40,6 +43,10 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/mine" component={Mine} />
         <Route path="/mission" component={Mission} />
+        <Route path="/tasks" component={Mission} />
+        <Route path="/leaderboard" component={Leaderboard} />
+        <Route path="/wallet" component={Wallet} />
+        <Route path="/account" component={Account} />
         <Route path="/ad2cash" component={SwagBux} />
         <Route path="/ambassador" component={Ambassador} />
         <Route path="/statistics" component={LivePayouts} />
