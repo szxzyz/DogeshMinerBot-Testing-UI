@@ -68,6 +68,10 @@ screenshots (each uploaded twice). All 31 unique images were inspected.
 
 Implemented this round: reference Home hero + quick actions, `/leaderboard`
 (+backend), `/wallet`, `/account`, `/tasks` alias, 5-tab pill nav
-(Home/Mine/Tasks/Wallet/Account), Mine teal theme, header avatar → Account.
+(Home/Mine/Tasks/Wallet/Account), header avatar → Account.
+All Phase-2 UI follows the app's existing Balance Dashboard design language
+(`angular-page-card`/`home-card-surface` #17212C cards, `angular-cut-control`
+pill buttons, #9AA8B6 labels, #25527C→#326B9C active gradient, amber #E9B64D
+accents) — the initial teal reference theme was removed in favour of it.
 Everything else above is explicitly blocked/partial with reasons — no fake
 balances, buttons, chain stats, prices, or purchases were added.

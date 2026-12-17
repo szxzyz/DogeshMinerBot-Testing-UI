@@ -4,12 +4,15 @@ import { useLocation } from "wouter";
 import { Eye, EyeOff, Zap, ListChecks, Wallet as WalletIcon, Trophy, ChevronRight } from "lucide-react";
 import { formatUserReward } from "@/lib/rewardFormat";
 
-// Reference Home header (welcome/balance/today/earned/rank hero + cloud-miner
-// card + quick actions), bound to this app's real USD data:
-// balance & lifetime from /api/auth/user, today's earnings summed from
-// /api/earnings, rank from /api/leaderboard, per-ad reward from
-// /api/app-settings. No fabricated session/hash-rate values are shown.
-const GRAD = "linear-gradient(150deg, #8fe3cb 0%, #57c9b2 55%, #35ad97 100%)";
+// Reference Home header features (welcome/balance/today/earned/rank hero +
+// earn-center card + quick actions), rendered in the app's own Balance
+// Dashboard design language (angular-page-card / angular-cut-control,
+// #17212C surfaces) and bound to real USD data: balance & lifetime from
+// /api/auth/user, today's earnings summed from /api/earnings, rank from
+// /api/leaderboard, per-ad reward from /api/app-settings.
+const labelStyle: React.CSSProperties = { fontSize: 11, letterSpacing: "0.16em", fontWeight: 850, color: "#9AA8B6" };
+const cardStyle: React.CSSProperties = { position: "relative", overflow: "hidden", padding: "10px 12px 12px", boxShadow: "0 8px 22px rgba(0,0,0,0.25)" };
+const iconChip: React.CSSProperties = { width: 44, height: 44, borderRadius: 14, background: "#1E2A36", color: "#55A8E8", display: "grid", placeItems: "center", flexShrink: 0 };
 
 export default function HomeReferenceHero() {
   const [, setLocation] = useLocation();
@@ -41,56 +44,54 @@ export default function HomeReferenceHero() {
   ];
 
   return (
-    <div style={{ marginBottom: 14 }}>
-      <section style={{ borderRadius: 28, padding: 18, background: GRAD, color: "#06352a", boxShadow: "0 16px 38px rgba(47,166,143,0.35)" }}>
-        {name && (
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "rgba(255,255,255,0.35)", borderRadius: 999, padding: "6px 13px", fontSize: 12.5, fontWeight: 900 }}>
-            <span aria-hidden="true">👋</span> Welcome back, {name}
-          </div>
-        )}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontSize: 13.5, fontWeight: 800, opacity: 0.8 }}>
-          Total balance
-          <button type="button" aria-label={hidden ? "Show balance" : "Hide balance"} onClick={() => setHidden(v => !v)} style={{ border: "none", background: "none", color: "#06352a", cursor: "pointer", display: "inline-flex", padding: 0 }}>
+    <div style={{ marginBottom: 10 }}>
+      <section className="angular-page-card home-card-surface balance-dashboard-card" aria-label="Balance summary" style={cardStyle}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
+          <span style={labelStyle}>BALANCE</span>
+          {name && (
+            <span className="angular-cut-control" style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.12)", color: "#FFFFFF", fontSize: 11, fontWeight: 750, maxWidth: 190, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              Welcome back, {name}
+            </span>
+          )}
+          <button type="button" aria-label={hidden ? "Show balance" : "Hide balance"} onClick={() => setHidden(v => !v)} style={{ marginLeft: "auto", border: "none", background: "none", color: "#9AA8B6", cursor: "pointer", display: "inline-flex", padding: 2 }}>
             {hidden ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         </div>
-        <div style={{ fontSize: 44, fontWeight: 950, lineHeight: 1.08, fontVariantNumeric: "tabular-nums" }}>
-          {hidden ? "$••••" : `$${formatUserReward(balance)}`}
-          <span style={{ fontSize: 16, fontWeight: 900, marginLeft: 8 }}>USD</span>
+
+        <div style={{ fontSize: "clamp(34px, 10vw, 44px)", lineHeight: 1, fontWeight: 950, letterSpacing: "-0.065em", fontVariantNumeric: "tabular-nums", marginBottom: 10 }}>
+          {hidden ? "$••••" : `$${formatUserReward(balance)}`} <span style={{ fontSize: 15, letterSpacing: 0, color: "#9AA8B6" }}>USD</span>
         </div>
-        <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid rgba(6,53,42,0.18)", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
-          <HeroStat label="Today" value={hidden ? "$••••" : `+$${formatUserReward(todayEarned)}`} />
-          <HeroStat label="Earned" value={hidden ? "$••••" : `$${formatUserReward(user?.totalEarned ?? 0)}`} />
-          <HeroStat label="Rank" value={board?.me?.rank ? `#${board.me.rank}` : "—"} />
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+          <HeroStat label="TODAY" value={hidden ? "$••••" : `+$${formatUserReward(todayEarned)}`} />
+          <HeroStat label="EARNED" value={hidden ? "$••••" : `$${formatUserReward(user?.totalEarned ?? 0)}`} />
+          <HeroStat label="RANK" value={board?.me?.rank ? `#${board.me.rank}` : "—"} />
         </div>
       </section>
 
-      <section style={{ marginTop: 12, borderRadius: 26, padding: 18, background: "linear-gradient(150deg, rgba(127,220,196,0.16), rgba(255,255,255,0.04))", border: "1px solid rgba(127,220,196,0.35)" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 950, letterSpacing: "0.1em", color: "#7fdcc4" }}>
-            <span style={{ width: 30, height: 30, borderRadius: 10, background: "#22c55e", color: "#04240f", display: "grid", placeItems: "center" }}><Zap size={16} /></span>
-            EARN CENTER
-          </span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, color: "#7fdcc4", border: "1px solid rgba(127,220,196,0.45)", borderRadius: 999, padding: "4px 11px" }}>
-            <span style={{ width: 7, height: 7, borderRadius: "50%", background: adReward > 0 ? "#34d399" : "#9ca3af" }} />
+      <section className="angular-page-card home-card-surface" aria-label="Earn center" style={{ ...cardStyle, marginTop: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <span style={labelStyle}>EARN CENTER</span>
+          <span className="angular-cut-control" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, color: "#fff", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.12)", padding: "4px 9px" }}>
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: adReward > 0 ? "#20D987" : "#9AA8B6" }} />
             {adReward > 0 ? "Ads ready" : "Ads paused"}
           </span>
         </div>
-        <div style={{ marginTop: 12, display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 800, color: "rgba(255,255,255,0.55)" }}>Per rewarded ad</div>
-            <div style={{ fontSize: 30, fontWeight: 950, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>${formatUserReward(adReward)} <span style={{ fontSize: 13 }}>USD</span></div>
+        <div style={{ marginTop: 10, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: "#9AA8B6", lineHeight: 1.3 }}>Per rewarded ad · Mine page</div>
+            <div style={{ fontSize: 24, fontWeight: 950, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums" }}>${formatUserReward(adReward)} <span style={{ fontSize: 12, color: "#9AA8B6" }}>USD</span></div>
           </div>
-          <button type="button" onClick={() => setLocation("/mine")} style={{ height: 42, padding: "0 18px", borderRadius: 999, border: "none", background: "#fff", color: "#06352a", fontWeight: 950, fontSize: 13.5, display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer" }}>
+          <button type="button" onClick={() => setLocation("/mine")} className="angular-cut-control" style={{ minHeight: 42, padding: "0 16px", border: 0, background: "#17212C", color: "#fff", fontSize: 13, fontWeight: 900, display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer", flexShrink: 0 }}>
             Open <ChevronRight size={16} />
           </button>
         </div>
       </section>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginTop: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
         {actions.map(a => (
-          <button key={a.label} type="button" onClick={a.onClick} style={{ borderRadius: 20, padding: "14px 4px 11px", border: "1px solid rgba(255,255,255,0.09)", background: "rgba(255,255,255,0.05)", color: "#fff", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 7, fontSize: 12, fontWeight: 800 }}>
-            <span style={{ width: 44, height: 44, borderRadius: 14, background: GRAD, color: "#06352a", display: "grid", placeItems: "center" }}>{a.icon}</span>
+          <button key={a.label} type="button" onClick={a.onClick} className="angular-page-card home-card-surface" style={{ padding: "12px 4px 10px", color: "#fff", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 7, fontSize: 12, fontWeight: 750, boxShadow: "0 8px 22px rgba(0,0,0,0.25)" }}>
+            <span style={iconChip}>{a.icon}</span>
             {a.label}
           </button>
         ))}
@@ -101,9 +102,9 @@ export default function HomeReferenceHero() {
 
 function HeroStat({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <div style={{ fontSize: 11, fontWeight: 800, opacity: 0.7 }}>{label}</div>
-      <div style={{ fontSize: 15, fontWeight: 950, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{value}</div>
+    <div style={{ minWidth: 0 }}>
+      <div style={{ fontSize: 10, letterSpacing: "0.14em", fontWeight: 850, color: "#9AA8B6" }}>{label}</div>
+      <div style={{ fontSize: 14, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 2 }}>{value}</div>
     </div>
   );
 }

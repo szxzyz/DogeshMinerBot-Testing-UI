@@ -5,12 +5,15 @@ import { ArrowLeft, ChevronRight, Copy, Flame, Trophy, Wallet as WalletIcon, Lis
 import Layout from "@/components/Layout";
 import { formatUserReward } from "@/lib/rewardFormat";
 
-// Adapted from the reference Account screens (banner/name/ID chip,
-// Level/Streak/Balance stats, grouped rows). Only real data/endpoints are
-// used: profile stats from /api/auth/user, navigation to existing pages, and
-// two locally-persisted preferences. XP, achievements, app lock and account
-// deletion have no backend here and are intentionally not faked.
-const GRAD = "linear-gradient(145deg, #7fdcc4 0%, #4cc3ae 55%, #2fa68f 100%)";
+// Reference Account features (profile header, Level/Streak/Balance stats,
+// grouped rows, preference toggles) in the app's Balance Dashboard design
+// language (angular-page-card / angular-cut-control, #17212C surfaces).
+// Only real data/endpoints are used: stats from /api/auth/user, navigation
+// to existing pages, and two locally-persisted preferences. XP, achievements,
+// app lock and account deletion have no backend here and are not faked.
+const labelStyle: React.CSSProperties = { fontSize: 11, letterSpacing: "0.16em", fontWeight: 850, color: "#9AA8B6" };
+const cardStyle: React.CSSProperties = { boxShadow: "0 8px 22px rgba(0,0,0,0.25)" };
+const iconChip: React.CSSProperties = { width: 38, height: 38, borderRadius: 12, background: "#1E2A36", color: "#55A8E8", display: "grid", placeItems: "center", flexShrink: 0 };
 
 export default function Account() {
   const [, setLocation] = useLocation();
@@ -39,56 +42,55 @@ export default function Account() {
 
   return (
     <Layout>
-      <main className="max-w-md mx-auto min-h-full px-3 pt-3 pb-28 text-white" style={{ background: "radial-gradient(120% 55% at 50% 0%, #123b31 0%, #05110e 62%)" }}>
-        <header style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-          <button type="button" aria-label="Go back" onClick={() => setLocation("/")} style={{ width: 38, height: 38, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.18)", background: "rgba(255,255,255,0.06)", color: "#fff", display: "grid", placeItems: "center", cursor: "pointer" }}>
+      <main className="max-w-md mx-auto min-h-full px-3 pt-2 pb-28 text-white">
+        <header style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+          <button type="button" aria-label="Go back" onClick={() => setLocation("/")} className="angular-cut-control" style={{ width: 40, height: 40, border: 0, background: "#17212C", color: "#fff", display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}>
             <ArrowLeft size={18} />
           </button>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 950 }}>Account</h1>
+          <span style={labelStyle}>ACCOUNT</span>
         </header>
 
-        <section style={{ textAlign: "center", padding: "8px 0 4px" }}>
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
+        <section className="angular-page-card home-card-surface" aria-label="Profile summary" style={{ ...cardStyle, padding: "14px 12px", textAlign: "center" }}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
             {photo ? (
-              <img src={photo} alt="" style={{ width: 84, height: 84, borderRadius: 26, objectFit: "cover", border: "3px solid rgba(127,220,196,0.6)" }} />
+              <img src={photo} alt="" style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover", border: "2px solid rgba(255,255,255,0.18)" }} />
             ) : (
-              <span style={{ width: 84, height: 84, borderRadius: 26, background: GRAD, color: "#06352a", display: "grid", placeItems: "center", fontSize: 32, fontWeight: 950 }}>
+              <span style={{ width: 72, height: 72, borderRadius: "50%", background: "#17212C", border: "2px solid rgba(255,255,255,0.18)", color: "#fff", display: "grid", placeItems: "center", fontSize: 28, fontWeight: 950 }}>
                 {(name || "U").trim().charAt(0).toUpperCase()}
               </span>
             )}
           </div>
-          <div style={{ fontSize: 21, fontWeight: 950 }}>{name}</div>
-          <button type="button" onClick={copyCode} style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 8, padding: "7px 14px", borderRadius: 999, border: "1px solid rgba(127,220,196,0.5)", background: "rgba(127,220,196,0.1)", color: "#7fdcc4", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>
-            Referral code: {user?.referralCode || "—"} <Copy size={13} /> {copied ? "Copied" : ""}
+          <div style={{ fontSize: 19, fontWeight: 950, letterSpacing: "-0.03em" }}>{name}</div>
+          <button type="button" onClick={copyCode} className="angular-cut-control" style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 7, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.08)", color: "#fff", fontSize: 11.5, fontWeight: 800, cursor: "pointer" }}>
+            Referral code: {user?.referralCode || "—"} <Copy size={13} color="#9AA8B6" /> {copied ? "Copied" : ""}
           </button>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 14, paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+            <Stat label="LEVEL" value={String(user?.level ?? 1)} />
+            <Stat label="STREAK" value={`${user?.currentStreak ?? 0}d`} icon={<Flame size={14} color="#E9B64D" />} />
+            <Stat label="BALANCE" value={`$${formatUserReward(user?.gramBalance ?? 0)}`} />
+          </div>
         </section>
 
-        <section style={{ marginTop: 16, borderRadius: 22, padding: 18, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.09)", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", textAlign: "center" }}>
-          <Stat label="Level" value={String(user?.level ?? 1)} />
-          <Stat label="Streak" value={`${user?.currentStreak ?? 0}d`} icon={<Flame size={14} color="#fb923c" />} />
-          <Stat label="Balance" value={`$${formatUserReward(user?.gramBalance ?? 0)}`} />
-        </section>
-
-        <SectionTitle>Account</SectionTitle>
-        <section style={{ borderRadius: 22, background: "rgba(255,255,255,0.045)", border: "1px solid rgba(255,255,255,0.09)", padding: "2px 16px" }}>
+        <div style={{ ...labelStyle, margin: "16px 4px 8px" }}>ACCOUNT</div>
+        <section className="angular-page-card home-card-surface" aria-label="Account links" style={{ ...cardStyle, padding: "2px 12px" }}>
           {rows.map((r, i) => (
-            <button key={r.title} type="button" onClick={r.onClick} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "14px 0", background: "none", border: "none", borderTop: i ? "1px solid rgba(255,255,255,0.07)" : "none", color: "#fff", cursor: "pointer", textAlign: "left" }}>
-              <span style={{ width: 38, height: 38, borderRadius: 12, background: GRAD, color: "#06352a", display: "grid", placeItems: "center", flexShrink: 0 }}>{r.icon}</span>
+            <button key={r.title} type="button" onClick={r.onClick} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 0", background: "none", border: "none", borderTop: i ? "1px solid rgba(255,255,255,0.07)" : "none", color: "#fff", cursor: "pointer", textAlign: "left" }}>
+              <span style={iconChip}>{r.icon}</span>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: "block", fontSize: 14, fontWeight: 800 }}>{r.title}</span>
-                <span style={{ fontSize: 11, color: "rgba(255,255,255,0.5)" }}>{r.sub}</span>
+                <span style={{ display: "block", fontSize: 13.5, fontWeight: 800 }}>{r.title}</span>
+                <span style={{ fontSize: 11, color: "#9AA8B6" }}>{r.sub}</span>
               </span>
-              <ChevronRight size={17} color="rgba(255,255,255,0.4)" />
+              <ChevronRight size={17} color="#9AA8B6" />
             </button>
           ))}
         </section>
 
-        <SectionTitle>Preferences</SectionTitle>
-        <section style={{ borderRadius: 22, background: "rgba(255,255,255,0.045)", border: "1px solid rgba(255,255,255,0.09)", padding: "2px 16px" }}>
+        <div style={{ ...labelStyle, margin: "16px 4px 8px" }}>PREFERENCES</div>
+        <section className="angular-page-card home-card-surface" aria-label="Preferences" style={{ ...cardStyle, padding: "2px 12px" }}>
           <ToggleRow title="Reduce motion" sub={reduceMotion ? "Animations reduced on this device" : "Full animations"} on={reduceMotion} onToggle={() => setReduceMotion(v => !v)} />
           <ToggleRow title="Haptics" sub={haptics ? "Vibration feedback on" : "Vibration feedback off"} on={haptics} onToggle={() => setHaptics(v => !v)} last />
         </section>
-        <p style={{ textAlign: "center", color: "rgba(255,255,255,0.35)", fontSize: 11, marginTop: 16 }}>Earnings currency: USD · TON is for deposits only</p>
+        <p style={{ textAlign: "center", color: "#9AA8B6", fontSize: 11, fontWeight: 600, marginTop: 14 }}>Earnings currency: USD · TON is for deposits only</p>
       </main>
     </Layout>
   );
@@ -96,26 +98,22 @@ export default function Account() {
 
 function Stat({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
-    <div>
-      <div style={{ fontSize: 19, fontWeight: 950, display: "flex", alignItems: "center", justifyContent: "center", gap: 4, fontVariantNumeric: "tabular-nums" }}>{icon}{value}</div>
-      <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", fontWeight: 700, marginTop: 2 }}>{label}</div>
+    <div style={{ minWidth: 0 }}>
+      <div style={{ fontSize: 16, fontWeight: 950, display: "flex", alignItems: "center", justifyContent: "center", gap: 4, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{icon}{value}</div>
+      <div style={{ fontSize: 10, letterSpacing: "0.14em", color: "#9AA8B6", fontWeight: 850, marginTop: 2 }}>{label}</div>
     </div>
   );
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <div style={{ color: "#7fdcc4", fontSize: 11, fontWeight: 900, letterSpacing: "0.16em", margin: "20px 4px 10px" }}>{String(children).toUpperCase()}</div>;
-}
-
 function ToggleRow({ title, sub, on, onToggle, last }: { title: string; sub: string; on: boolean; onToggle: () => void; last?: boolean }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 0", borderTop: last ? "1px solid rgba(255,255,255,0.07)" : undefined }}>
-      <span style={{ flex: 1 }}>
-        <span style={{ display: "block", fontSize: 14, fontWeight: 800 }}>{title}</span>
-        <span style={{ fontSize: 11, color: "rgba(255,255,255,0.5)" }}>{sub}</span>
+    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 0", borderTop: last ? "1px solid rgba(255,255,255,0.07)" : undefined }}>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: "block", fontSize: 13.5, fontWeight: 800 }}>{title}</span>
+        <span style={{ fontSize: 11, color: "#9AA8B6" }}>{sub}</span>
       </span>
-      <button type="button" role="switch" aria-checked={on} aria-label={title} onClick={onToggle} style={{ width: 52, height: 30, borderRadius: 999, border: "none", cursor: "pointer", padding: 3, background: on ? "#ec4899" : "rgba(255,255,255,0.14)", display: "flex", justifyContent: on ? "flex-end" : "flex-start", transition: "background .2s" }}>
-        <span style={{ width: 24, height: 24, borderRadius: "50%", background: on ? "#f9a8d4" : "rgba(255,255,255,0.7)" }} />
+      <button type="button" role="switch" aria-checked={on} aria-label={title} onClick={onToggle} className="angular-cut-control" style={{ width: 50, height: 29, border: "none", cursor: "pointer", padding: 3, background: on ? "linear-gradient(90deg, #25527C, #326B9C)" : "#1E2A36", display: "flex", justifyContent: on ? "flex-end" : "flex-start", transition: "background .2s", flexShrink: 0 }}>
+        <span style={{ width: 23, height: 23, borderRadius: "50%", background: "#fff" }} />
       </button>
     </div>
   );

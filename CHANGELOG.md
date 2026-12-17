@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 2 — Balance Dashboard design alignment (2026-12-17)
+- **Direction change:** the new reference screens initially used a teal gradient theme. Per instruction, all of them now use the app's existing Balance Dashboard design language instead — `angular-page-card home-card-surface` cards (#17212C, 26px radius), `angular-cut-control` pill buttons, #9AA8B6 section labels, #25527C→#326B9C active gradient (matching `EarningsPeriodCard`), amber #E9B64D accents, green reward amounts via `.card-reward-amount`. No new theme, fonts or dependencies introduced.
+- **Files restyled (logic/data unchanged):** `client/src/components/HomeReferenceHero.tsx`, `client/src/pages/Leaderboard.tsx`, `client/src/pages/Wallet.tsx`, `client/src/pages/Account.tsx`, `client/src/pages/Mine.tsx` (teal radial background removed; standard page padding).
+- **Preserved:** USD-only earnings display, all existing APIs/behaviour, leaderboard endpoint, navigation routes, locally-persisted preferences. No backend, schema or data changes in this phase.
+- **Tests:** `pnpm check` (tsc) pass, `pnpm build` pass, `pnpm test:security` 15/15 pass. Visual screenshot comparison still pending (no browser in this environment).
+- `REFERENCE_MAP.md` updated with the design-language note.
+
 ## Reference redesign (Kaspa screenshots) — Phase 1–7 slice (2026-12-17)
 - **Phase 1 (audit):** all 31 unique reference screenshots inspected (62 cached files = duplicates). Full screen-by-screen inventory, conflicts (KAS/INR/Google Play vs USD-only rule) and mapping in `REFERENCE_MAP.md`.
 - **Phase 2 (existing-app audit):** documented in `REFERENCE_MAP.md` — routes, APIs and money fields identified; no schema changes made.
