@@ -1,5 +1,11 @@
 # Changelog
 
+## Home/Farm cleanup + Shop page removal (2026-12-18, PR-GIGA)
+- **Home removed:** Invite & Earn, Leaderboard preview, Recent Activity, How Rewards Work and the market cards (Live Market, Market Cap, Kaspa Network, Crypto News). Home now: Balance Dashboard → DOGS Mining card → Today/Earning-rate, Streak, Tasks, Bonus spins, Boosters, Level (when enabled) → Live withdrawals → Featured tasks → Promo → Telegram earnings.
+- **Farm (`/mine`) removed:** Today stats, Overview, How to earn, Activity sections (and their now-unused components). Page keeps the ad-claim card and the optional Boosters shortcut.
+- **Shop deleted from the app:** `/shop` route, Shop bottom-nav tab (nav is now Home · Farm · Boosters · Wallet) and `client/src/pages/Shop.tsx`. The shop backend (`/api/shop/*`, `user_plans` data) is intentionally left intact so no balances/history are lost, and Power Packs remain purchasable in the Boosters tab.
+- **Tests:** `pnpm check` pass, `pnpm build` pass, `pnpm test:security` 15/15 pass, `tests/dogs-mining.test.ts` 6/6 pass.
+
 ## DOGS-only currency migration (2026-12-17, PR-GIGA)
 - **Branch:** all work on `PR-GIGA` (fast-forwarded to the previous feature head first; `main` untouched, nothing deployed, no production DB/balances modified).
 - **Mining:** GH-based DOGS mining replaces the 1-hour USD farming cycle — `shared/miningCalc.ts` (1 GH = 0.42 DOGS/hr, 6h sessions, elapsed-time accrual), additive `mining_power_gh`/`mining_referral_gh_granted`/`mining_bonus_last_at` columns, `/api/mining/state|start|claim|daily-bonus` (referral +1 GH lazy-idempotent, daily +0.5 GH with 24h server cooldown, conditional-reset claim), new `DogsMiningCard` on Home. `/api/farming/*` removed.

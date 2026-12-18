@@ -5,7 +5,7 @@ import { NavigationFriendsIcon, NavigationGameIcon, NavigationMissionIcon, Navig
 const DIM = "#9AA8B6";
 const ACTIVE = "#FFFFFF";
 
-type TabKind = "home" | "mine" | "rank" | "mission" | "game" | "friends" | "wallet" | "account" | "shop" | "boosters";
+type TabKind = "home" | "mine" | "rank" | "mission" | "game" | "friends" | "wallet" | "account" | "boosters";
 
 const MiningIcon = ({ active }: { active: boolean }) => {
   const c = active ? ACTIVE : DIM;
@@ -34,17 +34,6 @@ const AccountIcon = ({ active }: { active: boolean }) => {
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="9" r="3.4" fill={active ? c : "none"} opacity={active ? 0.18 : 1} stroke={c} strokeWidth="1.8" />
       <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" stroke={c} strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-};
-
-const ShopIcon = ({ active }: { active: boolean }) => {
-  const c = active ? ACTIVE : DIM;
-  return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M4 7l1.2-3h13.6L20 7" stroke={c} strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M3.5 7h17v1.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0A2.5 2.5 0 0 1 3.5 8.5V7Z" fill={active ? c : "none"} opacity={active ? 0.16 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
-      <path d="M5.5 11.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7.5" stroke={c} strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 };
@@ -82,7 +71,6 @@ function TabIcon({ kind, active }: { kind: TabKind; active: boolean }) {
     case "friends": return <NavigationFriendsIcon {...iconProps} />;
     case "wallet": return <WalletIcon active={active} />;
     case "account": return <AccountIcon active={active} />;
-    case "shop": return <ShopIcon active={active} />;
     case "boosters": return <BoostersIcon active={active} />;
   }
 }
@@ -90,7 +78,6 @@ function TabIcon({ kind, active }: { kind: TabKind; active: boolean }) {
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
   { id: "home", label: "Home", path: "/", kind: "home" },
   { id: "mine", label: "Farm", path: "/mine", kind: "mine" },
-  { id: "shop", label: "Shop", path: "/shop", kind: "shop" },
   { id: "boosters", label: "Boosters", path: "/boosters", kind: "boosters" },
   { id: "wallet", label: "Wallet", path: "/wallet", kind: "wallet" },
 ];

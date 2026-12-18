@@ -4,7 +4,6 @@ import { useLocation } from 'wouter';
 import BalanceDashboard from '@/components/BalanceDashboard';
 import DogsMiningCard from '@/components/DogsMiningCard';
 import HomeReferenceSections from '@/components/HomeReferenceSections';
-import MarketHomeCards from '@/components/MarketSections';
 import Layout from '@/components/Layout';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
 import FeaturedTasksSection from '@/components/FeaturedTasksSection';
@@ -36,7 +35,6 @@ export default function Home() {
         </div>
         <DogsMiningCard />
         <HomeReferenceSections />
-        <MarketHomeCards />
         <LiveWithdrawalsTicker />
 
         <FeaturedTasksSection />
