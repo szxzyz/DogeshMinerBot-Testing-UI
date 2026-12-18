@@ -122,7 +122,7 @@ export default function Boosters() {
                 </>
               ) : (
                 <p style={{ margin: "10px 0 2px", color: "#9AA8B6", fontSize: 12.5, fontWeight: 600, lineHeight: 1.5 }}>
-                  No booster running — pick one below, then watch rewarded ads on the Farm page to bank it.
+                  No booster running — pick one below, then watch rewarded ads on the Home page to bank it.
                 </p>
               )}
               <div style={{ fontSize: 11, color: "#9AA8B6", fontWeight: 700, marginTop: 8 }}>
@@ -155,7 +155,7 @@ export default function Boosters() {
                         {done ? (
                           <span className="angular-cut-control" style={{ flex: 1, minHeight: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, background: "rgba(32,217,135,0.12)", color: "#20D987", fontSize: 13, fontWeight: 900 }}><Check size={16} /> Bonus banked</span>
                         ) : b.selected ? (
-                          <button type="button" onClick={() => setLocation("/")} className="angular-cut-control" style={{ flex: 1, minHeight: 40, border: 0, background: "linear-gradient(90deg, #25527C, #326B9C)", color: "#fff", fontSize: 13, fontWeight: 900, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, cursor: "pointer" }}>
+                          <button type="button" onClick={() => setLocation("/?section=ad-watch")} className="angular-cut-control" style={{ flex: 1, minHeight: 40, border: 0, background: "linear-gradient(90deg, #25527C, #326B9C)", color: "#fff", fontSize: 13, fontWeight: 900, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, cursor: "pointer" }}>
                             <Play size={16} /> Watch ads on Home
                           </button>
                         ) : (
@@ -171,7 +171,7 @@ export default function Boosters() {
                   <span style={labelStyle}>HOW BOOSTERS WORK</span>
                   <ul style={{ margin: "10px 0 0", paddingLeft: 18, color: "#9AA8B6", fontSize: 12, fontWeight: 600, lineHeight: 1.7 }}>
                     <li>Pick one booster at a time — switching keeps its banked progress.</li>
-                    <li>Progress counts only verified rewarded ads watched on the Farm page.</li>
+                    <li>Progress counts only verified rewarded ads watched on the Home page.</li>
                     <li>Partial progress is held for 24 hours from your last ad.</li>
                     <li>Completing the ads pays the fixed DOGS bonus shown on the card.</li>
                   </ul>
