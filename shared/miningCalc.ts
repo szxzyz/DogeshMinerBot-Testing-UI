@@ -20,7 +20,7 @@ export function hourlyDogs(powerGh: number): number {
 
 /** DOGS earned for a full 4-hour session at a given mining power. */
 export function sessionDogs(powerGh: number): number {
-  return round8(hourlyDogs(powerGh) * 4);
+  return round8(hourlyDogs(powerGh) * (MINING_SESSION_SECONDS / 3600));
 }
 
 /** DOGS accrued after `elapsedSeconds` of a session (capped at session length). */
