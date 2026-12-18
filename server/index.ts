@@ -4,6 +4,7 @@ import './env';
 import express, { type Request, Response, NextFunction } from "express";
 import compression from "compression";
 import { registerRoutes } from "./routes";
+import { registerMarketPrices } from "./marketPrices";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
 import { ensureDatabaseSchema } from "./migrate";
@@ -200,6 +201,9 @@ app.use((req, res, next) => {
   app.use("/api/ton/deposit/verify", depositVerifyRateLimit);
   app.use("/api/promo-codes/redeem", promoRedeemRateLimit);
   app.use("/api/referrals/search", referralSearchRateLimit);
+
+  // Register the cached market-price proxy (includes DOGS) before routes.ts.
+  registerMarketPrices(app);
 
   const server = await registerRoutes(app);
 
