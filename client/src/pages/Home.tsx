@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
-import HomeMiningSection from '@/components/HomeMiningSection';
+import DogsMiningCard from '@/components/DogsMiningCard';
 import HomeReferenceSections from '@/components/HomeReferenceSections';
 import Layout from '@/components/Layout';
 import LiveWithdrawalsTicker from '@/components/LiveWithdrawalsTicker';
@@ -24,12 +24,10 @@ export default function Home() {
     if (targetId) window.requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, [location]);
 
-
-
   return (
     <Layout>
       <main className="home-page max-w-md mx-auto px-3 pt-2 pb-28 text-white">
-        <HomeMiningSection />
+        <DogsMiningCard />
         <HomeReferenceSections />
         <LiveWithdrawalsTicker />
 
@@ -40,8 +38,6 @@ export default function Home() {
         <section id="home-telegram-earnings" aria-label="Telegram earnings" style={{ marginTop: 16, marginBottom: 18 }}>
           <TelegramEarningsSection user={user} />
         </section>
-
-
       </main>
     </Layout>
   );
