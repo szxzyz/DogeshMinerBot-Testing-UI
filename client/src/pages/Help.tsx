@@ -59,7 +59,7 @@ export default function Help() {
         </Section>
 
         <Section id="earning" title="How it works" defaultOpen>
-          <p style={{ margin: "0 0 8px" }}>🔥 <strong style={{ color: "#fff" }}>Mine:</strong> Start a mining session. It runs for 4 hours.</p>
+          <p style={{ margin: "0 0 8px" }}>🔥 <strong style={{ color: "#fff" }}>Mine:</strong> Start a mining session from Home. It runs for 4 hours.</p>
           <p style={{ margin: "0 0 8px" }}>🔥 <strong style={{ color: "#fff" }}>Power:</strong> Every 1 GH earns 0.42 DOGS per hour.</p>
           <p style={{ margin: "0 0 8px" }}>🟢 <strong style={{ color: "#fff" }}>Invite:</strong> Every successful friend referral adds +1 GH.</p>
           <p style={{ margin: "0 0 8px" }}>🔔 <strong style={{ color: "#fff" }}>Bonus:</strong> Claim +0.5 GH every 24 hours.</p>
@@ -70,7 +70,7 @@ export default function Help() {
         </Section>
 
         <Section id="faq" title="Support & FAQ">
-          <p style={{ margin: "0 0 8px" }}><strong style={{ color: "#fff" }}>Why didn't my ad reward arrive?</strong><br />Rewards are credited only after the ad provider confirms completion. If the ad was closed early or the provider didn't confirm, no reward is paid — open a new ad from the Farm page.</p>
+          <p style={{ margin: "0 0 8px" }}><strong style={{ color: "#fff" }}>Why didn't my ad reward arrive?</strong><br />Rewards are credited only after the ad provider confirms completion. If the ad was closed early or the provider didn't confirm, no reward is paid — open a new ad from the Home page.</p>
           <p style={{ margin: "0 0 8px" }}><strong style={{ color: "#fff" }}>How do referrals work?</strong><br />Share your code from the Invite card. You earn when friends join and become active, per the rates in the Affiliates page.</p>
           <p style={{ margin: 0 }}><strong style={{ color: "#fff" }}>How do I change language?</strong><br />Account → Preferences → Language.</p>
           {supportLink && (

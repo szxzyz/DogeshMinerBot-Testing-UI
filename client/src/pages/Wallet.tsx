@@ -2,11 +2,10 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Plus, ReceiptText, WalletCards, History, Zap, Activity } from "lucide-react";
 import { LiveMarketCard } from "@/components/MarketSections";
-import BalanceDashboard from "@/components/BalanceDashboard";
 import Layout from "@/components/Layout";
+import BalanceDashboard from "@/components/BalanceDashboard";
 import DepositPopup from "@/components/DepositPopup";
 import GameWithdrawPopup from "@/components/GameWithdrawPopup";
-import { formatUserReward } from "@/lib/rewardFormat";
 import { formatDogs } from "@/lib/currency";
 
 // Reference Wallet features (balance card, withdraw/deposit actions,
@@ -60,8 +59,7 @@ export default function Wallet() {
           <span style={labelStyle}>WALLET</span>
         </div>
 
-        {/* Full Balance Dashboard lives here (removed from Home). */}
-        <BalanceDashboard showEarnings={false} />
+        <BalanceDashboard onWithdraw={() => setWithdrawOpen(true)} />
 
         {/* Reference action tiles: Withdraw / Address / History (+ Deposit) */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8, marginTop: 10 }}>

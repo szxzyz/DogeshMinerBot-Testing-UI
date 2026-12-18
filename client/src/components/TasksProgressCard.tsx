@@ -68,11 +68,11 @@ export default function TasksProgressCard() {
     {
       icon: <Play size={18} />,
       title: "Watch rewarded ad",
-      sub: "Watch one full ad on the Farm page",
+      sub: "Watch one full ad on the Home page",
       amount: perAd > 0 ? `${formatDogs(perAd)}` : null,
       cta: "Watch ad",
       disabled: false,
-      onClick: () => setLocation("/"),
+      onClick: () => setLocation("/?section=ad-watch"),
     },
     ...(spinStatus?.enabled ? [{
       icon: <Dices size={18} />,
