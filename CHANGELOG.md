@@ -1,8 +1,13 @@
 # Changelog
 
+## Mining token animation (2026-12-18, PR-GIGA)
+- The Home mining image is no longer static: it reuses the float + glow animation from the old Mine card, a squash/rotate animation on tap, and the burst of light points. Tapping the token also starts a session when none is running.
+- **Files modified:** `client/src/components/HomeMiningSection.tsx`.
+- **Tests:** `pnpm check` pass, `pnpm build` pass.
+
 ## Balance Dashboard → Wallet, Axionet mining layout, 4h sessions, Friends tab (2026-12-18, PR-GIGA)
 - **Balance Dashboard restored on Wallet:** original Balance Dashboard layout/styling (BALANCE header + streak chip, big DOGS balance, withdrawal progress bar, TODAY/EARNED/RANK strip, Payout Proof + Withdraw, optional earnings period card) replaces the old Wallet balance card; Wallet tiles, today's earnings, Activity/Payouts history, weekly chart, market card, Deposit and Withdraw popups are unchanged.
-- **DOGS market valuation:** dashboard shows current DOGS price and Total Value = DOGS Balance × Current DOGS Market Price. Prices come from the existing `/api/market/prices` proxy (120s server cache), whose CoinGecko query now also requests the `dogs` id; missing/failed price data shows `unavailable` / `—` and no valuation is invented. USD is display-only, never an earning currency.
+- **DOGS market valuation:** dashboard shows current DOGS price and Total Value = DOGS Balance × Current DOGS Market Price. Prices come from the existing `/api/market/prices` proxy (120s server cache), whose CoinGecko query now also requests the `dogs-2` id (verified: the CoinGecko coin id for DOGS is `dogs-2`); missing/failed price data shows `unavailable` / `—` and no valuation is invented. USD is display-only, never an earning currency.
 - **Home:** complete Balance Dashboard removed from Home. Mining section is now a full-width, card-free Axionet-style layout: Total balance → DOGS balance → Miner ON/OFF → dynamic `+X.XXXX DOGS/h` → centered `/assets/axionet-mining.webp` → “Tap to start your 4 hours session” → Start Mining/Claim button (+ existing daily +0.5 GH bonus chip). No outer box, border or background.
 - **Mining sessions: 4 hours:** `MINING_SESSION_SECONDS` changed from 6h to 4h in `shared/miningCalc.ts` (`sessionDogs = GH × 0.42 × 4`); `/api/mining/*` endpoints, claim security (server-side recompute, conditional reset, no duplicate claims) and all other DOGS rules (+1 GH per referral, +0.5 GH daily bonus, 25 DOGS task rewards, 500–1000 DOGS withdrawal limits, 7% fee) are unchanged. Live accrued DOGS and remaining time tick on Home.
 - **Navigation:** separate Mining/Farm page removed (`/mine` route; in-app ad links now go to Home’s ad section). Bottom nav is Home · Friends (`/affiliates`, existing Friends page) · Boosters · Wallet. Help still says the session lasts 4 hours.
