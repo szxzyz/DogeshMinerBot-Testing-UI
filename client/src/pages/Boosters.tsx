@@ -155,8 +155,8 @@ export default function Boosters() {
                         {done ? (
                           <span className="angular-cut-control" style={{ flex: 1, minHeight: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, background: "rgba(32,217,135,0.12)", color: "#20D987", fontSize: 13, fontWeight: 900 }}><Check size={16} /> Bonus banked</span>
                         ) : b.selected ? (
-                          <button type="button" onClick={() => setLocation("/mine")} className="angular-cut-control" style={{ flex: 1, minHeight: 40, border: 0, background: "linear-gradient(90deg, #25527C, #326B9C)", color: "#fff", fontSize: 13, fontWeight: 900, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, cursor: "pointer" }}>
-                            <Play size={16} /> Watch ads on Farm
+                          <button type="button" onClick={() => setLocation("/")} className="angular-cut-control" style={{ flex: 1, minHeight: 40, border: 0, background: "linear-gradient(90deg, #25527C, #326B9C)", color: "#fff", fontSize: 13, fontWeight: 900, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, cursor: "pointer" }}>
+                            <Play size={16} /> Watch ads on Home
                           </button>
                         ) : (
                           <button type="button" onClick={() => void selectBoost(b.key)} className="angular-cut-control" style={{ flex: 1, minHeight: 40, border: 0, background: "#17212C", color: "#fff", fontSize: 13, fontWeight: 900, cursor: "pointer" }}>

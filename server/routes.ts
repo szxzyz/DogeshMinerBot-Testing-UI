@@ -4489,7 +4489,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/market/prices', authenticateTelegram, async (req: any, res) => {
     try {
       const rows = await cachedMarketFetch('prices', 120_000,
-        'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=kaspa,bitcoin,ethereum,usd-coin,binancecoin&price_change_percentage=24h',
+        'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=kaspa,bitcoin,ethereum,usd-coin,binancecoin,dogs-2&price_change_percentage=24h',
         (j: any) => (Array.isArray(j) ? j : []).map((c: any) => ({
           id: c.id, name: c.name, symbol: String(c.symbol || '').toUpperCase(),
           rank: c.market_cap_rank ?? null,
@@ -4575,7 +4575,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ── DOGS Mining (GH-based, 6-hour sessions; ported column: mining_started_at) ──
+  // ── DOGS Mining (GH-based, 4-hour sessions; ported column: mining_started_at) ──
   // Rewards are computed server-side from elapsed time and mining power.
   // Referral GH is granted lazily idempotently: every active referral beyond
   // miningReferralGhGranted adds +1 GH exactly once.

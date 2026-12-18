@@ -1,5 +1,12 @@
 # Changelog
 
+## Mining layout, 4-hour sessions and navigation update (2026-12-18, PR-GIGA)
+- **Balance Dashboard restored:** original pre-redesign layout/typography/colors brought back (from `f1ebe6c^`), with DOGS as the balance currency, live DOGS market price (CoinGecko id `dogs-2` added to the existing cached `/api/market/prices` source) and dynamic market value (`balance × price`, USD shown as valuation only; "unavailable" when the price API fails). It now lives on the Wallet page; Wallet's own duplicate balance card was removed. Home no longer shows a Balance Dashboard.
+- **Home mining redesign:** new unboxed full-width `HomeMiningSection` (no card/panel/border): Total balance in DOGS, `Miner: OFF/ON`, live `+X.XXXX DOGS/h` from GH × 0.42, centered existing `/assets/axionet-mining.webp` image (tap to start), session hint, Start Mining / live remaining time + mined DOGS / Claim button, plus the existing +0.5 GH daily bonus action when available. Accumulated rewards tick live from the server start time but are credited only by the secure claim endpoint.
+- **Session duration:** 6h → **4h** (`shared/miningCalc.ts` `MINING_SESSION_SECONDS`; server reads the same constant). Hourly rate, referral +1 GH and daily +0.5 GH rules unchanged. Tests updated (1 GH = 1.68/session, 3.1 GH = 5.208/session) and passing.
+- **Mining page removed:** `/mine` route, `Mine.tsx`, `FarmSections.tsx` and `GameFarmingSection.tsx` deleted; mining now lives on Home. Bottom navigation: **Home · Friends · Boosters · Wallet** (Friends opens `/affiliates`; referral features untouched). Internal links that pointed to `/mine` now go to Home; Help text says 4 hours.
+- **Tests:** `pnpm check` pass, `pnpm build` pass, `pnpm test:security` 15/15 pass, `tests/dogs-mining.test.ts` 6/6 pass.
+
 ## Home/Farm cleanup + Shop page removal (2026-12-18, PR-GIGA)
 - **Home removed:** Invite & Earn, Leaderboard preview, Recent Activity, How Rewards Work and the market cards (Live Market, Market Cap, Kaspa Network, Crypto News). Home now: Balance Dashboard → DOGS Mining card → Today/Earning-rate, Streak, Tasks, Bonus spins, Boosters, Level (when enabled) → Live withdrawals → Featured tasks → Promo → Telegram earnings.
 - **Farm (`/mine`) removed:** Today stats, Overview, How to earn, Activity sections (and their now-unused components). Page keeps the ad-claim card and the optional Boosters shortcut.

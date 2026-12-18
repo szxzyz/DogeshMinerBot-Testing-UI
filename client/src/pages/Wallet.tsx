@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Eye, EyeOff, ArrowUpRight, Plus, ReceiptText, WalletCards, History, Zap, Activity } from "lucide-react";
+import { ArrowUpRight, Plus, ReceiptText, WalletCards, History, Zap, Activity } from "lucide-react";
 import { LiveMarketCard } from "@/components/MarketSections";
+import BalanceDashboard from "@/components/BalanceDashboard";
 import Layout from "@/components/Layout";
 import DepositPopup from "@/components/DepositPopup";
 import GameWithdrawPopup from "@/components/GameWithdrawPopup";
@@ -20,7 +21,6 @@ const iconChip: React.CSSProperties = { width: 38, height: 38, borderRadius: 12,
 const activeTab: React.CSSProperties = { background: "linear-gradient(90deg, #25527C, #326B9C)", color: "#fff" };
 
 export default function Wallet() {
-  const [hidden, setHidden] = useState(false);
   const [tab, setTab] = useState<"activity" | "payouts">("activity");
   const [depositOpen, setDepositOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
@@ -60,28 +60,8 @@ export default function Wallet() {
           <span style={labelStyle}>WALLET</span>
         </div>
 
-        <section className="angular-page-card home-card-surface balance-dashboard-card" aria-label="Wallet balance" style={{ ...cardStyle, position: "relative", overflow: "hidden", padding: "10px 12px 12px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
-            <span style={labelStyle}>BALANCE</span>
-            <button type="button" aria-label={hidden ? "Show balance" : "Hide balance"} onClick={() => setHidden(v => !v)} className="angular-cut-control" style={{ marginLeft: "auto", width: 32, height: 32, border: 0, background: "rgba(255,255,255,0.08)", color: "#9AA8B6", display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}>
-              {hidden ? <EyeOff size={15} /> : <Eye size={15} />}
-            </button>
-          </div>
-          <div style={{ fontSize: "clamp(34px, 10vw, 44px)", lineHeight: 1, fontWeight: 950, letterSpacing: "-0.065em", fontVariantNumeric: "tabular-nums", marginBottom: 6 }}>
-            {hidden ? "••••" : `${formatDogs(balance)}`}
-          </div>
-          <div style={{ color: "#9AA8B6", fontSize: 11, lineHeight: 1.3, fontWeight: 600 }}>
-            Lifetime earned <strong style={{ color: "#fff" }}>{hidden ? "••••" : `${formatDogs(user?.totalEarned ?? 0)}`}</strong>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
-            <button type="button" onClick={() => setWithdrawOpen(true)} className="angular-cut-control" style={{ minHeight: 42, border: 0, background: "#17212C", color: "#fff", fontSize: 13, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, cursor: "pointer" }}>
-              <ArrowUpRight size={17} /> Withdraw
-            </button>
-            <button type="button" onClick={() => setDepositOpen(true)} className="angular-cut-control" style={{ minHeight: 42, border: 0, background: "#17212C", color: "#fff", fontSize: 13, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, cursor: "pointer" }}>
-              <Plus size={17} /> Deposit TON
-            </button>
-          </div>
-        </section>
+        {/* Full Balance Dashboard lives here (removed from Home). */}
+        <BalanceDashboard showEarnings={false} />
 
         {/* Reference action tiles: Withdraw / Address / History (+ Deposit) */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8, marginTop: 10 }}>

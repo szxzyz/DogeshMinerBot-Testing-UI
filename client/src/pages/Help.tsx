@@ -59,7 +59,7 @@ export default function Help() {
         </Section>
 
         <Section id="earning" title="How it works" defaultOpen>
-          <p style={{ margin: "0 0 8px" }}>🔥 <strong style={{ color: "#fff" }}>Mine:</strong> Start a mining session. It runs for 6 hours.</p>
+          <p style={{ margin: "0 0 8px" }}>🔥 <strong style={{ color: "#fff" }}>Mine:</strong> Start a mining session. It runs for 4 hours.</p>
           <p style={{ margin: "0 0 8px" }}>🔥 <strong style={{ color: "#fff" }}>Power:</strong> Every 1 GH earns 0.42 DOGS per hour.</p>
           <p style={{ margin: "0 0 8px" }}>🟢 <strong style={{ color: "#fff" }}>Invite:</strong> Every successful friend referral adds +1 GH.</p>
           <p style={{ margin: "0 0 8px" }}>🔔 <strong style={{ color: "#fff" }}>Bonus:</strong> Claim +0.5 GH every 24 hours.</p>

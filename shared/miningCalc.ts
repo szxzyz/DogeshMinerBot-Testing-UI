@@ -1,7 +1,7 @@
 // DOGS mining calculations (pure functions, shared by server + tests).
-// Spec: 1 GH = 0.42 DOGS/hour; sessions run 6 hours.
+// Spec: 1 GH = 0.42 DOGS/hour; sessions run 4 hours.
 export const DOGS_PER_GH_PER_HOUR = 0.42;
-export const MINING_SESSION_SECONDS = 6 * 60 * 60;
+export const MINING_SESSION_SECONDS = 4 * 60 * 60;
 export const MINING_DAILY_BONUS_GH = 0.5;
 export const MINING_BONUS_COOLDOWN_SECONDS = 24 * 60 * 60;
 export const DOGS_CHANNEL_BOT_TASK_REWARD = 25;
@@ -18,9 +18,9 @@ export function hourlyDogs(powerGh: number): number {
   return round8(Math.max(0, powerGh) * DOGS_PER_GH_PER_HOUR);
 }
 
-/** DOGS earned for a full 6-hour session at a given mining power. */
+/** DOGS earned for a full 4-hour session at a given mining power. */
 export function sessionDogs(powerGh: number): number {
-  return round8(hourlyDogs(powerGh) * 6);
+  return round8(hourlyDogs(powerGh) * 4);
 }
 
 /** DOGS accrued after `elapsedSeconds` of a session (capped at session length). */

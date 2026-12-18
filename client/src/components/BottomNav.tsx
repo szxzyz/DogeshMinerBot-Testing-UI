@@ -5,17 +5,7 @@ import { NavigationFriendsIcon, NavigationGameIcon, NavigationMissionIcon, Navig
 const DIM = "#9AA8B6";
 const ACTIVE = "#FFFFFF";
 
-type TabKind = "home" | "mine" | "rank" | "mission" | "game" | "friends" | "wallet" | "account" | "boosters";
-
-const MiningIcon = ({ active }: { active: boolean }) => {
-  const c = active ? ACTIVE : DIM;
-  return (
-    <svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M3.5 20.5 12 12" stroke={c} strokeWidth="1.8" strokeLinecap="round" />
-      <path d="m7.1 7.7 2.1-2.1a6 6 0 0 1 8.5 0l2.7 2.7a1.5 1.5 0 0 1 0 2.1l-2.1 2.1a1.5 1.5 0 0 1-2.1 0l-6.9-6.9a1.5 1.5 0 0 0-2.1 0Z" fill={active ? c : "none"} opacity={active ? 0.14 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
-    </svg>
-  );
-};
+type TabKind = "home" | "rank" | "mission" | "game" | "friends" | "wallet" | "account" | "boosters";
 
 const WalletIcon = ({ active }: { active: boolean }) => {
   const c = active ? ACTIVE : DIM;
@@ -64,7 +54,6 @@ function TabIcon({ kind, active }: { kind: TabKind; active: boolean }) {
   const iconProps = { size: 28, active };
   switch (kind) {
     case "home": return <HomeLineIcon active={active} />;
-    case "mine": return <MiningIcon active={active} />;
     case "rank": return <NavigationRankIcon {...iconProps} />;
     case "mission": return <NavigationMissionIcon {...iconProps} />;
     case "game": return <NavigationGameIcon {...iconProps} />;
@@ -77,7 +66,7 @@ function TabIcon({ kind, active }: { kind: TabKind; active: boolean }) {
 
 const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
   { id: "home", label: "Home", path: "/", kind: "home" },
-  { id: "mine", label: "Farm", path: "/mine", kind: "mine" },
+  { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
   { id: "boosters", label: "Boosters", path: "/boosters", kind: "boosters" },
   { id: "wallet", label: "Wallet", path: "/wallet", kind: "wallet" },
 ];

@@ -72,7 +72,7 @@ export default function TasksProgressCard() {
       amount: perAd > 0 ? `${formatDogs(perAd)}` : null,
       cta: "Watch ad",
       disabled: false,
-      onClick: () => setLocation("/mine"),
+      onClick: () => setLocation("/"),
     },
     ...(spinStatus?.enabled ? [{
       icon: <Dices size={18} />,
