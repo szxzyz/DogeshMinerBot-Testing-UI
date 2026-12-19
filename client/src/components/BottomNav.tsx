@@ -1,11 +1,47 @@
 import { useRef } from "react";
 import { useLocation } from "wouter";
-import { NavigationFriendsIcon, NavigationGameIcon, NavigationMissionIcon, NavigationRankIcon } from "@/components/TaskRewardIcons";
+import { NavigationMissionIcon } from "@/components/TaskRewardIcons";
 
-const DIM = "#9AA8B6";
-const ACTIVE = "#FFFFFF";
+const DIM = "#8EA0B3";
+const ACTIVE = "#FFD166";
 
-type TabKind = "home" | "rank" | "mission" | "game" | "friends" | "wallet" | "account" | "boosters";
+type TabKind = "mine" | "shop" | "recruit" | "tasks" | "wallet";
+
+const MineIcon = ({ active }: { active: boolean }) => {
+  const c = active ? ACTIVE : DIM;
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4.5 19.5 14.8 9.2" stroke={c} strokeWidth="1.9" strokeLinecap="round" />
+      <path d="M13 4.2c3.4-.6 6.2.9 7.6 4.4-2.2-1.5-4.4-1.9-6.6-1.2" stroke={c} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill={active ? c : "none"} opacity={active ? 0.25 : 1} />
+      <path d="M9.2 8.4c-1.2-1.1-2.6-1.6-4.2-1.4" stroke={c} strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  );
+};
+
+const ShopIcon = ({ active }: { active: boolean }) => {
+  const c = active ? ACTIVE : DIM;
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 9.5 5.2 5h13.6L20 9.5" stroke={c} strokeWidth="1.8" strokeLinejoin="round" fill={active ? c : "none"} opacity={active ? 0.18 : 1} />
+      <path d="M4.8 9.5V19a1 1 0 0 0 1 1h12.4a1 1 0 0 0 1-1V9.5" stroke={c} strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M9.2 20v-5.6h5.6V20" stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M4 9.5h16" stroke={c} strokeWidth="1.8" />
+    </svg>
+  );
+};
+
+const RecruitIcon = ({ active }: { active: boolean }) => {
+  const c = active ? ACTIVE : DIM;
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 12.5c0-4.3 2.9-7 7-7s7 2.7 7 7" stroke={c} strokeWidth="1.8" strokeLinecap="round" fill={active ? c : "none"} opacity={active ? 0.18 : 1} />
+      <path d="M3.6 12.8h16.8" stroke={c} strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M12 5.5V3.6" stroke={c} strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="12" cy="15.8" r="2.6" stroke={c} strokeWidth="1.7" fill={active ? c : "none"} opacity={active ? 0.25 : 1} />
+      <path d="M7 20.2c.9-2.2 2.7-3.3 5-3.3s4.1 1.1 5 3.3" stroke={c} strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+};
 
 const WalletIcon = ({ active }: { active: boolean }) => {
   const c = active ? ACTIVE : DIM;
@@ -18,61 +54,23 @@ const WalletIcon = ({ active }: { active: boolean }) => {
   );
 };
 
-const AccountIcon = ({ active }: { active: boolean }) => {
-  const c = active ? ACTIVE : DIM;
-  return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="9" r="3.4" fill={active ? c : "none"} opacity={active ? 0.18 : 1} stroke={c} strokeWidth="1.8" />
-      <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" stroke={c} strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-};
-
-const BoostersIcon = ({ active }: { active: boolean }) => {
-  const c = active ? ACTIVE : DIM;
-  return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 3c3.2 1.6 4.8 4.6 4.8 8.2 0 1-.1 1.9-.4 2.8H7.6c-.3-.9-.4-1.8-.4-2.8C7.2 7.6 8.8 4.6 12 3Z" fill={active ? c : "none"} opacity={active ? 0.16 : 1} stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
-      <circle cx="12" cy="10" r="2" stroke={c} strokeWidth="1.7" />
-      <path d="M7.6 14.5c-1 .8-1.9 2.2-2.3 3.7 1.5-.4 2.9-1.3 3.7-2.3M16.4 14.5c1 .8 1.9 2.2 2.3 3.7-1.5-.4-2.9-1.3-3.7-2.3M12 15v4.5" stroke={c} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
-
-const HomeLineIcon = ({ active }: { active: boolean }) => {
-  const c = active ? ACTIVE : DIM;
-  return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M3.5 11.2 12 4l8.5 7.2" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M5.8 9.6V19a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1V9.6" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill={active ? c : "none"} opacity={active ? 0.18 : 1} />
-      <path d="M9.8 20v-5.2h4.4V20" stroke={c} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill={active ? c : "none"} opacity={active ? 0.3 : 1} />
-    </svg>
-  );
-};
-
 function TabIcon({ kind, active }: { kind: TabKind; active: boolean }) {
-  const iconProps = { size: 28, active };
   switch (kind) {
-    case "home": return <HomeLineIcon active={active} />;
-    case "rank": return <NavigationRankIcon {...iconProps} />;
-    case "mission": return <NavigationMissionIcon {...iconProps} />;
-    case "game": return <NavigationGameIcon {...iconProps} />;
-    case "friends": return <NavigationFriendsIcon {...iconProps} />;
+    case "mine": return <MineIcon active={active} />;
+    case "shop": return <ShopIcon active={active} />;
+    case "recruit": return <RecruitIcon active={active} />;
+    case "tasks": return <NavigationMissionIcon size={28} active={active} />;
     case "wallet": return <WalletIcon active={active} />;
-    case "account": return <AccountIcon active={active} />;
-    case "boosters": return <BoostersIcon active={active} />;
   }
 }
 
-const TABS: { id: TabKind; label: string; path: string; kind: TabKind }[] = [
-  { id: "home", label: "Home", path: "/", kind: "home" },
-  { id: "friends", label: "Friends", path: "/affiliates", kind: "friends" },
-  { id: "boosters", label: "Boosters", path: "/boosters", kind: "boosters" },
-  { id: "wallet", label: "Wallet", path: "/wallet", kind: "wallet" },
+const TABS: { id: TabKind; label: string; path: string }[] = [
+  { id: "mine", label: "Mine", path: "/" },
+  { id: "shop", label: "Shop", path: "/shop" },
+  { id: "recruit", label: "Recruit", path: "/recruit" },
+  { id: "tasks", label: "Tasks", path: "/tasks" },
+  { id: "wallet", label: "Wallet", path: "/wallet" },
 ];
-
-export const TasksIcon = ({ active }: { active: boolean; c: string }) => <TabIcon kind="mission" active={active} />;
-export const FriendsIcon = ({ active }: { active: boolean; c: string }) => <TabIcon kind="friends" active={active} />;
 
 export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const [location, setLocation] = useLocation();
@@ -80,8 +78,9 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   const currentPath = location.split("?")[0];
 
   const handleTabClick = (tab: typeof TABS[number]) => {
-    if (tab.id === "home") {
+    if (tab.id === "mine") {
       const now = Date.now();
+      // Hidden admin portal: double-tap Mine.
       if (now - lastHomeTapAt.current <= 400) {
         lastHomeTapAt.current = 0;
         setLocation("/admin");
@@ -96,19 +95,31 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
   };
 
   const renderTab = (tab: typeof TABS[number]) => {
-    const active = tab.id === "game" ? currentPath.startsWith("/game")
-      : tab.id === "mission" ? ["/mission", "/tasks"].includes(currentPath)
+    const active = tab.id === "tasks" ? ["/tasks", "/mission"].includes(currentPath)
       : currentPath === tab.path;
     const color = active ? ACTIVE : DIM;
-    return <button key={tab.id} type="button" onClick={() => handleTabClick(tab)} aria-label={tab.label} aria-current={active ? "page" : undefined} style={{ flex: "1 1 0", minWidth: 0, height: "100%", margin: "0 2px", border: 0, borderRadius: 28, background: active ? "rgba(255,255,255,0.14)" : "transparent", boxShadow: active ? "inset 0 1px 0 rgba(255,255,255,0.3)" : "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 0", touchAction: "manipulation" }}>
-      <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 28 }}><TabIcon kind={tab.kind} active={active} /></span>
-      <span style={{ fontSize: "clamp(10px, 2.7vw, 11px)", fontWeight: active ? 750 : 550, color, lineHeight: 1, whiteSpace: "nowrap" }}>{tab.label}</span>
-    </button>;
+    return (
+      <button
+        key={tab.id}
+        type="button"
+        onClick={() => handleTabClick(tab)}
+        aria-label={tab.label}
+        aria-current={active ? "page" : undefined}
+        className="game-nav__tab"
+      >
+        <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 28 }}>
+          <TabIcon kind={tab.id} active={active} />
+        </span>
+        <span style={{ fontSize: "clamp(9.5px, 2.5vw, 10.5px)", fontWeight: active ? 900 : 650, color, lineHeight: 1, whiteSpace: "nowrap" }}>{tab.label}</span>
+      </button>
+    );
   };
 
-  return <nav aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(430px, calc(100% - 24px))", height: 64, boxSizing: "border-box", display: "flex", alignItems: "stretch", zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
-    <div style={{ flex: "1 1 auto", minWidth: 0, padding: 5, boxSizing: "border-box", display: "flex", borderRadius: 32, background: "var(--dashboard-earnings-card-bg)", boxShadow: "0 12px 30px rgba(0,0,0,0.52)", backdropFilter: "blur(18px) saturate(150%)", WebkitBackdropFilter: "blur(18px) saturate(150%)" }}>
-      {TABS.map(renderTab)}
-    </div>
-  </nav>;
+  return (
+    <nav aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(448px, calc(100% - 20px))", height: 66, boxSizing: "border-box", display: "flex", alignItems: "stretch", zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
+      <div style={{ flex: "1 1 auto", minWidth: 0, padding: 5, boxSizing: "border-box", display: "flex", borderRadius: 30, background: "linear-gradient(180deg, rgba(24,35,47,0.96), rgba(10,16,23,0.97))", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.09), 0 0 0 1px rgba(148,163,184,0.16), 0 14px 32px rgba(0,0,0,0.55)", backdropFilter: "blur(18px) saturate(140%)", WebkitBackdropFilter: "blur(18px) saturate(140%)" }}>
+        {TABS.map(renderTab)}
+      </div>
+    </nav>
+  );
 }
