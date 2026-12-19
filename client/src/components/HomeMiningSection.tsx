@@ -122,10 +122,10 @@ export default function HomeMiningSection() {
       </div>
 
       <style>{`
-        @keyframes axnFloat { 0%,100% { transform: translateY(0) rotate(-1deg) scale(1); } 50% { transform: translateY(-7px) rotate(1deg) scale(1.025); } }
-        @keyframes axnGlow { 0%,100% { filter: drop-shadow(0 0 10px rgba(37,99,235,.78)) drop-shadow(0 0 24px rgba(37,99,235,.35)); } 50% { filter: drop-shadow(0 0 18px rgba(147,197,253,1)) drop-shadow(0 0 40px rgba(37,99,235,.68)); } }
-        @keyframes axnTap { 0% { transform: scale(1); } 35% { transform: scale(.9) rotate(-4deg); } 70% { transform: scale(1.1) rotate(4deg); } 100% { transform: scale(1); } }
-        .axn-token { animation: axnFloat 3.2s ease-in-out infinite, axnGlow 2.1s ease-in-out infinite; transition: transform .18s ease; }
+        @keyframes axnFloat { 0%,100% { transform: translateY(0) rotate(-1.5deg) scale(1); } 50% { transform: translateY(-9px) rotate(1.5deg) scale(1.04); } }
+        @keyframes axnGlow { 0%,100% { filter: drop-shadow(0 0 12px rgba(37,99,235,.85)) drop-shadow(0 0 26px rgba(37,99,235,.4)); } 50% { filter: drop-shadow(0 0 20px rgba(147,197,253,1)) drop-shadow(0 0 44px rgba(37,99,235,.75)); } }
+        @keyframes axnTap { 0% { transform: scale(1); } 35% { transform: scale(.88) rotate(-5deg); } 70% { transform: scale(1.12) rotate(5deg); } 100% { transform: scale(1); } }
+        .axn-token { animation: axnFloat 3.2s ease-in-out infinite, axnGlow 2.1s ease-in-out infinite; transition: transform .18s ease; will-change: transform, filter; }
         .axn-token.tapped { animation: axnTap .52s cubic-bezier(.2,.8,.25,1), axnGlow .52s ease-in-out; }
         @keyframes axnPoint { 0% { opacity: 1; transform: translate(-50%,-50%) translate(0,0) scale(.25); } 55% { opacity: 1; transform: translate(-50%,-50%) translate(var(--x),var(--y)) scale(1); } 100% { opacity: 0; transform: translate(-50%,-50%) translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(.15); } }
         .axn-point { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 999px; background: #93c5fd; box-shadow: 0 0 10px #60a5fa, 0 0 20px rgba(37,99,235,.85); animation: axnPoint .68s cubic-bezier(.2,.8,.25,1) forwards; pointer-events: none; }
@@ -141,7 +141,7 @@ export default function HomeMiningSection() {
             className={tokenTapped ? "axn-token tapped" : "axn-token"}
             src="/assets/axionet-mining.webp"
             alt="DOGS mining token"
-            style={{ width: 168, height: 168, objectFit: "contain", display: "block" }}
+            style={{ width: 122, height: 122, objectFit: "contain", display: "block" }}
           />
           {showBurst && (
             <span aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>

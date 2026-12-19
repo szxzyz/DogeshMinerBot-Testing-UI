@@ -1,5 +1,9 @@
 # Changelog
 
+## Mining token smaller + stronger animation (2026-12-19, PR-GIGA)
+- Home mining image reduced from 168px to 122px (was too large) and its float/glow/tap animations made slightly more visible (same keyframe behaviour as the old Mine card). Tap on the token still starts a session when idle.
+- **Tests:** `pnpm check` pass, `pnpm build` pass.
+
 ## Mining token animation (2026-12-18, PR-GIGA)
 - The Home mining image is no longer static: it reuses the float + glow animation from the old Mine card, a squash/rotate animation on tap, and the burst of light points. Tapping the token also starts a session when none is running.
 - **Files modified:** `client/src/components/HomeMiningSection.tsx`.
