@@ -41,21 +41,33 @@ test('Home uses the mining game screen; old dashboard sections removed, mining c
   assert.equal(existsSync(new URL('../client/src/components/DogsMiningCard.tsx', import.meta.url)), true);
 });
 
-test('MiningHomeScreen has only the specified sections, five-item nav, and no invented values', () => {
+test('MiningHomeScreen facility redesign: five-item nav, real mining data, honest placeholders', () => {
   const screen = read('client/src/components/MiningHomeScreen.tsx');
-  for (const label of ['Check-in Pass', 'Free Recruit', 'Total:', 'SHOP', 'RECRUIT', 'WITHDRAW', 'TASK', 'VIP',
-    'Settings', 'FAQs', 'Alerts', 'Rate Us', 'Daily', 'Free', 'Starter', 'Value Power', 'Demon King', 'Angel', 'Hero']) {
-    assert.ok(screen.includes(label), `missing ${label}`);
+  // Original facility identity (not the previous reference layout).
+  assert.match(screen, /FacilityScene/);
+  assert.match(screen, /TOTAL HASHRATE/);
+  assert.match(screen, /MINING CREW/);
+  assert.match(screen, /Check-in Pass/);
+  assert.match(screen, /Free Recruit/);
+  // Five-item bottom nav mapped to existing Phase 1 routes.
+  for (const route of ['"/"', '"/shop"', '"/recruit"', '"/tasks"', '"/wallet"']) {
+    assert.ok(screen.includes(`setLocation(${route})`), `missing nav route ${route}`);
   }
   // No fake BTC balance and no hardcoded example hashrate (155 GH/s).
   assert.doesNotMatch(screen, /155 GH|155 Gh/);
   assert.match(screen, /0\.00000000/);
-  assert.match(screen, /0 GH\/s/);
-  // Phase 1.1: heart and diamond both show "—" (no TON value in this UI phase).
-  assert.doesNotMatch(screen, /tonBalance|formatTon/);
-  assert.match(screen, /mine-currency-pill--diamond/);
+  // Real mining data via existing endpoints/helpers only (shared miningCalc).
+  assert.match(screen, /\/api\/mining\/state/);
+  assert.match(screen, /\/api\/mining\/start/);
+  assert.match(screen, /\/api\/mining\/claim/);
+  assert.match(screen, /accruedDogs\(powerGh, elapsed\)/);
   assert.match(screen, /\/api\/daily-checkin\/status/);
   assert.match(screen, /\/api\/missions\/daily-checkin\/claim/);
+  // Worker classes are visual slots only (no records invented).
+  assert.match(screen, /WORKER_SLOTS/);
+  assert.match(screen, /Basic Miner/);
+  assert.match(screen, /Engineer/);
+  assert.match(screen, /Specialist/);
 });
 
 test('Mining UI has no outer card, uses the Axionet image between status and instruction', () => {
