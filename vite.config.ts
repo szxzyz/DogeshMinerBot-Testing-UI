@@ -57,6 +57,8 @@ export default defineConfig({
           'query-vendor': ['@tanstack/react-query'],
           'ton-vendor': ['@tonconnect/ui-react'],
           'ui-vendor': ['lucide-react', 'framer-motion'],
+          // 3D tycoon scene (Phase 2): only loaded with the lazy Mine canvas.
+          'three-vendor': ['three', '@react-three/fiber', 'gsap'],
           'radix-vendor': [
             '@radix-ui/react-dialog',
             '@radix-ui/react-dropdown-menu',

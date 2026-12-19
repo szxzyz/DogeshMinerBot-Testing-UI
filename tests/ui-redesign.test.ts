@@ -160,3 +160,23 @@ test('Shop, Recruit and VIP placeholders never fake transactions', () => {
   assert.match(vip, /VIP is not live yet/);
   assert.doesNotMatch(vip, /\/api\/.*purchase|fetch\(/);
 });
+
+test('Mine scene uses a lazy React Three Fiber world with SVG/WebGL fallback (Phase 2)', () => {
+  const screen = read('client/src/components/MiningHomeScreen.tsx');
+  // 3D world is lazy-loaded; SVG scene remains the loading/WebGL fallback.
+  assert.match(screen, /lazy\(\(\) => import\("@\/components\/tycoon\/MiningWorld3D"\)\)/);
+  assert.match(screen, /webgl2/);
+  assert.match(screen, /getContext\(/);
+  assert.match(screen, /MiningScene/);
+  assert.match(screen, /SceneErrorBoundary/);
+  // The 3D component is presentational only: no endpoints, no fake economy.
+  const world = read('client/src/components/tycoon/MiningWorld3D.tsx');
+  assert.match(world, /from "@react-three\/fiber"/);
+  assert.match(world, /<Canvas/);
+  assert.match(world, /octahedronGeometry/);
+  assert.match(world, /frameloop/);
+  assert.doesNotMatch(world, /\/api\/|fetch\(/);
+  // three/fiber/gsap are split into their own on-demand chunk.
+  const vite = read('vite.config.ts');
+  assert.match(vite, /'three-vendor': \['three', '@react-three\/fiber', 'gsap'\]/);
+});

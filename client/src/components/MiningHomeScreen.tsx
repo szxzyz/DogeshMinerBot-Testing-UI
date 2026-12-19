@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Component, Suspense, lazy, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { showNotification } from "@/components/AppNotification";
@@ -18,6 +18,30 @@ import { formatUserReward } from "@/lib/rewardFormat";
 const DAILY_BONUS = 0.2; // mirrors DailyCheckinCard's existing reward constant
 
 type ClaimError = Error & { requiresNameTag?: boolean };
+
+// 3D island (Phase 2): lazy-loaded so three/fiber only download on Mine.
+// The SVG MiningScene below remains the loading + WebGL fallback.
+const MiningWorld3D = lazy(() => import("@/components/tycoon/MiningWorld3D"));
+
+function webglAvailable(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    return !!(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+/* If WebGL context creation fails at runtime, fall back to the SVG scene. */
+class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? <MiningScene /> : this.props.children;
+  }
+}
 
 function soon(label: string) {
   showNotification(`${label} is coming soon`, "info");
@@ -516,6 +540,7 @@ function CrownIcon() {
 
 export default function MiningHomeScreen() {
   const [, setLocation] = useLocation();
+  const [webglOk] = useState(webglAvailable);
   const queryClient = useQueryClient();
   const [nameTagOpen, setNameTagOpen] = useState(false);
   const [nameTagMissing, setNameTagMissing] = useState(false);
@@ -651,7 +676,17 @@ export default function MiningHomeScreen() {
             </button>
           ))}
         </nav>
-        <div className="mine-scene"><MiningScene /></div>
+        <div className="mine-scene">
+          {webglOk ? (
+            <SceneErrorBoundary>
+              <Suspense fallback={<MiningScene />}>
+                <div className="mine-scene-3d"><MiningWorld3D /></div>
+              </Suspense>
+            </SceneErrorBoundary>
+          ) : (
+            <MiningScene />
+          )}
+        </div>
         <nav className="mine-side-col mine-side-col--right" aria-label="Bonus shortcuts">
           {rightShortcuts.map((s) => (
             <button key={s.label} type="button" className="mine-shortcut" onClick={s.onClick} aria-label={s.label}>
