@@ -56,14 +56,74 @@ test('Mining UI has no outer card, uses the Axionet image between status and ins
   assert.ok(existsSync(new URL('../client/public/assets/axionet-mining.webp', import.meta.url)));
 });
 
-test('Bottom nav replaces Mining/Farm with Friends -> /affiliates; /mine route removed', () => {
-  const nav = read('client/src/components/BottomNav.tsx');
-  assert.doesNotMatch(nav, /"\/mine"|MiningIcon|label: "Farm"/);
-  assert.match(nav, /\{ id: "friends", label: "Friends", path: "\/affiliates", kind: "friends" \}/);
+test('Mining UI keeps the old Mine route and farm components removed', () => {
   const app = read('client/src/App.tsx');
   assert.doesNotMatch(app, /pages\/Mine|<Route path="\/mine"/);
   assert.match(app, /<Route path="\/affiliates" component=\{Affiliates\} \/>/);
   assert.equal(existsSync(new URL('../client/src/pages/Mine.tsx', import.meta.url)), false);
   assert.equal(existsSync(new URL('../client/src/components/GameFarmingSection.tsx', import.meta.url)), false);
   assert.equal(existsSync(new URL('../client/src/components/FarmSections.tsx', import.meta.url)), false);
+});
+
+test('Game navigation: Mine, Shop, Recruit, Tasks, Wallet tabs', () => {
+  const nav = read('client/src/components/BottomNav.tsx');
+  assert.doesNotMatch(nav, /"\/mine"|MiningIcon|label: "Farm"/);
+  for (const expected of [
+    '{ id: "mine", label: "Mine", path: "/" }',
+    '{ id: "shop", label: "Shop", path: "/shop" }',
+    '{ id: "recruit", label: "Recruit", path: "/recruit" }',
+    '{ id: "tasks", label: "Tasks", path: "/tasks" }',
+    '{ id: "wallet", label: "Wallet", path: "/wallet" }',
+  ]) {
+    assert.ok(nav.includes(expected), `missing nav tab: ${expected}`);
+  }
+  const app = read('client/src/App.tsx');
+  assert.match(app, /<Route path="\/shop" component=\{Shop\} \/>/);
+  assert.match(app, /<Route path="\/recruit" component=\{Recruit\} \/>/);
+  assert.match(app, /<Route path="\/vip" component=\{Vip\} \/>/);
+});
+
+test('3D mining factory scene is CSS/SVG only (no WebGL dependency) and has workers, rigs, token slot', () => {
+  const factory = read('client/src/components/MiningFactory.tsx');
+  const css = read('client/src/game.css');
+  assert.match(factory, /mf-scene/);
+  assert.match(factory, /mf-rig--a/);
+  assert.match(factory, /mf-worker/);
+  assert.match(factory, /mf-conveyor/);
+  assert.match(factory, /mf-token-slot/);
+  assert.match(css, /perspective: 900px/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(factory, /from ["']three|getContext\(|<canvas|webglcontext/i);
+});
+
+test('Game HUD header shows avatar, balance, level and mining stats', () => {
+  const header = read('client/src/components/GameHeader.tsx');
+  assert.match(header, /\/api\/auth\/user/);
+  assert.match(header, /\/api\/mining\/state/);
+  assert.match(header, /\/api\/xp\/status/);
+  assert.match(header, /formatDogs\(balance\)/);
+  assert.match(header, /game-hud__avatar/);
+  assert.match(header, /Leaderboard/);
+  assert.match(header, /Tasks/);
+});
+
+test('Worker roster is derived from real powerGh with existing miningCalc helpers', () => {
+  const workers = read('client/src/game/workers.ts');
+  assert.match(workers, /import \{ hourlyDogs, round8, sessionDogs \} from "\.\.\/\.\.\/\.\.\/shared\/miningCalc"/);
+  assert.match(workers, /hourlyDogs\(/);
+  assert.match(workers, /Math\.min\(MAX_WORKER_SLOTS, Math\.max\(1, Math\.floor\(power\)\)\)/);
+  const recruit = read('client/src/pages/Recruit.tsx');
+  assert.match(recruit, /buildWorkers\(power, level, !!state\?\.isActive\)/);
+  assert.match(recruit, /TOTAL WORKER HASHRATE/);
+});
+
+test('Shop, Recruit and VIP placeholders never fake transactions', () => {
+  const shop = read('client/src/pages/Shop.tsx');
+  assert.match(shop, /\/api\/shop\/catalogue/);
+  assert.match(shop, /Phase 2/);
+  assert.match(shop, /setLocation\("\/boosters"\)/);
+  assert.doesNotMatch(shop, /\/api\/shop\/purchase/);
+  const vip = read('client/src/pages/Vip.tsx');
+  assert.match(vip, /VIP is not live yet/);
+  assert.doesNotMatch(vip, /\/api\/.*purchase|fetch\(/);
 });
