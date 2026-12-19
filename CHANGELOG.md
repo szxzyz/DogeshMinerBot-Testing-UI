@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 1.2 layout restructure — Home mining screen (2026-12-19, PR-GIGA)
+- **Root causes fixed (from the 1.1 device screenshot):** (1) banner bottom clipped by the scene — removed all negative-margin overlaps between banner → scene → hashrate panel and kept the mascot fully inside the banner; (2) right shortcuts (Demon King/Angel/Hero) overlapping worker cards — columns are now fully contained inside a dedicated scene area (`aspect-ratio: 400/360`, `min-height: 318px`, SVG slices to fill; crystal/miners preserved in the upper field, taller field below), tiles sized by `--mine-tile: clamp(30px, 9vw, 42px)` with icons at 78% of tile, right column distributed with `space-between` inside the scene only, so no shortcut can enter the hashrate/worker sections at any width (computed fit verified at 320/360/390/430px); (3) worker names crushed by absolute badges — card header is now a flex row (name | level badge), "Soon" moved into the GH/s row.
+- Header/banner/hashrate/nav/worker artwork from 1.1 otherwise retained; profile photo and golden crystal preserved. Backend, database, mining logic, balances and routes unchanged. Nothing deployed.
+- **Tests:** `tsc` pass, 20/20 node tests pass, `vite build` pass.
+- **Screenshot:** attempted for real — served the screen via a temporary Vite preview harness, opened it on the device browser through an Android VIEW intent, but `screencap` is denied for this app uid, there is no `su` on the device, and no chromium/firefox/glibc exists in the sandbox. Harness deleted before commit. Visual sign-off against the reference therefore still needs an on-device screenshot check; do not treat build/tests as visual approval.
+
 ## Phase 1.1 UI precision corrections — Home mining screen (2026-12-19, PR-GIGA)
 - **Header:** profile photo unchanged; avatar (54px) beside a taller dark-navy pill with BTC coin and larger orange typography, matched to reference proportions. **Heart/diamond:** compact 25px pills, both values now `—` (diamond no longer displays the TON balance in this UI phase; no new functionality).
 - **Check-in Pass banner:** replaced the oversized pink/orange banner with a compact purple/lavender banner — mascot left, "Check-in Pass" / "Claim Daily Reward" left-center, reward amount pill on the right. Claim still uses the existing daily check-in endpoints.

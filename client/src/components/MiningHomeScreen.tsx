@@ -309,7 +309,7 @@ function Mascot() {
 
 function MiningScene() {
   return (
-    <svg viewBox="0 0 400 302" aria-label="Miners at work on a golden crystal rock" role="img" style={{ width: "100%", height: "auto", display: "block" }}>
+    <svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice" aria-label="Miners at work on a golden crystal rock" role="img" style={{ width: "100%", height: "100%", display: "block" }}>
       <defs>
         <linearGradient id="sceneSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#8A4B7C" /><stop offset="55%" stopColor="#C97B8A" /><stop offset="100%" stopColor="#E8B27D" />
@@ -329,10 +329,10 @@ function MiningScene() {
       </defs>
       <rect x="0" y="0" width="400" height="92" fill="url(#sceneSky)" />
       <path d="M0 78 Q90 52 180 74 T400 70 V110 H0Z" fill="#7A8F5A" opacity="0.7" />
-      <rect x="0" y="92" width="400" height="210" fill="url(#sceneField)" />
+      <rect x="0" y="92" width="400" height="268" fill="url(#sceneField)" />
       <path d="M0 150 Q120 128 250 146 T400 140 V250 H0Z" fill="#66BB6A" opacity="0.55" />
       <ellipse cx="200" cy="196" rx="150" ry="20" fill="rgba(0,0,0,0.20)" />
-      <path d="M0 264 Q60 240 130 258 T400 252 V302 H0Z" fill="#2F6B33" />
+      <path d="M0 318 Q60 292 130 312 T400 304 V360 H0Z" fill="#2F6B33" />
       {/* golden crystal rock */}
       <g className="mine-crystal-glow">
         <path d="M200 28 268 118 242 200 150 200 128 116Z" fill="url(#goldA)" stroke="#D97706" strokeWidth="2" strokeLinejoin="round" />
@@ -513,7 +513,7 @@ export default function MiningHomeScreen() {
   const workerPlaceholders: { variant: WorkerClass; name: string }[] = [
     { variant: "farmer", name: "Farmer" },
     { variant: "digger", name: "Digger" },
-    { variant: "ragged", name: "Laborer" },
+    { variant: "ragged", name: "Miner" },
   ];
 
   return (
@@ -599,12 +599,16 @@ export default function MiningHomeScreen() {
           </button>
           {workerPlaceholders.map((w, i) => (
             <button type="button" key={i} className="mine-worker-card" onClick={() => setLocation("/recruit")} aria-label={`Worker slot ${i + 1} placeholder — open Recruit`}>
-              <span className="mine-worker-soon">Soon</span>
-              <span className="mine-worker-name">{w.name}</span>
-              <span className="mine-worker-level" aria-label="Level coming soon">—</span>
+              <span className="mine-worker-head">
+                <span className="mine-worker-name">{w.name}</span>
+                <span className="mine-worker-level" aria-label="Level coming soon">—</span>
+              </span>
               <span className="mine-worker-art" aria-hidden="true"><MinerFigure variant={w.variant} /></span>
               <span className="mine-worker-timer">⏱ —</span>
-              <span className="mine-worker-gh"><span className="mine-hex mine-hex--sm" aria-hidden="true">#</span> — GH/s</span>
+              <span className="mine-worker-gh">
+                <span className="mine-worker-gh-main"><span className="mine-hex mine-hex--sm" aria-hidden="true">#</span> — GH/s</span>
+                <span className="mine-worker-soon">Soon</span>
+              </span>
             </button>
           ))}
         </div>
