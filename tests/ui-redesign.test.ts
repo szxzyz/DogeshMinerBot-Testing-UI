@@ -195,3 +195,16 @@ test('3D world has chibi workers with tool-swing animation and GSAP entrance (Ph
   // Still presentational only — no invented economy data in the scene.
   assert.doesNotMatch(world, /\/api\/|fetch\(/);
 });
+
+test('Phase 3.1 polish: readable coins, clear worker spots, smaller path (screenshot audit)', () => {
+  const world = read('client/src/components/tycoon/MiningWorld3D.tsx');
+  // Coins tilt toward camera and sway instead of spinning edge-on.
+  assert.match(world, /rotation=\{\[1\.05, c\.ry, 0\]\}/);
+  assert.match(world, /Math\.sin\(t \* 0\.4\) \* 0\.3/);
+  // Farmer front-left in clear view; laborer clear of the crystal.
+  assert.match(world, /\[-1\.55, 0\.55, 1\.55\]/);
+  assert.match(world, /\[1\.55, 0\.55, -1\.15\]/);
+  // Smaller, warmer path disc.
+  assert.match(world, /args=\{\[0\.8, 0\.86, 0\.05, 22\]\}/);
+  assert.doesNotMatch(world, /\/api\/|fetch\(/);
+});

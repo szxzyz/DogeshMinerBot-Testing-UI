@@ -40,6 +40,15 @@ Last updated: 2026-12-19 (Phase 1 game UI + strict reference Home replacement).
 - `npm run check` (tsc), `npx vite build` (frontend), `node --test tests/ui-redesign.test.ts tests/dogs-mining.test.ts tests/market-valuation.test.ts` (19 tests).
 - `server/routes.ts` (~662KB) is too large for a single GitHub upsert; avoid editing it through the integration unless necessary. `server/routes.ts` still has an older `/api/market/prices` route shadowed by `server/marketPrices.ts` registered first in `server/index.ts`.
 
+## 3D tycoon Phase 3.1 — screenshot-audit polish (2026-12-20)
+- Audit source: owner's on-device Chrome screenshot `Screenshot_2026-12-20-03-47-52-957_com.android.chrome.jpg` (1080×2408 ≈393×876 CSS @2.75dpr), read from `/sdcard/DCIM/Screenshots/` — the sandbox can read shared storage even though `screencap` itself is denied. Findings drove five scene-only fixes in `MiningWorld3D.tsx`:
+  1. Coins: r0.24, `rotation=[1.05, ry, 0]`, ring sway `sin(t*0.4)*0.3` instead of continuous `rotation.y=t*0.35` spin (edge-on dashes).
+  2. Composition: Farmer (-1.55,0.55,1.55) ry1.25; Digger (1.4,0.55,0.9) ry-1.15; Laborer (1.55,0.55,-1.15) ry-0.6. Props spread: crates (-2.4,0.7), barrels (-2.2,2.2)/(-2.55,-0.5), lanternL (-2.0,1.05), lanternR (1.95,1.55), sign (0.78,2.5) ry-0.4, small tree (-2.6,1.75).
+  3. Underside: cone h1.55 r2.35 @y-1.12, 18 seg, colors #8a5f3d/#9a6c44/#96683f, dirt band #94643a, 2 embedded gold shards front.
+  4. Backdrop: mountains (-3.2,0.55,-5.2,1.7,3.0), (3.3,0.5,-5.4,1.9,3.2), (0,0.35,-6.2,2.6,3.6) + white snow-cap cones; sun (-2.4,3.55,-3.8); clouds base -2.2/y3.15, 2.6/y3.5.
+  5. Path: disc r0.8/0.86 @z0.95 color #d9a35f; stones r0.22/0.24 color #b57e3e.
+- Verified: tsc pass, 23/23 tests (Phase 3.1 test added; one regex fix for JSX brace), vite build + esbuild pass. No UI/API/data changes. Next: owner visual re-check, then Phase 4 (real mining data) on approval.
+
 ## 3D tycoon transformation Phase 3 — workers + crystal resize (2026-12-20)
 - Owner visual feedback on Phase 2 (seen on device): crystal oversized → main shard now 0.58r × 1.85y at y1.12 (top ≈2.7 world), side shards 0.32/0.30, front 0.22; sparkles y1.35 r≈0.95–1.17; `CoinRing` base y2.55; gold point light y1.9 intensity 10 dist 6.5. All inside `CrystalCluster`/`CoinRing` in `MiningWorld3D.tsx`.
 - `Worker` component (same file): primitive chibi (~1.05 tall) — boots/legs/torso/belt, shoulder-pivot arms (refs `armR`/`armL`), head with eyes+cheeks. Variants via `WORKER_STYLE` + hats/tools: farmer (straw hat+dungaree bib, pitchfork), digger (hard hat, orange vest, shovel), laborer (hair tuft, torus-arc pickaxe). `useFrame` idle: tool swing `armR.rotation.x=-0.95+sin(t·2.3+phase)·0.55`, body bob/rock/lean. `WorkerRig` positions: farmer (-1.2,0.55,0.95) ry1.5, digger (1.3,0.55,0.85) ry-1.5, laborer (0.95,0.55,-1.25) ry-0.7; GSAP `bounce.out` drop-in (y -0.55→0) unless reduced-motion (`animateWorkers` prop from `MiningWorld3D`).

@@ -228,26 +228,28 @@ function CoinRing() {
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     if (!group.current) return;
-    group.current.rotation.y = t * 0.35;
+    // Gentle sway (±17°) instead of a full spin: coins stay face-readable as
+    // gold discs instead of passing edge-on like thin dashes (audit fix 1).
+    group.current.rotation.y = Math.sin(t * 0.4) * 0.3;
     group.current.position.y = 2.55 + Math.sin(t * 1.3) * 0.06;
   });
   const coins: Array<{ p: V3; ry: number }> = [
-    { p: [-1.05, -0.05, 0], ry: 0.4 },
-    { p: [-0.53, 0.26, 0.26], ry: 1.1 },
-    { p: [0, 0.42, 0], ry: 0 },
-    { p: [0.53, 0.26, -0.26], ry: 1.9 },
-    { p: [1.05, -0.05, 0.05], ry: 2.7 },
+    { p: [-1.15, -0.05, 0], ry: 0.25 },
+    { p: [-0.58, 0.28, 0.28], ry: -0.2 },
+    { p: [0, 0.44, 0], ry: 0.1 },
+    { p: [0.58, 0.28, -0.28], ry: -0.3 },
+    { p: [1.15, -0.05, 0.05], ry: 0.2 },
   ];
   return (
     <group ref={group} position={[0, 2.55, -0.25]}>
       {coins.map((c, i) => (
-        <group key={i} position={c.p} rotation={[0.45, c.ry, 0]}>
+        <group key={i} position={c.p} rotation={[1.05, c.ry, 0]}>
           <mesh>
-            <cylinderGeometry args={[0.2, 0.2, 0.05, 20]} />
+            <cylinderGeometry args={[0.24, 0.24, 0.055, 20]} />
             <meshStandardMaterial color="#f5b81e" metalness={0.6} roughness={0.28} />
           </mesh>
-          <mesh position={[0, 0.028, 0]}>
-            <cylinderGeometry args={[0.12, 0.12, 0.012, 16]} />
+          <mesh position={[0, 0.032, 0]}>
+            <cylinderGeometry args={[0.145, 0.145, 0.014, 16]} />
             <meshStandardMaterial color="#d48806" metalness={0.55} roughness={0.35} />
           </mesh>
         </group>
@@ -495,9 +497,9 @@ function WorkerRig({ animate }: { animate: boolean }) {
   }, [animate]);
   return (
     <group ref={group}>
-      <Worker variant="farmer" position={[-1.2, 0.55, 0.95]} rotationY={1.5} phase={0} />
-      <Worker variant="digger" position={[1.3, 0.55, 0.85]} rotationY={-1.5} phase={2.1} />
-      <Worker variant="laborer" position={[0.95, 0.55, -1.25]} rotationY={-0.7} phase={4.0} />
+      <Worker variant="farmer" position={[-1.55, 0.55, 1.55]} rotationY={1.25} phase={0} />
+      <Worker variant="digger" position={[1.4, 0.55, 0.9]} rotationY={-1.15} phase={2.1} />
+      <Worker variant="laborer" position={[1.55, 0.55, -1.15]} rotationY={-0.6} phase={4.0} />
     </group>
   );
 }
@@ -544,27 +546,34 @@ function Barrel({ position }: { position: V3 }) {
 function IslandWorld({ animateWorkers }: { animateWorkers: boolean }) {
   return (
     <group>
-      {/* backdrop: sun + fantasy mountains */}
-      <mesh position={[-3.5, 3.3, -3.6]}>
+      {/* backdrop: sun + fantasy mountains (raised peaks + snow caps so they
+          clear the island silhouette; sun/clouds inset from shortcut tiles) */}
+      <mesh position={[-2.4, 3.55, -3.8]}>
         <sphereGeometry args={[0.38, 16, 12]} />
         <meshBasicMaterial color="#ffe9a8" />
       </mesh>
-      <mesh position={[-3.5, 3.3, -3.65]}>
+      <mesh position={[-2.4, 3.55, -3.85]}>
         <sphereGeometry args={[0.62, 16, 12]} />
         <meshBasicMaterial color="#ffecb3" transparent opacity={0.35} />
       </mesh>
       {([
-        [-3.7, 0.1, -4.6, 1.6, 2.3],
-        [3.9, 0.0, -4.9, 1.9, 2.5],
-        [0.3, -0.2, -5.6, 2.4, 2.9],
+        [-3.2, 0.55, -5.2, 1.7, 3.0],
+        [3.3, 0.5, -5.4, 1.9, 3.2],
+        [0, 0.35, -6.2, 2.6, 3.6],
       ] as Array<[number, number, number, number, number]>).map(([x, y, z, r, h], i) => (
-        <mesh key={i} position={[x, y, z]}>
-          <coneGeometry args={[r, h, 7]} />
-          <meshStandardMaterial color="#8e7cc3" roughness={0.95} flatShading transparent opacity={0.9} />
-        </mesh>
+        <group key={i} position={[x, y, z]}>
+          <mesh>
+            <coneGeometry args={[r, h, 7]} />
+            <meshStandardMaterial color="#8e7cc3" roughness={0.95} flatShading transparent opacity={0.92} />
+          </mesh>
+          <mesh position={[0, h / 2 - h * 0.16, 0]}>
+            <coneGeometry args={[r * 0.38, h * 0.32, 7]} />
+            <meshStandardMaterial color="#ffffff" roughness={0.85} flatShading />
+          </mesh>
+        </group>
       ))}
-      <Cloud base={-2.9} y={3.25} z={-2.6} phase={0} />
-      <Cloud base={3.1} y={3.55} z={-3.1} phase={2.1} />
+      <Cloud base={-2.2} y={3.15} z={-2.8} phase={0} />
+      <Cloud base={2.6} y={3.5} z={-3.1} phase={2.1} />
 
       {/* floating island: grass top, stepped rim, dirt band, rocky underside */}
       <mesh position={[0, 0.28, 0]}>
@@ -577,34 +586,43 @@ function IslandWorld({ animateWorkers }: { animateWorkers: boolean }) {
       </mesh>
       <mesh position={[0, -0.18, 0]}>
         <cylinderGeometry args={[3.0, 2.55, 0.36, 26]} />
-        <meshStandardMaterial color="#8a5a33" roughness={0.95} />
+        <meshStandardMaterial color="#94643a" roughness={0.95} />
       </mesh>
-      <mesh position={[0, -1.35, 0]} rotation-x={Math.PI}>
-        <coneGeometry args={[2.55, 2.0, 26]} />
-        <meshStandardMaterial color="#6e4a2f" roughness={0.95} flatShading />
+      {/* shorter, warmer, chunkier-faceted underside (audit fix 3) */}
+      <mesh position={[0, -1.12, 0]} rotation-x={Math.PI}>
+        <coneGeometry args={[2.35, 1.55, 18]} />
+        <meshStandardMaterial color="#8a5f3d" roughness={0.95} flatShading />
       </mesh>
-      <mesh position={[1.1, -1.15, 0.5]} rotation-x={Math.PI}>
-        <coneGeometry args={[0.55, 1.1, 8]} />
-        <meshStandardMaterial color="#7d5636" roughness={0.95} flatShading />
+      <mesh position={[1.05, -0.92, 0.48]} rotation-x={Math.PI}>
+        <coneGeometry args={[0.5, 0.85, 8]} />
+        <meshStandardMaterial color="#9a6c44" roughness={0.95} flatShading />
       </mesh>
-      <mesh position={[-1.25, -1.0, -0.35]} rotation-x={Math.PI} rotation-z={0.3}>
-        <coneGeometry args={[0.45, 0.95, 8]} />
-        <meshStandardMaterial color="#5f4630" roughness={0.95} flatShading />
+      <mesh position={[-1.2, -0.82, -0.32]} rotation-x={Math.PI} rotation-z={0.3}>
+        <coneGeometry args={[0.42, 0.75, 8]} />
+        <meshStandardMaterial color="#96683f" roughness={0.95} flatShading />
+      </mesh>
+      <mesh position={[0.85, -0.85, 1.35]} rotation-z={0.4} scale={[1, 1.6, 1]}>
+        <octahedronGeometry args={[0.09, 0]} />
+        <meshStandardMaterial color="#ffd93d" metalness={0.35} roughness={0.25} emissive="#c47f00" emissiveIntensity={0.35} flatShading />
+      </mesh>
+      <mesh position={[-0.7, -0.7, 1.5]} rotation-z={-0.35} scale={[1, 1.6, 1]}>
+        <octahedronGeometry args={[0.07, 0]} />
+        <meshStandardMaterial color="#ffd93d" metalness={0.35} roughness={0.25} emissive="#c47f00" emissiveIntensity={0.35} flatShading />
       </mesh>
 
-      {/* dirt path + stepping stones to the crystal */}
-      <mesh position={[0, 0.575, 1.05]} scale={[1, 1, 0.78]}>
-        <cylinderGeometry args={[1.05, 1.12, 0.05, 22]} />
-        <meshStandardMaterial color="#e3c188" roughness={0.95} />
+      {/* dirt path + stepping stones (smaller/warmer disc, darker stones) */}
+      <mesh position={[0, 0.575, 0.95]} scale={[1, 1, 0.78]}>
+        <cylinderGeometry args={[0.8, 0.86, 0.05, 22]} />
+        <meshStandardMaterial color="#d9a35f" roughness={0.95} />
       </mesh>
       {([
-        [0.12, 0.57, 2.45],
-        [-0.14, 0.57, 2.08],
-        [0.1, 0.57, 1.72],
+        [0.14, 0.57, 2.5],
+        [-0.16, 0.57, 2.12],
+        [0.12, 0.57, 1.78],
       ] as V3[]).map((p, i) => (
         <mesh key={i} position={p}>
-          <cylinderGeometry args={[0.18, 0.2, 0.04, 10]} />
-          <meshStandardMaterial color="#c9a35f" roughness={0.95} />
+          <cylinderGeometry args={[0.22, 0.24, 0.045, 10]} />
+          <meshStandardMaterial color="#b57e3e" roughness={0.95} />
         </mesh>
       ))}
 
@@ -633,11 +651,11 @@ function IslandWorld({ animateWorkers }: { animateWorkers: boolean }) {
       <DrillRig position={[-2.05, 0.55, -0.35]} />
       <MineCart position={[2.1, 0.55, 0.4]} />
       <WorkerRig animate={animateWorkers} />
-      <Lantern position={[-1.65, 0.55, 1.65]} seed={1} />
-      <Lantern position={[1.75, 0.55, 1.5]} seed={4} />
+      <Lantern position={[-2.0, 0.55, 1.05]} seed={1} />
+      <Lantern position={[1.95, 0.55, 1.55]} seed={4} />
 
       {/* crates + barrels */}
-      <group position={[-1.85, 0.55, 1.3]} rotation-y={0.3}>
+      <group position={[-2.4, 0.55, 0.7]} rotation-y={0.3}>
         <BlobShadow position={[0, 0.02, 0]} radius={0.5} />
         <mesh position={[0, 0.27, 0]}>
           <boxGeometry args={[0.54, 0.54, 0.54]} />
@@ -655,11 +673,11 @@ function IslandWorld({ animateWorkers }: { animateWorkers: boolean }) {
           <meshStandardMaterial color="#a06a35" roughness={0.9} />
         </mesh>
       </group>
-      <Barrel position={[-1.3, 0.55, 1.95]} />
-      <Barrel position={[-2.3, 0.55, 1.05]} />
+      <Barrel position={[-2.2, 0.55, 2.2]} />
+      <Barrel position={[-2.55, 0.55, -0.5]} />
 
       {/* wooden sign at the path start */}
-      <group position={[-0.85, 0.55, 2.4]} rotation-y={0.4}>
+      <group position={[0.78, 0.55, 2.5]} rotation-y={-0.4}>
         <mesh position={[0, 0.35, 0]}>
           <cylinderGeometry args={[0.04, 0.05, 0.7, 8]} />
           <meshStandardMaterial color="#6e4a2f" roughness={0.9} />
@@ -672,7 +690,7 @@ function IslandWorld({ animateWorkers }: { animateWorkers: boolean }) {
 
       <Tree position={[-2.65, 0.55, -1.45]} />
       <Tree position={[2.8, 0.55, -1.75]} s={1.12} />
-      <Tree position={[-2.45, 0.55, 1.95]} s={0.72} />
+      <Tree position={[-2.6, 0.55, 1.75]} s={0.72} />
 
       {/* bushes, grass tufts, rocks, stray gold shards, flowers */}
       {([
