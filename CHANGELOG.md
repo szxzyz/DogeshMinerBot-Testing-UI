@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1.4 worker-card height/squeeze fix (2026-12-19, PR-GIGA)
+- From the 1.3 device screenshot comparison: worker cards were still tall because the figure SVG (`height:100%`) sized itself by aspect ratio (~110px) inside the flex column, overriding the intended compact height. Art area is now a fixed 62px (54px ≤360px), bringing cards to ~130px. The GH/s row was squeezed by the "Soon" pill; "Soon" moved inside the timer pill and the GH/s row is now a single centered `# — GH/s` like the reference.
+- **Tests:** `tsc` pass, 20/20 node tests pass, `vite build` pass. Preview harness (temp, git-excluded) still serving on-device at 127.0.0.1:5173 for re-check; nothing deployed, backend unchanged.
+
 ## Phase 1.3 Home polish from device screenshot (2026-12-19, PR-GIGA)
 - Compared the Phase 1.2 device screenshot against the reference: banner fully visible, all 11 shortcuts visible and clear of the panel, worker names unclipped — those fixes held. Remaining issues fixed: (1) scene field was stretched with the crystal small at the top and a large empty green area below — scene aspect tightened to 400/340 and the crystal+miners group scaled ×1.26 to fill it (composition preserved), bottom-left miner un-tilted; tiles use `--mine-tile: clamp(30px, 8.6vw, 38px)` so columns still fit inside the scene at 320–430px (computed); (2) worker cards still tall with the GH/s row squeezed at the fold — cards shortened to 118px (112px ≤360px), smaller art area/plus icon, hex badge `flex: 0 0 auto` so it no longer squashes, bottom padding raised to 112px so the fixed nav never covers the last row when scrolled.
 - **Tests:** `tsc` pass, 20/20 node tests pass, `vite build` pass. Visual check: user device screenshot of a local preview harness (harness files are temp/uncommitted; server left running on the device for re-check). Backend/routes/balances unchanged; nothing deployed.

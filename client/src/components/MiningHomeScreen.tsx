@@ -607,10 +607,9 @@ export default function MiningHomeScreen() {
                 <span className="mine-worker-level" aria-label="Level coming soon">—</span>
               </span>
               <span className="mine-worker-art" aria-hidden="true"><MinerFigure variant={w.variant} /></span>
-              <span className="mine-worker-timer">⏱ —</span>
+              <span className="mine-worker-timer">⏱ — <span className="mine-worker-soon">Soon</span></span>
               <span className="mine-worker-gh">
-                <span className="mine-worker-gh-main"><span className="mine-hex mine-hex--sm" aria-hidden="true">#</span> — GH/s</span>
-                <span className="mine-worker-soon">Soon</span>
+                <span className="mine-hex mine-hex--sm" aria-hidden="true">#</span> — GH/s
               </span>
             </button>
           ))}

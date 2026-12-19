@@ -40,6 +40,9 @@ Last updated: 2026-12-19 (Phase 1 game UI + strict reference Home replacement).
 - `npm run check` (tsc), `npx vite build` (frontend), `node --test tests/ui-redesign.test.ts tests/dogs-mining.test.ts tests/market-valuation.test.ts` (19 tests).
 - `server/routes.ts` (~662KB) is too large for a single GitHub upsert; avoid editing it through the integration unless necessary. `server/routes.ts` still has an older `/api/market/prices` route shadowed by `server/marketPrices.ts` registered first in `server/index.ts`.
 
+## Phase 1.4 worker-card fix (2026-12-19)
+- 1.3 device screenshot showed cards still ~170px tall: the figure SVG at `height:100%` fell back to aspect-ratio sizing (~110px) in the flex column. Fixed with explicit art height (62px, 54px ≤360px; cards ~130px). "Soon" pill moved from the GH/s row (it was squeezing out "/s") into the timer pill; GH/s row is now just `# — GH/s` centered, reference-style.
+
 ## Phase 1.3 polish from device screenshot (2026-12-19)
 - User confirmed via device screenshot (local Vite preview harness opened in the phone browser — the sandbox itself still cannot screencap): banner fully visible, all 11 shortcuts visible/clear, card names unclipped. Remaining deltas fixed: scene aspect 400/360 → 400/340 with crystal+miners group scaled ×1.26 (`translate(-52 -38) scale(1.26)`) to fill the frame, bottom-left miner un-tilted, `--mine-tile: clamp(30px, 8.6vw, 38px)`, scene `min-height: 316px`; worker cards 118px (112px ≤360px), `.mine-hex--sm` flex-none, `.mine-home` bottom padding 112px. Fit recomputed OK at 320/360/390/430px.
 - Temp preview harness (`client/preview.html`, `client/src/preview.tsx`) may exist locally for device re-checks; it is git-excluded via `.git/info/exclude` and must never be committed. A Vite dev server may be left running on 127.0.0.1:5173 for the same purpose.
