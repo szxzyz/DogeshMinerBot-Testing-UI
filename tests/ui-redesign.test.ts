@@ -180,3 +180,18 @@ test('Mine scene uses a lazy React Three Fiber world with SVG/WebGL fallback (Ph
   const vite = read('vite.config.ts');
   assert.match(vite, /'three-vendor': \['three', '@react-three\/fiber', 'gsap'\]/);
 });
+
+test('3D world has chibi workers with tool-swing animation and GSAP entrance (Phase 3)', () => {
+  const world = read('client/src/components/tycoon/MiningWorld3D.tsx');
+  // Three primitive-built worker classes with distinct tools/hats.
+  for (const variant of ['farmer', 'digger', 'laborer']) {
+    assert.match(world, new RegExp(`variant: "${variant}"|"${variant}"`), `missing worker variant ${variant}`);
+  }
+  assert.match(world, /WorkerRig/);
+  assert.match(world, /torusGeometry/); // pickaxe head
+  assert.match(world, /useFrame/);
+  assert.match(world, /from "gsap"/);
+  assert.match(world, /bounce\.out/);
+  // Still presentational only — no invented economy data in the scene.
+  assert.doesNotMatch(world, /\/api\/|fetch\(/);
+});
