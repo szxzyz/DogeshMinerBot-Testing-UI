@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Gift, Loader2 } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
@@ -36,10 +36,22 @@ export default function DogsMiningCard() {
     refetchInterval: 20_000,
   });
   const [now, setNow] = useState(() => Date.now());
+  const [tokenTapped, setTokenTapped] = useState(false);
+  const [showBurst, setShowBurst] = useState(false);
+  const tapTimers = useRef<number[]>([]);
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(t);
   }, []);
+  useEffect(() => () => { tapTimers.current.forEach((id) => window.clearTimeout(id)); }, []);
+
+  // Same tap feedback as the old Mine page token: bounce + burst on tap.
+  const tapToken = () => {
+    setTokenTapped(true);
+    setShowBurst(true);
+    tapTimers.current.push(window.setTimeout(() => setTokenTapped(false), 520));
+    tapTimers.current.push(window.setTimeout(() => setShowBurst(false), 700));
+  };
 
   const balance = Math.max(0, Number(user?.gramBalance ?? 0) || 0);
   const power = Math.max(0, Number(state?.powerGh ?? 1));
@@ -112,14 +124,32 @@ export default function DogsMiningCard() {
         </div>
       </div>
 
-      <div style={{ display: "flex", justifyContent: "center", width: "100%", margin: "12px 0" }}>
+      <style>{`
+        @keyframes axnFloat { 0%,100% { transform: translateY(0) rotate(-1deg) scale(1); } 50% { transform: translateY(-7px) rotate(1deg) scale(1.025); } }
+        @keyframes axnGlow { 0%,100% { filter: drop-shadow(0 0 10px rgba(37,99,235,.78)) drop-shadow(0 0 24px rgba(37,99,235,.35)); } 50% { filter: drop-shadow(0 0 18px rgba(147,197,253,1)) drop-shadow(0 0 40px rgba(37,99,235,.68)); } }
+        @keyframes axnTap { 0% { transform: scale(1); } 35% { transform: scale(.9) rotate(-4deg); } 70% { transform: scale(1.1) rotate(4deg); } 100% { transform: scale(1); } }
+        .axn-token { animation: axnFloat 3.2s ease-in-out infinite, axnGlow 2.1s ease-in-out infinite; transition: transform .18s ease; }
+        .axn-token.tapped { animation: axnTap .52s cubic-bezier(.2,.8,.25,1), axnGlow .52s ease-in-out; }
+        @keyframes axnPoint { 0% { opacity: 1; transform: translate(-50%,-50%) translate(0,0) scale(.25); } 55% { opacity: 1; transform: translate(-50%,-50%) translate(var(--x),var(--y)) scale(1); } 100% { opacity: 0; transform: translate(-50%,-50%) translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(.15); } }
+        .axn-point { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 999px; background: #93c5fd; box-shadow: 0 0 10px #60a5fa, 0 0 20px rgba(37,99,235,.85); animation: axnPoint .68s cubic-bezier(.2,.8,.25,1) forwards; pointer-events: none; }
+      `}</style>
+      <div
+        onPointerDown={tapToken}
+        onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") tapToken(); }}
+        role="button"
+        tabIndex={0}
+        aria-label="Tap Axionet mining token"
+        style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", width: "100%", margin: "10px auto 12px", cursor: "pointer", background: "transparent", border: 0, boxShadow: "none" }}
+      >
         <img
+          className={tokenTapped ? "axn-token tapped" : "axn-token"}
           src="/assets/axionet-mining.webp"
           alt="Axionet mining"
-          width={240}
-          height={240}
-          style={{ display: "block", width: "min(240px, 68vw)", height: "auto", objectFit: "contain", margin: "0 auto", background: "transparent", border: 0, boxShadow: "none" }}
+          width={150}
+          height={150}
+          style={{ display: "block", width: "min(150px, 44vw)", height: "auto", maxWidth: 150, objectFit: "contain", margin: "0 auto", background: "transparent", border: 0, boxShadow: "none" }}
         />
+        {showBurst && <div aria-hidden="true">{[["-56px", "-42px"], ["0px", "-68px"], ["56px", "-42px"], ["68px", "8px"], ["-68px", "8px"], ["-42px", "54px"], ["42px", "54px"]].map(([x, y]) => <span key={`${x}-${y}`} className="axn-point" style={{ "--x": x, "--y": y } as React.CSSProperties} />)}</div>}
       </div>
 
       {isActive ? (
