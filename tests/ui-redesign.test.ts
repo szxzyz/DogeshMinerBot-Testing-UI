@@ -41,33 +41,35 @@ test('Home uses the mining game screen; old dashboard sections removed, mining c
   assert.equal(existsSync(new URL('../client/src/components/DogsMiningCard.tsx', import.meta.url)), true);
 });
 
-test('MiningHomeScreen facility redesign: five-item nav, real mining data, honest placeholders', () => {
+test('MiningHomeScreen tycoon redesign: island scene, shortcuts, rarity workers, honest placeholders', () => {
   const screen = read('client/src/components/MiningHomeScreen.tsx');
-  // Original facility identity (not the previous reference layout).
-  assert.match(screen, /FacilityScene/);
-  assert.match(screen, /TOTAL HASHRATE/);
-  assert.match(screen, /MINING CREW/);
+  // Island scene + contained side shortcuts (4 left + 7 right).
+  assert.match(screen, /MiningScene/);
+  for (const label of ['Settings', 'FAQs', 'Alerts', 'Rate Us', 'Daily', 'Free', 'Starter', 'Value Power', 'Demon King', 'Angel', 'Hero']) {
+    assert.ok(screen.includes(`"${label}"`), `missing shortcut ${label}`);
+  }
   assert.match(screen, /Check-in Pass/);
+  assert.match(screen, /Claim Daily Reward/);
   assert.match(screen, /Free Recruit/);
-  // Five-item bottom nav mapped to existing Phase 1 routes.
-  for (const route of ['"/"', '"/shop"', '"/recruit"', '"/tasks"', '"/wallet"']) {
+  assert.match(screen, /Total:/);
+  // Five-item bottom nav (Withdraw central) mapped to existing routes.
+  for (const route of ['"/shop"', '"/recruit"', '"/wallet"', '"/tasks"', '"/vip"']) {
     assert.ok(screen.includes(`setLocation(${route})`), `missing nav route ${route}`);
   }
-  // No fake BTC balance and no hardcoded example hashrate (155 GH/s).
+  // No fake BTC balance / hashrate; heart + diamond are "—" placeholders.
   assert.doesNotMatch(screen, /155 GH|155 Gh/);
   assert.match(screen, /0\.00000000/);
-  // Real mining data via existing endpoints/helpers only (shared miningCalc).
-  assert.match(screen, /\/api\/mining\/state/);
-  assert.match(screen, /\/api\/mining\/start/);
-  assert.match(screen, /\/api\/mining\/claim/);
-  assert.match(screen, /accruedDogs\(powerGh, elapsed\)/);
+  assert.match(screen, /0 GH\/s/);
+  assert.doesNotMatch(screen, /tonBalance|formatTon/);
+  // Check-in reuses existing endpoints only.
   assert.match(screen, /\/api\/daily-checkin\/status/);
   assert.match(screen, /\/api\/missions\/daily-checkin\/claim/);
-  // Worker classes are visual slots only (no records invented).
-  assert.match(screen, /WORKER_SLOTS/);
-  assert.match(screen, /Basic Miner/);
-  assert.match(screen, /Engineer/);
-  assert.match(screen, /Specialist/);
+  // Worker classes are visual slots with rarity design (no records invented).
+  assert.match(screen, /Farmer/);
+  assert.match(screen, /Digger/);
+  assert.match(screen, /Slave/);
+  assert.match(screen, /COMMON/);
+  assert.match(screen, /EPIC/);
 });
 
 test('Mining UI has no outer card, uses the Axionet image between status and instruction', () => {

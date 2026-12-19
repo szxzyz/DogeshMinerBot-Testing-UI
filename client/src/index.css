@@ -1917,6 +1917,25 @@ select {
 }
 .fac-equip small { font-size: 8px; font-weight: 900; letter-spacing: 0.14em; color: #64748b; }
 .fac-note { margin-top: 10px; font-size: 10px; line-height: 1.5; color: #7a8ca3; }
+
+/* Tycoon island pass: drifting clouds, worker rarity, banner gold ring. */
+@keyframes mine-cloud-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(10px); }
+}
+.mine-cloud-drift { animation: mine-cloud-drift 7s ease-in-out infinite; }
+.mine-cloud-drift-d { animation-delay: 2.2s; animation-duration: 9s; }
+.mine-worker-gem { flex: 0 0 auto; font-size: 9px; line-height: 1; }
+.mine-worker-gem--common { color: #94a3b8; }
+.mine-worker-gem--rare { color: #38bdf8; text-shadow: 0 0 6px rgba(56,189,248,0.7); }
+.mine-worker-gem--epic { color: #c084fc; text-shadow: 0 0 7px rgba(192,132,252,0.8); }
+.mine-worker-card--common { border-top: 3px solid #94a3b8; }
+.mine-worker-card--rare { border-top: 3px solid #38bdf8; box-shadow: inset 0 2px 0 rgba(56,189,248,0.35), 0 6px 14px rgba(56,189,248,0.18); }
+.mine-worker-card--epic { border-top: 3px solid #c084fc; box-shadow: inset 0 2px 0 rgba(192,132,252,0.4), 0 6px 16px rgba(168,85,247,0.28); }
+.mine-banner { box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), inset 0 0 0 2px rgba(255,209,102,0.55), inset 0 -4px 8px rgba(52,36,110,0.35), 0 8px 18px rgba(0,0,0,0.4); }
+@media (prefers-reduced-motion: reduce) {
+  .mine-cloud-drift, .mine-cloud-drift-d { animation: none; }
+}
 .fac-bottom-nav {
   position: fixed;
   left: 50%; transform: translateX(-50%);
