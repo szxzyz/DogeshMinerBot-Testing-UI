@@ -51,8 +51,9 @@ test('MiningHomeScreen has only the specified sections, five-item nav, and no in
   assert.doesNotMatch(screen, /155 GH|155 Gh/);
   assert.match(screen, /0\.00000000/);
   assert.match(screen, /0 GH\/s/);
-  // Diamond shows the real TON balance; check-in reuses existing endpoints only.
-  assert.match(screen, /tonBalance/);
+  // Phase 1.1: heart and diamond both show "—" (no TON value in this UI phase).
+  assert.doesNotMatch(screen, /tonBalance|formatTon/);
+  assert.match(screen, /mine-currency-pill--diamond/);
   assert.match(screen, /\/api\/daily-checkin\/status/);
   assert.match(screen, /\/api\/missions\/daily-checkin\/claim/);
 });

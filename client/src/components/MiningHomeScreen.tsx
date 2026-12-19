@@ -7,13 +7,13 @@ import { formatUserReward } from "@/lib/rewardFormat";
 
 // Home / Mine screen — premium idle-mining game UI (reference layout).
 // UI ONLY: no mining engine, balances, hashrate or worker math lives here.
-// Real data used where it exists: avatar (Telegram/user), TON balance
-// (diamond), daily check-in status + claim (existing endpoints).
+// Real data used where it exists: avatar (Telegram/user, unchanged) and
+// daily check-in status + claim (existing endpoints).
 // Placeholders, clearly not functional yet: BTC balance (no BTC ledger
-// exists yet — shows 0.00000000, never a fake positive amount), hearts
-// (no hearts field yet — shows "—"), Total Hashrate (0 GH/s — no workers
-// exist yet), worker cards (visual placeholders, no invented GH/s),
-// promo shortcuts without a page (toast "Coming soon").
+// exists yet — shows 0.00000000, never a fake positive amount), hearts and
+// diamonds (both show "—" per Phase 1.1 — no TON value displayed in this
+// UI phase), Total Hashrate (0 GH/s — no workers exist yet), worker cards
+// (visual class placeholders, no invented GH/s or worker records).
 
 const DAILY_BONUS = 0.2; // mirrors DailyCheckinCard's existing reward constant
 
@@ -176,7 +176,11 @@ function FaceIcon({ kind }: { kind: "hero" | "angel" | "demon" }) {
 
 /* ───────────────────────── miner characters ───────────────────────── */
 
-function MinerFigure({ variant = "farmer", swing = false }: { variant?: "farmer" | "ragged"; swing?: boolean }) {
+/** One visual worker class. Future phases add classes here (unique art,
+ * name, level, GH/s) — slots below are placeholders with no worker records. */
+type WorkerClass = "farmer" | "digger" | "ragged";
+
+function MinerFigure({ variant = "farmer", swing = false }: { variant?: WorkerClass; swing?: boolean }) {
   return (
     <svg viewBox="0 0 100 122" aria-hidden="true" style={{ width: "100%", height: "100%", display: "block" }}>
       <defs>
@@ -187,18 +191,28 @@ function MinerFigure({ variant = "farmer", swing = false }: { variant?: "farmer"
           <stop offset="0%" stopColor="#FFE3C2" /><stop offset="100%" stopColor="#FFCF9E" />
         </linearGradient>
       </defs>
+      <ellipse cx="50" cy="116" rx="31" ry="5" fill="rgba(74,47,24,0.22)" />
       {/* boots + legs */}
-      <rect x="33" y="102" width="13" height="10" rx="4" fill="#6B4423" />
-      <rect x="54" y="102" width="13" height="10" rx="4" fill="#5A3A1E" />
-      <rect x="35" y="78" width="12" height="27" rx="4" fill="#2D6DB0" />
-      <rect x="53" y="78" width="12" height="27" rx="4" fill="#2563A8" />
+      <rect x="33" y="102" width="13" height="10" rx="4" fill="#6B4423" stroke="#4A2F18" strokeWidth="1.4" />
+      <rect x="54" y="102" width="13" height="10" rx="4" fill="#5A3A1E" stroke="#4A2F18" strokeWidth="1.4" />
+      <rect x="35.5" y="103.5" width="5" height="3" rx="1.5" fill="#A9743F" />
+      <rect x="56.5" y="103.5" width="5" height="3" rx="1.5" fill="#A9743F" />
+      <rect x="35" y="78" width="12" height="27" rx="4" fill="#2D6DB0" stroke="#1D4E7A" strokeWidth="1.3" />
+      <rect x="53" y="78" width="12" height="27" rx="4" fill="#2563A8" stroke="#1D4E7A" strokeWidth="1.3" />
       {/* torso */}
-      {variant === "farmer" ? (
+      {variant !== "ragged" ? (
         <>
-          <rect x="32" y="46" width="36" height="36" rx="9" fill={`url(#overalls-${variant})`} />
+          <rect x="32" y="46" width="36" height="36" rx="9" fill={`url(#overalls-${variant})`} stroke="#1D4E7A" strokeWidth="1.4" />
           <rect x="37" y="46" width="7" height="16" fill="#2D6DB0" /><rect x="56" y="46" width="7" height="16" fill="#2D6DB0" />
-          <circle cx="40.5" cy="62" r="2.2" fill="#FDE68A" /><circle cx="59.5" cy="62" r="2.2" fill="#FDE68A" />
-          <rect x="42" y="68" width="16" height="11" rx="2" fill="#1D4ED8" opacity="0.55" />
+          <circle cx="40.5" cy="62" r="2.2" fill="#FDE68A" stroke="#B45309" strokeWidth="0.8" /><circle cx="59.5" cy="62" r="2.2" fill="#FDE68A" stroke="#B45309" strokeWidth="0.8" />
+          <rect x="42" y="68" width="16" height="11" rx="2" fill="#1D4ED8" opacity="0.55" stroke="#1D4E7A" strokeWidth="1" strokeDasharray="3 2" />
+          {variant === "digger" && (
+            <>
+              <path d="M32 55h36l-3 14H35Z" fill="#F59E0B" opacity="0.92" />
+              <rect x="46" y="55" width="8" height="14" fill="#D97706" />
+              <rect x="48.5" y="58" width="3" height="8" rx="1" fill="#FDE68A" />
+            </>
+          )}
         </>
       ) : (
         <>
@@ -215,7 +229,13 @@ function MinerFigure({ variant = "farmer", swing = false }: { variant?: "farmer"
         {variant === "farmer" ? (
           <g stroke="#8A6A45" strokeWidth="3.4" strokeLinecap="round">
             <path d="M76 74 84 44" />
-            <path d="M84 44v-13M79.5 44V31M88.5 44V31" stroke="#B8C4CE" strokeWidth="2.6" />
+            <path d="M84 44v-13M79.5 44V31M88.5 44V31" stroke="#C7D2DC" strokeWidth="2.8" />
+            <path d="M84 44h-13" stroke="#8A6A45" strokeWidth="3" />
+          </g>
+        ) : variant === "digger" ? (
+          <g strokeLinecap="round">
+            <path d="M76 74 86 42" stroke="#92600F" strokeWidth="3.6" />
+            <path d="M86 42c4-3 7-3 10-1l-2 9c-3 3-8 2-11-1Z" fill="#9FB3C8" stroke="#64748B" strokeWidth="1.4" transform="rotate(24 89 44)" />
           </g>
         ) : (
           <g stroke="#8A6A45" strokeWidth="3.4" strokeLinecap="round">
@@ -226,7 +246,7 @@ function MinerFigure({ variant = "farmer", swing = false }: { variant?: "farmer"
       </g>
       <circle cx="24" cy="72" r="6" fill={`url(#skin-${variant})`} />
       {/* head */}
-      <circle cx="50" cy="33" r="21" fill={`url(#skin-${variant})`} />
+      <circle cx="50" cy="33" r="21" fill={`url(#skin-${variant})`} stroke="#C98A4B" strokeWidth="1.5" />
       <circle cx="29.5" cy="35" r="4.5" fill={`url(#skin-${variant})`} />
       <circle cx="70.5" cy="35" r="4.5" fill={`url(#skin-${variant})`} />
       {variant === "farmer" ? (
@@ -234,9 +254,18 @@ function MinerFigure({ variant = "farmer", swing = false }: { variant?: "farmer"
           <ellipse cx="50" cy="19" rx="27" ry="6.5" fill="#D9A85C" stroke="#B07E35" strokeWidth="1.6" />
           <path d="M36 18c1-8 6-12 14-12s13 4 14 12" fill="#E8BC72" stroke="#B07E35" strokeWidth="1.6" />
           <rect x="36" y="14.5" width="28" height="4" fill="#B07E35" />
+          <path d="M42 9q2 4 0 9M50 7v11M58 9q-2 4 0 9" stroke="#C99B54" strokeWidth="1.4" fill="none" />
+        </>
+      ) : variant === "digger" ? (
+        <>
+          <path d="M31 24c1-11 9-17 19-17s18 6 19 17" fill="#FBBF24" stroke="#B45309" strokeWidth="1.8" />
+          <ellipse cx="50" cy="24" rx="25" ry="5" fill="#F59E0B" stroke="#B45309" strokeWidth="1.6" />
+          <rect x="44" y="11" width="12" height="9" rx="3" fill="#334155" />
+          <circle cx="50" cy="15.5" r="3.4" fill="#FDE68A" stroke="#F59E0B" strokeWidth="1.4" />
+          <circle cx="50" cy="15.5" r="7" fill="#FDE68A" opacity="0.35" />
         </>
       ) : (
-        <path d="M29 32c-2-13 7-22 21-22s23 9 21 22c-2 2.5-5 1.5-7-1-1-4-4-6-7-5.5-2 3-6 3.5-9 1.5-6-3.5-13-1-15 3-1 2-2.5 3.5-4 2Z" fill="#6B4423" />
+        <path d="M29 32c-2-13 7-22 21-22s23 9 21 22c-2 2.5-5 1.5-7-1-1-4-4-6-7-5.5-2 3-6 3.5-9 1.5-6-3.5-13-1-15 3-1 2-2.5 3.5-4 2Z" fill="#6B4423" stroke="#4A2F18" strokeWidth="1.3" />
       )}
       <circle cx="42.5" cy="35" r="2.7" fill="#292524" />
       <circle cx="57.5" cy="35" r="2.7" fill="#292524" />
@@ -280,7 +309,7 @@ function Mascot() {
 
 function MiningScene() {
   return (
-    <svg viewBox="0 0 400 250" aria-label="Miners at work on a golden crystal rock" role="img" style={{ width: "100%", height: "auto", display: "block" }}>
+    <svg viewBox="0 0 400 302" aria-label="Miners at work on a golden crystal rock" role="img" style={{ width: "100%", height: "auto", display: "block" }}>
       <defs>
         <linearGradient id="sceneSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#8A4B7C" /><stop offset="55%" stopColor="#C97B8A" /><stop offset="100%" stopColor="#E8B27D" />
@@ -300,10 +329,10 @@ function MiningScene() {
       </defs>
       <rect x="0" y="0" width="400" height="92" fill="url(#sceneSky)" />
       <path d="M0 78 Q90 52 180 74 T400 70 V110 H0Z" fill="#7A8F5A" opacity="0.7" />
-      <rect x="0" y="92" width="400" height="158" fill="url(#sceneField)" />
+      <rect x="0" y="92" width="400" height="210" fill="url(#sceneField)" />
       <path d="M0 150 Q120 128 250 146 T400 140 V250 H0Z" fill="#66BB6A" opacity="0.55" />
       <ellipse cx="200" cy="196" rx="150" ry="20" fill="rgba(0,0,0,0.20)" />
-      <path d="M0 226 Q60 205 130 222 T400 218 V250 H0Z" fill="#2F6B33" />
+      <path d="M0 264 Q60 240 130 258 T400 252 V302 H0Z" fill="#2F6B33" />
       {/* golden crystal rock */}
       <g className="mine-crystal-glow">
         <path d="M200 28 268 118 242 200 150 200 128 116Z" fill="url(#goldA)" stroke="#D97706" strokeWidth="2" strokeLinejoin="round" />
@@ -326,7 +355,7 @@ function MiningScene() {
       <svg x="88" y="118" width="62" height="76" viewBox="0 0 100 122"><MinerFigure variant="farmer" swing /></svg>
       <svg x="252" y="92" width="58" height="72" viewBox="0 0 100 122"><MinerFigure variant="ragged" swing /></svg>
       <svg x="118" y="176" width="52" height="64" viewBox="-14 0 100 122" transform="rotate(18 144 208) translate(0 6)"><MinerFigure variant="farmer" /></svg>
-      <svg x="238" y="52" width="46" height="56" viewBox="0 0 100 122"><MinerFigure variant="farmer" /></svg>
+      <svg x="238" y="52" width="46" height="56" viewBox="0 0 100 122"><MinerFigure variant="digger" /></svg>
       {/* floating BTC coins */}
       <g className="mine-coin-float">
         <circle cx="120" cy="96" r="13" fill="#F7931A" stroke="#FFF3D6" strokeWidth="2" />
@@ -374,7 +403,7 @@ function RecruitIcon() {
 
 function WalletArt() {
   return (
-    <svg viewBox="0 0 56 44" aria-hidden="true" className="mine-nav-art" style={{ width: 44, height: 35 }}>
+    <svg viewBox="0 0 56 44" aria-hidden="true" className="mine-nav-art" style={{ width: 52, height: 40 }}>
       <rect x="3" y="7" width="50" height="34" rx="7" fill="#22C55E" />
       <rect x="3" y="7" width="50" height="34" rx="7" fill="rgba(255,255,255,0.16)" />
       <path d="M3 15c10-5 24-7 50-4v6H3Z" fill="#16A34A" />
@@ -410,12 +439,6 @@ function CrownIcon() {
 }
 
 /* ───────────────────────── screen ───────────────────────── */
-
-function formatTon(v: unknown): string {
-  const n = Math.max(0, Number(v ?? 0) || 0);
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
-  return String(parseFloat(n.toFixed(2)));
-}
 
 export default function MiningHomeScreen() {
   const [, setLocation] = useLocation();
@@ -487,8 +510,10 @@ export default function MiningHomeScreen() {
     { label: "Angel", art: <FaceIcon kind="angel" />, onClick: () => setLocation("/recruit") },
     { label: "Hero", art: <FaceIcon kind="hero" />, onClick: () => setLocation("/recruit") },
   ];
-  const workerPlaceholders: { variant: "farmer" | "ragged" }[] = [
-    { variant: "farmer" }, { variant: "farmer" }, { variant: "ragged" },
+  const workerPlaceholders: { variant: WorkerClass; name: string }[] = [
+    { variant: "farmer", name: "Farmer" },
+    { variant: "digger", name: "Digger" },
+    { variant: "ragged", name: "Laborer" },
   ];
 
   return (
@@ -511,10 +536,10 @@ export default function MiningHomeScreen() {
       <div className="mine-currency-row">
         <span className="mine-currency-spacer" aria-hidden="true" />
         <span className="mine-currency-pill mine-currency-pill--heart" aria-label="Hearts coming soon">
-          <HeartIcon size={19} /><span>—</span>
+          <HeartIcon size={16} /><span>—</span>
         </span>
-        <span className="mine-currency-pill mine-currency-pill--diamond" aria-label={`TON balance ${formatTon(user?.tonBalance)}`}>
-          <DiamondIcon size={19} /><span>{formatTon(user?.tonBalance)}</span>
+        <span className="mine-currency-pill mine-currency-pill--diamond" aria-label="Diamonds coming soon">
+          <DiamondIcon size={16} /><span>—</span>
           <button type="button" className="mine-currency-plus" aria-label="Open wallet" onClick={() => setLocation("/wallet")}>+</button>
         </span>
       </div>
@@ -531,10 +556,10 @@ export default function MiningHomeScreen() {
         <span className="mine-banner-text">
           <span className="mine-banner-title">Check-in Pass</span>
           <span className="mine-banner-sub">{claimed ? "Claimed today" : claimMutation.isPending ? "Claiming…" : "Claim Daily Reward"}</span>
-          <span className="mine-banner-reward">
-            <span className="mine-banner-coin" aria-hidden="true"><BtcCoin size={17} /></span>
-            {claimed ? "Done" : `+${formatUserReward(DAILY_BONUS)}`}
-          </span>
+        </span>
+        <span className="mine-banner-reward">
+          <span className="mine-banner-coin" aria-hidden="true"><BtcCoin size={17} /></span>
+          {claimed ? "Done" : `+${formatUserReward(DAILY_BONUS)}`}
         </span>
         <span className="mine-banner-arrow" aria-hidden="true">›</span>
       </button>
@@ -575,7 +600,7 @@ export default function MiningHomeScreen() {
           {workerPlaceholders.map((w, i) => (
             <button type="button" key={i} className="mine-worker-card" onClick={() => setLocation("/recruit")} aria-label={`Worker slot ${i + 1} placeholder — open Recruit`}>
               <span className="mine-worker-soon">Soon</span>
-              <span className="mine-worker-name">Miner</span>
+              <span className="mine-worker-name">{w.name}</span>
               <span className="mine-worker-level" aria-label="Level coming soon">—</span>
               <span className="mine-worker-art" aria-hidden="true"><MinerFigure variant={w.variant} /></span>
               <span className="mine-worker-timer">⏱ —</span>

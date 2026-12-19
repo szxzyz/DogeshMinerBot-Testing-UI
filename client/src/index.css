@@ -1250,9 +1250,9 @@ select {
 .mine-avatar {
   position: relative;
   z-index: 3;
-  width: 58px; height: 58px;
+  width: 54px; height: 54px;
   flex: 0 0 auto;
-  margin-right: -16px;
+  margin-right: -12px;
   border-radius: 50%;
   border: 3px solid #e8eef4;
   background: linear-gradient(145deg, #7dd3fc, #2563eb);
@@ -1267,17 +1267,17 @@ select {
 .mine-btc-pill {
   flex: 1 1 auto;
   min-width: 0;
-  height: 48px;
+  height: 50px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 16px 0 26px;
+  padding: 0 16px 0 22px;
   border-radius: 14px 26px 26px 14px;
   background: linear-gradient(180deg, #2b3d55, #16283c 60%, #101f31);
   box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), inset 0 -3px 6px rgba(0,0,0,0.4), 0 6px 14px rgba(0,0,0,0.35);
 }
 .mine-btc-value {
-  font-size: clamp(19px, 6vw, 27px);
+  font-size: clamp(22px, 6.4vw, 29px);
   font-weight: 950;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
@@ -1292,27 +1292,27 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px 0 118px;
+  padding: 7px 10px 0 92px;
 }
 .mine-currency-spacer { flex: 1; }
 .mine-currency-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
+  gap: 5px;
+  height: 25px;
+  padding: 0 10px;
   border-radius: 999px;
   background: linear-gradient(180deg, #223650, #122338);
   box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.25), 0 4px 10px rgba(0,0,0,0.35);
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
-.mine-currency-pill--heart { color: #fda4af; flex: 1 1 auto; justify-content: center; max-width: 170px; }
+.mine-currency-pill--heart { color: #fda4af; flex: 0 0 auto; width: 108px; justify-content: center; }
 .mine-currency-pill--diamond { color: #7dd3fc; }
 .mine-currency-plus {
-  width: 21px; height: 21px;
-  margin-right: -6px;
+  width: 19px; height: 19px;
+  margin-right: -5px;
   border-radius: 50%;
   border: 0;
   background: linear-gradient(180deg, #38bdf8, #0284c7);
@@ -1328,14 +1328,14 @@ select {
   display: flex;
   align-items: center;
   gap: 4px;
-  width: calc(100% - 130px);
-  min-height: 74px;
-  margin: 10px 8px 0 122px;
-  padding: 8px 14px 8px 80px;
+  width: calc(100% - 20px);
+  min-height: 60px;
+  margin: 8px 10px 0;
+  padding: 7px 12px 7px 62px;
   border: 0;
   border-radius: 16px;
-  background: linear-gradient(92deg, #be185d, #e11d63 45%, #f43f5e 75%, #fb923c);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -4px 8px rgba(0,0,0,0.25), 0 8px 18px rgba(0,0,0,0.4);
+  background: linear-gradient(92deg, #7a68bd, #9b8ad9 48%, #b3a3e6);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.38), inset 0 -4px 8px rgba(52,36,110,0.35), 0 8px 18px rgba(0,0,0,0.4);
   color: #fff;
   text-align: left;
   cursor: pointer;
@@ -1352,62 +1352,69 @@ select {
 }
 .mine-banner-mascot {
   position: absolute;
-  left: -6px; bottom: -4px;
-  width: 84px; height: 74px;
+  left: 2px; bottom: -3px;
+  width: 62px; height: 56px;
   filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35));
 }
 .mine-banner-text { display: flex; flex-direction: column; line-height: 1.12; position: relative; z-index: 1; }
 .mine-banner-title {
-  font-size: clamp(19px, 5.4vw, 25px);
+  font-size: clamp(18px, 5vw, 22px);
   font-weight: 950;
   font-style: italic;
   letter-spacing: -0.01em;
-  text-shadow: 0 2px 0 rgba(120,10,50,0.55), 0 3px 6px rgba(0,0,0,0.35);
+  text-shadow: 0 2px 0 rgba(64,44,128,0.55), 0 3px 6px rgba(0,0,0,0.3);
 }
 .mine-banner-sub {
-  font-size: clamp(12px, 3.4vw, 15px);
+  font-size: clamp(11.5px, 3.2vw, 13.5px);
   font-weight: 850;
   font-style: italic;
-  text-shadow: 0 1.5px 0 rgba(120,10,50,0.5);
+  text-shadow: 0 1.5px 0 rgba(64,44,128,0.5);
 }
 .mine-banner-reward {
+  position: relative; z-index: 1;
   display: inline-flex; align-items: center; gap: 5px;
-  margin-top: 4px;
-  font-size: 13px; font-weight: 950;
+  margin-left: auto;
+  padding: 4px 11px 4px 6px;
+  border-radius: 999px;
+  background: rgba(38,28,86,0.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+  font-size: 13.5px; font-weight: 950;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1.5px 0 rgba(120,10,50,0.5);
+  white-space: nowrap;
 }
 .mine-banner-coin { display: inline-flex; }
-.mine-banner-arrow { position: relative; z-index: 1; margin-left: auto; font-size: 30px; font-weight: 950; text-shadow: 0 2px 4px rgba(0,0,0,0.35); }
-.mine-scene-wrap { position: relative; margin-top: -34px; z-index: 1; }
+.mine-banner-arrow { position: relative; z-index: 1; margin-left: 2px; font-size: 24px; font-weight: 950; text-shadow: 0 2px 4px rgba(0,0,0,0.35); }
+/* Scene wrap stacks above the hashrate/worker panel (z-3) so the side
+   shortcut columns are never covered by the panel, as in the reference. */
+.mine-scene-wrap { position: relative; margin-top: -14px; z-index: 5; }
 .mine-scene { width: 100%; }
 .mine-side-col {
   position: absolute;
-  top: 34px;
+  top: 16px;
   z-index: 6;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 58px;
+  gap: 7px;
+  width: 54px;
 }
 .mine-side-col--left { left: 6px; }
-.mine-side-col--right { right: 6px; top: 14px; gap: 7px; }
-.mine-side-col--right .mine-shortcut-tile { width: 48px; height: 48px; border-radius: 14px; }
-.mine-side-col--right .mine-shortcut-art { width: 35px; height: 35px; }
+.mine-side-col--right { right: 6px; top: 10px; gap: 6px; }
+.mine-side-col--right .mine-shortcut-tile { width: 44px; height: 44px; border-radius: 13px; }
+.mine-side-col--right .mine-shortcut-art { width: 33px; height: 33px; }
 .mine-shortcut {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   background: transparent; border: 0; padding: 0; cursor: pointer;
   touch-action: manipulation;
 }
 .mine-shortcut-tile {
-  width: 52px; height: 52px;
+  width: 46px; height: 46px;
   display: grid; place-items: center;
   border-radius: 15px;
   background: linear-gradient(180deg, #33465e, #1b2c42);
   box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -3px 6px rgba(0,0,0,0.35), 0 5px 12px rgba(0,0,0,0.4);
 }
 .mine-shortcut:active .mine-shortcut-tile { transform: scale(0.94); }
-.mine-shortcut-art { width: 38px; height: 38px; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3)); }
+.mine-shortcut-art { width: 34px; height: 34px; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3)); }
 .mine-shortcut-label {
   font-size: 9.5px; font-weight: 900; line-height: 1.1;
   color: #fff;
@@ -1418,29 +1425,29 @@ select {
 .mine-panel {
   position: relative;
   z-index: 3;
-  margin-top: -26px;
-  padding: 0 10px 16px;
+  margin-top: -18px;
+  padding: 0 10px 14px;
   border-radius: 22px 22px 0 0;
   background: linear-gradient(180deg, #21344c, #16283c 18%, #132539);
   box-shadow: inset 0 2px 0 rgba(255,255,255,0.14), 0 -6px 18px rgba(0,0,0,0.35);
 }
 .mine-hashrate {
   display: flex; align-items: center; justify-content: center; gap: 12px;
-  padding: 12px 0 4px;
+  padding: 9px 0 2px;
 }
 .mine-hex {
   display: inline-grid; place-items: center;
-  width: 46px; height: 40px;
+  width: 40px; height: 35px;
   clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
   background: linear-gradient(180deg, #ffb347, #f28c13);
   color: #fff;
-  font-size: 24px; font-weight: 950;
+  font-size: 21px; font-weight: 950;
   text-shadow: 0 2px 2px rgba(0,0,0,0.3);
   box-shadow: 0 4px 10px rgba(0,0,0,0.4);
 }
 .mine-hex--sm { width: 19px; height: 16px; font-size: 11px; }
 .mine-hashrate-text {
-  font-size: clamp(24px, 6.6vw, 31px);
+  font-size: clamp(21px, 5.8vw, 27px);
   font-weight: 900;
   background: linear-gradient(180deg, #ffd98a, #f7931a 60%, #e8760a);
   -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -1452,13 +1459,13 @@ select {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 8px;
   padding-right: 0;
 }
 .mine-free-recruit {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  min-height: 158px;
+  min-height: 132px;
   border: 0;
   border-radius: 14px;
   background:
@@ -1483,7 +1490,7 @@ select {
   position: relative;
   display: flex; flex-direction: column; align-items: stretch;
   border: 0; font: inherit; text-align: left; cursor: pointer; padding: 5px 6px 0;
-  min-height: 158px;
+  min-height: 132px;
   border-radius: 14px;
   background: linear-gradient(180deg, #eaf3fb, #cfe2f2 62%, #16283c 62.2%, #101f31);
   box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 6px 14px rgba(0,0,0,0.4);
@@ -1510,7 +1517,7 @@ select {
   background: #f59e0b; color: #451a03;
   font-size: 8.5px; font-weight: 950; letter-spacing: 0.04em; text-transform: uppercase;
 }
-.mine-worker-art { flex: 1 1 auto; min-height: 74px; padding: 2px 6px 0; filter: drop-shadow(0 3px 3px rgba(30,60,90,0.3)); }
+.mine-worker-art { flex: 1 1 auto; min-height: 56px; padding: 0 4px; filter: drop-shadow(0 3px 3px rgba(30,60,90,0.3)); }
 .mine-worker-timer {
   align-self: center;
   margin-top: -4px;
@@ -1546,8 +1553,8 @@ select {
   flex: 1 1 0;
   min-width: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px;
-  height: 58px;
-  padding: 5px 2px 6px;
+  height: 56px;
+  padding: 4px 2px 6px;
   border: 0;
   border-radius: 14px;
   background: linear-gradient(180deg, #ffffff, #e8eef4);
@@ -1558,10 +1565,10 @@ select {
   touch-action: manipulation;
 }
 .mine-nav-item:active { transform: scale(0.95); }
-.mine-nav-art { width: 34px; height: 34px; display: block; filter: drop-shadow(0 2px 2px rgba(60,80,110,0.35)); }
+.mine-nav-art { width: 36px; height: 36px; display: block; filter: drop-shadow(0 2px 2px rgba(60,80,110,0.35)); }
 .mine-nav-item--center {
-  flex: 1.25 1 0;
-  height: 74px;
+  flex: 1.3 1 0;
+  height: 70px;
   border-radius: 16px;
   background: linear-gradient(180deg, #ffb347, #f97316 55%, #ea580c);
   box-shadow: inset 0 2px 0 rgba(255,255,255,0.55), inset 0 -4px 7px rgba(120,40,0,0.4), 0 8px 18px rgba(0,0,0,0.5);
@@ -1613,15 +1620,19 @@ select {
 }
 .mine-crystal-glow { animation: mine-crystal-glow 2.8s ease-in-out infinite; }
 @media (max-width: 360px) {
-  .mine-side-col { width: 48px; gap: 8px; }
-  .mine-shortcut-tile { width: 44px; height: 44px; border-radius: 12px; }
-  .mine-shortcut-art { width: 32px; height: 32px; }
+  .mine-side-col { width: 46px; gap: 6px; }
+  .mine-shortcut-tile { width: 42px; height: 42px; border-radius: 12px; }
+  .mine-shortcut-art { width: 31px; height: 31px; }
+  .mine-side-col--right .mine-shortcut-tile { width: 40px; height: 40px; }
+  .mine-side-col--right .mine-shortcut-art { width: 30px; height: 30px; }
   .mine-shortcut-label { font-size: 8.5px; }
-  .mine-currency-row { padding-left: 96px; }
-  .mine-banner { width: calc(100% - 106px); margin-left: 98px; padding-left: 44px; }
-  .mine-banner-mascot { width: 70px; height: 62px; }
+  .mine-currency-row { padding-left: 74px; }
+  .mine-currency-pill--heart { width: 92px; }
+  .mine-banner { padding-left: 52px; min-height: 56px; }
+  .mine-banner-mascot { width: 54px; height: 48px; }
   .mine-workers { gap: 6px; }
-  .mine-free-recruit, .mine-worker-card { min-height: 140px; }
+  .mine-free-recruit, .mine-worker-card { min-height: 122px; }
+  .mine-worker-art { min-height: 50px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mine-banner::after, .mine-swing-arm, .mine-coin-float, .mine-coin-float-d,
