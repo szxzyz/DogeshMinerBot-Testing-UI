@@ -1,20 +1,24 @@
 # Changelog
 
-## Mining token smaller + stronger animation (2026-12-19, PR-GIGA)
-- Home mining image reduced from 168px to 122px (was too large) and its float/glow/tap animations made slightly more visible (same keyframe behaviour as the old Mine card). Tap on the token still starts a session when idle.
-- **Tests:** `pnpm check` pass, `pnpm build` pass.
-
-## Mining token animation (2026-12-18, PR-GIGA)
-- The Home mining image is no longer static: it reuses the float + glow animation from the old Mine card, a squash/rotate animation on tap, and the burst of light points. Tapping the token also starts a session when none is running.
-- **Files modified:** `client/src/components/HomeMiningSection.tsx`.
-- **Tests:** `pnpm check` pass, `pnpm build` pass.
+## Phase 1 — 3D idle mining game UI (2026-12-19, PR-GIGA)
+- **Branch note:** the repository has no `main` branch; all work went to the default branch `PR-GIGA`. `main` was not created or modified, and nothing was deployed. No backend, database, auth, mining, referral or withdrawal logic changed. The app currency is DOGS (not BTC); every value shown comes from existing APIs.
+- **3D factory scene (`MiningFactory.tsx` + `client/src/game.css`):** industrial factory with layered CSS 3D perspective (grid floor, hall girders, lamps, conveyor belt with moving ore), 4 animated mining rigs (spinning fans, screen bars, blinking LEDs, smoke), animated SVG workers (walk, bob, pickaxe swing) and the existing animated Axionet core token in the centre. CSS/SVG only — no WebGL or canvas, so it renders on every device and animates only transform/opacity; `prefers-reduced-motion` stops the animation. Idle scene pauses when mining is off.
+- **Home mining hero (`DogsMiningCard`):** total balance, Miner ON/OFF, `+X.XX/h` on top; factory scene with token; status line; Start/Claim button; daily +0.50 GH chip; 4 live stats (Total Hashrate, Earning Rate, Total Mined from mining rewards in `/api/earnings`, Production). Existing mining endpoints, 4h sessions and 1 GH = 0.42 DOGS/hour are unchanged.
+- **Game HUD (`GameHeader`):** avatar with level badge (left), DOGS balance + GH/MINING status (centre), Leaderboard and Tasks buttons (right). Reads `/api/auth/user`, `/api/mining/state`, `/api/xp/status`.
+- **Game navigation (`BottomNav`):** Mine (`/`) · Shop (`/shop`) · Recruit (`/recruit`) · Tasks (`/tasks`) · Wallet (`/wallet`). Double-tap Mine still opens `/admin`. Friends moved from the tab bar to the Home menu and the Recruit invite flow.
+- **Workers (`game/workers.ts`, `/recruit`):** roster derived from real `powerGh` (equal shares, sum equals `powerGh`), production from existing `hourlyDogs`/`sessionDogs`. Cards show worker avatar, name, role, level, GH, `+/h`, `+/4h`, status (Working/Standby) and disabled Upgrade (Phase 2). Up to 6 slots; locked slots are labelled placeholders. Invite a friend opens the real `/affiliates` flow (+1 GH per active friend).
+- **Shop (`/shop`):** game-style hub with Workers / Equipment / Boosts tabs. Links to Recruit and Boosters; Power Packs and Ad Boosts show real `/api/shop/catalogue` and `/api/boosters/status` data. Equipment and direct worker purchase are disabled "Phase 2" placeholders — no fake purchases or balances.
+- **Home menu:** six shortcuts (Referrals, Daily Check-in, Mining Boosts, VIP, Leaderboard, Settings). Existing Home sections (today/streak/tasks cards, withdrawals ticker, featured tasks, promo, Telegram earnings) stay.
+- **VIP (`/vip`):** honest "VIP is not live yet" page with real level/balance and planned perks.
+- **Theme:** `.game-shell` steel-grid background and steel panel restyle for existing cards; Balance Dashboard keeps its own design, Wallet unchanged.
+- **Tests:** `tests/ui-redesign.test.ts` updated for the new navigation, factory scene, HUD, worker roster and placeholder honesty; `npm run check` pass, 19/19 node tests pass, `npx vite build` pass. The UI was not viewed in a browser.
 
 ## Balance Dashboard → Wallet, Axionet mining layout, 4h sessions, Friends tab (2026-12-18, PR-GIGA)
 - **Balance Dashboard restored on Wallet:** original Balance Dashboard layout/styling (BALANCE header + streak chip, big DOGS balance, withdrawal progress bar, TODAY/EARNED/RANK strip, Payout Proof + Withdraw, optional earnings period card) replaces the old Wallet balance card; Wallet tiles, today's earnings, Activity/Payouts history, weekly chart, market card, Deposit and Withdraw popups are unchanged.
-- **DOGS market valuation:** dashboard shows current DOGS price and Total Value = DOGS Balance × Current DOGS Market Price. Prices come from the existing `/api/market/prices` proxy (120s server cache), whose CoinGecko query now also requests the `dogs-2` id (verified: the CoinGecko coin id for DOGS is `dogs-2`); missing/failed price data shows `unavailable` / `—` and no valuation is invented. USD is display-only, never an earning currency.
+- **DOGS market valuation:** dashboard shows current DOGS price and Total Value = DOGS Balance × Current DOGS Market Price. Prices come from the existing `/api/market/prices` proxy (120s server cache), whose CoinGecko query now also requests the `dogs` id; missing/failed price data shows `unavailable` / `—` and no valuation is invented. USD is display-only, never an earning currency.
 - **Home:** complete Balance Dashboard removed from Home. Mining section is now a full-width, card-free Axionet-style layout: Total balance → DOGS balance → Miner ON/OFF → dynamic `+X.XXXX DOGS/h` → centered `/assets/axionet-mining.webp` → “Tap to start your 4 hours session” → Start Mining/Claim button (+ existing daily +0.5 GH bonus chip). No outer box, border or background.
 - **Mining sessions: 4 hours:** `MINING_SESSION_SECONDS` changed from 6h to 4h in `shared/miningCalc.ts` (`sessionDogs = GH × 0.42 × 4`); `/api/mining/*` endpoints, claim security (server-side recompute, conditional reset, no duplicate claims) and all other DOGS rules (+1 GH per referral, +0.5 GH daily bonus, 25 DOGS task rewards, 500–1000 DOGS withdrawal limits, 7% fee) are unchanged. Live accrued DOGS and remaining time tick on Home.
-- **Navigation:** separate Mining/Farm page removed (`/mine` route; in-app ad links now go to Home’s ad section). Bottom nav is Home · Friends (`/affiliates`, existing Friends page) · Boosters · Wallet. Help still says the session lasts 4 hours.
+- **Navigation:** separate Mining/Farm page removed (`/mine` route, `pages/Mine.tsx`, `GameFarmingSection.tsx`, `FarmSections.tsx`; in-app ad links now go to Home’s ad section). Bottom nav is Home · Friends (`/affiliates`, existing Friends page) · Boosters · Wallet. Help still says the session lasts 4 hours.
 - **Tests:** `tests/dogs-mining.test.ts`, `tests/market-valuation.test.ts`, `tests/ui-redesign.test.ts`, plus `pnpm check` and `pnpm build`.
 
 ## Home/Farm cleanup + Shop page removal (2026-12-18, PR-GIGA)
@@ -45,6 +49,7 @@
 ## Slice S9 — Live statistics (2026-12-17) — roadmap complete
 - **Backend proxies (server-side cache, auth-required):** `GET /api/market/prices` (CoinGecko markets: Kaspa/BTC/ETH/USDC/BNB USD + 24h change + rank, 120s cache), `GET /api/market/chart?range=1D|7D|30D|90D` (CoinGecko market_chart, 120s cache), `GET /api/market/kaspa` (api.kaspa.org hashrate/blockreward/marketcap, 60s cache), `GET /api/market/news` (Cointelegraph RSS parsed server-side, 15min cache, UTM stripped). Upstream failure returns 502 and the UI shows "unavailable" — no stale or invented values. Verified live during planning; difficulty/next-cut fields are omitted because the public Kaspa API has no difficulty endpoint (404 verified).
 - **UX:** Home gains Live Market (price, 24h change, sparkline chart, range chips, low/high), Market Cap, Kaspa Network and News preview cards; Wallet gains a Market tile + live chart card; new `/news` page lists real headlines linking to the publisher. Hero quick actions include News (3-col grid).
+- **Deferred with reasons:** Block Race Ledger (needs chain-tip polling + numeric plan hash rates — no TH/s field on plans yet), Tasks dwell-reward news row (no dwell verification backend; news stays read-only), App Lock/Appearance/Delete Account (PHASE3_PLAN §8).
 - **Tests:** `pnpm check` pass, `pnpm build` pass, `pnpm test:security` 15/15 pass. **Roadmap S1–S9 complete** on `feat/ui-migration`; `main` untouched, nothing deployed.
 
 ## Slice S8 — Wallet completion (2026-12-17)
