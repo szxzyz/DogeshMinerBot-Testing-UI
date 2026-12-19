@@ -1,5 +1,8 @@
 # Changelog
 
+## Docs — Phase 3.1 visual-review screenshot archived (2026-12-20, PR-GIGA)
+- Added `docs/screenshots/phase31-current-ui.png`: the owner's exact on-device Phase 3.1 Mine-page screenshot (1080×2408, captured in Chrome ~393×876 CSS px), preserved at original resolution. Source device JPEG was transcoded to PNG losslessly (decoded pixels verified identical; no crop, enhancement or redraw). Documentation only — no application code, UI, backend or configuration changes.
+
 ## 3D tycoon Phase 3.1 — visual polish from on-device screenshot audit (2026-12-20, PR-GIGA)
 - Based on a visual audit of the actual Phase 3 screenshot captured on the owner's Android phone (Chrome @ ~393×876 CSS px, read back from `/sdcard/DCIM/Screenshots/`). Scene-only changes in `MiningWorld3D.tsx`; header/shortcuts/banner/cards/nav, backend, APIs and layout untouched.
 - **Coins readable again:** coin discs enlarged (r 0.20 → 0.24), tilt increased (`rotation-x` 0.45 → 1.05, faces toward camera), and the ring no longer spins a full 360° — it sways gently (`sin(t·0.4)·0.3`) so coins never pass edge-on as thin dashes.
