@@ -326,12 +326,50 @@ function MiningScene() {
         <linearGradient id="goldC" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#F5A623" /><stop offset="100%" stopColor="#E8760A" />
         </linearGradient>
+        <radialGradient id="goldGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFD93D" stopOpacity="0.55" /><stop offset="60%" stopColor="#F5A623" stopOpacity="0.22" /><stop offset="100%" stopColor="#F5A623" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.9" /><stop offset="100%" stopColor="#FDE68A" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <rect x="0" y="0" width="400" height="92" fill="url(#sceneSky)" />
       <path d="M0 78 Q90 52 180 74 T400 70 V110 H0Z" fill="#7A8F5A" opacity="0.7" />
+      {/* stars + distant purple mountains for depth */}
+      <g fill="#FFFFFF">
+        <circle cx="42" cy="18" r="1.8" opacity="0.9" /><circle cx="96" cy="30" r="1.3" opacity="0.6" />
+        <circle cx="168" cy="12" r="1.6" opacity="0.8" /><circle cx="252" cy="22" r="1.2" opacity="0.55" />
+        <circle cx="318" cy="14" r="1.9" opacity="0.9" /><circle cx="366" cy="34" r="1.3" opacity="0.6" />
+        <circle cx="214" cy="36" r="1.1" opacity="0.5" /><circle cx="64" cy="44" r="1.1" opacity="0.45" />
+      </g>
+      <path d="M0 96 52 58 104 90 158 48 214 88 268 54 322 92 400 62 V116 H0Z" fill="#5B4A7A" opacity="0.55" />
+      <ellipse cx="200" cy="150" rx="185" ry="145" fill="url(#goldGlow)" />
       <rect x="0" y="92" width="400" height="248" fill="url(#sceneField)" />
       <path d="M0 150 Q120 128 250 146 T400 140 V250 H0Z" fill="#66BB6A" opacity="0.55" />
       <path d="M0 298 Q60 274 130 292 T400 286 V340 H0Z" fill="#2F6B33" />
+      {/* background machinery: drill rig (left) + mine cart (right) */}
+      <g>
+        <path d="M30 246 52 176l22 70M16 246h72M52 176v52" stroke="#7A5A38" strokeWidth="5" strokeLinecap="round" fill="none" />
+        <path d="M52 228l-5 10 5 8 5-8Z" fill="#9FB3C8" stroke="#64748B" strokeWidth="1.4" />
+        <circle cx="52" cy="184" r="7" fill="#5B4A38" stroke="#3E2F22" strokeWidth="2" />
+        <path d="M16 246h72l6 8H10Z" fill="#6B4E2E" />
+      </g>
+      <g>
+        <path d="M318 222h64l-8 34h-48Z" fill="#8A5A3A" stroke="#5F3D24" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M322 234h56M326 246h48" stroke="#5F3D24" strokeWidth="2" />
+        <circle cx="332" cy="262" r="8" fill="#3E2F22" stroke="#1F150E" strokeWidth="2" />
+        <circle cx="366" cy="262" r="8" fill="#3E2F22" stroke="#1F150E" strokeWidth="2" />
+        <circle cx="336" cy="220" r="7" fill="#F5A623" stroke="#B45309" strokeWidth="1.6" />
+        <circle cx="352" cy="216" r="8" fill="#FFD93D" stroke="#B45309" strokeWidth="1.6" />
+        <circle cx="366" cy="221" r="6.5" fill="#F28C13" stroke="#B45309" strokeWidth="1.6" />
+      </g>
+      {/* crates */}
+      <g stroke="#5F3D24" strokeWidth="2">
+        <rect x="98" y="238" width="30" height="26" rx="3" fill="#A9743F" />
+        <path d="M98 238l30 26M128 238L98 264" />
+        <rect x="108" y="216" width="24" height="22" rx="3" fill="#BC8648" />
+        <path d="M108 216l24 22M132 216l-24 22" />
+      </g>
       {/* crystal + miners scaled up to fill the scene (composition preserved) */}
       <g transform="translate(-52 -38) scale(1.26)">
       <ellipse cx="200" cy="196" rx="150" ry="20" fill="rgba(0,0,0,0.20)" />
@@ -367,6 +405,15 @@ function MiningScene() {
         <circle cx="298" cy="66" r="11" fill="#F7931A" stroke="#FFF3D6" strokeWidth="2" />
         <text x="298" y="70.5" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFF7E0">₿</text>
       </g>
+      </g>
+      {/* glowing lanterns in the foreground */}
+      <g>
+        <path d="M64 300v-42" stroke="#4A3520" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="64" cy="252" r="15" fill="url(#lanternGlow)" />
+        <circle cx="64" cy="252" r="6" fill="#FDE68A" stroke="#B45309" strokeWidth="1.6" className="mine-sparkle" />
+        <path d="M340 296v-40" stroke="#4A3520" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="340" cy="250" r="15" fill="url(#lanternGlow)" />
+        <circle cx="340" cy="250" r="6" fill="#FDE68A" stroke="#B45309" strokeWidth="1.6" className="mine-sparkle mine-sparkle-d" />
       </g>
       {/* grass tufts */}
       <g stroke="#2F6B33" strokeWidth="3" strokeLinecap="round" fill="none">

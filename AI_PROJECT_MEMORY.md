@@ -40,6 +40,10 @@ Last updated: 2026-12-19 (Phase 1 game UI + strict reference Home replacement).
 - `npm run check` (tsc), `npx vite build` (frontend), `node --test tests/ui-redesign.test.ts tests/dogs-mining.test.ts tests/market-valuation.test.ts` (19 tests).
 - `server/routes.ts` (~662KB) is too large for a single GitHub upsert; avoid editing it through the integration unless necessary. `server/routes.ts` still has an older `/api/market/prices` route shadowed by `server/marketPrices.ts` registered first in `server/index.ts`.
 
+## Premium 3D pass (2026-12-19)
+- Tried generating raster assets (mining scene + farmer/digger/miner characters) via `generate_image`: all attempts failed with provider "Invalid credential" — no generated images in the build. `.mine-scene-img` / `.mine-worker-art-img` CSS cover classes exist ready for future raster drops.
+- Instead: scene layered with starfield, purple mountain silhouette, radial gold crystal glow, drill rig + mine cart + crates (background), glowing lanterns (foreground); HUD glossed (purple-navy pill, purple→gold banner, gold-highlight panel, beveled tiles, solid navy nav bar with gold top edge). Layout/fit from 1.2–1.4 unchanged. Preview harness server restarted on-device for user screenshot verification.
+
 ## Phase 1.4 worker-card fix (2026-12-19)
 - 1.3 device screenshot showed cards still ~170px tall: the figure SVG at `height:100%` fell back to aspect-ratio sizing (~110px) in the flex column. Fixed with explicit art height (62px, 54px ≤360px; cards ~130px). "Soon" pill moved from the GH/s row (it was squeezing out "/s") into the timer pill; GH/s row is now just `# — GH/s` centered, reference-style.
 
