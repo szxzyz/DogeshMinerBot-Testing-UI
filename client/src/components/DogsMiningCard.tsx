@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Gift, Loader2 } from "lucide-react";
 import { showNotification } from "@/components/AppNotification";
-import { accruedDogs, remainingSeconds, MINING_SESSION_SECONDS } from "../../../shared/miningCalc";
+import MiningFactory from "@/components/MiningFactory";
+import { accruedDogs, hourlyDogs, remainingSeconds, sessionDogs, MINING_SESSION_SECONDS } from "../../../shared/miningCalc";
 import { formatDogs } from "@/lib/currency";
+import { buildWorkers, activeWorkerCount } from "@/game/workers";
 
-// Full-width Axionet-style mining section on Home (no outer card/box).
-// 1 GH = 0.42 DOGS/hour, 4-hour sessions. The displayed accrued amount ticks
-// locally from the server-provided start time and power; the server recomputes
-// and credits the exact amount on claim.
+// Home mining hero: 3D factory scene with live mining statistics and the
+// animated Axionet core token. 1 GH = 0.42 DOGS/hour, 4-hour sessions. All
+// values come from the existing /api/mining/state and /api/auth/user data;
+// the displayed accrued amount ticks locally and the server recomputes the
+// exact amount on claim.
 function fmt2(v: number) {
   return Number.isFinite(v) ? v.toFixed(2) : "0.00";
 }
@@ -35,6 +38,21 @@ export default function DogsMiningCard() {
     staleTime: 10_000,
     refetchInterval: 20_000,
   });
+  const { data: xpStatus } = useQuery<any>({
+    queryKey: ["/api/xp/status"],
+    retry: false,
+    staleTime: 60_000,
+  });
+  // Sum of real mining rewards from the existing earnings feed (last 100 rows).
+  const { data: earningsData } = useQuery<any>({
+    queryKey: ["/api/earnings", "home-mining-total"],
+    queryFn: async () => {
+      const r = await fetch("/api/earnings?category=all&limit=100", { credentials: "include" });
+      return r.ok ? r.json() : null;
+    },
+    retry: false,
+    staleTime: 60_000,
+  });
   const [now, setNow] = useState(() => Date.now());
   const [tokenTapped, setTokenTapped] = useState(false);
   const [showBurst, setShowBurst] = useState(false);
@@ -55,7 +73,7 @@ export default function DogsMiningCard() {
 
   const balance = Math.max(0, Number(user?.gramBalance ?? 0) || 0);
   const power = Math.max(0, Number(state?.powerGh ?? 1));
-  const perHour = Math.max(0, Number(state?.perHourDogs ?? 0));
+  const perHour = Math.max(0, Number(state?.perHourDogs ?? hourlyDogs(power)));
   const startedAtMs = state?.startedAt ? new Date(state.startedAt).getTime() : 0;
   const elapsed = startedAtMs ? Math.max(0, (now - startedAtMs) / 1000) : 0;
   const accrued = startedAtMs ? accruedDogs(power, elapsed) : 0;
@@ -64,9 +82,18 @@ export default function DogsMiningCard() {
   const isComplete = isActive && remaining <= 0;
   const bonusAvailable = !!state?.bonusAvailable;
 
+  const level = xpStatus?.enabled ? Math.max(1, Number(xpStatus.level) || 1) : 1;
+  const workers = buildWorkers(power, level, isActive);
+  const crewCount = activeWorkerCount(workers);
+
+  const earningRows: any[] = earningsData?.earnings ?? (Array.isArray(earningsData) ? earningsData : []);
+  const miningRows = earningRows.filter((e: any) => String(e?.source || "") === "mining");
+  const totalMined = miningRows.reduce((sum: number, e: any) => sum + Math.max(0, Number(e.amount || 0)), 0);
+
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["/api/mining/state"] });
     queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/earnings", "home-mining-total"] });
   };
 
   const startMutation = useMutation({
@@ -106,21 +133,17 @@ export default function DogsMiningCard() {
   const actionDisabled = isLoading || pending;
 
   return (
-    <section
-      aria-label="DOGS mining"
-      style={{ width: "100%", margin: "4px 0 18px", background: "transparent", border: 0, boxShadow: "none", padding: 0 }}
-    >
-      <div style={{ textAlign: "center", fontSize: 9.5, letterSpacing: "0.16em", fontWeight: 850, color: "#9AA8B6" }}>TOTAL BALANCE</div>
-      <div style={{ textAlign: "center", fontSize: "clamp(21px, 6vw, 26px)", lineHeight: 1.1, fontWeight: 950, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", marginTop: 3 }}>
-        {formatDogs(balance)}
-      </div>
-
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "min(100%, 260px)", margin: "10px auto 0" }}>
-        <div style={{ fontSize: 13, fontWeight: 850, color: isActive ? "#20D987" : "#9AA8B6" }}>
-          Miner: <span style={{ color: isActive ? "#20D987" : "#fff" }}>{isActive ? "ON" : "OFF"}</span>
+    <section aria-label="DOGS mining" className="game-hero">
+      <div className="game-hero__top">
+        <div style={{ minWidth: 0 }}>
+          <div className="game-hero__balance-label">TOTAL BALANCE</div>
+          <div className="game-hero__balance">{formatDogs(balance)}</div>
         </div>
-        <div style={{ fontSize: 13.5, fontWeight: 900, color: "#fff", fontVariantNumeric: "tabular-nums" }}>
-          +{fmtRate(perHour)}/h
+        <div className="game-hero__status">
+          <div className="game-hero__miner">
+            Miner: <span style={{ color: isActive ? "#20D987" : "#fff" }}>{isActive ? "ON" : "OFF"}</span>
+          </div>
+          <div className="game-hero__rate">+{fmtRate(perHour)}/h</div>
         </div>
       </div>
 
@@ -133,36 +156,39 @@ export default function DogsMiningCard() {
         @keyframes axnPoint { 0% { opacity: 1; transform: translate(-50%,-50%) translate(0,0) scale(.25); } 55% { opacity: 1; transform: translate(-50%,-50%) translate(var(--x),var(--y)) scale(1); } 100% { opacity: 0; transform: translate(-50%,-50%) translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(.15); } }
         .axn-point { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 999px; background: #93c5fd; box-shadow: 0 0 10px #60a5fa, 0 0 20px rgba(37,99,235,.85); animation: axnPoint .68s cubic-bezier(.2,.8,.25,1) forwards; pointer-events: none; }
       `}</style>
-      <div
-        onPointerDown={tapToken}
-        onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") tapToken(); }}
-        role="button"
-        tabIndex={0}
-        aria-label="Tap Axionet mining token"
-        style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", width: "100%", margin: "24px auto 12px", cursor: "pointer", background: "transparent", border: 0, boxShadow: "none" }}
-      >
-        <img
-          className={tokenTapped ? "axn-token tapped" : "axn-token"}
-          src="/assets/axionet-mining.webp"
-          alt="Axionet mining"
-          width={150}
-          height={150}
-          style={{ display: "block", width: "min(150px, 44vw)", height: "auto", maxWidth: 150, objectFit: "contain", margin: "0 auto", background: "transparent", border: 0, boxShadow: "none" }}
-        />
-        {showBurst && <div aria-hidden="true">{[["-56px", "-42px"], ["0px", "-68px"], ["56px", "-42px"], ["68px", "8px"], ["-68px", "8px"], ["-42px", "54px"], ["42px", "54px"]].map(([x, y]) => <span key={`${x}-${y}`} className="axn-point" style={{ "--x": x, "--y": y } as React.CSSProperties} />)}</div>}
-      </div>
+
+      <MiningFactory active={isActive} workerCount={crewCount}>
+        <div
+          onPointerDown={tapToken}
+          onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") tapToken(); }}
+          role="button"
+          tabIndex={0}
+          aria-label="Tap Axionet mining token"
+          style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", width: "100%", cursor: "pointer", background: "transparent", border: 0 }}
+        >
+          <img
+            className={tokenTapped ? "axn-token tapped" : "axn-token"}
+            src="/assets/axionet-mining.webp"
+            alt="Axionet mining core"
+            width={150}
+            height={150}
+            style={{ display: "block", width: "min(132px, 40vw)", height: "auto", maxWidth: 150, objectFit: "contain", margin: "0 auto", background: "transparent", border: 0, boxShadow: "none" }}
+          />
+          {showBurst && <div aria-hidden="true">{([["-56px", "-42px"], ["0px", "-68px"], ["56px", "-42px"], ["68px", "8px"], ["-68px", "8px"], ["-42px", "54px"], ["42px", "54px"]] as const).map(([x, y]) => <span key={`${x}-${y}`} className="axn-point" style={{ "--x": x, "--y": y } as React.CSSProperties} />)}</div>}
+        </div>
+      </MiningFactory>
 
       {isActive ? (
         <div style={{ textAlign: "center" }}>
-          <div aria-live="off" style={{ fontSize: 15, fontWeight: 900, color: "#20D987", fontVariantNumeric: "tabular-nums" }}>
+          <div aria-live="off" style={{ fontSize: 17, fontWeight: 950, color: "#20D987", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
             +{fmt2(accrued)} DOGS accrued
           </div>
-          <div style={{ fontSize: 12.5, fontWeight: 650, color: "#9AA8B6", marginTop: 4, fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: "#8ea0b3", marginTop: 3, fontVariantNumeric: "tabular-nums" }}>
             {isComplete ? "Session complete — claim your DOGS" : `Time left ${fmtDuration(remaining)}`}
           </div>
         </div>
       ) : (
-        <div style={{ textAlign: "center", fontSize: 13.5, fontWeight: 650, color: "#9AA8B6" }}>
+        <div style={{ textAlign: "center", fontSize: 13, fontWeight: 700, color: "#8ea0b3" }}>
           {isLoading ? "Loading mining status…" : "Tap to start your 4 hours session"}
         </div>
       )}
@@ -173,24 +199,48 @@ export default function DogsMiningCard() {
           onClick={() => (isActive ? claimMutation.mutate() : startMutation.mutate())}
           disabled={actionDisabled}
           aria-label={isActive ? "Claim mining reward" : "Start mining session"}
-          className="active:scale-[0.98] transition-transform"
-          style={{ minWidth: 190, minHeight: 46, padding: "0 28px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, border: 0, borderRadius: 999, background: "linear-gradient(90deg, #25527C, #326B9C)", color: "#fff", opacity: actionDisabled ? 0.6 : 1, cursor: actionDisabled ? "not-allowed" : "pointer", fontSize: 15, fontWeight: 900 }}
+          className="game-btn"
+          style={{ minWidth: 214 }}
         >
           {(startMutation.isPending || claimMutation.isPending) && <Loader2 size={17} className="animate-spin" />}
           {isLoading ? "Loading" : claimMutation.isPending ? "Claiming…" : startMutation.isPending ? "Starting…" : isActive ? `Claim ${fmt2(accrued)} DOGS` : "Start Mining"}
         </button>
       </div>
 
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 10 }}>
+      <div style={{ display: "flex", justifyContent: "center", marginTop: 12 }}>
         <button
           type="button"
           onClick={() => bonusMutation.mutate()}
           disabled={!bonusAvailable || bonusMutation.isPending || isLoading}
-          className="angular-cut-control"
-          style={{ minHeight: 32, padding: "0 12px", border: 0, background: bonusAvailable ? "rgba(50,107,156,0.35)" : "transparent", color: bonusAvailable ? "#fff" : "#9AA8B6", fontSize: 11.5, fontWeight: 850, display: "inline-flex", alignItems: "center", gap: 6, cursor: bonusAvailable ? "pointer" : "default", opacity: bonusAvailable ? 1 : 0.75 }}
+          className="game-chip game-chip--amber"
+          style={{ border: 0, minHeight: 32, padding: "0 12px", cursor: bonusAvailable ? "pointer" : "default", opacity: bonusAvailable ? 1 : 0.7 }}
         >
           <Gift size={14} /> {bonusMutation.isPending ? "Claiming…" : bonusAvailable ? "+0.50 GH daily bonus" : "Daily bonus in 24h"}
         </button>
+      </div>
+
+      {/* Live mining statistics (all values from existing backend data) */}
+      <div className="game-grid-2" style={{ marginTop: 14 }}>
+        <div className="game-stat">
+          <div className="game-stat__label">TOTAL HASHRATE</div>
+          <div className="game-stat__value game-stat__value--cyan">{fmt2(power)} GH</div>
+          <div className="game-stat__sub">{crewCount} worker{crewCount === 1 ? "" : "s"} on shift</div>
+        </div>
+        <div className="game-stat">
+          <div className="game-stat__label">EARNING RATE</div>
+          <div className="game-stat__value game-stat__value--amber">+{fmtRate(perHour)}/h</div>
+          <div className="game-stat__sub">+{fmt2(sessionDogs(power))} DOGS per 4h session</div>
+        </div>
+        <div className="game-stat">
+          <div className="game-stat__label">TOTAL MINED</div>
+          <div className="game-stat__value game-stat__value--green">{fmt2(totalMined)} DOGS</div>
+          <div className="game-stat__sub">From recent mining rewards</div>
+        </div>
+        <div className="game-stat">
+          <div className="game-stat__label">PRODUCTION</div>
+          <div className="game-stat__value">{isActive ? `${fmt2(accrued)} DOGS` : "Standby"}</div>
+          <div className="game-stat__sub">{isActive ? (isComplete ? "Session complete" : `Timer ${fmtDuration(remaining)}`) : "Start a 4h session"}</div>
+        </div>
       </div>
     </section>
   );
