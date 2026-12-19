@@ -13,9 +13,9 @@ function fmt2(v: number) {
   return Number.isFinite(v) ? v.toFixed(2) : "0.00";
 }
 
-// Mining rate is shown with 4 decimals, e.g. "+0.4200 DOGS/h".
+// Mining rate is shown with 2 decimals, e.g. "+0.25/h".
 function fmtRate(v: number) {
-  return Number.isFinite(v) ? v.toFixed(4) : "0.0000";
+  return Number.isFinite(v) ? v.toFixed(2) : "0.00";
 }
 
 function fmtDuration(totalSeconds: number) {
@@ -110,17 +110,17 @@ export default function DogsMiningCard() {
       aria-label="DOGS mining"
       style={{ width: "100%", margin: "4px 0 18px", background: "transparent", border: 0, boxShadow: "none", padding: 0 }}
     >
-      <div style={{ textAlign: "center", fontSize: 11, letterSpacing: "0.16em", fontWeight: 850, color: "#9AA8B6" }}>TOTAL BALANCE</div>
-      <div style={{ textAlign: "center", fontSize: "clamp(30px, 9vw, 38px)", lineHeight: 1.1, fontWeight: 950, letterSpacing: "-0.05em", fontVariantNumeric: "tabular-nums", marginTop: 4 }}>
+      <div style={{ textAlign: "center", fontSize: 9.5, letterSpacing: "0.16em", fontWeight: 850, color: "#9AA8B6" }}>TOTAL BALANCE</div>
+      <div style={{ textAlign: "center", fontSize: "clamp(21px, 6vw, 26px)", lineHeight: 1.1, fontWeight: 950, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", marginTop: 3 }}>
         {formatDogs(balance)}
       </div>
 
-      <div style={{ textAlign: "center", marginTop: 12 }}>
-        <div style={{ fontSize: 14, fontWeight: 850, color: isActive ? "#20D987" : "#9AA8B6" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "min(100%, 260px)", margin: "10px auto 0" }}>
+        <div style={{ fontSize: 13, fontWeight: 850, color: isActive ? "#20D987" : "#9AA8B6" }}>
           Miner: <span style={{ color: isActive ? "#20D987" : "#fff" }}>{isActive ? "ON" : "OFF"}</span>
         </div>
-        <div style={{ fontSize: 15, fontWeight: 900, color: "#fff", fontVariantNumeric: "tabular-nums", marginTop: 2 }}>
-          +{fmtRate(perHour)} DOGS/h
+        <div style={{ fontSize: 13.5, fontWeight: 900, color: "#fff", fontVariantNumeric: "tabular-nums" }}>
+          +{fmtRate(perHour)}/h
         </div>
       </div>
 
@@ -139,7 +139,7 @@ export default function DogsMiningCard() {
         role="button"
         tabIndex={0}
         aria-label="Tap Axionet mining token"
-        style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", width: "100%", margin: "10px auto 12px", cursor: "pointer", background: "transparent", border: 0, boxShadow: "none" }}
+        style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", width: "100%", margin: "24px auto 12px", cursor: "pointer", background: "transparent", border: 0, boxShadow: "none" }}
       >
         <img
           className={tokenTapped ? "axn-token tapped" : "axn-token"}

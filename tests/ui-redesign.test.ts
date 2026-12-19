@@ -45,7 +45,7 @@ test('Mining UI has no outer card, uses the Axionet image between status and ins
   assert.match(mining, /src="\/assets\/axionet-mining\.webp"/);
   assert.match(mining, /Tap to start your 4 hours session/);
   assert.match(mining, /Miner:/);
-  assert.match(mining, /DOGS\/h/);
+  assert.match(mining, /\/h/);
   assert.match(mining, /TOTAL BALANCE/);
   // Mining rate is dynamic, not hardcoded
   assert.match(mining, /fmtRate\(perHour\)/);

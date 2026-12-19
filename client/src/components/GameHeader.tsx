@@ -1,5 +1,5 @@
-// Floating button header (ChatGPT-style): Tasks + Leaderboard buttons at the
-// top-left, profile avatar at the top-right. No full-width bar, no balance
+// Floating button header (ChatGPT-style): profile avatar at the top-left,
+// Leaderboard + Tasks buttons at the top-right. No full-width bar, no balance
 // pill, no reset timer — balances live on Home/Wallet cards. The measured
 // height still feeds --header-height so page content clears the buttons.
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
@@ -75,20 +75,6 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
       style={{ pointerEvents: "none" }}
     >
       <div style={{ display: "flex", alignItems: "center", padding: "10px 12px 0", gap: 8, boxSizing: "border-box" }}>
-        <span style={{ position: "relative", display: "inline-flex", flexShrink: 0, pointerEvents: "auto" }}>
-          <button type="button" aria-label="Tasks" title="Tasks" onClick={() => setLocation("/tasks")} style={roundBtn}>
-            <ListChecks size={20} strokeWidth={2.2} aria-hidden="true" />
-          </button>
-          {tasksReady > 0 && (
-            <span aria-hidden="true" style={{ position: "absolute", top: -4, right: -4, minWidth: 18, height: 18, padding: "0 4px", boxSizing: "border-box", borderRadius: 999, background: "#ef4444", border: "1.5px solid #000000", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9.5, fontWeight: 900, lineHeight: 1 }}>
-              {tasksReady > 99 ? "99+" : tasksReady}
-            </span>
-          )}
-        </span>
-        <button type="button" aria-label="Leaderboard" title="Leaderboard" onClick={() => setLocation("/leaderboard")} style={{ ...roundBtn, color: "#E9B64D", pointerEvents: "auto" }}>
-          <Trophy size={19} strokeWidth={2.2} aria-hidden="true" />
-        </button>
-        <span style={{ flex: 1 }} />
         <div
           role="button"
           tabIndex={0}
@@ -104,6 +90,20 @@ const Header = forwardRef<HTMLDivElement, GameHeaderProps>((_props, ref) => {
             <span aria-hidden="true">{profileInitial}</span>
           )}
         </div>
+        <span style={{ flex: 1 }} />
+        <button type="button" aria-label="Leaderboard" title="Leaderboard" onClick={() => setLocation("/leaderboard")} style={{ ...roundBtn, color: "#E9B64D", pointerEvents: "auto" }}>
+          <Trophy size={19} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+        <span style={{ position: "relative", display: "inline-flex", flexShrink: 0, pointerEvents: "auto" }}>
+          <button type="button" aria-label="Tasks" title="Tasks" onClick={() => setLocation("/tasks")} style={roundBtn}>
+            <ListChecks size={20} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+          {tasksReady > 0 && (
+            <span aria-hidden="true" style={{ position: "absolute", top: -4, right: -4, minWidth: 18, height: 18, padding: "0 4px", boxSizing: "border-box", borderRadius: 999, background: "#ef4444", border: "1.5px solid #000000", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9.5, fontWeight: 900, lineHeight: 1 }}>
+              {tasksReady > 99 ? "99+" : tasksReady}
+            </span>
+          )}
+        </span>
       </div>
     </div>
   );
