@@ -33,10 +33,28 @@ test('BalanceDashboard shows DOGS price and dynamically computed Total Value', (
   assert.match(index, /registerMarketPrices\(app\);/);
 });
 
-test('Home has no Balance Dashboard and uses the full-width mining section', () => {
+test('Home uses the mining game screen; old dashboard sections removed, mining card preserved', () => {
   const home = read('client/src/pages/Home.tsx');
-  assert.doesNotMatch(home, /BalanceDashboard/);
-  assert.match(home, /<DogsMiningCard \/>/);
+  assert.doesNotMatch(home, /BalanceDashboard|DogsMiningCard|HomeReferenceSections|LiveWithdrawalsTicker|FeaturedTasksSection|PromoCodeInput|TelegramEarningsSection/);
+  assert.match(home, /<MiningHomeScreen \/>/);
+  // UI-only replacement: the DOGS mining card component/engine stay in the repo.
+  assert.equal(existsSync(new URL('../client/src/components/DogsMiningCard.tsx', import.meta.url)), true);
+});
+
+test('MiningHomeScreen has only the specified sections, five-item nav, and no invented values', () => {
+  const screen = read('client/src/components/MiningHomeScreen.tsx');
+  for (const label of ['Check-in Pass', 'Free Recruit', 'Total:', 'SHOP', 'RECRUIT', 'WITHDRAW', 'TASK', 'VIP',
+    'Settings', 'FAQs', 'Alerts', 'Rate Us', 'Daily', 'Free', 'Starter', 'Value Power', 'Demon King', 'Angel', 'Hero']) {
+    assert.ok(screen.includes(label), `missing ${label}`);
+  }
+  // No fake BTC balance and no hardcoded example hashrate (155 GH/s).
+  assert.doesNotMatch(screen, /155 GH|155 Gh/);
+  assert.match(screen, /0\.00000000/);
+  assert.match(screen, /0 GH\/s/);
+  // Diamond shows the real TON balance; check-in reuses existing endpoints only.
+  assert.match(screen, /tonBalance/);
+  assert.match(screen, /\/api\/daily-checkin\/status/);
+  assert.match(screen, /\/api\/missions\/daily-checkin\/claim/);
 });
 
 test('Mining UI has no outer card, uses the Axionet image between status and instruction', () => {

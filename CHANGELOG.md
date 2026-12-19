@@ -13,6 +13,21 @@
 - **Theme:** `.game-shell` steel-grid background and steel panel restyle for existing cards; Balance Dashboard keeps its own design, Wallet unchanged.
 - **Tests:** `tests/ui-redesign.test.ts` updated for the new navigation, factory scene, HUD, worker roster and placeholder honesty; `npm run check` pass, 19/19 node tests pass, `npx vite build` pass. The UI was not viewed in a browser.
 
+## Home screen mining game UI replacement (2026-12-19, PR-GIGA)
+- **Home replaced (UI only):** the old dashboard stack (balance/mining card, reference stats, live withdrawals, featured tasks, promo code, Telegram earnings) is removed from Home and replaced with a colorful idle-mining game screen matching the reference layout: avatar + BTC-style balance pill, heart/diamond row, Check-in Pass banner, left shortcuts (Settings, FAQs, Alerts, Rate Us), right shortcuts (Daily, Free, Starter, Value Power, Demon King, Angel, Hero), central animated SVG mining scene (golden crystal rock + miners), Total Hashrate panel, Free Recruit + three worker placeholder cards, and a fixed five-item bottom nav (Shop → `/shop`, Recruit → `/recruit`, Withdraw → `/wallet`, Task → `/tasks`, VIP → `/vip`, the Phase 1 pages). Shared `GameHeader`/`BottomNav` are hidden on `/` only; every other page (including Phase 1 Shop/Recruit/VIP) is unchanged. Note: this supersedes the Phase 1 Home hero/menu and its "existing Home sections stay" decision for the Home screen only — `DogsMiningCard`/`MiningFactory` and all other components remain in the repo.
+- **No invented data:** BTC pill is a zero placeholder (`0.00000000`, no BTC ledger exists yet), hearts show `—`, Total Hashrate shows `0 GH/s` and worker cards are visual placeholders (`— GH/s`, "Soon") — no fake balances, workers, or hashrates. Real data used: avatar, diamond = real TON balance, check-in banner reuses `/api/daily-checkin/status` + `/api/missions/daily-checkin/claim`.
+- **Backend preserved:** no changes to `server/`, `shared/`, `migrations/`, mining/reward calculations, APIs, auth, or DOGS balances/records. Removed Home components remain in the repo for future integration. Project memory recorded in `AI_PROJECT_MEMORY.md`.
+- **Tests:** `tests/ui-redesign.test.ts` updated (Home uses `MiningHomeScreen`, five-item nav, no invented 155 GH/s), plus `pnpm check` and `pnpm build`.
+
+## Mining token smaller + stronger animation (2026-12-19, PR-GIGA)
+- Home mining image reduced from 168px to 122px (was too large) and its float/glow/tap animations made slightly more visible (same keyframe behaviour as the old Mine card). Tap on the token still starts a session when idle.
+- **Tests:** `pnpm check` pass, `pnpm build` pass.
+
+## Mining token animation (2026-12-18, PR-GIGA)
+- The Home mining image is no longer static: it reuses the float + glow animation from the old Mine card, a squash/rotate animation on tap, and the burst of light points. Tapping the token also starts a session when none is running.
+- **Files modified:** `client/src/components/HomeMiningSection.tsx`.
+- **Tests:** `pnpm check` pass, `pnpm build` pass.
+
 ## Balance Dashboard → Wallet, Axionet mining layout, 4h sessions, Friends tab (2026-12-18, PR-GIGA)
 - **Balance Dashboard restored on Wallet:** original Balance Dashboard layout/styling (BALANCE header + streak chip, big DOGS balance, withdrawal progress bar, TODAY/EARNED/RANK strip, Payout Proof + Withdraw, optional earnings period card) replaces the old Wallet balance card; Wallet tiles, today's earnings, Activity/Payouts history, weekly chart, market card, Deposit and Withdraw popups are unchanged.
 - **DOGS market valuation:** dashboard shows current DOGS price and Total Value = DOGS Balance × Current DOGS Market Price. Prices come from the existing `/api/market/prices` proxy (120s server cache), whose CoinGecko query now also requests the `dogs` id; missing/failed price data shows `unavailable` / `—` and no valuation is invented. USD is display-only, never an earning currency.

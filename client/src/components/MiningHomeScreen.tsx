@@ -1,0 +1,619 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { showNotification } from "@/components/AppNotification";
+import ProfileMissionPopup from "@/components/ProfileMissionPopup";
+import { formatUserReward } from "@/lib/rewardFormat";
+
+// Home / Mine screen — premium idle-mining game UI (reference layout).
+// UI ONLY: no mining engine, balances, hashrate or worker math lives here.
+// Real data used where it exists: avatar (Telegram/user), TON balance
+// (diamond), daily check-in status + claim (existing endpoints).
+// Placeholders, clearly not functional yet: BTC balance (no BTC ledger
+// exists yet — shows 0.00000000, never a fake positive amount), hearts
+// (no hearts field yet — shows "—"), Total Hashrate (0 GH/s — no workers
+// exist yet), worker cards (visual placeholders, no invented GH/s),
+// promo shortcuts without a page (toast "Coming soon").
+
+const DAILY_BONUS = 0.2; // mirrors DailyCheckinCard's existing reward constant
+
+type ClaimError = Error & { requiresNameTag?: boolean };
+
+function soon(label: string) {
+  showNotification(`${label} is coming soon`, "info");
+}
+
+/* ───────────────────────── small game icons ───────────────────────── */
+
+function BtcCoin({ size = 34 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" style={{ flexShrink: 0, filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.45))" }}>
+      <defs>
+        <radialGradient id="btcCoinG" cx="35%" cy="30%" r="80%">
+          <stop offset="0%" stopColor="#FFE3A3" /><stop offset="45%" stopColor="#F7931A" /><stop offset="100%" stopColor="#D96F06" />
+        </radialGradient>
+      </defs>
+      <circle cx="24" cy="24" r="22" fill="url(#btcCoinG)" />
+      <circle cx="24" cy="24" r="18.5" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.6" />
+      <path d="M20.5 10.5v3M27.5 10.5v3M20.5 34.5v3M27.5 34.5v3" stroke="#FFF3D6" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M18 17.5c0-1.4 1.1-2.5 2.5-2.5h4.2c2.9 0 5.3 2 5.3 4.6 0 1.8-1.2 3.3-2.9 4 2.1.5 3.6 2.2 3.6 4.3 0 2.8-2.6 5.1-5.9 5.1h-4.3c-1.4 0-2.5-1.1-2.5-2.5v-13Z" fill="#FFF7E0" />
+      <path d="M22.5 19.4h1.9c1.1 0 2 .8 2 1.8s-.9 1.9-2 1.9h-1.9v-3.7Zm0 6.6h2.3c1.2 0 2.1.9 2.1 2s-.9 1.9-2.1 1.9h-2.3V26Z" fill="#E07B0F" />
+    </svg>
+  );
+}
+
+function HeartIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0, filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.4))" }}>
+      <defs>
+        <linearGradient id="heartG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FF7D9C" /><stop offset="100%" stopColor="#F43F5E" />
+        </linearGradient>
+      </defs>
+      <path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 4.9 6 4.9c2.2 0 3.7 1.2 6 3.6 2.3-2.4 3.8-3.6 6-3.6 3.7 0 5.6 3.7 4 6.8C19.5 16.3 12 21 12 21Z" fill="url(#heartG)" />
+      <ellipse cx="7.5" cy="9" rx="2.4" ry="1.5" fill="rgba(255,255,255,0.55)" transform="rotate(-25 7.5 9)" />
+    </svg>
+  );
+}
+
+function DiamondIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0, filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.4))" }}>
+      <path d="M6 3h12l4 6-10 12L2 9l4-6Z" fill="#22C3EE" />
+      <path d="M6 3h12l4 6H2l4-6Z" fill="#7DD3FC" />
+      <path d="M2 9h20L12 21 2 9Z" fill="#38BDF8" />
+      <path d="M9.5 3 12 9l2.5-6" fill="#BAE6FD" opacity="0.85" />
+      <path d="M12 9v12L6.5 9h5.5Zm0 0L17.5 9H12Z" fill="#0284C7" opacity="0.55" />
+    </svg>
+  );
+}
+
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-shortcut-art">
+      <defs><radialGradient id="gearG" cx="40%" cy="35%"><stop offset="0%" stopColor="#E8EEF4" /><stop offset="100%" stopColor="#8FA3B5" /></radialGradient></defs>
+      <path d="M24 4l3.2 6.4 6.8-2.2 1.2 6.8 6.6 2.4-2.4 6.4 2.4 6.4-6.6 2.4-1.2 6.8-6.8-2.2L24 44l-3.2-6.8-6.8 2.2-1.2-6.8-6.6-2.4 2.4-6.4L6.2 17.4l6.6-2.4L14 8.2l6.8 2.2L24 4Z" fill="url(#gearG)" stroke="#5B7186" strokeWidth="1.6" />
+      <circle cx="24" cy="24" r="7" fill="#DCE6EF" stroke="#5B7186" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+function DocIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-shortcut-art">
+      <rect x="10" y="5" width="26" height="38" rx="3" fill="#F8FAFC" stroke="#B6C2D2" strokeWidth="1.6" />
+      <rect x="17" y="12" width="14" height="3.4" rx="1.7" fill="#94A3B8" />
+      <rect x="17" y="19" width="14" height="3.4" rx="1.7" fill="#CBD5E1" />
+      <rect x="17" y="26" width="10" height="3.4" rx="1.7" fill="#CBD5E1" />
+      <circle cx="33" cy="33" r="9" fill="#38BDF8" stroke="#fff" strokeWidth="2" />
+      <path d="M33 27.5a5.5 5.5 0 0 1 0 11Z" fill="#7C3AED" />
+    </svg>
+  );
+}
+
+function MegaphoneIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-shortcut-art">
+      <path d="M8 28v-8c0-1.1.9-2 2-2h4v12h-4c-1.1 0-2-.9-2-2Z" fill="#64748B" />
+      <path d="M14 22 36 10c1.8-1 4 .3 4 2.3v17.4c0 2-2.2 3.3-4 2.3L14 30Z" fill="#F43F5E" />
+      <path d="M14 27h4l-1 10a3.5 3.5 0 0 1-7-.8l1.6-8.2c.2-.7 1.2-1 2.4-1Z" fill="#334155" transform="translate(4 4)" />
+      <path d="M36 14c2.5 2 4 5 4 8s-1.5 6-4 8" fill="none" stroke="#FDA4AF" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M14 22 36 10v22L14 30Z" fill="rgba(255,255,255,0.18)" />
+    </svg>
+  );
+}
+
+function StarIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-shortcut-art">
+      <defs><linearGradient id="starG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FFE9A8" /><stop offset="100%" stopColor="#F59E0B" /></linearGradient></defs>
+      <path d="M24 4l5.6 11.9 13 1.6-9.6 8.9 2.5 12.9L24 33.2l-11.5 6.1L15 26.4 5.4 17.5l13-1.6L24 4Z" fill="url(#starG)" stroke="#B45309" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M24 4l5.6 11.9 13 1.6-9.6 8.9 2.5 12.9L24 33.2V4Z" fill="rgba(255,255,255,0.25)" />
+    </svg>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-shortcut-art">
+      <rect x="7" y="10" width="34" height="32" rx="4" fill="#FFF7ED" stroke="#C2410C" strokeWidth="1.8" />
+      <rect x="7" y="10" width="34" height="11" rx="4" fill="#F97316" />
+      <rect x="14" y="5" width="4" height="9" rx="2" fill="#94A3B8" /><rect x="30" y="5" width="4" height="9" rx="2" fill="#94A3B8" />
+      <rect x="13" y="26" width="6" height="5" rx="1.4" fill="#FDBA74" /><rect x="21" y="26" width="6" height="5" rx="1.4" fill="#38BDF8" /><rect x="29" y="26" width="6" height="5" rx="1.4" fill="#FDBA74" />
+      <rect x="13" y="34" width="6" height="5" rx="1.4" fill="#CBD5E1" /><rect x="21" y="34" width="6" height="5" rx="1.4" fill="#F43F5E" />
+    </svg>
+  );
+}
+
+function GiftIcon({ box = "#EF4444", ribbon = "#FDE68A" }: { box?: string; ribbon?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-shortcut-art">
+      <rect x="9" y="18" width="30" height="24" rx="3" fill={box} />
+      <rect x="6" y="12" width="36" height="8" rx="2.5" fill={box} stroke="rgba(0,0,0,0.18)" strokeWidth="1.2" />
+      <rect x="21" y="12" width="6" height="30" fill={ribbon} />
+      <path d="M24 12c-5 0-8-2.2-8-5 0-2.4 2.4-3.8 4.6-3 2.5.9 3.4 4.4 3.4 8Zm0 0c5 0 8-2.2 8-5 0-2.4-2.4-3.8-4.6-3C24.9 4.9 24 8.4 24 12Z" fill={ribbon} stroke="rgba(0,0,0,0.15)" strokeWidth="1" />
+      <rect x="9" y="18" width="30" height="24" rx="3" fill="rgba(255,255,255,0.14)" />
+    </svg>
+  );
+}
+
+function FaceIcon({ kind }: { kind: "hero" | "angel" | "demon" }) {
+  if (kind === "demon") {
+    return (
+      <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-shortcut-art">
+        <path d="M9 16C5 10 4 6 5 3c3 1 6.5 4 8.5 8Z" fill="#DC2626" stroke="#7F1D1D" strokeWidth="1.4" />
+        <path d="M39 16c4-6 5-10 4-13-3 1-6.5 4-8.5 8Z" fill="#DC2626" stroke="#7F1D1D" strokeWidth="1.4" />
+        <circle cx="24" cy="25" r="17" fill="#7C6AAE" />
+        <path d="M9 22a15 15 0 0 1 30 0c0 2-1 3-3 3H12c-2 0-3-1-3-3Z" fill="#5B4A8A" />
+        <circle cx="17.5" cy="27" r="2.6" fill="#F87171" /><circle cx="30.5" cy="27" r="2.6" fill="#F87171" />
+        <path d="M17 34c2.4 2.4 11.6 2.4 14 0" stroke="#2E1065" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        <path d="M19 33.5l1.5 3 1.8-2.6M28.5 33.5l-1.5 3-1.8-2.6" fill="#fff" />
+      </svg>
+    );
+  }
+  if (kind === "angel") {
+    return (
+      <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-shortcut-art">
+        <ellipse cx="24" cy="7" rx="10" ry="3.6" fill="none" stroke="#FBBF24" strokeWidth="3" />
+        <circle cx="24" cy="26" r="16" fill="#FFD9B3" />
+        <path d="M8 25c0-10 7-16 16-16s16 6 16 16c0 1.5-1 2.5-2.5 2.5h-7l-1.5-5h-9l-1.5 5h-8C9 27.5 8 26.5 8 25Z" fill="#FDE68A" />
+        <circle cx="18" cy="27" r="2.2" fill="#292524" /><circle cx="30" cy="27" r="2.2" fill="#292524" />
+        <path d="M20 33c1.4 1.6 6.6 1.6 8 0" stroke="#B45309" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <circle cx="13.5" cy="31" r="2.4" fill="#FDA4AF" opacity="0.8" /><circle cx="34.5" cy="31" r="2.4" fill="#FDA4AF" opacity="0.8" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-shortcut-art">
+      <circle cx="24" cy="25" r="16" fill="#FFD9B3" />
+      <path d="M8 24c-1-9 6-15 16-15s17 6 16 15c-1 1.5-3 1-4.5-.5C34 20 30 19 26 20c-6 1.5-12-1-14.5 2C10 24 8.8 25.5 8 24Z" fill="#6B4423" />
+      <circle cx="18" cy="27" r="2.2" fill="#292524" /><circle cx="30" cy="27" r="2.2" fill="#292524" />
+      <path d="M20 33c1.4 1.6 6.6 1.6 8 0" stroke="#92400E" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <circle cx="13.5" cy="31" r="2.4" fill="#FDA4AF" opacity="0.8" /><circle cx="34.5" cy="31" r="2.4" fill="#FDA4AF" opacity="0.8" />
+    </svg>
+  );
+}
+
+/* ───────────────────────── miner characters ───────────────────────── */
+
+function MinerFigure({ variant = "farmer", swing = false }: { variant?: "farmer" | "ragged"; swing?: boolean }) {
+  return (
+    <svg viewBox="0 0 100 122" aria-hidden="true" style={{ width: "100%", height: "100%", display: "block" }}>
+      <defs>
+        <linearGradient id={`overalls-${variant}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#4A90D9" /><stop offset="100%" stopColor="#2563A8" />
+        </linearGradient>
+        <linearGradient id={`skin-${variant}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFE3C2" /><stop offset="100%" stopColor="#FFCF9E" />
+        </linearGradient>
+      </defs>
+      {/* boots + legs */}
+      <rect x="33" y="102" width="13" height="10" rx="4" fill="#6B4423" />
+      <rect x="54" y="102" width="13" height="10" rx="4" fill="#5A3A1E" />
+      <rect x="35" y="78" width="12" height="27" rx="4" fill="#2D6DB0" />
+      <rect x="53" y="78" width="12" height="27" rx="4" fill="#2563A8" />
+      {/* torso */}
+      {variant === "farmer" ? (
+        <>
+          <rect x="32" y="46" width="36" height="36" rx="9" fill={`url(#overalls-${variant})`} />
+          <rect x="37" y="46" width="7" height="16" fill="#2D6DB0" /><rect x="56" y="46" width="7" height="16" fill="#2D6DB0" />
+          <circle cx="40.5" cy="62" r="2.2" fill="#FDE68A" /><circle cx="59.5" cy="62" r="2.2" fill="#FDE68A" />
+          <rect x="42" y="68" width="16" height="11" rx="2" fill="#1D4ED8" opacity="0.55" />
+        </>
+      ) : (
+        <>
+          <rect x="33" y="47" width="34" height="35" rx="9" fill="#A68B6B" />
+          <path d="M33 60l10 4-4 6 8 3-5 5 6 4H34c-2-7-2-15-1-22Z" fill="#8F7557" opacity="0.8" />
+          <path d="M44 48c3 4 9 4 12 0l-2 8c-2.6 1.6-5.4 1.6-8 0l-2-8Z" fill="#7A6248" />
+        </>
+      )}
+      {/* arms */}
+      <rect x="22" y="50" width="12" height="24" rx="6" fill="#FFF3D6" transform="rotate(14 28 56)" />
+      <g className={swing ? "mine-swing-arm" : undefined} style={swing ? { transformOrigin: "68px 54px" } : undefined}>
+        <rect x="64" y="50" width="12" height="24" rx="6" fill="#FFF3D6" transform="rotate(-16 70 56)" />
+        <circle cx="76" cy="72" r="6" fill={`url(#skin-${variant})`} />
+        {variant === "farmer" ? (
+          <g stroke="#8A6A45" strokeWidth="3.4" strokeLinecap="round">
+            <path d="M76 74 84 44" />
+            <path d="M84 44v-13M79.5 44V31M88.5 44V31" stroke="#B8C4CE" strokeWidth="2.6" />
+          </g>
+        ) : (
+          <g stroke="#8A6A45" strokeWidth="3.4" strokeLinecap="round">
+            <path d="M76 74 88 48" />
+            <path d="M88 48c-10-9-19-10-25-6 5-1.5 8.5-.5 11 1.5C70 41 64 42.5 60 47c9-2.5 19-1 28 4" fill="#9FB3C8" stroke="none" />
+          </g>
+        )}
+      </g>
+      <circle cx="24" cy="72" r="6" fill={`url(#skin-${variant})`} />
+      {/* head */}
+      <circle cx="50" cy="33" r="21" fill={`url(#skin-${variant})`} />
+      <circle cx="29.5" cy="35" r="4.5" fill={`url(#skin-${variant})`} />
+      <circle cx="70.5" cy="35" r="4.5" fill={`url(#skin-${variant})`} />
+      {variant === "farmer" ? (
+        <>
+          <ellipse cx="50" cy="19" rx="27" ry="6.5" fill="#D9A85C" stroke="#B07E35" strokeWidth="1.6" />
+          <path d="M36 18c1-8 6-12 14-12s13 4 14 12" fill="#E8BC72" stroke="#B07E35" strokeWidth="1.6" />
+          <rect x="36" y="14.5" width="28" height="4" fill="#B07E35" />
+        </>
+      ) : (
+        <path d="M29 32c-2-13 7-22 21-22s23 9 21 22c-2 2.5-5 1.5-7-1-1-4-4-6-7-5.5-2 3-6 3.5-9 1.5-6-3.5-13-1-15 3-1 2-2.5 3.5-4 2Z" fill="#6B4423" />
+      )}
+      <circle cx="42.5" cy="35" r="2.7" fill="#292524" />
+      <circle cx="57.5" cy="35" r="2.7" fill="#292524" />
+      <path d="M45 43c2.6 2.6 7.4 2.6 10 0" stroke="#B45309" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      <circle cx="35" cy="41" r="3.4" fill="#FDA4AF" opacity="0.75" />
+      <circle cx="65" cy="41" r="3.4" fill="#FDA4AF" opacity="0.75" />
+    </svg>
+  );
+}
+
+function Mascot() {
+  // Gift-carrying miner mascot for the check-in banner.
+  return (
+    <svg viewBox="0 -8 110 108" aria-hidden="true" style={{ width: "100%", height: "100%", display: "block" }}>
+      <rect x="58" y="58" width="13" height="17" rx="3" fill="#2563A8" />
+      <rect x="73" y="58" width="13" height="17" rx="3" fill="#1D4ED8" />
+      <rect x="55" y="73" width="15" height="9" rx="4" fill="#6B4423" />
+      <rect x="72" y="73" width="15" height="9" rx="4" fill="#5A3A1E" />
+      <rect x="53" y="34" width="36" height="28" rx="9" fill="#2D6DB0" />
+      <rect x="44" y="38" width="11" height="20" rx="5.5" fill="#FFF3D6" transform="rotate(18 49 48)" />
+      <circle cx="42" cy="58" r="5.5" fill="#FFCF9E" />
+      <g className="mine-gift-bob">
+        <rect x="14" y="44" width="30" height="30" rx="4" fill="#EF4444" />
+        <rect x="11" y="37" width="36" height="9" rx="3" fill="#DC2626" stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
+        <rect x="26" y="37" width="6" height="37" fill="#FDE68A" />
+        <path d="M29 37c-5 0-8-2.2-8-5 0-2.3 2.3-3.6 4.4-2.8C27.8 30 29 33.4 29 37Zm0 0c5 0 8-2.2 8-5 0-2.3-2.3-3.6-4.4-2.8C30.2 30 29 33.4 29 37Z" fill="#FDE68A" />
+      </g>
+      <rect x="84" y="40" width="11" height="20" rx="5.5" fill="#FFF3D6" transform="rotate(-18 89 50)" />
+      <circle cx="97" cy="60" r="5.5" fill="#FFCF9E" />
+      <circle cx="71" cy="21" r="20" fill="#FFCF9E" />
+      <ellipse cx="71" cy="8" rx="26" ry="6" fill="#D9A85C" stroke="#B07E35" strokeWidth="1.5" />
+      <path d="M57 7c1-8 6-11.5 14-11.5S84-1 85 7" fill="#E8BC72" stroke="#B07E35" strokeWidth="1.5" transform="translate(0 3)" />
+      <circle cx="64" cy="23" r="2.5" fill="#292524" /><circle cx="78" cy="23" r="2.5" fill="#292524" />
+      <path d="M66 30c2.4 2.4 7.6 2.4 10 0" stroke="#B45309" strokeWidth="2.1" fill="none" strokeLinecap="round" />
+      <circle cx="57" cy="28" r="3.2" fill="#FDA4AF" opacity="0.8" /><circle cx="85" cy="28" r="3.2" fill="#FDA4AF" opacity="0.8" />
+    </svg>
+  );
+}
+
+/* ───────────────────────── mining scene ───────────────────────── */
+
+function MiningScene() {
+  return (
+    <svg viewBox="0 0 400 250" aria-label="Miners at work on a golden crystal rock" role="img" style={{ width: "100%", height: "auto", display: "block" }}>
+      <defs>
+        <linearGradient id="sceneSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#8A4B7C" /><stop offset="55%" stopColor="#C97B8A" /><stop offset="100%" stopColor="#E8B27D" />
+        </linearGradient>
+        <linearGradient id="sceneField" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#8ED081" /><stop offset="100%" stopColor="#4CAF50" />
+        </linearGradient>
+        <linearGradient id="goldA" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFF3B0" /><stop offset="55%" stopColor="#FFD93D" /><stop offset="100%" stopColor="#F5A623" />
+        </linearGradient>
+        <linearGradient id="goldB" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFD93D" /><stop offset="100%" stopColor="#F28C13" />
+        </linearGradient>
+        <linearGradient id="goldC" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F5A623" /><stop offset="100%" stopColor="#E8760A" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="400" height="92" fill="url(#sceneSky)" />
+      <path d="M0 78 Q90 52 180 74 T400 70 V110 H0Z" fill="#7A8F5A" opacity="0.7" />
+      <rect x="0" y="92" width="400" height="158" fill="url(#sceneField)" />
+      <path d="M0 150 Q120 128 250 146 T400 140 V250 H0Z" fill="#66BB6A" opacity="0.55" />
+      <ellipse cx="200" cy="196" rx="150" ry="20" fill="rgba(0,0,0,0.20)" />
+      <path d="M0 226 Q60 205 130 222 T400 218 V250 H0Z" fill="#2F6B33" />
+      {/* golden crystal rock */}
+      <g className="mine-crystal-glow">
+        <path d="M200 28 268 118 242 200 150 200 128 116Z" fill="url(#goldA)" stroke="#D97706" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M200 28 268 118 236 122 208 62Z" fill="#FFE873" opacity="0.85" />
+        <path d="M150 200 128 116 182 108 186 200Z" fill="url(#goldC)" opacity="0.9" />
+        <path d="M186 200 182 108 236 122 242 200Z" fill="url(#goldB)" opacity="0.9" />
+        <path d="M128 116 200 28 236 122 182 108Z" fill="#FFEC8B" opacity="0.55" />
+        <path d="M272 150 322 168 306 202 252 196Z" fill="url(#goldB)" stroke="#D97706" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M272 150 322 168 290 176Z" fill="#FFE873" opacity="0.8" />
+        <path d="M132 158 170 172 158 202 118 194Z" fill="url(#goldC)" stroke="#D97706" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M132 158 170 172 146 180Z" fill="#FFD93D" opacity="0.85" />
+      </g>
+      {/* sparkles */}
+      <g fill="#FFF7CC">
+        <path className="mine-sparkle" d="M170 58l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z" />
+        <path className="mine-sparkle mine-sparkle-d" d="M252 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" />
+        <path className="mine-sparkle mine-sparkle-d2" d="M140 140l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8Z" />
+      </g>
+      {/* miners around the rock */}
+      <svg x="88" y="118" width="62" height="76" viewBox="0 0 100 122"><MinerFigure variant="farmer" swing /></svg>
+      <svg x="252" y="92" width="58" height="72" viewBox="0 0 100 122"><MinerFigure variant="ragged" swing /></svg>
+      <svg x="118" y="176" width="52" height="64" viewBox="-14 0 100 122" transform="rotate(18 144 208) translate(0 6)"><MinerFigure variant="farmer" /></svg>
+      <svg x="238" y="52" width="46" height="56" viewBox="0 0 100 122"><MinerFigure variant="farmer" /></svg>
+      {/* floating BTC coins */}
+      <g className="mine-coin-float">
+        <circle cx="120" cy="96" r="13" fill="#F7931A" stroke="#FFF3D6" strokeWidth="2" />
+        <text x="120" y="101" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFF7E0">₿</text>
+      </g>
+      <g className="mine-coin-float-d">
+        <circle cx="298" cy="66" r="11" fill="#F7931A" stroke="#FFF3D6" strokeWidth="2" />
+        <text x="298" y="70.5" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFF7E0">₿</text>
+      </g>
+      {/* grass tufts */}
+      <g stroke="#2F6B33" strokeWidth="3" strokeLinecap="round" fill="none">
+        <path d="M40 218q3-10 7-12M48 218q0-11-3-14M56 218q4-9 8-11" />
+        <path d="M330 214q3-10 7-12M338 214q0-11-3-14M346 214q4-9 8-11" />
+        <path d="M70 196q3-8 6-10M78 196q0-9-3-12" />
+      </g>
+    </svg>
+  );
+}
+
+/* ───────────────────────── bottom nav icons ───────────────────────── */
+
+function ShopIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-nav-art">
+      <path d="M9 20 12 9h24l3 11" fill="#FCA5A5" />
+      <path d="M9 20h30" stroke="#DC2626" strokeWidth="2" />
+      {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${12 + i * 6} 12v8`} stroke="#DC2626" strokeWidth="3" />)}
+      <rect x="11" y="20" width="26" height="20" rx="2" fill="#FDE68A" />
+      <rect x="15" y="27" width="9" height="13" rx="1.5" fill="#92400E" />
+      <rect x="27" y="27" width="7" height="6" rx="1" fill="#38BDF8" />
+    </svg>
+  );
+}
+
+function RecruitIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-nav-art">
+      <circle cx="20" cy="15" r="8" fill="#3B82F6" />
+      <path d="M5 40c1.5-8 7.5-12 15-12s13.5 4 15 12Z" fill="#2563EB" />
+      <circle cx="37" cy="32" r="9" fill="#38BDF8" stroke="#fff" strokeWidth="2" />
+      <path d="M37 27v10M32 32h10" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function WalletArt() {
+  return (
+    <svg viewBox="0 0 56 44" aria-hidden="true" className="mine-nav-art" style={{ width: 44, height: 35 }}>
+      <rect x="3" y="7" width="50" height="34" rx="7" fill="#22C55E" />
+      <rect x="3" y="7" width="50" height="34" rx="7" fill="rgba(255,255,255,0.16)" />
+      <path d="M3 15c10-5 24-7 50-4v6H3Z" fill="#16A34A" />
+      <rect x="38" y="20" width="15" height="11" rx="5.5" fill="#FDE68A" stroke="#D97706" strokeWidth="1.5" />
+      <circle cx="43" cy="25.5" r="2.2" fill="#D97706" />
+    </svg>
+  );
+}
+
+function TaskArt() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-nav-art">
+      <rect x="12" y="6" width="24" height="37" rx="4" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1.8" />
+      <rect x="18" y="3.5" width="12" height="7" rx="3.5" fill="#38BDF8" />
+      <path d="M18 24l4.5 4.5L31 19" stroke="#22C55E" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="18" y="33" width="12" height="3" rx="1.5" fill="#CBD5E1" />
+    </svg>
+  );
+}
+
+function CrownIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="mine-nav-art">
+      <defs><linearGradient id="crownG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FDE68A" /><stop offset="100%" stopColor="#F59E0B" /></linearGradient></defs>
+      <path d="M6 38 9 16l9 8 6-13 6 13 9-8 3 22Z" fill="url(#crownG)" stroke="#B45309" strokeWidth="1.8" strokeLinejoin="round" />
+      <rect x="6" y="36" width="36" height="6" rx="3" fill="#F59E0B" stroke="#B45309" strokeWidth="1.4" />
+      <path d="M24 23l3 5.5L24 34l-3-5.5Z" fill="#F43F5E" />
+      <circle cx="9" cy="14" r="3" fill="#FDE68A" stroke="#B45309" strokeWidth="1.2" />
+      <circle cx="24" cy="9" r="3" fill="#FDE68A" stroke="#B45309" strokeWidth="1.2" />
+      <circle cx="39" cy="14" r="3" fill="#FDE68A" stroke="#B45309" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+/* ───────────────────────── screen ───────────────────────── */
+
+function formatTon(v: unknown): string {
+  const n = Math.max(0, Number(v ?? 0) || 0);
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
+  return String(parseFloat(n.toFixed(2)));
+}
+
+export default function MiningHomeScreen() {
+  const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
+  const [nameTagOpen, setNameTagOpen] = useState(false);
+  const [nameTagMissing, setNameTagMissing] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  const { data: user } = useQuery<any>({ queryKey: ["/api/auth/user"], retry: false });
+  const { data: checkin } = useQuery<any>({
+    queryKey: ["/api/daily-checkin/status"],
+    queryFn: async () => {
+      const r = await fetch("/api/daily-checkin/status", { credentials: "include" });
+      if (!r.ok) throw new Error("check-in status unavailable");
+      return r.json();
+    },
+    retry: false,
+  });
+
+  const claimed = Boolean(checkin?.alreadyClaimedToday) || dismissed;
+  const claimMutation = useMutation({
+    mutationFn: async () => {
+      const r = await fetch("/api/missions/daily-checkin/claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+        credentials: "include",
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const e = new Error(d.error || d.message || "Could not claim Daily Check-in Reward") as ClaimError;
+        e.requiresNameTag = d.requiresNameTag === true;
+        throw e;
+      }
+      return d;
+    },
+    onSuccess: (d: any) => {
+      setDismissed(true);
+      setNameTagOpen(false);
+      showNotification(d.message || `${formatUserReward(DAILY_BONUS)} claimed`, "success");
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/daily-checkin/status"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/missions/status"] });
+    },
+    onError: (e: ClaimError) => {
+      if (e.requiresNameTag) { setNameTagMissing(true); setNameTagOpen(true); return; }
+      showNotification(e.message || "Could not claim reward", "error");
+    },
+  });
+  const claimCheckin = () => { setNameTagMissing(false); claimMutation.mutate(); };
+
+  const telegramUser = typeof window !== "undefined" ? (window as any).Telegram?.WebApp?.initDataUnsafe?.user : null;
+  const photoUrl = user?.displayPhotoUrl || telegramUser?.photo_url || user?.profileImageUrl || null;
+  const displayName = user?.displayName || user?.firstName || telegramUser?.first_name || "Miner";
+  const initial = String(displayName).trim().charAt(0).toUpperCase() || "M";
+
+  const leftShortcuts: { label: string; art: React.ReactNode; onClick: () => void }[] = [
+    { label: "Settings", art: <GearIcon />, onClick: () => setLocation("/account") },
+    { label: "FAQs", art: <DocIcon />, onClick: () => setLocation("/help") },
+    { label: "Alerts", art: <MegaphoneIcon />, onClick: () => setLocation("/notifications") },
+    { label: "Rate Us", art: <StarIcon />, onClick: () => soon("Rate Us") },
+  ];
+  const rightShortcuts: { label: string; art: React.ReactNode; onClick: () => void }[] = [
+    { label: "Daily", art: <CalendarIcon />, onClick: () => setLocation("/tasks") },
+    { label: "Free", art: <FaceIcon kind="hero" />, onClick: () => setLocation("/recruit") },
+    { label: "Starter", art: <GiftIcon box="#EF4444" ribbon="#FDE68A" />, onClick: () => setLocation("/shop") },
+    { label: "Value Power", art: <GiftIcon box="#2563EB" ribbon="#FDE68A" />, onClick: () => setLocation("/shop") },
+    { label: "Demon King", art: <FaceIcon kind="demon" />, onClick: () => setLocation("/recruit") },
+    { label: "Angel", art: <FaceIcon kind="angel" />, onClick: () => setLocation("/recruit") },
+    { label: "Hero", art: <FaceIcon kind="hero" />, onClick: () => setLocation("/recruit") },
+  ];
+  const workerPlaceholders: { variant: "farmer" | "ragged" }[] = [
+    { variant: "farmer" }, { variant: "farmer" }, { variant: "ragged" },
+  ];
+
+  return (
+    <div className="mine-home">
+      {/* ── header: avatar + BTC pill, heart / diamond row ── */}
+      <header className="mine-header">
+        <button
+          type="button"
+          className="mine-avatar"
+          aria-label="Open account"
+          onClick={() => setLocation("/account")}
+        >
+          {photoUrl ? <img src={photoUrl} alt="" /> : <span aria-hidden="true" className="mine-avatar-initial">{initial}</span>}
+        </button>
+        <div className="mine-btc-pill" role="status" aria-label="BTC balance coming soon. Placeholder shows zero.">
+          <BtcCoin size={36} />
+          <span className="mine-btc-value">0.00000000</span>
+        </div>
+      </header>
+      <div className="mine-currency-row">
+        <span className="mine-currency-spacer" aria-hidden="true" />
+        <span className="mine-currency-pill mine-currency-pill--heart" aria-label="Hearts coming soon">
+          <HeartIcon size={19} /><span>—</span>
+        </span>
+        <span className="mine-currency-pill mine-currency-pill--diamond" aria-label={`TON balance ${formatTon(user?.tonBalance)}`}>
+          <DiamondIcon size={19} /><span>{formatTon(user?.tonBalance)}</span>
+          <button type="button" className="mine-currency-plus" aria-label="Open wallet" onClick={() => setLocation("/wallet")}>+</button>
+        </span>
+      </div>
+
+      {/* ── daily check-in banner ── */}
+      <button
+        type="button"
+        className="mine-banner"
+        aria-label={claimed ? "Daily check-in claimed today" : "Claim daily reward"}
+        onClick={() => { if (!claimed && !claimMutation.isPending) claimCheckin(); }}
+        disabled={claimed || claimMutation.isPending}
+      >
+        <span className="mine-banner-mascot" aria-hidden="true"><Mascot /></span>
+        <span className="mine-banner-text">
+          <span className="mine-banner-title">Check-in Pass</span>
+          <span className="mine-banner-sub">{claimed ? "Claimed today" : claimMutation.isPending ? "Claiming…" : "Claim Daily Reward"}</span>
+          <span className="mine-banner-reward">
+            <span className="mine-banner-coin" aria-hidden="true"><BtcCoin size={17} /></span>
+            {claimed ? "Done" : `+${formatUserReward(DAILY_BONUS)}`}
+          </span>
+        </span>
+        <span className="mine-banner-arrow" aria-hidden="true">›</span>
+      </button>
+
+      {/* ── central mining environment with side shortcuts ── */}
+      <div className="mine-scene-wrap">
+        <nav className="mine-side-col mine-side-col--left" aria-label="Help shortcuts">
+          {leftShortcuts.map((s) => (
+            <button key={s.label} type="button" className="mine-shortcut" onClick={s.onClick} aria-label={s.label}>
+              <span className="mine-shortcut-tile">{s.art}</span>
+              <span className="mine-shortcut-label">{s.label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="mine-scene"><MiningScene /></div>
+        <nav className="mine-side-col mine-side-col--right" aria-label="Bonus shortcuts">
+          {rightShortcuts.map((s) => (
+            <button key={s.label} type="button" className="mine-shortcut" onClick={s.onClick} aria-label={s.label}>
+              <span className="mine-shortcut-tile">{s.art}</span>
+              <span className="mine-shortcut-label">{s.label}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {/* ── total hashrate + worker collection ── */}
+      <section className="mine-panel" aria-label="Workers and total hashrate">
+        <div className="mine-hashrate">
+          <span className="mine-hex" aria-hidden="true">#</span>
+          <span className="mine-hashrate-text">Total: <strong>0 GH/s</strong></span>
+        </div>
+        <div className="mine-workers">
+          <button type="button" className="mine-free-recruit" onClick={() => setLocation("/recruit")} aria-label="Free Recruit — open Recruit">
+            <span className="mine-free-clapper" aria-hidden="true">▶</span>
+            <span className="mine-free-plus" aria-hidden="true">+</span>
+            <span className="mine-free-label">Free Recruit</span>
+          </button>
+          {workerPlaceholders.map((w, i) => (
+            <button type="button" key={i} className="mine-worker-card" onClick={() => setLocation("/recruit")} aria-label={`Worker slot ${i + 1} placeholder — open Recruit`}>
+              <span className="mine-worker-soon">Soon</span>
+              <span className="mine-worker-name">Miner</span>
+              <span className="mine-worker-level" aria-label="Level coming soon">—</span>
+              <span className="mine-worker-art" aria-hidden="true"><MinerFigure variant={w.variant} /></span>
+              <span className="mine-worker-timer">⏱ —</span>
+              <span className="mine-worker-gh"><span className="mine-hex mine-hex--sm" aria-hidden="true">#</span> — GH/s</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* ── fixed five-item bottom navigation ── */}
+      <nav className="mine-bottom-nav" aria-label="Main navigation">
+        <button type="button" className="mine-nav-item" onClick={() => setLocation("/shop")} aria-label="Shop">
+          <ShopIcon /><span>SHOP</span>
+        </button>
+        <button type="button" className="mine-nav-item" onClick={() => setLocation("/recruit")} aria-label="Recruit">
+          <RecruitIcon /><span>RECRUIT</span>
+        </button>
+        <button type="button" className="mine-nav-item mine-nav-item--center" onClick={() => setLocation("/wallet")} aria-label="Withdraw">
+          <WalletArt /><span>WITHDRAW</span>
+        </button>
+        <button type="button" className="mine-nav-item" onClick={() => setLocation("/tasks")} aria-label="Task">
+          <TaskArt /><span>TASK</span>
+          <span className="mine-nav-dot" aria-hidden="true" />
+        </button>
+        <button type="button" className="mine-nav-item" onClick={() => setLocation("/vip")} aria-label="VIP">
+          <CrownIcon /><span>VIP</span>
+        </button>
+      </nav>
+
+      <ProfileMissionPopup
+        mode="name_tag"
+        open={nameTagOpen}
+        checking={claimMutation.isPending}
+        missing={nameTagMissing}
+        referralLink=""
+        onClose={() => setNameTagOpen(false)}
+        onCheck={claimCheckin}
+      />
+    </div>
+  );
+}
