@@ -84,7 +84,7 @@ function LayoutShell({ children }: LayoutProps) {
 
   return (
     <SharedLayoutContext.Provider value={true}>
-      <div className="app-theme-background relative h-[100dvh] w-full flex flex-col overflow-hidden">
+      <div className="app-theme-background game-shell relative h-[100dvh] w-full flex flex-col overflow-hidden">
       <div className="relative z-[3] flex h-full min-h-0 w-full flex-col">
       <GameHeader />
       <div
