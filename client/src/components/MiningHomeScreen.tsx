@@ -309,7 +309,7 @@ function Mascot() {
 
 function MiningScene() {
   return (
-    <svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice" aria-label="Miners at work on a golden crystal rock" role="img" style={{ width: "100%", height: "100%", display: "block" }}>
+    <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice" aria-label="Miners at work on a golden crystal rock" role="img" style={{ width: "100%", height: "100%", display: "block" }}>
       <defs>
         <linearGradient id="sceneSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#8A4B7C" /><stop offset="55%" stopColor="#C97B8A" /><stop offset="100%" stopColor="#E8B27D" />
@@ -329,10 +329,12 @@ function MiningScene() {
       </defs>
       <rect x="0" y="0" width="400" height="92" fill="url(#sceneSky)" />
       <path d="M0 78 Q90 52 180 74 T400 70 V110 H0Z" fill="#7A8F5A" opacity="0.7" />
-      <rect x="0" y="92" width="400" height="268" fill="url(#sceneField)" />
+      <rect x="0" y="92" width="400" height="248" fill="url(#sceneField)" />
       <path d="M0 150 Q120 128 250 146 T400 140 V250 H0Z" fill="#66BB6A" opacity="0.55" />
+      <path d="M0 298 Q60 274 130 292 T400 286 V340 H0Z" fill="#2F6B33" />
+      {/* crystal + miners scaled up to fill the scene (composition preserved) */}
+      <g transform="translate(-52 -38) scale(1.26)">
       <ellipse cx="200" cy="196" rx="150" ry="20" fill="rgba(0,0,0,0.20)" />
-      <path d="M0 318 Q60 292 130 312 T400 304 V360 H0Z" fill="#2F6B33" />
       {/* golden crystal rock */}
       <g className="mine-crystal-glow">
         <path d="M200 28 268 118 242 200 150 200 128 116Z" fill="url(#goldA)" stroke="#D97706" strokeWidth="2" strokeLinejoin="round" />
@@ -354,7 +356,7 @@ function MiningScene() {
       {/* miners around the rock */}
       <svg x="88" y="118" width="62" height="76" viewBox="0 0 100 122"><MinerFigure variant="farmer" swing /></svg>
       <svg x="252" y="92" width="58" height="72" viewBox="0 0 100 122"><MinerFigure variant="ragged" swing /></svg>
-      <svg x="118" y="176" width="52" height="64" viewBox="-14 0 100 122" transform="rotate(18 144 208) translate(0 6)"><MinerFigure variant="farmer" /></svg>
+      <svg x="118" y="172" width="52" height="64" viewBox="0 0 100 122"><MinerFigure variant="farmer" /></svg>
       <svg x="238" y="52" width="46" height="56" viewBox="0 0 100 122"><MinerFigure variant="digger" /></svg>
       {/* floating BTC coins */}
       <g className="mine-coin-float">
@@ -365,11 +367,12 @@ function MiningScene() {
         <circle cx="298" cy="66" r="11" fill="#F7931A" stroke="#FFF3D6" strokeWidth="2" />
         <text x="298" y="70.5" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFF7E0">₿</text>
       </g>
+      </g>
       {/* grass tufts */}
       <g stroke="#2F6B33" strokeWidth="3" strokeLinecap="round" fill="none">
-        <path d="M40 218q3-10 7-12M48 218q0-11-3-14M56 218q4-9 8-11" />
-        <path d="M330 214q3-10 7-12M338 214q0-11-3-14M346 214q4-9 8-11" />
-        <path d="M70 196q3-8 6-10M78 196q0-9-3-12" />
+        <path d="M36 256q3-10 7-12M44 256q0-11-3-14M52 256q4-9 8-11" />
+        <path d="M334 252q3-10 7-12M342 252q0-11-3-14M350 252q4-9 8-11" />
+        <path d="M66 238q3-8 6-10M74 238q0-9-3-12" />
       </g>
     </svg>
   );
