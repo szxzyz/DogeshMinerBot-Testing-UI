@@ -2,6 +2,7 @@ import { Switch, Route, useLocation } from "wouter";
 import { queryClient, apiRequest } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import "./game.css";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import AppNotification from "@/components/AppNotification";
 import LoadingFallback from "@/components/LoadingScreen";
@@ -34,6 +35,9 @@ import Affiliates from "@/pages/Affiliates";
 import LivePayouts from "@/pages/LivePayouts";
 import Arcade from "@/pages/Arcade";
 import ArcadeGame from "@/pages/ArcadeGame";
+import Shop from "@/pages/Shop";
+import Recruit from "@/pages/Recruit";
+import Vip from "@/pages/Vip";
 
 // Lazy-load heavy/rare pages only
 const Admin = lazy(() => import("@/pages/Admin"));
@@ -66,6 +70,10 @@ function Router() {
         <Route path="/admin/country-controls" component={CountryControls} />
         {/* Primary navigation destinations */}
         <Route path="/affiliates" component={Affiliates} />
+        {/* Game sections: Shop, Recruit, VIP */}
+        <Route path="/shop" component={Shop} />
+        <Route path="/recruit" component={Recruit} />
+        <Route path="/vip" component={Vip} />
         <Route path="/machine" component={LegacyTaskRedirect} />
         <Route component={NotFound} />
       </Switch>
