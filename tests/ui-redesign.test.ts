@@ -41,14 +41,14 @@ test('Home uses the mining game screen; old dashboard sections removed, mining c
   assert.equal(existsSync(new URL('../client/src/components/DogsMiningCard.tsx', import.meta.url)), true);
 });
 
-test('MiningHomeScreen tycoon redesign: island scene, shortcuts, rarity workers, honest placeholders', () => {
+test('MiningHomeScreen reference rebuild: scene, shortcuts, dynamic hashrate/workers, honest placeholders', () => {
   const screen = read('client/src/components/MiningHomeScreen.tsx');
   // Island scene + contained side shortcuts (4 left + 7 right).
   assert.match(screen, /MiningScene/);
   for (const label of ['Settings', 'FAQs', 'Alerts', 'Rate Us', 'Daily', 'Free', 'Starter', 'Value Power', 'Demon King', 'Angel', 'Hero']) {
     assert.ok(screen.includes(`"${label}"`), `missing shortcut ${label}`);
   }
-  assert.match(screen, /Check-in Pass/);
+  assert.match(screen, /CHECK-IN PASS/);
   assert.match(screen, /Claim Daily Reward/);
   assert.match(screen, /Free Recruit/);
   assert.match(screen, /Total:/);
@@ -56,20 +56,23 @@ test('MiningHomeScreen tycoon redesign: island scene, shortcuts, rarity workers,
   for (const route of ['"/shop"', '"/recruit"', '"/wallet"', '"/tasks"', '"/vip"']) {
     assert.ok(screen.includes(`setLocation(${route})`), `missing nav route ${route}`);
   }
-  // No fake BTC balance / hashrate; heart + diamond are "—" placeholders.
+  // No fake BTC balance; heart + diamond are "—" placeholders (no backend
+  // resource exists). Total hashrate is dynamic from real powerGh.
   assert.doesNotMatch(screen, /155 GH|155 Gh/);
   assert.match(screen, /0\.00000000/);
-  assert.match(screen, /0 GH\/s/);
+  assert.match(screen, /formatTotalHashrate\(powerGh\)/);
+  assert.match(screen, /TH\/s/);
   assert.doesNotMatch(screen, /tonBalance|formatTon/);
-  // Check-in reuses existing endpoints only.
+  // Check-in + mining reuse existing endpoints only.
   assert.match(screen, /\/api\/daily-checkin\/status/);
   assert.match(screen, /\/api\/missions\/daily-checkin\/claim/);
-  // Worker classes are visual slots with rarity design (no records invented).
+  assert.match(screen, /\/api\/mining\/state/);
+  // Worker cards derive from the real roster (buildWorkers), Hero slot honest.
+  assert.match(screen, /buildWorkers\(powerGh, userLevel/);
   assert.match(screen, /Farmer/);
   assert.match(screen, /Digger/);
   assert.match(screen, /Slave/);
-  assert.match(screen, /COMMON/);
-  assert.match(screen, /EPIC/);
+  assert.match(screen, /Hero/);
 });
 
 test('Mining UI has no outer card, uses the Axionet image between status and instruction', () => {

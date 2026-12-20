@@ -184,33 +184,33 @@ function CrystalCluster() {
   );
   return (
     <group position={[0, 0.55, -0.25]}>
-      <BlobShadow position={[0, 0.02, 0]} radius={0.92} />
-      <mesh position={[0, 0.1, 0]} rotation={[0.3, 1.1, 0.2]} scale={[1, 0.42, 1]}>
-        <dodecahedronGeometry args={[0.72, 0]} />
+      <BlobShadow position={[0, 0.02, 0]} radius={1.3} />
+      <mesh position={[0, 0.1, 0]} rotation={[0.3, 1.1, 0.2]} scale={[1.05, 0.45, 1.05]}>
+        <dodecahedronGeometry args={[0.98, 0]} />
         <meshStandardMaterial color="#8a6a4a" roughness={0.95} flatShading />
       </mesh>
       <group ref={group}>
-        <mesh position={[0, 1.12, 0]} scale={[1, 1.85, 1]}>
-          <octahedronGeometry args={[0.58, 0]} />
+        <mesh position={[0, 1.08, 0]} rotation-y={0.4} scale={[1.15, 1.5, 1.15]}>
+          <octahedronGeometry args={[0.92, 0]} />
           {gold(0.5)}
         </mesh>
-        <mesh position={[-0.52, 0.62, 0.12]} rotation-z={0.38} scale={[1, 1.8, 1]}>
-          <octahedronGeometry args={[0.32, 0]} />
+        <mesh position={[-0.82, 0.66, 0.15]} rotation-z={0.38} scale={[1, 1.55, 1]}>
+          <octahedronGeometry args={[0.45, 0]} />
           {gold(0.4)}
         </mesh>
-        <mesh position={[0.5, 0.58, -0.08]} rotation-z={-0.34} scale={[1, 1.7, 1]}>
+        <mesh position={[0.8, 0.62, -0.1]} rotation-z={-0.34} scale={[1, 1.5, 1]}>
+          <octahedronGeometry args={[0.42, 0]} />
+          {gold(0.4)}
+        </mesh>
+        <mesh position={[0.2, 0.48, 0.58]} rotation-z={-0.15} scale={[1, 1.4, 1]}>
           <octahedronGeometry args={[0.3, 0]} />
-          {gold(0.4)}
-        </mesh>
-        <mesh position={[0.14, 0.42, 0.42]} rotation-z={-0.15} scale={[1, 1.5, 1]}>
-          <octahedronGeometry args={[0.22, 0]} />
           {gold(0.45)}
         </mesh>
       </group>
-      <group ref={sparks} position={[0, 1.35, 0]}>
+      <group ref={sparks} position={[0, 1.55, 0]}>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
           const a = (i / 8) * Math.PI * 2;
-          const r = 0.95 + (i % 2) * 0.22;
+          const r = 1.3 + (i % 2) * 0.25;
           return (
             <mesh key={i} position={[Math.cos(a) * r, Math.sin(i * 2.3) * 0.4, Math.sin(a) * r]} scale={[1, 1.8, 1]}>
               <octahedronGeometry args={[0.045, 0]} />
@@ -231,7 +231,7 @@ function CoinRing() {
     // Gentle sway (±17°) instead of a full spin: coins stay face-readable as
     // gold discs instead of passing edge-on like thin dashes (audit fix 1).
     group.current.rotation.y = Math.sin(t * 0.4) * 0.3;
-    group.current.position.y = 2.55 + Math.sin(t * 1.3) * 0.06;
+    group.current.position.y = 3.2 + Math.sin(t * 1.3) * 0.06;
   });
   const coins: Array<{ p: V3; ry: number }> = [
     { p: [-1.15, -0.05, 0], ry: 0.25 },
@@ -241,7 +241,7 @@ function CoinRing() {
     { p: [1.15, -0.05, 0.05], ry: 0.2 },
   ];
   return (
-    <group ref={group} position={[0, 2.55, -0.25]}>
+    <group ref={group} position={[0, 3.2, -0.25]}>
       {coins.map((c, i) => (
         <group key={i} position={c.p} rotation={[1.05, c.ry, 0]}>
           <mesh>
@@ -281,15 +281,34 @@ function Cloud({ base, y, z, phase }: { base: number; y: number; z: number; phas
 
 /* ───────────────────────── chibi workers (Phase 3) ───────────────────────── */
 
-type WorkerVariant = "farmer" | "digger" | "laborer";
+type WorkerVariant = "farmer" | "digger" | "laborer" | "hero";
 
 const WORKER_STYLE: Record<WorkerVariant, { pants: string; shirt: string; skin: string }> = {
   farmer: { pants: "#33549e", shirt: "#e8d9ae", skin: "#ffc9a1" },
   digger: { pants: "#2f6db3", shirt: "#e8722a", skin: "#ffc9a1" },
   laborer: { pants: "#7a6a55", shirt: "#b09a76", skin: "#f0b48a" },
+  hero: { pants: "#1e3a8a", shirt: "#2563eb", skin: "#ffc9a1" },
 };
 
 function WorkerTool({ variant }: { variant: WorkerVariant }) {
+  if (variant === "hero") {
+    return (
+      <group>
+        <mesh position={[0, 0.1, 0]}>
+          <cylinderGeometry args={[0.03, 0.03, 0.22, 8]} />
+          <meshStandardMaterial color="#5d4226" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 0.2, 0]}>
+          <boxGeometry args={[0.17, 0.045, 0.06]} />
+          <meshStandardMaterial color="#f5b81e" metalness={0.5} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 0.44, 0]}>
+          <boxGeometry args={[0.055, 0.46, 0.025]} />
+          <meshStandardMaterial color="#c7d0da" metalness={0.7} roughness={0.3} />
+        </mesh>
+      </group>
+    );
+  }
   if (variant === "digger") {
     return (
       <group>
@@ -382,7 +401,13 @@ function Worker({
             </mesh>
           </group>
         ))}
-        {/* torso + belt (+ farmer dungaree bib) */}
+        {/* torso + belt (+ farmer bib, hero cape) */}
+        {variant === "hero" && (
+          <mesh position={[0, 0.44, -0.17]} rotation-x={0.1}>
+            <boxGeometry args={[0.36, 0.52, 0.05]} />
+            <meshStandardMaterial color="#dc2626" roughness={0.8} />
+          </mesh>
+        )}
         <mesh position={[0, 0.47, 0]}>
           <cylinderGeometry args={[0.135, 0.165, 0.34, 12]} />
           <meshStandardMaterial color={st.shirt} roughness={0.85} />
@@ -463,7 +488,7 @@ function Worker({
               </mesh>
             </group>
           )}
-          {variant === "laborer" && (
+          {variant !== "farmer" && variant !== "digger" && (
             <group>
               <mesh position={[0, 0.06, -0.015]} scale={[1, 0.75, 1]}>
                 <sphereGeometry args={[0.178, 14, 10]} />
@@ -500,6 +525,9 @@ function WorkerRig({ animate }: { animate: boolean }) {
       <Worker variant="farmer" position={[-1.55, 0.55, 1.55]} rotationY={1.25} phase={0} />
       <Worker variant="digger" position={[1.4, 0.55, 0.9]} rotationY={-1.15} phase={2.1} />
       <Worker variant="laborer" position={[1.55, 0.55, -1.15]} rotationY={-0.6} phase={4.0} />
+      <Worker variant="hero" position={[-0.95, 0.55, 1.75]} rotationY={1.15} phase={5.2} />
+      <Worker variant="farmer" position={[-1.7, 0.55, -1.5]} rotationY={0.9} phase={1.2} />
+      <Worker variant="farmer" position={[1.15, 0.55, -2.15]} rotationY={-0.5} phase={3.3} />
     </group>
   );
 }
@@ -576,36 +604,28 @@ function IslandWorld({ animateWorkers }: { animateWorkers: boolean }) {
       <Cloud base={2.6} y={3.5} z={-3.1} phase={2.1} />
 
       {/* floating island: grass top, stepped rim, dirt band, rocky underside */}
-      <mesh position={[0, 0.28, 0]}>
-        <cylinderGeometry args={[3.3, 3.0, 0.55, 26]} />
-        <meshStandardMaterial color="#57b368" roughness={0.9} />
+      {/* full-bleed meadow ground (reference: landscape fills the frame,
+          no floating-island disc or underside) */}
+      <mesh position={[0, 0.27, 0]}>
+        <cylinderGeometry args={[15, 15.5, 0.55, 36]} />
+        <meshStandardMaterial color="#5da85c" roughness={0.95} />
       </mesh>
-      <mesh position={[0, 0.44, 0]}>
-        <cylinderGeometry args={[3.36, 3.3, 0.16, 26]} />
-        <meshStandardMaterial color="#6fbf73" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, -0.18, 0]}>
-        <cylinderGeometry args={[3.0, 2.55, 0.36, 26]} />
-        <meshStandardMaterial color="#94643a" roughness={0.95} />
-      </mesh>
-      {/* shorter, warmer, chunkier-faceted underside (audit fix 3) */}
-      <mesh position={[0, -1.12, 0]} rotation-x={Math.PI}>
-        <coneGeometry args={[2.35, 1.55, 18]} />
-        <meshStandardMaterial color="#8a5f3d" roughness={0.95} flatShading />
-      </mesh>
-      <mesh position={[1.05, -0.92, 0.48]} rotation-x={Math.PI}>
-        <coneGeometry args={[0.5, 0.85, 8]} />
-        <meshStandardMaterial color="#9a6c44" roughness={0.95} flatShading />
-      </mesh>
-      <mesh position={[-1.2, -0.82, -0.32]} rotation-x={Math.PI} rotation-z={0.3}>
-        <coneGeometry args={[0.42, 0.75, 8]} />
-        <meshStandardMaterial color="#96683f" roughness={0.95} flatShading />
-      </mesh>
-      <mesh position={[0.85, -0.85, 1.35]} rotation-z={0.4} scale={[1, 1.6, 1]}>
+      {/* layered horizon hills */}
+      {([
+        [-4.6, -0.15, -5.6, 4.6, 1.15, "#4c9a52"],
+        [4.4, -0.2, -6.2, 5.2, 1.35, "#3f8f46"],
+        [0, -0.4, -7.6, 7.2, 1.55, "#357a3d"],
+      ] as Array<[number, number, number, number, number, string]>).map(([x, y, z, sx, sy, c], i) => (
+        <mesh key={i} position={[x, y, z]} scale={[sx, sy, 1.7]}>
+          <sphereGeometry args={[1, 20, 14]} />
+          <meshStandardMaterial color={c} roughness={0.95} />
+        </mesh>
+      ))}
+      <mesh position={[0.85, 0.64, 1.35]} rotation-z={0.4} scale={[1, 1.6, 1]}>
         <octahedronGeometry args={[0.09, 0]} />
         <meshStandardMaterial color="#ffd93d" metalness={0.35} roughness={0.25} emissive="#c47f00" emissiveIntensity={0.35} flatShading />
       </mesh>
-      <mesh position={[-0.7, -0.7, 1.5]} rotation-z={-0.35} scale={[1, 1.6, 1]}>
+      <mesh position={[-0.7, 0.62, 1.5]} rotation-z={-0.35} scale={[1, 1.6, 1]}>
         <octahedronGeometry args={[0.07, 0]} />
         <meshStandardMaterial color="#ffd93d" metalness={0.35} roughness={0.25} emissive="#c47f00" emissiveIntensity={0.35} flatShading />
       </mesh>
@@ -758,17 +778,18 @@ export default function MiningWorld3D() {
       flat
       dpr={[1, 1.75]}
       frameloop={frameloop}
-      camera={{ position: [0, 2.5, 9.4], fov: 40, near: 0.1, far: 60 }}
+      camera={{ position: [0, 3.2, 10.8], fov: 42, near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       style={{ touchAction: "pan-y" }}
       onCreated={({ camera, gl }) => {
-        camera.lookAt(0, 0.45, 0);
+        camera.lookAt(0, 1.0, 0);
         gl.setClearColor(0x000000, 0);
       }}
     >
       <hemisphereLight args={["#cfeaff", "#7a5c3e", 1.15]} />
       <directionalLight position={[4.5, 6.5, 4]} intensity={1.7} color="#fff2d9" />
-      <pointLight position={[0, 1.9, 1.0]} intensity={10} distance={6.5} color="#ffcf5c" />
+      <pointLight position={[0, 2.3, 1.1]} intensity={12} distance={7} color="#ffcf5c" />
+      <fog attach="fog" args={["#cfe8f7", 16, 38]} />
       <IslandWorld animateWorkers={!reducedMotion} />
     </Canvas>
   );

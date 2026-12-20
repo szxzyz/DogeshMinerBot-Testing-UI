@@ -1,9 +1,10 @@
-import { Component, Suspense, lazy, useState, type ReactNode } from "react";
+import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { showNotification } from "@/components/AppNotification";
 import ProfileMissionPopup from "@/components/ProfileMissionPopup";
 import { formatUserReward } from "@/lib/rewardFormat";
+import { buildWorkers } from "@/game/workers";
 
 // Home / Mine screen — premium idle-mining game UI (reference layout).
 // UI ONLY: no mining engine, balances, hashrate or worker math lives here.
@@ -16,6 +17,24 @@ import { formatUserReward } from "@/lib/rewardFormat";
 // (visual class placeholders, no invented GH/s or worker records).
 
 const DAILY_BONUS = 0.2; // mirrors DailyCheckinCard's existing reward constant
+
+/** Dynamic total hashrate from real powerGh (GH/s, rolling up to TH/s). */
+function formatTotalHashrate(powerGh: number): string {
+  if (!Number.isFinite(powerGh) || powerGh <= 0) return "0 GH/s";
+  if (powerGh >= 1000) return `${(powerGh / 1000).toFixed(2)} TH/s`;
+  return `${Number.isInteger(powerGh) ? powerGh : powerGh.toFixed(2)} GH/s`;
+}
+
+function formatGhCard(gh: number | null): string {
+  if (gh === null) return "— GH/s";
+  return `${Number.isInteger(gh) ? gh : gh.toFixed(2)} GH/s`;
+}
+
+function formatCountdown(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+}
 
 type ClaimError = Error & { requiresNameTag?: boolean };
 
@@ -202,7 +221,7 @@ function FaceIcon({ kind }: { kind: "hero" | "angel" | "demon" }) {
 
 /** One visual worker class. Future phases add classes here (unique art,
  * name, level, GH/s) — slots below are placeholders with no worker records. */
-type WorkerClass = "farmer" | "digger" | "ragged";
+type WorkerClass = "farmer" | "digger" | "ragged" | "hero";
 
 function MinerFigure({ variant = "farmer", swing = false }: { variant?: WorkerClass; swing?: boolean }) {
   return (
@@ -224,6 +243,9 @@ function MinerFigure({ variant = "farmer", swing = false }: { variant?: WorkerCl
       <rect x="35" y="78" width="12" height="27" rx="4" fill="#2D6DB0" stroke="#1D4E7A" strokeWidth="1.3" />
       <rect x="53" y="78" width="12" height="27" rx="4" fill="#2563A8" stroke="#1D4E7A" strokeWidth="1.3" />
       {/* torso */}
+      {variant === "hero" && (
+        <path d="M32 44h36l7 54c-7-1-12-5-14-11l-3 9c-2.5-4-5-7-8-9-3 2-5.5 5-8 9l-3-9c-2 6-7 10-14 11Z" fill="#DC2626" stroke="#991B1B" strokeWidth="1.4" />
+      )}
       {variant !== "ragged" ? (
         <>
           <rect x="32" y="46" width="36" height="36" rx="9" fill={`url(#overalls-${variant})`} stroke="#1D4E7A" strokeWidth="1.4" />
@@ -236,6 +258,9 @@ function MinerFigure({ variant = "farmer", swing = false }: { variant?: WorkerCl
               <rect x="46" y="55" width="8" height="14" fill="#D97706" />
               <rect x="48.5" y="58" width="3" height="8" rx="1" fill="#FDE68A" />
             </>
+          )}
+          {variant === "hero" && (
+            <rect x="32" y="66" width="36" height="7" fill="#F59E0B" stroke="#B45309" strokeWidth="1.2" />
           )}
         </>
       ) : (
@@ -250,7 +275,13 @@ function MinerFigure({ variant = "farmer", swing = false }: { variant?: WorkerCl
       <g className={swing ? "mine-swing-arm" : undefined} style={swing ? { transformOrigin: "68px 54px" } : undefined}>
         <rect x="64" y="50" width="12" height="24" rx="6" fill="#FFF3D6" transform="rotate(-16 70 56)" />
         <circle cx="76" cy="72" r="6" fill={`url(#skin-${variant})`} />
-        {variant === "farmer" ? (
+        {variant === "hero" ? (
+          <g strokeLinecap="round">
+            <path d="M76 74 84 46" stroke="#92600F" strokeWidth="3.6" />
+            <path d="M84 46V25l3.5-6L91 25v21Z" fill="#C7D2DC" stroke="#64748B" strokeWidth="1.4" />
+            <path d="M78 46h13" stroke="#F59E0B" strokeWidth="3.4" />
+          </g>
+        ) : variant === "farmer" ? (
           <g stroke="#8A6A45" strokeWidth="3.4" strokeLinecap="round">
             <path d="M76 74 84 44" />
             <path d="M84 44v-13M79.5 44V31M88.5 44V31" stroke="#C7D2DC" strokeWidth="2.8" />
@@ -557,6 +588,29 @@ export default function MiningHomeScreen() {
     retry: false,
   });
 
+  // Real mining data (same endpoints/queries as Recruit): Total hashrate and
+  // worker cards are derived from powerGh via the existing buildWorkers —
+  // no new formulas, endpoints or invented values.
+  const { data: miningState } = useQuery<any>({ queryKey: ["/api/mining/state"], retry: false, staleTime: 15_000 });
+  const { data: xpStatus } = useQuery<any>({ queryKey: ["/api/xp/status"], retry: false, staleTime: 60_000 });
+  const powerGh = Math.max(0, Number(miningState?.powerGh ?? 0) || 0);
+  const userLevel = xpStatus?.enabled ? Math.max(1, Number(xpStatus.level) || 1) : 1;
+  const [nowMs, setNowMs] = useState(Date.now());
+  useEffect(() => {
+    if (!miningState?.isActive) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [miningState?.isActive]);
+  const sessionRemaining =
+    miningState?.isActive && miningState?.startedAt
+      ? Math.max(
+          0,
+          Number(miningState.sessionSeconds || 14400) -
+            Math.floor((nowMs - new Date(miningState.startedAt).getTime()) / 1000),
+        )
+      : null;
+  const rosterWorkers = miningState ? buildWorkers(powerGh, userLevel, !!miningState.isActive) : null;
+
   const claimed = Boolean(checkin?.alreadyClaimedToday) || dismissed;
   const claimMutation = useMutation({
     mutationFn: async () => {
@@ -609,14 +663,56 @@ export default function MiningHomeScreen() {
     { label: "Angel", art: <FaceIcon kind="angel" />, onClick: () => setLocation("/recruit") },
     { label: "Hero", art: <FaceIcon kind="hero" />, onClick: () => setLocation("/recruit") },
   ];
-  // Worker class slots (visual placeholders — no worker records/GH/s yet).
-  // Future classes (Miner, Engineer, Hero, Premium…) slot in here with
-  // their own art via MinerFigure variants; rarity is class design only.
-  const workerPlaceholders: { variant: WorkerClass; name: string; rarity: "COMMON" | "RARE" | "EPIC" }[] = [
-    { variant: "farmer", name: "Farmer", rarity: "COMMON" },
-    { variant: "digger", name: "Digger", rarity: "RARE" },
-    { variant: "ragged", name: "Slave", rarity: "EPIC" },
+  // Worker cards (reference layout): class labels over the real roster from
+  // buildWorkers (slot order below); locked slots stay honest placeholders.
+  // The Hero card is a visual slot only — no worker record exists for it yet.
+  const SLOT_CLASSES: { name: string; variant: WorkerClass }[] = [
+    { name: "Farmer", variant: "farmer" },
+    { name: "Farmer", variant: "farmer" },
+    { name: "Digger", variant: "digger" },
+    { name: "Farmer", variant: "farmer" },
+    { name: "Slave", variant: "ragged" },
+    { name: "Farmer", variant: "farmer" },
   ];
+  const workerCards = rosterWorkers
+    ? rosterWorkers.map((w, i) => ({
+        ...SLOT_CLASSES[i],
+        level: w.status === "locked" ? null : w.level,
+        gh: w.status === "locked" ? null : w.hashrateGh,
+        perHour: w.perHourDogs,
+        timer:
+          w.status === "working" && sessionRemaining !== null
+            ? formatCountdown(sessionRemaining)
+            : w.status === "working"
+              ? "—"
+              : w.status === "standby"
+                ? "IDLE"
+                : "LOCKED",
+      }))
+    : SLOT_CLASSES.map((s) => ({ ...s, level: null, gh: null, perHour: 0, timer: "—" }));
+
+  const renderWorkerCard = (w: (typeof workerCards)[number], key: number) => (
+    <button
+      type="button"
+      key={key}
+      className="mine-worker-card"
+      onClick={() => setLocation("/recruit")}
+      aria-label={`${w.name} worker — open Recruit`}
+    >
+      <span className="mine-worker-head">
+        <span className="mine-worker-name">{w.name}</span>
+        <span className="mine-worker-level">{w.level ?? "—"}</span>
+      </span>
+      <span className="mine-worker-art" aria-hidden="true"><MinerFigure variant={w.variant} /></span>
+      {w.perHour > 0 && (
+        <span className="mine-worker-bonus">+{formatUserReward(w.perHour)} DOGS/h</span>
+      )}
+      <span className="mine-worker-timer">⏱ {w.timer}</span>
+      <span className="mine-worker-gh">
+        <span className="mine-hex mine-hex--sm" aria-hidden="true">#</span>{formatGhCard(w.gh)}
+      </span>
+    </button>
+  );
 
   return (
     <div className="mine-home">
@@ -656,7 +752,7 @@ export default function MiningHomeScreen() {
       >
         <span className="mine-banner-mascot" aria-hidden="true"><Mascot /></span>
         <span className="mine-banner-text">
-          <span className="mine-banner-title">Check-in Pass</span>
+          <span className="mine-banner-title">CHECK-IN PASS</span>
           <span className="mine-banner-sub">{claimed ? "Claimed today" : claimMutation.isPending ? "Claiming…" : "Claim Daily Reward"}</span>
         </span>
         <span className="mine-banner-reward">
@@ -671,8 +767,7 @@ export default function MiningHomeScreen() {
         <nav className="mine-side-col mine-side-col--left" aria-label="Help shortcuts">
           {leftShortcuts.map((s) => (
             <button key={s.label} type="button" className="mine-shortcut" onClick={s.onClick} aria-label={s.label}>
-              <span className="mine-shortcut-tile">{s.art}</span>
-              <span className="mine-shortcut-label">{s.label}</span>
+              <span className="mine-shortcut-tile">{s.art}<span className="mine-shortcut-label">{s.label}</span></span>
             </button>
           ))}
         </nav>
@@ -690,18 +785,17 @@ export default function MiningHomeScreen() {
         <nav className="mine-side-col mine-side-col--right" aria-label="Bonus shortcuts">
           {rightShortcuts.map((s) => (
             <button key={s.label} type="button" className="mine-shortcut" onClick={s.onClick} aria-label={s.label}>
-              <span className="mine-shortcut-tile">{s.art}</span>
-              <span className="mine-shortcut-label">{s.label}</span>
+              <span className="mine-shortcut-tile">{s.art}<span className="mine-shortcut-label">{s.label}</span></span>
             </button>
           ))}
         </nav>
       </div>
 
-      {/* ── total hashrate + worker collection ── */}
+      {/* ── total hashrate (dynamic) + worker collection grid ── */}
       <section className="mine-panel" aria-label="Workers and total hashrate">
         <div className="mine-hashrate">
           <span className="mine-hex" aria-hidden="true">#</span>
-          <span className="mine-hashrate-text">Total: <strong>0 GH/s</strong></span>
+          <span className="mine-hashrate-text">Total: <strong>{formatTotalHashrate(powerGh)}</strong></span>
         </div>
         <div className="mine-workers">
           <button type="button" className="mine-free-recruit" onClick={() => setLocation("/recruit")} aria-label="Free Recruit — open Recruit">
@@ -709,20 +803,24 @@ export default function MiningHomeScreen() {
             <span className="mine-free-plus" aria-hidden="true">+</span>
             <span className="mine-free-label">Free Recruit</span>
           </button>
-          {workerPlaceholders.map((w, i) => (
-            <button type="button" key={i} className={`mine-worker-card mine-worker-card--${w.rarity.toLowerCase()}`} onClick={() => setLocation("/recruit")} aria-label={`${w.name} (${w.rarity}) slot placeholder — open Recruit`}>
-              <span className="mine-worker-head">
-                <span className={`mine-worker-gem mine-worker-gem--${w.rarity.toLowerCase()}`} aria-hidden="true">◆</span>
-                <span className="mine-worker-name">{w.name}</span>
-                <span className="mine-worker-level" aria-label="Level coming soon">—</span>
-              </span>
-              <span className="mine-worker-art" aria-hidden="true"><MinerFigure variant={w.variant} /></span>
-              <span className="mine-worker-timer">⏱ — <span className="mine-worker-soon">Soon</span></span>
-              <span className="mine-worker-gh">
-                <span className="mine-hex mine-hex--sm" aria-hidden="true">#</span> — GH/s
-              </span>
-            </button>
-          ))}
+          {workerCards.slice(0, 2).map((w, i) => renderWorkerCard(w, i))}
+          <button
+            type="button"
+            className="mine-worker-card mine-worker-card--hero"
+            onClick={() => setLocation("/recruit")}
+            aria-label="Hero slot placeholder — open Recruit"
+          >
+            <span className="mine-worker-head">
+              <span className="mine-worker-name">Hero</span>
+              <span className="mine-worker-level">—</span>
+            </span>
+            <span className="mine-worker-art" aria-hidden="true"><MinerFigure variant="hero" /></span>
+            <span className="mine-worker-timer">⏱ —</span>
+            <span className="mine-worker-gh">
+              <span className="mine-hex mine-hex--sm" aria-hidden="true">#</span>{formatGhCard(null)}
+            </span>
+          </button>
+          {workerCards.slice(2).map((w, i) => renderWorkerCard(w, i + 2))}
         </div>
       </section>
 
