@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --history-surface: #17212C;
-  --app-section-surface: #17212C;
-  --app-inner-surface: #1E2A36;
+  --history-surface: #071a0e;
+  --app-section-surface: #071a0e;
+  --app-inner-surface: #0a2413;
   --background: #000000;
   --foreground: #F2F5F8;
   --card: var(--app-inner-surface);
@@ -13,21 +13,21 @@
   --card-foreground: #F2F5F8;
   --popover: #1E2A36;
   --popover-foreground: #F2F5F8;
-  --primary: #25527C;
+  --primary: #1e7a3d;
   --primary-foreground: #FFFFFF;
-  --button-primary-shade: #326B9C;
+  --button-primary-shade: #2fae5f;
   --button-primary-shadow: rgba(37,82,124, 0.18);
   --secondary: #17212C;
   --secondary-foreground: #9AA8B6;
   --muted: var(--app-inner-surface);
   --muted-foreground: #9AA8B6;
-  --accent: #326B9C;
+  --accent: #1e7a3d;
   --accent-foreground: #FFFFFF;
   --destructive: #ef4444;
   --destructive-foreground: #FFFFFF;
-  --border: #26374A;
+  --border: #1e6b38;
   --input: var(--app-inner-surface);
-  --ring: #55A8E8;
+  --ring: #4ade80;
   --chart-1: #326B9C;
   --chart-2: #55A8E8;
   --chart-3: #E9B64D;
@@ -41,10 +41,10 @@
   --sidebar-accent-foreground: #9AA8B6;
   --sidebar-border: #26374A;
   --sidebar-ring: #55A8E8;
-  --font-sans: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
-  --font-serif: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Roboto Mono", monospace;
-  --radius: 20px;
+  --radius: 8px;
   --dashboard-earnings-card-bg: #17212C;
   --neon-cyan: #326B9C;
   --neon-blue: #326B9C;
@@ -2019,3 +2019,79 @@ select {
   .fac-rise, .fac-coin-float, .fac-coin-float-d, .fac-pulse, .fac-swing-arm,
   .fac-status-dot--on { animation: none; }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   GLOBAL DARK-GREEN DESIGN SYSTEM (2026-12-20 reference rebuild)
+   Dark black/forest-green surfaces, thin green outlines, square outlined
+   buttons, minimal shadows. Later rules win over the legacy sections above
+   (same specificity, appended last) and restyle .mine-* chrome to match the
+   shared game pages (game.css DS layer) — one language on every page.
+   ════════════════════════════════════════════════════════════════════════ */
+body { background: #030d06; }
+
+.ds-global-header {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(8px + var(--tg-content-safe-area-inset-top, env(safe-area-inset-top, 0px))) 12px 8px;
+  background: rgba(3, 13, 6, 0.97);
+  border-bottom: 1px solid #1e6b38;
+}
+.ds-global-brand {
+  display: flex; align-items: center; gap: 8px;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: #eafff1; touch-action: manipulation;
+}
+.ds-global-name { font-size: 16px; font-weight: 900; letter-spacing: 0.02em; white-space: nowrap; }
+.ds-global-actions { display: flex; align-items: center; gap: 7px; }
+.ds-balance-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 10px;
+  border: 1px solid #1e6b38; border-radius: 6px;
+  background: #04120a; color: #e3b341;
+  font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums;
+  cursor: pointer; touch-action: manipulation;
+}
+.ds-balance-coin {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: linear-gradient(180deg, #f5c542, #d99a16);
+  color: #3a2403; display: grid; place-items: center;
+  font-size: 11px; font-weight: 950;
+}
+.ds-icon-btn {
+  width: 36px; height: 36px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  border: 1px solid #2fae5f; border-radius: 6px;
+  background: #071a0e; color: #7ee2a0;
+  cursor: pointer; touch-action: manipulation;
+}
+.ds-icon-btn:active { transform: scale(0.94); }
+@media (max-width: 360px) {
+  .ds-global-name { font-size: 14px; }
+  .ds-balance-chip { padding: 0 7px; font-size: 12px; }
+}
+
+/* Mine screen chrome → DS (scene content untouched) */
+.mine-home { background: linear-gradient(180deg, #04120a 0%, #071a0e 60%, #030d06 100%); }
+.mine-btc-pill { background: #071a0e; border: 1px solid #1e6b38; box-shadow: none; }
+.mine-banner { background: #0a2413; border: 1px solid #2fae5f; box-shadow: none; }
+.mine-banner::after { display: none; }
+.mine-banner-title { color: #eafff1; text-shadow: none; }
+.mine-banner-sub { color: #7fd79a; text-shadow: none; }
+.mine-currency-pill { background: #04120a; border: 1px solid #1e6b38; box-shadow: none; }
+.mine-shortcut-tile { background: #071a0e; border: 1px solid #2fae5f; border-radius: 8px; box-shadow: none; }
+.mine-scene-3d { background: linear-gradient(180deg, #0b2413 0%, #123524 45%, #2e6b34 100%); }
+.mine-panel { background: #04120a; border-top: 1px solid #1e6b38; box-shadow: none; }
+.mine-worker-card { background: linear-gradient(180deg, #0d2b18, #081c10 62%, #04120a); border: 1px solid #1e6b38; box-shadow: none; }
+.mine-worker-card--hero { background: linear-gradient(180deg, #3d0f1e, #2a0a16 62%, #04120a); border: 1px solid #9d2c4d; box-shadow: none; }
+.mine-worker-name { color: #dcfbe6; text-shadow: none; }
+.mine-worker-card--hero .mine-worker-name { color: #fecdd3; }
+.mine-worker-bonus { text-shadow: none; }
+.mine-free-recruit { background: #0a2413; border: 1px solid #1e6b38; box-shadow: none; }
+.mine-bottom-nav { background: #030d06; border-top: 1px solid #1e6b38; box-shadow: none; }
+.mine-nav-item { background: #0a2413; border: 1px solid #1e6b38; border-radius: 8px; color: #dcfbe6; box-shadow: none; }
+.mine-nav-item--center { background: linear-gradient(180deg, #69e58a, #35b558); border-color: #2fae5f; color: #04150b; box-shadow: none; }

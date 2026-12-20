@@ -2,8 +2,8 @@ import { useRef } from "react";
 import { useLocation } from "wouter";
 import { NavigationMissionIcon } from "@/components/TaskRewardIcons";
 
-const DIM = "#8EA0B3";
-const ACTIVE = "#FFD166";
+const DIM = "#6f9a7d";
+const ACTIVE = "#e3b341";
 
 type TabKind = "mine" | "shop" | "recruit" | "tasks" | "wallet";
 
@@ -117,7 +117,7 @@ export default function BottomNav({ hidden = false }: { hidden?: boolean }) {
 
   return (
     <nav aria-label="Main navigation" style={{ position: "fixed", left: "50%", bottom: "calc(max(var(--tg-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)), 6px) + 6px)", transform: `translate(-50%, ${hidden ? "calc(100% + 18px)" : "0"})`, opacity: hidden ? 0 : 1, pointerEvents: hidden ? "none" : "auto", width: "min(448px, calc(100% - 20px))", height: 66, boxSizing: "border-box", display: "flex", alignItems: "stretch", zIndex: 600, transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease" }}>
-      <div style={{ flex: "1 1 auto", minWidth: 0, padding: 5, boxSizing: "border-box", display: "flex", borderRadius: 30, background: "linear-gradient(180deg, rgba(24,35,47,0.96), rgba(10,16,23,0.97))", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.09), 0 0 0 1px rgba(148,163,184,0.16), 0 14px 32px rgba(0,0,0,0.55)", backdropFilter: "blur(18px) saturate(140%)", WebkitBackdropFilter: "blur(18px) saturate(140%)" }}>
+      <div style={{ flex: "1 1 auto", minWidth: 0, padding: 5, boxSizing: "border-box", display: "flex", borderRadius: 14, background: "linear-gradient(180deg, rgba(10,36,19,0.97), rgba(4,18,10,0.98))", boxShadow: "inset 0 1px 0 rgba(74,222,128,0.15), 0 0 0 1px rgba(74,222,128,0.28), 0 14px 32px rgba(0,0,0,0.55)", backdropFilter: "blur(18px) saturate(140%)", WebkitBackdropFilter: "blur(18px) saturate(140%)" }}>
         {TABS.map(renderTab)}
       </div>
     </nav>

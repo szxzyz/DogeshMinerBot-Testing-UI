@@ -1018,3 +1018,89 @@
     display: none;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   GLOBAL DARK-GREEN DESIGN SYSTEM layer (2026-12-20 reference rebuild)
+   Appended last so these rules win over the legacy steel/cyan/amber theme
+   above at equal specificity. One language on every game page: near-black
+   green surfaces, thin green outlines, square buttons, minimal shadows.
+   ════════════════════════════════════════════════════════════════════════ */
+.game-shell {
+  background-color: #030d06;
+  background-image:
+    linear-gradient(rgba(74, 222, 128, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74, 222, 128, 0.05) 1px, transparent 1px);
+}
+.game-page { color: #dcfbe6; }
+.game-kicker { color: #4ade80; }
+.game-h1 { color: #eafff1; letter-spacing: -0.02em; }
+.game-h1 span {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: currentColor;
+  color: #4ade80;
+}
+.game-sub { color: #7fae8c; }
+.game-panel,
+.game-panel--amber,
+.game-panel--cyan {
+  border: 1px solid #1e6b38;
+  border-radius: 8px;
+  background: #071a0e;
+  box-shadow: none;
+}
+.game-shell .angular-page-card,
+.game-shell .home-card-surface:not(.balance-dashboard-card):not(.balance-dashboard-earnings) {
+  background: #071a0e !important;
+  border: 1px solid #1e6b38 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+.game-btn {
+  border: 1px solid #2fae5f;
+  border-radius: 6px;
+  background: #1e7a3d;
+  color: #eafff1;
+  box-shadow: none;
+}
+.game-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.game-btn:disabled { box-shadow: none; }
+.game-btn--ghost {
+  background: transparent;
+  border: 1px solid #2fae5f;
+  color: #4ade80;
+  box-shadow: none;
+}
+.game-btn--ghost:active:not(:disabled) { box-shadow: none; }
+.game-chip {
+  border: 1px solid #1e6b38;
+  border-radius: 6px;
+  background: #04120a;
+  color: #7ee2a0;
+}
+.game-chip--amber { background: #0a2413; color: #e3b341; border-color: #8a6d1f; }
+.game-tabs { border: 1px solid #1e6b38; border-radius: 8px; background: #04120a; box-shadow: none; }
+.game-tab { border-radius: 5px; color: #7fae8c; }
+.game-tab[aria-selected="true"] {
+  background: #0a2e16;
+  color: #eafff1;
+  box-shadow: inset 0 0 0 1px #2fae5f;
+}
+.game-stat {
+  border: 1px solid #1e6b38;
+  border-radius: 8px;
+  background: #071a0e;
+  box-shadow: none;
+}
+.game-stat__label { color: #7fae8c; }
+.game-stat__value--cyan { color: #7ee2a0; }
+.game-shell input,
+.game-shell select,
+.game-shell textarea {
+  border: 1px solid #1e6b38;
+  border-radius: 6px;
+  background: #04120a;
+  color: #dcfbe6;
+}
+.game-nav__tab { border-radius: 8px; }

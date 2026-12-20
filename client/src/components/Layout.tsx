@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSeasonEnd } from "@/lib/SeasonEndContext";
 import BanScreen from "@/components/BanScreen";
 import BottomNav from "@/components/BottomNav";
-import GameHeader from "@/components/GameHeader";
+import GlobalHeader from "@/components/GlobalHeader";
 import NetworkToast from "@/components/NetworkToast";
 
 interface LayoutProps {
@@ -25,9 +25,9 @@ function LayoutShell({ children }: LayoutProps) {
   const currentPath = location.split("?")[0];
   const { isConnected } = useWebSocket();
   const { showSeasonEnd } = useSeasonEnd();
-  // Home carries its own game header + 5-item bottom nav (MiningHomeScreen),
-  // so the shared floating header/nav are suppressed there only. Every other
-  // page keeps the existing Layout header and bottom navigation unchanged.
+  // GlobalHeader is persistent on EVERY page (never hidden). Home still
+  // suppresses only the shared BottomNav because MiningHomeScreen renders
+  // its own five-item bottom navigation.
   const isHome = currentPath === "/";
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const scrollStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -90,13 +90,13 @@ function LayoutShell({ children }: LayoutProps) {
     <SharedLayoutContext.Provider value={true}>
       <div className="app-theme-background game-shell relative h-[100dvh] w-full flex flex-col overflow-hidden">
       <div className="relative z-[3] flex h-full min-h-0 w-full flex-col">
-      {!isHome && <GameHeader />}
+      <GlobalHeader />
       <div
         ref={scrollContainerRef}
         className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide"
         style={{
           paddingBottom: "env(safe-area-inset-bottom, 0px)", // Keep the shared layout unchanged for all pages
-          paddingTop: "var(--header-height, max(var(--tg-content-safe-area-inset-top, env(safe-area-inset-top, 0px)), 0px))",
+          paddingTop: "0px", // GlobalHeader is in-flow and carries the top safe-area itself
           WebkitOverflowScrolling: 'touch',
         }}
       >

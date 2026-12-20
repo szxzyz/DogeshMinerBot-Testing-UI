@@ -592,11 +592,11 @@ function IslandWorld({ animateWorkers }: { animateWorkers: boolean }) {
         <group key={i} position={[x, y, z]}>
           <mesh>
             <coneGeometry args={[r, h, 7]} />
-            <meshStandardMaterial color="#8e7cc3" roughness={0.95} flatShading transparent opacity={0.92} />
+            <meshStandardMaterial color="#3d5c48" roughness={0.95} flatShading transparent opacity={0.92} />
           </mesh>
           <mesh position={[0, h / 2 - h * 0.16, 0]}>
             <coneGeometry args={[r * 0.38, h * 0.32, 7]} />
-            <meshStandardMaterial color="#ffffff" roughness={0.85} flatShading />
+            <meshStandardMaterial color="#d7ecdc" roughness={0.85} flatShading />
           </mesh>
         </group>
       ))}
@@ -608,13 +608,13 @@ function IslandWorld({ animateWorkers }: { animateWorkers: boolean }) {
           no floating-island disc or underside) */}
       <mesh position={[0, 0.27, 0]}>
         <cylinderGeometry args={[15, 15.5, 0.55, 36]} />
-        <meshStandardMaterial color="#5da85c" roughness={0.95} />
+        <meshStandardMaterial color="#2e7d3a" roughness={0.95} />
       </mesh>
       {/* layered horizon hills */}
       {([
-        [-4.6, -0.15, -5.6, 4.6, 1.15, "#4c9a52"],
-        [4.4, -0.2, -6.2, 5.2, 1.35, "#3f8f46"],
-        [0, -0.4, -7.6, 7.2, 1.55, "#357a3d"],
+        [-4.6, -0.15, -5.6, 4.6, 1.15, "#256b31"],
+        [4.4, -0.2, -6.2, 5.2, 1.35, "#1d5527"],
+        [0, -0.4, -7.6, 7.2, 1.55, "#143d1e"],
       ] as Array<[number, number, number, number, number, string]>).map(([x, y, z, sx, sy, c], i) => (
         <mesh key={i} position={[x, y, z]} scale={[sx, sy, 1.7]}>
           <sphereGeometry args={[1, 20, 14]} />
@@ -786,10 +786,10 @@ export default function MiningWorld3D() {
         gl.setClearColor(0x000000, 0);
       }}
     >
-      <hemisphereLight args={["#cfeaff", "#7a5c3e", 1.15]} />
+      <hemisphereLight args={["#b9e6c8", "#14351d", 1.25]} />
       <directionalLight position={[4.5, 6.5, 4]} intensity={1.7} color="#fff2d9" />
       <pointLight position={[0, 2.3, 1.1]} intensity={12} distance={7} color="#ffcf5c" />
-      <fog attach="fog" args={["#cfe8f7", 16, 38]} />
+      <fog attach="fog" args={["#0d2b18", 16, 38]} />
       <IslandWorld animateWorkers={!reducedMotion} />
     </Canvas>
   );
